@@ -14,7 +14,7 @@ Job Application Assistant is a Claude Code plugin with three features described 
 | Email (optional, stretch goal) | Claude's Gmail connector, read only | Lets Claude find employer replies when the student asks |
 | MCP server language | TypeScript 5.x with `@types/node`, on Node.js 22.13 or later, ES modules | Our own code |
 | MCP framework | `@modelcontextprotocol/sdk`, stdio transport | Exposes typed tools to Claude |
-| Validation | Zod 3 | Schemas for tool inputs and stored records. Rules too |
+| Validation | Zod 4 (4.6.7 or later; Zod 3 has a high-severity advisory with no fix, GHSA-mrhx-c7xc-m3w5; changed in U1 Code Generation CQ1, 2026-12-15) | Schemas for tool inputs and stored records. Rules too |
 | Local database | Built-in `node:sqlite` module | Profile, answers, questionnaire, personal rules, run log, jobs, rankings, applications and status history |
 | Bundler | esbuild, one file at `server/dist/index.js`, committed | Teammates install the plugin without running `npm install` |
 | Package manager | npm with a committed `package-lock.json`, installed with `npm ci` | Reproducible installs |
@@ -254,7 +254,7 @@ server.registerTool(
       "Plan how to fill the fields on the current application page. Returns one entry per field. " +
       "Fill 'fill' and 'rule' entries exactly as given. Decide only 'ask_claude' entries yourself.",
     inputSchema: {
-      pageUrl: z.string().url(),
+      pageUrl: z.url({ protocol: /^https?$/ }),   // Zod 4 top-level format; http and https only (BR-FP-9)
       fields: z.array(Field).min(1).max(200),
     },
   },

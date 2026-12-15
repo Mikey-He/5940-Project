@@ -61,7 +61,7 @@
 - [ ] NFR Requirements - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-requirements/`)
 - [ ] NFR Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-design/`; approved with its change list to approved documents and twelve extra choices)
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE (per unit)
+- [ ] Code Generation - EXECUTE (per unit) - U1 Part 1 Planning COMPLETED 2026-12-15 (plan approved); U1 Part 2 Generation IN PROGRESS on branch `u1-foundation-and-contracts` (`construction/plans/u1-foundation-and-contracts-code-generation-plan.md`)
 - [ ] Build and Test - EXECUTE
 
 ### OPERATIONS PHASE
@@ -70,8 +70,8 @@
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-- **Current Stage**: U1 Code Generation, not started
+- **Current Stage**: U1 Code Generation, Part 2 Generation, step 1 complete; step 2 (spike runs) pending
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
-- **Next Step**: Start U1 Code Generation: create its plan in `construction/plans/`, with the Chrome plus MCP spike as the first step (BR-SPIKE-1)
+- **Next Step**: Step 1 done (spike built). Push the branch so Mikey He (Windows) and Eesha Kamran (macOS) can run `spikes/chrome-mcp/README.md` for step 2; continue with steps 3-5 to checkpoint 1
 - **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
-- **Status**: U1 NFR Design approved and committed; ready for U1 Code Generation
+- **Status**: U1 Code Generation step 1 complete (CQ1: zod 4.6.7); spike runs pending

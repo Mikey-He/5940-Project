@@ -8,6 +8,7 @@
 | 2 | 2026-11-25 | Added application tracking (FR-11, FR-12), job fit ranking (FR-13) and the preference questionnaire (FR-10). Removed the shared fix library (FR-6) to keep scope achievable. Updated success criteria to SC1-SC7 | `requirement-change-questions.md` Q1-Q15 |
 | 2.1 | 2026-12-15 | FR-2.1: Claude also reports each field's section heading, which code uses to resolve labels shared across sections ("End date", "Start date", "Title") | U1 Functional Design change request (Mikey He, Eesha Kamran), `audit.md` |
 | 2.2 | 2026-12-15 | NFR-4.4: two Claude Code sessions at once share one data folder; a session never closes or undoes a fill run started in the other | U1 Functional Design change request for run ownership (NFR Requirements plan Q4, Mikey He, Eesha Kamran), `audit.md` |
+| 2.3 | 2026-12-15 | Constraints: Zod 4 instead of Zod 3 (`tech-env.md` changed), because every Zod 3 release has the high-severity advisory GHSA-mrhx-c7xc-m3w5; no functional or non-functional requirement changes | U1 Code Generation CQ1 (Mikey He, Eesha Kamran), `audit.md` |
 
 ## Intent Analysis Summary
 
@@ -182,7 +183,7 @@ Sharing fixes across students through a public rule folder, CI review and sync i
 
 ## Constraints and Prohibited Choices (from tech-env.md)
 - Claude Code plugin format; no `bin/` folder; no name starting with `claude-`.
-- TypeScript 5.x, ES modules, `@modelcontextprotocol/sdk` (stdio), Zod 3, `node:sqlite`, esbuild, npm.
+- TypeScript 5.x, ES modules, `@modelcontextprotocol/sdk` (stdio), Zod 4, `node:sqlite`, esbuild, npm.
 - Prohibited: native database modules, Puppeteer or Selenium inside the plugin, LLM SDKs inside the plugin, `axios` or `node-fetch`, job-board scraping libraries, `eval` or `new Function` on rule content, Gmail write access or a custom mail integration.
 
 ## Out of Scope (MVP)

@@ -3,6 +3,7 @@
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
 **Stage**: CONSTRUCTION - NFR Requirements
 **Sources**: `tech-env.md` (fixed stack and prohibited list), NFR Requirements plan Q5-Q13 and CQ5-CQ6, `nfr-requirements.md`.
+**Changed 2026-12-15 (U1 Code Generation CQ1)**: `zod` moved from 3.25.76 to 4.6.7 because every version below 4.6.6 has the high-severity advisory GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized constrained collections, CVSS 7.5) and no Zod 3 release is fixed; keeping Zod 3 would fail the `npm audit --audit-level=high` gate (U1-SEC-9).
 **Versions checked**: 2026-12-15, from the npm registry (`npm view`) and the Node.js release index (`nodejs.org/dist/index.json`). Code Generation pins exactly these versions with `npm install --save-exact`. If a version must change (for example a security advisory), this document is updated first (Construction working agreement 2).
 
 ## 1. Runtime
@@ -20,8 +21,8 @@
 
 | Package | Version | Purpose | Notes |
 | --- | --- | --- | --- |
-| `@modelcontextprotocol/sdk` | 1.32.2 | MCP server and stdio transport | Accepts Zod `^3.25 \|\| ^4.0`. The package also lists HTTP-server dependencies (for example `express`, `hono`); `npm audit` checks them, but esbuild bundles only what the stdio server imports, and U1-SEC-10 checks the bundle |
-| `zod` | 3.25.76 | Tool input and stored-record schemas | `tech-env.md` fixes Zod 3; 3.25.76 is the newest 3.x |
+| `@modelcontextprotocol/sdk` | 1.32.2 | MCP server and stdio transport | Accepts Zod `^3.25 \|\| ^4.0` (we use 4) and imports `zod/v4` internally. The package also lists HTTP-server dependencies (for example `express`, `hono`); `npm audit` checks them, but esbuild bundles only what the stdio server imports, and U1-SEC-10 checks the bundle |
+| `zod` | 4.6.7 | Tool input and stored-record schemas; JSON Schema for `tools/list` through the built-in `z.toJSONSchema` (step 4 of the Code Generation plan confirms it covers our schemas) | Newest release; 4.6.6 is the first version without GHSA-mrhx-c7xc-m3w5. Zod 4 APIs only: strict objects with `z.strictObject`, string formats as top-level functions (for example `z.url()`), `z.ZodType` instead of `ZodTypeAny`, issue codes of Zod 4 in the `INVALID_INPUT` builder |
 
 ### 2.2 Dev dependencies
 
@@ -90,7 +91,7 @@ Pinning rules (Q6 A):
 | Option | Why not |
 | --- | --- |
 | TypeScript 7.0.2 (newest release) | `tech-env.md` fixes TypeScript 5.x, and `typescript-eslint` 8.76.0 supports only TypeScript below 6.1 |
-| Zod 4.6.7 (newest release) | `tech-env.md` fixes Zod 3, and the approved schemas are written for Zod 3; a move to Zod 4 would be a reviewed contract change |
+| Zod 3.25.76 (newest 3.x) | Affected by the high-severity advisory GHSA-mrhx-c7xc-m3w5 with no fixed 3.x release; an audit exception would weaken the gate on its first run (CQ1, 2026-12-15). Originally chosen only because `tech-env.md` named Zod 3 |
 | `@types/node` 26 | It would let code use APIs that Node 22.13.0 lacks |
 | Jest or Mocha | `tech-env.md` fixes Vitest |
 | Caret or tilde ranges | SECURITY-10 and Q6 A require exact versions |

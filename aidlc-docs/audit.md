@@ -595,3 +595,65 @@ We approve U1 NFR Design. Please commit and push all current changes to the repo
 **Context**: CONSTRUCTION - U1 NFR Design approved; next U1 Code Generation.
 
 ---
+## Session Resumption - U1 Code Generation Start (Part 1 Planning)
+**Timestamp**: 2026-12-15T19:46:04Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. We are ready to start U1 Code Generation. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md. For the current unit U1, Functional Design, NFR Requirements and NFR Design are complete; the first unchecked item for U1 is Code Generation, which had no plan file yet. Loaded the code generation rules, session continuity rules, the U1 functional design, NFR requirements, tech stack decisions, NFR design patterns and logical components, unit-of-work.md, the story map and the dependency matrix. Created construction/plans/u1-foundation-and-contracts-code-generation-plan.md: planning checklist (P1 and P2 checked), unit context (no primary stories; supports 13 stories; interfaces provided to U2-U6; 15 tables of migration 1; only delete_my_data is a real handler), code locations, five defaults chosen by the plan (plugin.json metadata, package.json settings, .gitignore additions, a Development section in README.md, confirming library behavior before code depends on it), 8 questions with a Recommendation line each and every [Answer]: left blank (spike location, spike server build, spike testers and operating systems, continuing while the spike result is pending, branch and pull request, review checkpoints, local builds and tests with the Node version, skill folder contents), 19 generation steps (spike, scaffold, library confirmations with design updates first, skills, contracts, labels and fingerprints, run ownership, logger, repository and migration 1, registry and wrapper, lifecycle, build and bundle, integration tests, dependency check, CI, documentation, deployment check, final verification), story traceability and the extension rules checked per step. Observed: the claude CLI is not installed on the driver's machine and local Node is 24.12.0 (CI uses 22.13.0 and 26.15.0); both are covered by Questions 3 and 7. Impact check: creating the plan changes no requirement or story; Question 1 A would add spikes/ to the unit-of-work.md file tree."
+**Context**: CONSTRUCTION - U1 Code Generation Part 1, plan steps P1 and P2 complete; waiting for the team's answers.
+
+---
+## Code Generation (U1) - Answers Recorded, Plan Updated
+**Timestamp**: 2026-12-15T19:52:24Z
+**User Input**: "Here are Mikey's and Eesha's answers to the U1 Code Generation plan questions. Please write each one into its [Answer]: field as given.
+
+Q1: A. A committed spike can be repeated on another machine or after a Claude Code update, and it stays out of the real 29-tool plugin.
+Q2: A. Using the real SDK means the spike can only fail for the reason it tests.
+Q3: A. Mikey He runs the spike on Windows and Eesha Kamran runs it on macOS, both following the spike README. Claude Code is now installed on Mikey's machine.
+Q4: A. The contracts are the same either way, so waiting would not change any U1 file.
+Q5: A. A branch and pull request is the only way to meet the rule that Eesha approves before merge, and it is the first real run of our CI.
+Q6: A. Eesha reviews at all four checkpoints; a contract mistake should be caught before the repository and tools are built on it.
+Q7: B. Run the local checks at each checkpoint, but with the Node 24.12.0 already installed. CI runs Node 22.13.0 and 26 on every pull request, so the minimum version is already checked there; a second local Node version adds setup risk without adding coverage.
+Q8: A. Final names and descriptions settle the folder structure and validation now, and a \"not built yet\" body matches how the stub tools answer.
+
+We keep the five defaults."
+**AI Response**: "Wrote the 8 answers verbatim into construction/plans/u1-foundation-and-contracts-code-generation-plan.md. Checked them: no vague answers or contradictions (Q7 B stays consistent with U1-COMP-2 because @types/node 22 still rejects newer APIs in the type check, and CI covers Node 22.13.0 and 26.15.0). Note: the claude command is not yet visible from the AI's shell session (PATH not refreshed since the install); this does not block the spike, which Mikey runs in his own terminal, and is rechecked before step 18. Checked plan step P3. Updated the plan: an Answers Applied section, the spike path spikes/chrome-mcp/ and its file list, branch u1-foundation-and-contracts created before step 1, testers on steps 2, checkpoint and Node 24.12.0 wording, skill folder contents with owning units, and the pull request in step 19. Applied Q1 A to inception/application-design/unit-of-work.md (spikes/chrome-mcp/ added to the file tree). Impact check: requirements.md and stories.md need no edit; the file tree addition is a design-level change."
+**AI Prompt**: "Please review the updated U1 Code Generation plan and approve it (or request changes) before generation starts with step 1."
+**Context**: CONSTRUCTION - U1 Code Generation Part 1, step P3 complete, P4 plan updated; awaiting approval.
+
+---
+## Code Generation (U1) - Plan Approval
+**Timestamp**: 2026-12-15T19:54:57Z
+**AI Prompt**: "Please review the updated U1 Code Generation plan and approve it (or request changes) before generation starts with step 1."
+**User Input**: "We approve the U1 Code Generation plan.
+
+One request before committing anything: unit-of-work.md was saved with Windows CRLF line endings, so its diff shows the whole file changed when only the spikes/chrome-mcp/ line was added. Please keep every file in LF line endings, as the plan's .gitattributes step intends, so Eesha's pull request review shows only real changes. Please check the other files you edited today for the same problem.
+
+Then start Part 2 with step 1, the spike."
+**AI Response**: "Recorded the plan approval (P4 and P5 checked). Line endings: git already stored every tracked file as LF (git ls-files --eol showed i/lf for all 70), but core.autocrlf=true on the driver's machine checked out 42 files as CRLF, and the AI's text-mode edits wrote CRLF, including the new plan file. Created .gitattributes at the repository root (* text=auto eol=lf, plus both committed bundles as text eol=lf), converted all 43 affected working files to LF, and renormalized; the staged diff now shows only the real changes (.gitattributes, aidlc-state.md, audit.md, one line in unit-of-work.md) plus the new plan file. Recorded in plan step 3 that .gitattributes was created early at the team's request. Starting Part 2: branch u1-foundation-and-contracts, then step 1. Impact check: line endings and .gitattributes change no requirement or story."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 Code Generation Part 1 complete; Part 2 starts with step 1.
+
+---
+## Code Generation (U1) - Step 1 Paused, Clarification Question
+**Timestamp**: 2026-12-15T19:56:07Z
+**User Input**: (none; raised during step 1)
+**AI Response**: "Created branch u1-foundation-and-contracts and started step 1. Installing the pinned spike dependencies (@modelcontextprotocol/sdk 1.32.2, zod 3.25.76, esbuild 0.28.2, exact) made npm audit report a high-severity advisory in zod: GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized constrained collections, CWE-770, CVSS 7.5), affecting every version below 4.6.6; no Zod 3 release is fixed. This conflicts with the approved Zod 3 pin (tech-env.md, tech-stack-decisions.md 2.1 and 7) and with the CI gate npm audit --audit-level=high. Paused step 1 and created construction/plans/u1-foundation-and-contracts-code-generation-clarification-questions.md with CQ1 (move to zod 4.6.7, or keep 3.25.76 with a reviewed audit exception), a Recommendation line and a blank [Answer]:. Noted the pause under plan step 1. Impact check: the question changes no requirement or story; either answer changes tech-env.md and tech-stack-decisions.md, which are design documents."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 paused; waiting for CQ1.
+
+---
+## Code Generation (U1) - CQ1 Answered, Design Updated, Step 1 Complete
+**Timestamp**: 2026-12-15T20:00:05Z
+**User Input**: "CQ1: Move to zod 4.6.7. No schema code exists yet, so switching costs almost nothing today, and the MCP SDK supports Zod 4. We only picked Zod 3 because tech-env.md said so, not for a technical reason. Keeping 3.25.76 with an exception would weaken the audit gate we set in NFR Requirements on its very first run.
+
+Please update tech-env.md, tech-stack-decisions.md and any design text that names Zod 3 or uses Zod 3-only APIs, with the usual impact check, then re-run npm audit and continue the spike."
+**AI Response**: "Wrote the CQ1 answer verbatim into construction/plans/u1-foundation-and-contracts-code-generation-clarification-questions.md. Updated documents before any code (working agreement 2): tech-env.md (Validation row: Zod 4 with the reason; plan_fill example uses z.url({ protocol: /^https?$/ }) instead of the deprecated z.string().url()); tech-stack-decisions.md (change note, SDK row, zod row 4.6.7 with the Zod 4 API rules: z.strictObject, top-level string formats, z.ZodType, Zod 4 issue codes; section 7 now lists Zod 3.25.76 as not taken); logical-components.md (jsonSchema.ts only if z.toJSONSchema does not cover our schemas; ZodTypeAny replaced by z.ZodType); nfr-design-patterns.md 5.1 (Zod 4's z.toJSONSchema first); component-dependency.md (zod 4); unit-of-work.md file tree note; code generation plan (zod 4.6.7 in steps 1 and 3; step 4 (a) checks z.toJSONSchema with strict objects). Closed NFR plan files keep their historical Zod 3 wording. Impact check: requirements.md IS affected: its Constraints list named Zod 3; changed to Zod 4 and added change-log version 2.3 (no functional or non-functional requirement changes). stories.md is not affected. Reinstalled the spike with zod 4.6.7: npm audit found 0 vulnerabilities. Completed step 1: spikes/chrome-mcp/ with plugin.json, .mcp.json, server/src/index.ts (echo tool), server/build.mjs (the real plugin's esbuild options), committed bundle server/dist/index.js (1.2 MB, LF), package.json and package-lock.json (exact pins), page.html, serve.mjs (loopback page server for the spike only) and README.md (run script, result categories, result form). Stdio smoke test passed: only JSON-RPC lines on standard output, tools/list, echo and an invalid input answered. Noted for step 4: the SDK's JSON Schema lacks additionalProperties: false and its validation errors use library text, confirming the wrapper as the only validation gate."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 complete; step 2 needs the spike runs on Windows and macOS.
+
+---
+## Code Generation (U1) - Commit and Push for the Spike
+**Timestamp**: 2026-12-15T20:01:12Z
+**User Input**: "Yes, commit and push u1-foundation-and-contracts so Eesha can run the spike on macOS."
+**AI Response**: "Committing all staged changes (line-ending fix and .gitattributes, approved code generation plan, CQ1 and the Zod 4 document updates, requirements.md version 2.3, spike step 1) on branch u1-foundation-and-contracts and pushing it to origin, so Eesha Kamran can run spikes/chrome-mcp/README.md on macOS. No pull request yet (opened at the completion message, Q5 A). Impact check: committing changes no requirement or story."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 complete; branch pushed for step 2.
+
+---
