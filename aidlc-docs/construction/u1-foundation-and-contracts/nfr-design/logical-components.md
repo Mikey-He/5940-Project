@@ -72,7 +72,8 @@ The kept-originals store (BR-MEM) is built by C5 in U3 (`run.ts`); U1's shutdown
 | Component | Responsibility | NFRs |
 | --- | --- | --- |
 | `arbitraries.ts` | Shared fast-check generators for every shared type, section headings and shared labels (BR-PBT-1) | U1-TEST-4, PBT-07 |
-| `pbt.ts` | One fast-check configuration: seed from `PBT_SEED` or random and always printed, `numRuns` from `PBT_RUNS` (100 default, 1,000 nightly), shrinking on | U1-TEST-2, U1-TEST-3, PBT-08 |
+| `pbt.ts` | One fast-check configuration: seed from `PBT_SEED` or random, `numRuns` from `PBT_RUNS` (100 default, 1,000 nightly), shrinking on | U1-TEST-2, U1-TEST-3, PBT-08 |
+| `globalSetup.ts` | Vitest global setup: picks the seed and run count once per run, prints them from the main process on every run (Vitest hides a passing worker's console output) and hands them to `pbt.ts` (added in Code Generation step 6) | U1-TEST-2, PBT-08 |
 | `helpers/spawnServer.ts` | Starts the built bundle as a child process with a chosen `JOBAPP_DB`; MCP client over stdio; collects standard error; closes standard input, sends a signal or kills the process; checks that every standard-output line is a protocol message | U1-TEST-5, U1-TEST-6, U1-REL-4 |
 | `helpers/seed.ts` | Generates the U1-PERF-3 season through `db.ts` in one transaction (under 10 seconds) and seeds owner-specific runs for the two-process test | U1-PERF-3, U1-TEST-5 |
 | `*.test.ts` for each module | Example and property tests (P1-P14), including the JSON Schema property against `z.toJSONSchema` output (section 10 C7 of the patterns) | U1-TEST-1, U1-TEST-4, U1-TEST-7 |

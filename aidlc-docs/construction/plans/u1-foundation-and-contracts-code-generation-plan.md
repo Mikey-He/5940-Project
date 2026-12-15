@@ -212,25 +212,29 @@ Paths below are relative to `plugins/job-application-assistant/` unless they sta
 - [x] **Step 5 - Skill folders** (per Question 8)
   - `skills/set-up-profile/` (U2), `skills/fill-application/` (U3), `skills/teach-a-fix/` (U4), `skills/track-applications/` (U5), `skills/rank-this-job/` (U5), each with `SKILL.md`: final `name` and `description` front matter and a body saying the skill is not built yet and naming its unit (Q8 A).
   - Done 2026-12-15: five `SKILL.md` files; `claude plugin validate --strict` passes and lists all five skills and the `job-apply` server.
-  - Checkpoint 1: local checks and Eesha's review of steps 1-5. Local checks passed 2026-12-15 on Node 24.12.0: `npm ci`, type check, lint, format check, `npm audit --audit-level=high`, `claude plugin validate --strict`; no CRLF in new or changed files. Not yet runnable: build (script in step 13) and tests (first tests in step 6). Waiting for Eesha Kamran's review.
+  - Checkpoint 1: local checks and Eesha's review of steps 1-5. Local checks passed 2026-12-15 on Node 24.12.0: `npm ci`, type check, lint, format check, `npm audit --audit-level=high`, `claude plugin validate --strict`; no CRLF in new or changed files. Not yet runnable: build (script in step 13) and tests (first tests in step 6). Review changes (two skill stubs, state line 7) applied in 508f066; approved by Eesha Kamran 2026-12-15.
 
 ### Business Logic Generation and Unit Testing (pure core modules)
 
-- [ ] **Step 6 - Shared contracts** (BR-ID, BR-TIME, BR-VAL, BR-ERR; `domain-entities.md` sections 1-3; U1-SEC-2, U1-SCALE-2)
+- [x] **Step 6 - Shared contracts** (BR-ID, BR-TIME, BR-VAL, BR-ERR; `domain-entities.md` sections 1-3; U1-SEC-2, U1-SCALE-2)
   - `server/src/types.ts`: `Result`, `ErrorCode`, fill types (`Field`, `PlannedAction`, `ReadBack`, `Rule`, `RunState`), profile, document and answer types, tracking types (`Status`, `Application`, `StatusProposal`), ranking types (`Questionnaire`, `PostingFacts`, `Judgement`, `FitResult`).
   - `server/src/core/schema.ts`: strict, bounded Zod schemas for every shared type and stored row, the input schemas of all 29 tools, ID prefixes and `idOf(kind)` regexes, `newId(kind)`, text rules (no control characters except line break and tab), ISO time and real-date checks.
   - Tests: `server/test/arbitraries.ts` (one generator per shared type with edge cases, section headings, shared labels; BR-PBT-1), `server/test/pbt.ts` (`PBT_SEED`, `PBT_RUNS`, seed printed, shrinking on; BR-PBT-3), `server/test/schema.test.ts` (P1, P3, P4, plus example cases).
-- [ ] **Step 7 - Labels and fingerprints** (BR-LBL-1 to BR-LBL-8, BR-FP-1 to BR-FP-9; `domain-entities.md` section 6)
+  - Done 2026-12-15: the files above, plus `server/test/globalSetup.ts`. Vitest shows a worker's console output only for failing files, so the seed is chosen and printed once per run in the main process and handed to the test files with `provide`/`inject` (BR-PBT-3). Design first (working agreement 2): `domain-entities.md` gained 3.5 (the exact input of each of the 29 tools, including `record_fill_result` as one strict object whose phase decides which list is required) and 5.2 (column types and bounds of the 15 tables). `schema.ts` also has `toTimestamp` (BR-TIME-1). Every tool schema converts to a draft-7 JSON Schema object with `additionalProperties: false`.
+- [x] **Step 7 - Labels and fingerprints** (BR-LBL-1 to BR-LBL-8, BR-FP-1 to BR-FP-9; `domain-entities.md` section 6)
   - `server/src/core/labels.ts`: `normalizeLabel`, `resolveSection`, `matchProfileKey`, `labelKey`, `checkTables`, with the section and synonym tables.
   - `server/src/core/fingerprint.ts`: `controlFingerprint`, `pageFingerprint` (canonical JSON, SHA-256, `cf_` and `pf_` prefixes, `http` and `https` only).
   - Tests: `server/test/labels.test.ts` (P5, P12, P13, the BR-LBL-4 example table, table integrity), `server/test/fingerprint.test.ts` (P6, P7, "School" versus "University", education versus experience "End date").
-- [ ] **Step 8 - Run ownership** (BR-RUN-9, BR-RUN-10; U1-CONC-2)
+  - Done 2026-12-15: as listed; the tables are those of `domain-entities.md` 6.1 and 6.2, with "title" as the only "section needed" label (shared labels need a section by construction). `labels.ts` also exports `normalizeHeading` and `isTableLabel` for C10 (U3).
+- [x] **Step 8 - Run ownership** (BR-RUN-9, BR-RUN-10; U1-CONC-2)
   - `server/src/core/runOwner.ts`: pure `ownerStatus(run, self, now, processExists)` returning `OWN`, `LIVE_OTHER`, `ENDED` or `INACTIVE` (`business-logic-model.md` 5.1).
   - Tests: `server/test/runOwner.test.ts` (the `ownerStatus` half of P14).
-- [ ] **Step 9 - Logger** (BR-LOG-1 to BR-LOG-7; U1-SEC-5, U1-SCALE-3, U1-REL-4)
+  - Done 2026-12-15: `ownerStatus` and `closeReasonFor` (`session_ended` for `ENDED`, `inactive` for `INACTIVE`, none otherwise); exactly 24 hours is still `LIVE_OTHER`.
+- [x] **Step 9 - Logger** (BR-LOG-1 to BR-LOG-7; U1-SEC-5, U1-SCALE-3, U1-REL-4)
   - `server/src/log.ts`: `openLog`, `log`, `errorMeta`; allowlist sanitizer, one synchronous append per line with mode `0600`, rotation at 5 MB before each write, copy to standard error, never standard output.
   - Tests: `server/test/log.test.ts` (P10, rotation, failure falls back to standard error, error records without messages).
-  - Checkpoint 2: local checks and review of steps 6-9.
+  - Done 2026-12-15: as listed, plus `closeLog` and `sanitize`. Design first (working agreement 2): `nfr-design-patterns.md` section 4 now fixes the value rules BR-LOG-2 leaves open (`ts`, `pageIndex`, `durationMs`, `migration`, `errorName`, `frames`). A frame is `function@file` with only a code file's base name (`node` and `unknown` otherwise), so an email address or a folder with the student's user name can never pass as a frame.
+  - Checkpoint 2: local checks and review of steps 6-9. Local checks passed 2026-12-15 on Node 24.12.0: `npm ci`, type check, lint, format check, `npm audit --audit-level=high` (0 vulnerabilities), `npm run test:coverage` (203 tests passed, 1 skipped on Windows: the `0600` file-mode check runs on macOS and Ubuntu in CI; 99% line coverage of `src/`, every step 6-9 module above 70%), one extra run with `PBT_RUNS=1000`, `claude plugin validate --strict`; no CRLF in new or changed files. Not yet runnable: build (step 13).
 
 ### Repository Layer Generation and Unit Testing (including the database migration)
 

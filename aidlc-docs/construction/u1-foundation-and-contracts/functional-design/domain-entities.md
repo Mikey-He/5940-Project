@@ -1,7 +1,7 @@
 # U1 Foundation and Contracts - Domain Entities
 
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-**Sources**: `component-methods.md` (updated 2026-12-15), U1 functional design plan Q1-Q16 and clarifications CQ1-CQ9; change request 2026-12-15 (run ownership for two sessions: NFR Requirements plan Q4 D and clarifications CQ2-CQ4 A).
+**Sources**: `component-methods.md` (updated 2026-12-15), U1 Code Generation step 6 (sections 3.5 and 5.2, 2026-12-15), U1 functional design plan Q1-Q16 and clarifications CQ1-CQ9; change request 2026-12-15 (run ownership for two sessions: NFR Requirements plan Q4 D and clarifications CQ2-CQ4 A).
 **Scope**: the shared value formats, contract types and stored entities that every unit builds on. Validation, fingerprint, state and error rules are in `business-rules.md`; flows are in `business-logic-model.md`.
 
 ## 1. Value Formats
@@ -126,6 +126,46 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `Judgement` | `score`, `evidence` | integer 0-100; 0-10 quotes, each text 1-500 characters (an empty list is rejected by C23 in U5 as `EVIDENCE_MISSING`) |
 | `FitResult` | `score`, `dealBreakers`, `unknowns` | integer 0-100; lists of text at most 200 characters each |
 
+### 3.5 Tool input shapes (fixed in Code Generation step 6, 2026-12-15)
+
+`component-methods.md` gives each tool's input in outline. Code Generation step 6 fixed the open details below so that U1 can register every tool with its final schema (BR-TOOL-1). Every object is strict; bounds not listed come from 3.1 to 3.4 and section 1.
+
+| Tool | Input | Detail fixed in step 6 |
+| --- | --- | --- |
+| `register_document` | `{ path, kind }` | `path` is a file path (section 1) |
+| `get_document` | `{ kind }` | - |
+| `save_profile_records` | `{ records }`, 1-100 items of `ProfileRecordInput` = `{ section, fields }` | Records carry no ID: the server creates `rec_` IDs (BR-ID-2); `fields` as in `ProfileRecord` |
+| `confirm_profile_section` | `{ section, edits? }`, edits 1-100 items of `ProfileRecordEdit` = `{ id, fields }` | An edit names an existing `rec_` record and gives its full corrected `fields` |
+| `get_profile`, `get_questionnaire`, `list_rules`, `list_pending_updates` | `{}` | Empty strict object; any key is `INVALID_INPUT` |
+| `set_sensitive_answer` | `{ category, question, answer }` | question text 1-300, answer text 1-200 |
+| `save_questionnaire` | `QuestionnaireInput` | `Questionnaire` with `weights` and `noResponseDays` optional, because C21 applies the defaults (U2) |
+| `plan_fill` | `{ runId?, pageUrl, fields, mode? }` | `fields` 1-200 |
+| `find_answers` | `{ question, company?, applicationId?, wordLimit? }` | question text 1-500, company text 1-200, wordLimit 1-5,000 |
+| `check_answer` | `{ text, wordLimit? }` | text 1-5,000 |
+| `save_answer` | `{ text, scope, question }` | text 1-5,000, question 1-500, scope `AnswerScope` |
+| `record_fill_result` | `{ runId, phase, originalValues?, readBacks? }` | One strict object, not a union, because an MCP tool's input schema must be a single object at the top level. Phase `filled` requires `originalValues` (1-200) and forbids `readBacks`; phase `verified` requires `readBacks` (1-200) and forbids `originalValues`. A ref listed twice in either list is `INVALID_INPUT` (BR-RUN-3); whether each ref belongs to the page's plan is checked by C5 (U3) |
+| `undo_page` | `{ runId }` | - |
+| `close_run` | `{ runId, reason }` | reason `next_page`, `done` or `abandoned` |
+| `propose_rule` | `{ field, steps }` | `field` is a `Field`; steps 1-20 `RuleStep` |
+| `log_application` | `{ company, role, link?, jobId? }` | company and role text 1-200 |
+| `confirm_submission` | `{ applicationId, date }` | date is a calendar date |
+| `update_status` | `StatusProposal` | - |
+| `resolve_pending_update` | `{ proposalId, decision }` | decision `approve` or `reject` |
+| `undo_last_change` | `{ applicationId }` | - |
+| `list_applications` | `{ status? }` | status is a `DisplayStatus` |
+| `export_tracker_csv` | `{ path, status? }` | `path` is a file path (section 1) |
+| `save_job` | `{ company, role, link?, postingText }` | postingText text 1-20,000 |
+| `score_job` | `{ jobId, facts, skills, interest, niceToHaves }` | each of `skills`, `interest`, `niceToHaves` is a `Judgement` |
+| `compare_jobs` | `{ jobIds }` | 1-20 `job_` IDs |
+| `delete_my_data` | `{ confirm }` | boolean (BR-TOOL-6) |
+
+Other details fixed in step 6:
+- "Text" allows line feed, carriage return and tab; every other control character (U+0000-U+001F, U+007F-U+009F) is rejected (BR-VAL-4; a Windows line break is CR LF).
+- `FitResult.dealBreakers` and `FitResult.unknowns` hold 0-20 items each (BR-VAL-5 needs a maximum).
+- `PlannedAction` of kind `rule` carries `ResolvedStep` = `{ type, target, value? }`, where `value` is the resolved text (at most 1,000 characters, the longest profile value); it is output only and built by U4.
+- Timestamps and calendar dates are checked with Zod 4's `z.iso.datetime` (seconds, `Z`) and `z.iso.date`, which also reject impossible dates such as 2026-02-30 (BR-TIME-1, BR-TIME-2).
+- A file path must be absolute for the operating system the server runs on (`path.isAbsolute`).
+
 ## 4. In-Memory Entity: Kept Originals
 
 | Field | Type | Notes |
@@ -188,6 +228,30 @@ Text alternative:
 - `profile_records`, `documents`, `answers`, `sensitive_answers` and `questionnaire` stand alone (no foreign keys).
 
 Foreign keys are enforced (`PRAGMA foreign_keys = ON`). Deleting is only done by `deleteAll`, which empties child tables first.
+
+### 5.2 Column types and bounds (fixed in Code Generation step 6, 2026-12-15)
+
+Every row read from the database is validated against a strict schema with these types before it is used (BR-VAL-6). Booleans are stored as integers 0 or 1; columns marked JSON are parsed first and then validated with the named type. Timestamps, dates, IDs and fingerprints use the formats of section 1. "Text n-m" means text as in section 3 with that length.
+
+| Table | Columns and bounds |
+| --- | --- |
+| `profile_records` | `id` `rec_`; `section` profile section; `fields` JSON as `ProfileRecord.fields`; `confirmed` 0/1; `dedupe_key` text 1-512; `created_at`, `updated_at` timestamps |
+| `documents` | `kind` `DocumentKind`; `id` `doc_`; `path` file path; `file_name` text 1-255; `size_bytes` integer 0 or more; `sha256` 64 lowercase hex characters; `registered_at` timestamp |
+| `answers` | `id` `ans_`; `question` text 1-500; `text` text 1-5,000; `scope_kind` `application`, `company` or `general`; `scope_value` text 1-200 or null (an `app_` ID or a company); `word_count` integer 0-5,000; `saved_at` timestamp |
+| `sensitive_answers` | `category` `SensitiveCategory`; `id` `sen_`; `question` text 1-300; `answer` text 1-200; `saved_at` timestamp |
+| `questionnaire` | `id` always 1; `data` JSON `Questionnaire`; `saved_at` timestamp |
+| `rules` | `id` `rule_`; `control_fingerprint`; `steps` JSON 1-20 `RuleStep`; `enabled` 0/1; `failures` integer 0-1,000,000; `created_at` timestamp; `disabled_at` timestamp or null |
+| `runs` | `id` `run_`; `mode` `PlanMode`; `owner_pid` integer 1-4,294,967,295; `owner_instance` `srv_`; `started_at`, `last_activity_at` timestamps; `closed_at` timestamp or null; `close_reason` `done`, `abandoned`, `session_ended`, `inactive` or null |
+| `run_pages` | `run_id` `run_`; `page_index` integer 0-999; `page_fingerprint`; `url_host` 1-253 characters of lowercase letters, digits, `.`, `-`, `:`, `[`, `]`; `state` `RunState`; `field_count` integer 1-200; `planned_at` timestamp; `filled_at`, `verified_at`, `closed_at` timestamps or null; `close_reason` any `RunCloseReason` or null |
+| `run_fields` | `run_id`; `page_index`; `ref` as `Field.ref`; `label` text 0-300; `action` a `PlannedAction` kind; `rule_id` `rule_` or null; `decided_by` a `ReadBack.decidedBy` value or null; `outcome` 1-50 characters `[a-z_]` or null (values defined by U3) |
+| `jobs` | `id` `job_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `posting_text` text 1-20,000; `saved_at` timestamp |
+| `rankings` | `id` `rank_`; `job_id` `job_`; `score` integer 0-100; `deal_breakers`, `unknowns` JSON 0-20 texts of 1-200; `facts` JSON `PostingFacts`; `judgements` JSON `{ skills, interest, niceToHaves }` of `Judgement`; `weights` JSON `{ skills, interest, niceToHaves }` each 0-1; `ranked_at` timestamp |
+| `applications` | `id` `app_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `job_id` `job_` or null; `applied_at` date or null; `status` `Status`; `student_edited_at` timestamp or null; `created_at`, `updated_at` timestamps |
+| `status_changes` | `id` `chg_`; `application_id` `app_`; `from_status` `Status` or null (first entry); `to_status` `Status`; `actor` `student` or `auto`; `source_kind` `student` or `message`; `message_id` as `StatusSource.messageId` or null; `evidence` text 1-500 or null; `changed_at` timestamp; `undone_at` timestamp or null |
+| `pending_updates` | `id` `prop_`; `application_id` `app_`; `new_status` `Status`; `evidence` text 1-500; `source` JSON `StatusSource`; `confidence` `high` or `low`; `created_at` timestamp; `decision` `approve`, `reject` or null; `resolved_at` timestamp or null |
+| `processed_messages` | `message_id` as `StatusSource.messageId`; `processed_at` timestamp; `outcome` 1-50 characters `[a-z_]` (values defined by U5) |
+
+`StatusSource.messageId` is 1-256 printable ASCII characters without spaces.
 
 ## 6. Label Table Entities (`core/labels.ts`, CQ8 A; section-aware since the 2026-12-15 change request)
 

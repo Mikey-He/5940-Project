@@ -164,6 +164,14 @@ log(level, event, meta):
 - The size check before each write sees the other processes' lines too. If two processes rotate at the same moment, the worst case is one extra rotation; the bound stays about 10 MB (U1-SCALE-3).
 - `sanitize` drops every key not in the allowlist and every value that breaks its pattern before the line is built (P10).
 - Error records carry only `errorName` and up to 5 `frames` (function and file names) parsed from the stack; the message is never read into the line (BR-LOG-5).
+- Value rules fixed in Code Generation step 9 (2026-12-15), for the keys BR-LOG-2 leaves open:
+  - `ts` is written by the logger as a timestamp in the BR-TIME-1 format (seconds and `Z`); a caller cannot set it.
+  - `pageIndex` is an integer 0-999 (the `run_pages` bound).
+  - `durationMs` is a finite number 0 or more, written rounded to whole milliseconds.
+  - `migration` is the schema version (an integer 0-1,000): the version just applied in a migration line, the current version in `server_started`.
+  - `errorName` matches `^[A-Za-z_$][A-Za-z0-9_$]{0,63}$`; anything else is written as `Error`. A thrown value that is not an `Error` is recorded as `NonError` with no frames.
+  - `frames` is a list of at most 5 entries `function@file`, where `function` is the frame's function name or `<anonymous>` and `file` is the file's base name without folders, line or column (folders can contain the student's user name); a name that is not a code file (`.js`, `.cjs`, `.mjs`, `.ts`) is written as `unknown`, and Node's own frames as `node`, so a value such as an email address can never pass as a frame. Frames are read only after the stack's `name: message` header is removed exactly; if the stack does not start with that header, no frames are recorded, so a message can never be read as a frame.
+  - Until `openLog` is called (for example a failure early in startup), lines go to standard error only.
 
 ## 5. Security Patterns
 
@@ -204,7 +212,7 @@ ESLint in `checks`: `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-
 - **Injected time and process checks**: `now` and `processExists` are parameters (BR-TIME-4), so `ownerStatus`, cleanup and shutdown logic are tested with generated values (P14).
 - **In-memory database**: unit and property tests call `open(":memory:")`; the two-process and performance tests use a temporary file because WAL and locking only exist on a file.
 - **Child-process harness**: `test/helpers/spawnServer.ts` starts the built bundle with a chosen `JOBAPP_DB`, speaks MCP over stdio, collects standard error lines, and can close standard input, send a signal or kill the process. It serves the two-process test (U1-TEST-5), the performance test (3.4) and the standard-output test (U1-REL-4).
-- **Seeded property tests**: one fast-check configuration in `test/pbt.ts` reads `PBT_SEED` and `PBT_RUNS` (100 by default, 1,000 nightly), prints the seed on every run and keeps shrinking on (U1-TEST-2, U1-TEST-3).
+- **Seeded property tests**: one fast-check configuration in `test/pbt.ts` uses `PBT_SEED` and `PBT_RUNS` (100 by default, 1,000 nightly) and keeps shrinking on; `test/globalSetup.ts` reads them once per run and prints the seed on every run from Vitest's main process (U1-TEST-2, U1-TEST-3).
 - **Two-process test** (U1 part of `business-logic-model.md` section 8.1): seeded runs and startup cleanup; 200 concurrent inserts from each of two servers through `withWrite`, each succeeding or failing closed, then `PRAGMA integrity_check`; standard input closed, `SIGTERM` and (on macOS and Ubuntu) `SIGHUP` each close only the server's own runs within 3 seconds; hard kill followed by a new start closes the killed server's runs as `session_ended`. Windows sends no POSIX signals between processes, so on Windows the test uses the standard-input trigger and the hard kill (section 10 C5).
 
 ## 7. Build and CI Patterns

@@ -709,3 +709,28 @@ After the fixes, please commit and push u1-foundation-and-contracts. Eesha revie
 **Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1.
 
 ---
+## Code Generation (U1) - Checkpoint 1 Approved
+**Timestamp**: 2026-12-15T20:31:07Z
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**User Input**: "Eesha reviewed checkpoint 1 (steps 1 to 5) on GitHub at commit 508f066 and approves. She checked the spike result, the plugin scaffold, the step 4 findings and the five skill stubs, and found no problems. Please continue with steps 6 to 9 up to checkpoint 2. Plan step 2 stays open for her macOS spike run."
+**AI Response**: "Recorded Eesha Kamran's approval of checkpoint 1 at commit 508f066. Plan step 2 stays open for the macOS spike run. Continuing with steps 6 to 9 (shared contracts, labels and fingerprints, run ownership, logger) up to checkpoint 2."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1 approved; starting step 6.
+
+---
+
+## Code Generation (U1) - Steps 6-9 and Checkpoint 2
+**Timestamp**: 2026-12-15T20:46:57Z
+**User Input**: (none; continuing the request logged in "Checkpoint 1 Approved")
+**AI Response**: "Completed plan steps 6-9 and the checkpoint 2 local checks. Design first (working agreement 2): domain-entities.md gained 3.5 (exact input of each of the 29 tools; record_fill_result is one strict object whose phase decides which list is required; FitResult lists 0-20; ResolvedStep; text allows CR) and 5.2 (column types and bounds of the 15 tables); nfr-design-patterns.md section 4 fixes the log value rules BR-LOG-2 leaves open (ts, pageIndex, durationMs, migration, errorName, frames as function@file with only a code file's base name); logical-components.md and nfr-design-patterns.md list test/globalSetup.ts, which prints the PBT seed on every run from Vitest's main process. Code: src/types.ts, src/core/schema.ts, src/core/labels.ts, src/core/fingerprint.ts, src/core/runOwner.ts, src/log.ts; tests: arbitraries.ts, pbt.ts, globalSetup.ts, schema, labels, fingerprint, runOwner and log tests (P1, P3-P7, P10, P12, P13, ownerStatus half of P14). Checks on Node 24.12.0: npm ci, typecheck, lint, format check, npm audit (0), test:coverage (203 passed, 1 skipped on Windows; 99% lines), PBT_RUNS=1000 pass, plugin validate --strict; no CRLF. Requirements and stories impact: none (the additions make existing contracts exact; no requirement or story changes)."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, steps 6-9 complete; checkpoint 2 waiting for Eesha Kamran's review; plan step 2 still open for the macOS spike run
+
+---
+
+## Code Generation (U1) - Checkpoint 2 Commit and Push
+**Timestamp**: 2026-12-15T20:54:16Z
+**User Input**: "Yes, commit and push u1-foundation-and-contracts so Eesha can review checkpoint 2. Do not start step 10 until we send her decision."
+**AI Response**: "Committed steps 6-9 with the checkpoint 2 doc updates and pushed u1-foundation-and-contracts. Step 10 waits for Eesha Kamran's checkpoint 2 decision."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 2 sent for review; plan step 2 still open for the macOS spike run
+
+---

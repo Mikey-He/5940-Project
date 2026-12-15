@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation, Part 2 at checkpoint 1 (waiting for Eesha Kamran's review)
+- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation, Part 2 at checkpoint 2 (waiting for Eesha Kamran's review)
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -70,8 +70,8 @@
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-- **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 1 (steps 1, 3, 4, 5 complete; step 2 waits for the macOS run)
+- **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 2 (steps 1 and 3-9 complete; checkpoint 1 approved by Eesha Kamran; step 2 waits for the macOS run)
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
-- **Next Step**: Eesha Kamran reviews checkpoint 1 (steps 1-5) and sends her macOS spike form; then steps 6-9 (contracts and core modules) to checkpoint 2
+- **Next Step**: Eesha Kamran reviews checkpoint 2 (steps 6-9: contracts, labels and fingerprints, run ownership, logger) and sends her macOS spike form; then steps 10-12 (repository, tools, lifecycle) to checkpoint 3
 - **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
-- **Status**: U1 Code Generation at checkpoint 1; Windows spike run recorded (works with limits), macOS run pending
+- **Status**: U1 Code Generation at checkpoint 2; local checks passed; Windows spike run recorded (works with limits), macOS run pending

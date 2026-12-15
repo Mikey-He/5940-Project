@@ -1,0 +1,196 @@
+// Shared contract types (U1). Source of truth: domain-entities.md sections 1-3 and
+// component-methods.md "Shared Types". The Zod schemas in core/schema.ts are checked
+// against these types, so a change here must be a reviewed contract change.
+
+export type Result<T> =
+  { ok: true; data: T } | { ok: false; code: ErrorCode; message: string };
+
+export const ERROR_CODES = [
+  "INVALID_INPUT",
+  "NOT_FOUND",
+  "RUN_STATE_INVALID",
+  "FILE_MISSING",
+  "FILE_CHANGED",
+  "FILE_TYPE_REJECTED",
+  "FILE_TOO_LARGE",
+  "RULE_SCHEMA_INVALID",
+  "PERSONAL_DATA_FOUND",
+  "CONFIRMATION_REQUIRED",
+  "QUESTIONNAIRE_MISSING",
+  "WEIGHTS_INVALID",
+  "EVIDENCE_MISSING",
+  "STATUS_TRANSITION_INVALID",
+  "DUPLICATE_IGNORED",
+  "NOT_IMPLEMENTED",
+  "INTERNAL_ERROR",
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+// ID kinds and their prefixes (domain-entities.md 1.1, BR-ID-1).
+export const ID_PREFIXES = {
+  record: "rec",
+  document: "doc",
+  answer: "ans",
+  sensitive: "sen",
+  rule: "rule",
+  run: "run",
+  job: "job",
+  ranking: "rank",
+  application: "app",
+  change: "chg",
+  proposal: "prop",
+  server: "srv",
+} as const;
+export type IdKind = keyof typeof ID_PREFIXES;
+
+// Profile, documents and answers (3.2)
+export type Section = "contact" | "education" | "experience";
+export type DocumentKind = "resume" | "cover_letter";
+export type ProfileRecord = {
+  id: string;
+  section: Section;
+  fields: Record<string, string>;
+  confirmed: boolean;
+};
+export type ProfileRecordInput = {
+  section: Section;
+  fields: Record<string, string>;
+};
+export type ProfileRecordEdit = { id: string; fields: Record<string, string> };
+export type Profile = Record<string, string>;
+export type AnswerScope =
+  | { kind: "application"; applicationId: string }
+  | { kind: "company"; company: string }
+  | { kind: "general" };
+export type SensitiveCategory =
+  | "sponsorship"
+  | "work_authorization"
+  | "gender"
+  | "race_ethnicity"
+  | "veteran"
+  | "disability";
+
+// Fill types (3.1)
+export type FieldType =
+  | "text"
+  | "select"
+  | "combobox"
+  | "date"
+  | "radio"
+  | "checkbox"
+  | "file"
+  | "textarea";
+export type ControlStructure = {
+  role: string;
+  tag: string;
+  optionCount?: number;
+  pattern?: string;
+  parts?: number;
+};
+export type Field = {
+  ref: string;
+  label: string;
+  section?: string;
+  type: FieldType;
+  options?: string[];
+  wordLimit?: number;
+  structure?: ControlStructure;
+};
+export type StepType =
+  "type" | "select_option" | "click" | "wait_for" | "read_back";
+export type RuleStep = { type: StepType; target: string; value?: string };
+export type ResolvedStep = { type: StepType; target: string; value?: string };
+export type Rule = {
+  id: string;
+  controlFingerprint: string;
+  steps: RuleStep[];
+  enabled: boolean;
+};
+export type PlannedAction =
+  | { ref: string; action: "fill"; value: string; source: "profile" }
+  | { ref: string; action: "rule"; ruleId: string; steps: ResolvedStep[] }
+  | { ref: string; action: "sensitive"; value: string | null }
+  | { ref: string; action: "upload"; kind: DocumentKind }
+  | { ref: string; action: "answer"; question: string; wordLimit?: number }
+  | { ref: string; action: "ask_claude"; reason: string }
+  | { ref: string; action: "skip"; reason: string };
+export type PlannedActionKind = PlannedAction["action"];
+export type OriginalValue = { ref: string; value: string };
+export type DecidedBy =
+  "profile" | "rule" | "sensitive" | "claude" | "answer" | "upload" | "none";
+export type ReadBack = {
+  ref: string;
+  value: string | null;
+  decidedBy: DecidedBy;
+};
+export type RunState = "planned" | "filled" | "verified" | "closed";
+export type PlanMode = "browser" | "fill_sheet";
+export type RunCloseReason =
+  "next_page" | "done" | "abandoned" | "session_ended" | "inactive";
+
+// Tracking types (3.3)
+export type Status =
+  | "ranked"
+  | "in_progress"
+  | "submitted"
+  | "interview_invited"
+  | "interview_scheduled"
+  | "offer"
+  | "rejected";
+export type DisplayStatus = Status | "no_response";
+export type Application = {
+  id: string;
+  company: string;
+  role: string;
+  link?: string;
+  appliedAt?: string;
+  status: Status;
+  updatedAt: string;
+};
+export type StatusSource =
+  { kind: "student" } | { kind: "message"; messageId: string };
+export type StatusProposal = {
+  applicationId: string;
+  newStatus: Status;
+  evidence: string;
+  source: StatusSource;
+  confidence: "high" | "low";
+};
+
+// Ranking types (3.4)
+export type Arrangement = "remote" | "hybrid" | "onsite";
+export type Weights = { skills: number; interest: number; niceToHaves: number };
+export type Questionnaire = {
+  roles: string[];
+  industries: string[];
+  locations: string[];
+  arrangements: Arrangement[];
+  minPay: number | null;
+  companySize?: string;
+  startDate?: string;
+  mustHaves: string[];
+  niceToHaves: string[];
+  weights: Weights;
+  noResponseDays: number;
+};
+export type QuestionnaireInput = Omit<
+  Questionnaire,
+  "weights" | "noResponseDays"
+> & {
+  weights?: Weights;
+  noResponseDays?: number;
+};
+export type PostingFacts = {
+  location: string | null;
+  arrangement: Arrangement | null;
+  payMax: number | null;
+};
+export type Judgement = { score: number; evidence: string[] };
+export type FitResult = {
+  score: number;
+  dealBreakers: string[];
+  unknowns: string[];
+};
+
+// Run ownership (component-methods.md "Run ownership", BR-RUN-9, BR-RUN-10)
+export type OwnerStatus = "OWN" | "LIVE_OTHER" | "ENDED" | "INACTIVE";
