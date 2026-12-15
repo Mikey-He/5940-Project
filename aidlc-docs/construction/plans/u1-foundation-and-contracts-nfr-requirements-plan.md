@@ -32,7 +32,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a two-page form needs about 10 tool calls, so 200 ms each keeps the server under 1% of the 5-minute budget and makes a slow query visible early.
 
-[Answer]: 
+[Answer]: A. 200 ms per call keeps the server a tiny part of the 5-minute budget and makes a slow query visible right away.
 
 ## Question 2
 How fast must the server start (migrations, label table check, tool registration) before Claude Code can use it?
@@ -47,7 +47,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - Claude Code starts the server at the beginning of every session, so a slow start is felt every time.
 
-[Answer]: 
+[Answer]: A. The server starts in every session, so a slow start is felt every time.
 
 ## Question 3
 What data volume should the performance tests use to prove the budgets still hold for a busy job seeker?
@@ -60,7 +60,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - demo data is tiny and would hide a missing index; this volume is still small enough to generate in a test in a few seconds.
 
-[Answer]: 
+[Answer]: A. Demo data is too small to expose a missing index.
 
 ## Question 4
 What should happen when two Claude Code sessions run at once on the same laptop (two server processes, one database file)?
@@ -75,7 +75,9 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - students often keep two terminals open, and refusing the second session would break tracking or ranking for no data-safety gain, because SQLite already serializes writes.
 
-[Answer]: 
+[Answer]: D. Allow two sessions as in A, but A conflicts with BR-RUN-9, which we approved last stage. BR-RUN-9 closes every open run at server start, so opening a second terminal would abandon a fill the first session is still working on and break its undo. Each run should record the server process that created it, and startup cleanup should only close runs whose owning process is no longer running. Please update BR-RUN-9 through the workflow and add a test with two processes.
+
+Note: first written as "C"; recorded as D (Other) with the same description per Clarification Question 1 (answer A, 2026-12-15).
 
 ## Question 5
 Which Node.js versions and operating systems should CI test on?
@@ -90,7 +92,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - NFR-4.1 promises Windows and macOS, `node:sqlite` and file permissions behave differently per OS, and testing the minimum and the current LTS catches version gaps.
 
-[Answer]: 
+[Answer]: D. Same as A, but with Node 26 instead of Node 24. Node 26 became the active LTS on October 28, 2026, and Node 24 left active support on October 20, 2026. So we test the minimum 22.13 and the active LTS 26 on Windows, macOS and Ubuntu.
 
 ## Question 6
 How should versions be pinned (SECURITY-10)?
@@ -103,7 +105,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a lock file alone still lets a moved tag change what CI runs; commit SHAs and exact versions make every build reproducible.
 
-[Answer]: 
+[Answer]: A. Exact pins and commit SHAs make every CI run reproducible.
 
 ## Question 7
 How should CI run `claude plugin validate --strict` (NFR-5.5)?
@@ -116,7 +118,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a check that runs on every pull request cannot be forgotten, and a pinned CLI version keeps the result stable; if the validator turns out to need a login, the fallback is option B and the Code Generation step records that decision.
 
-[Answer]: 
+[Answer]: A. A check on every pull request cannot be forgotten. We accept option B as the fallback if the validator needs a login.
 
 ## Question 8
 `server/dist/index.js` is committed so teammates can install the plugin without `npm install`. How do we keep it in sync with the source?
@@ -129,7 +131,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a stale bundle would demo old code while the tests pass on new code; the check catches that on every pull request.
 
-[Answer]: 
+[Answer]: A. A stale bundle would demo old code while tests pass on new code.
 
 ## Question 9
 Which `npm audit` findings should fail CI?
@@ -144,7 +146,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - blocks serious issues without failing the build on low-severity advisories in test-only tools we cannot fix ourselves.
 
-[Answer]: 
+[Answer]: A. Block serious issues without failing on low advisories in test-only tools.
 
 ## Question 10
 Which code-quality gates should CI enforce besides tests and coverage?
@@ -157,7 +159,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the lint rules turn three design rules (no `eval` on rule content, NFR-2.7; only the repository touches SQLite, BR-DB-3) into automatic checks instead of review comments.
 
-[Answer]: 
+[Answer]: A. The lint rules turn our no-eval and only-db.ts-touches-SQLite rules into automatic checks.
 
 ## Question 11
 Should CI enforce which packages may ship inside the bundled server?
@@ -170,7 +172,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it makes the prohibited-library list in `tech-env.md` enforceable and keeps the bundle small (SECURITY-10, no unused dependencies).
 
-[Answer]: 
+[Answer]: A. It makes our prohibited-library list enforceable.
 
 ## Question 12
 Should the build produce a software bill of materials (SECURITY-10)?
@@ -183,7 +185,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - SECURITY-10 asks for an SBOM, npm can produce one without a new dependency, and keeping it as a CI artifact adds no files to the repository.
 
-[Answer]: 
+[Answer]: A. npm can produce an SBOM with no new dependency, and it stays out of the repo.
 
 ## Question 13
 How much effort should each property test spend (PBT-08)?
@@ -196,7 +198,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - 100 cases keeps pull-request CI fast, and the nightly run with fresh seeds finds rarer cases such as unusual Unicode labels and section headings.
 
-[Answer]: 
+[Answer]: A. 100 cases keeps pull requests fast, and nightly runs with new seeds catch rare cases.
 
 ## Question 14
 How should coverage be measured for the Definition of Done (at least 70% line coverage, NFR-5.2)?
@@ -209,14 +211,14 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a whole-project number can hide an untested unit behind a well-tested one; excluding stubs keeps U1's number honest while U2-U6 are not built.
 
-[Answer]: 
+[Answer]: A. A whole-project number could hide an untested unit.
 
 ## NFR Requirements Checklist
 
 - [x] 1. Analyze the approved U1 functional design and the existing NFRs
-- [ ] 2. Collect answers; check for vague answers and contradictions; create a clarification file if any are found
-- [ ] 3. Generate `nfr-requirements.md`: performance, scalability, availability and concurrency, security, reliability, maintainability, testability and usability requirements for U1, each measurable and traced to `requirements.md`
-- [ ] 4. Generate `tech-stack-decisions.md`: runtime, libraries with exact versions, build, test and CI tools, Node and OS matrix, pinning policy, with rationale and rejected alternatives
-- [ ] 5. Check impact on `requirements.md` and `stories.md` (working agreement 1)
-- [ ] 6. Write the extension compliance summary (Security Baseline, PBT Partial)
-- [ ] 7. Present the completion message and wait for approval
+- [x] 2. Collect answers; check for vague answers and contradictions; create a clarification file if any are found (7 clarification questions answered 2026-12-15; Q4 changes BR-RUN-9, which goes back to Functional Design per CQ7 A before step 3)
+- [x] 3. Generate `nfr-requirements.md`: performance, scalability, availability and concurrency, security, reliability, maintainability, testability and usability requirements for U1, each measurable and traced to `requirements.md`
+- [x] 4. Generate `tech-stack-decisions.md`: runtime, libraries with exact versions, build, test and CI tools, Node and OS matrix, pinning policy, with rationale and rejected alternatives
+- [x] 5. Check impact on `requirements.md` and `stories.md` (working agreement 1)
+- [x] 6. Write the extension compliance summary (Security Baseline, PBT Partial)
+- [x] 7. Present the completion message and wait for approval (presented 2026-12-15; approved 2026-12-15 with the nine extra choices)

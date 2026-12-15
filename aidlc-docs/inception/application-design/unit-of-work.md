@@ -25,10 +25,11 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - Shared contracts in `server/src/types.ts` and `server/src/core/schema.ts`: fill types (`Field`, `PlannedAction`, `ReadBack`, `Rule`, `RunState`), tracking types (`Status`, `Application`, `StatusProposal`), ranking types (`Questionnaire`, `PostingFacts`, `Judgement`, `FitResult`), `Result` and `ErrorCode`, with Zod schemas.
 - `server/src/core/fingerprint.ts`: control and page fingerprints.
 - `server/src/core/labels.ts`: label normalization and the synonym table that maps a label to a profile key; one table shared by the C10 planner (U3), the fingerprints and the C17 replay (U4).
+- `server/src/core/runOwner.ts`: run ownership (`ownerStatus`) used by startup cleanup and clean shutdown (U1) and by C5 (U3), so two Claude Code sessions can share one database without closing each other's runs (change request 2026-12-15).
 - C4 registration pattern and global error handler; all 29 tools registered with input schemas and `NOT_IMPLEMENTED` stubs.
 - C14 repository: database open, migrations for every table, parameterized helpers, `deleteAll`.
 - C15 logger with an allowlist.
-- CI skeleton: `npm ci`, build, tests with coverage, `npm audit`, `claude plugin validate --strict`.
+- CI skeleton: `npm ci`, build, tests with coverage, `npm audit`, `claude plugin validate --strict`; from U1 NFR Requirements also a 6-job matrix (Node 22.13.0 and 26.15.0 on Windows, macOS and Ubuntu), type, lint and format gates, the bundle-in-sync check, the runtime dependency allowlist, an SBOM artifact, the two-process and performance tests, and a nightly property run (`construction/u1-foundation-and-contracts/nfr-requirements/`).
 
 ## U2 - Profile, Preferences and Answers
 
@@ -100,6 +101,7 @@ plugins/job-application-assistant/
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1
     src/core/labels.ts                U1
+    src/core/runOwner.ts              U1
     src/core/refs.ts                  U4
     src/core/sanitize.ts              U4
     src/db.ts                         U1

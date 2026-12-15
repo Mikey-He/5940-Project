@@ -1,21 +1,30 @@
 # U1 Foundation and Contracts - Business Logic Model
 
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-**Scope**: how the shared foundation behaves: server startup, the tool call pipeline, the global error handler, fingerprints, the run state machine contract, migrations, delete-all, logging and the spike. Rule IDs (BR-…) refer to `business-rules.md`; types refer to `domain-entities.md`. Technology-specific choices (library versions, file layout details) belong to NFR Design and Code Generation.
+**Scope**: how the shared foundation behaves: server startup and shutdown, the tool call pipeline, the global error handler, fingerprints, the run state machine contract, migrations, delete-all, logging and the spike. Rule IDs (BR-…) refer to `business-rules.md`; types refer to `domain-entities.md`. Technology-specific choices (library versions, file layout details) belong to NFR Design and Code Generation.
 
 ## 1. Server Startup
 
 1. Read `JOBAPP_DB`. If it is missing or empty, write a clear message to standard error and exit (BR-DB-1).
 2. Create the data folder if needed with owner-only permissions (BR-DB-2) and open the logger on `jobapp.log` next to the database (BR-LOG-3).
-3. Open the database and set the pragmas (BR-DB-5).
+3. Open the database and set the pragmas (BR-DB-5). Create this server's instance ID (`srv_`) and note its own PID; both are stored as the owner of every run this server creates (BR-RUN-10).
 4. Read `PRAGMA user_version`. If it is newer than the code knows, log and exit (BR-MIG-4). Otherwise apply each pending migration in its own transaction (BR-MIG-2); on failure, roll back, log and exit (BR-MIG-3).
-5. Close runs left open by an earlier session as `abandoned` / `session_ended` (BR-RUN-9).
+5. Startup cleanup (BR-RUN-9, section 5.1): close only the open runs whose owner has ended (`session_ended`) or that had no activity for 24 hours (`inactive`). Runs of another live session stay open.
 6. Check the label tables: each (profile section, label) pair maps to at most one key and each section heading to at most one section; if not, log and exit (BR-LBL-5).
 7. Install the process-level error handlers (BR-TOOL-4).
 8. Register all 29 tools through the wrapper (BR-TOOL-1, BR-TOOL-2); tools whose unit is not built return `NOT_IMPLEMENTED` (BR-ERR-4).
 9. Connect the MCP stdio transport and log `server_started` with the schema version.
 
 Any failure in steps 1-8 stops the server before it accepts a tool call (fail closed).
+
+## 1.1 Server Shutdown (BR-RUN-12)
+
+1. Triggers: the MCP transport closes (Claude Code closes standard input; this is the usual signal on Windows) or the process receives `SIGINT` or `SIGTERM`.
+2. Stop accepting tool calls. In one transaction, close this server's own open runs (pages and runs) as abandoned with `close_reason = "session_ended"`. Runs owned by another instance are never touched.
+3. Clear the kept originals (BR-MEM-2), log `server_stopped` with the number of runs closed, and exit with code 0.
+4. If the transaction fails (for example the database stays busy past the timeout, BR-DB-6), log the failure and exit anyway; startup cleanup in a later session closes those runs.
+
+A crash (`uncaughtException`, `unhandledRejection`) follows BR-TOOL-4 instead: log and exit without writing; startup cleanup is the safety net.
 
 ## 2. Tool Call Pipeline
 
@@ -61,6 +70,8 @@ Text alternative:
 | Outside any tool call (`uncaughtException`, `unhandledRejection`) | Log as above; exit with a non-zero code (BR-TOOL-4) | Claude Code reports that the MCP server stopped |
 | Logger itself fails | Write the line to standard error instead (BR-LOG-6) | Unchanged |
 | Startup failure | Message to standard error; exit before accepting calls | Claude Code reports that the MCP server failed to start |
+| Database still busy after the busy timeout (another session is writing) | The transaction is rolled back; nothing is partly written (BR-DB-6) | `INTERNAL_ERROR` with the fixed generic message |
+| Clean shutdown cannot close its own runs | Log the failure; exit with code 0 anyway (BR-RUN-12) | None (the session is ending); the next startup closes the runs |
 
 ## 4. Labels and Fingerprints
 
@@ -155,6 +166,64 @@ Typical browser page:
 
 Typical fill-sheet page: `plan_fill` with `mode: "fill_sheet"` (planned), Claude shows the fill sheet, the student types the values, `close_run` `next_page` / `done`. The run log records labels, actions and timings; undo and read-back are reported as unavailable (BR-RUN-6).
 
+### 5.1 Run Ownership with Two Sessions (BR-RUN-9 to BR-RUN-14)
+
+Each open Claude Code session starts its own server process, and all of them share one database file (BR-DB-6). A run belongs to the server instance that created it, because only that process holds the run's kept originals.
+
+```text
+ownerStatus(run, self, now, processExists):
+  if run.owner_instance == self.instance: return OWN
+  if run.owner_pid == self.pid: return ENDED          (this process reused a dead owner's PID)
+  if not processExists(run.owner_pid): return ENDED
+  if now - run.last_activity_at > 24 hours: return INACTIVE
+  return LIVE_OTHER
+
+startupCleanup(now):                                 (BR-RUN-9)
+  begin transaction
+  for each open run:
+    s = ownerStatus(run, self, now, processExists)
+    if s is ENDED: close the run and its open page as abandoned, close_reason "session_ended"
+    if s is INACTIVE: close the run and its open page as abandoned, close_reason "inactive"
+  commit; log runs_closed with counts
+
+guardRun(runId, now):                                (before every plan_fill with runId,
+                                                      record_fill_result, undo_page, close_run)
+  run = load(runId); if missing: discard kept originals for runId, NOT_FOUND     (BR-RUN-14)
+  if run is closed: discard kept originals for runId, RUN_STATE_INVALID          (BR-RUN-1, BR-RUN-14)
+  s = ownerStatus(run, self, now, processExists)
+  if s is LIVE_OTHER: RUN_STATE_INVALID "belongs to another open Claude Code session", nothing changes
+  if s is ENDED or INACTIVE: close as in startupCleanup, then RUN_STATE_INVALID "ended with its session"
+  otherwise (OWN): apply the state table (BR-RUN) and set last_activity_at = now  (BR-RUN-13)
+```
+
+`processExists(pid)` asks the operating system whether a process with that PID exists; a "permission denied" answer counts as "exists". The mechanism (for example Node's `process.kill(pid, 0)`, which sends no signal) is fixed in NFR Design. `ownerStatus` is a pure function in `core/runOwner.ts` (U1): `now` and `processExists` are parameters (BR-TIME-4), so it is tested without real processes (P14). `guardRun` is called by C5 (U3).
+
+Why both the PID and the 24-hour rule: after a crash or a reboot, the operating system can give the dead owner's PID to an unrelated program, so the PID check alone could keep a dead run open forever. The 24-hour rule closes such a run within a day, and a real fill never goes 24 hours without a tool call (CQ2 A).
+
+```mermaid
+sequenceDiagram
+    participant A as Server A in session 1
+    participant D as Shared database file
+    participant B as Server B in session 2
+    A->>D: plan_fill creates run R owned by A
+    A->>D: record_fill_result phase filled, originals kept in A memory
+    B->>D: startup cleanup reads open runs
+    D-->>B: R has a live owner, left open
+    B->>D: undo_page on run R
+    D-->>B: owner of R is A
+    B-->>B: RUN_STATE_INVALID, nothing changes
+    A->>D: undo_page on run R
+    A-->>A: originals returned from A memory, page back to planned
+    A->>D: clean shutdown closes runs owned by A
+```
+
+Text alternative:
+1. Session 1's server A creates run R and records the page's original values before typing; the originals stay in A's memory.
+2. Session 2 starts server B. Its startup cleanup sees that R's owner A is still running and active, so R stays open.
+3. In session 2, Claude calls `undo_page` on R. B is not the owner, so the call fails with `RUN_STATE_INVALID` and the message "This run belongs to another open Claude Code session; continue it there." Nothing changes.
+4. In session 1, `undo_page` on R works: A returns the originals and the page goes back to `planned`.
+5. When session 1 ends cleanly, A closes its own open runs as `session_ended`; B's runs are not touched.
+
 ## 6. Migrations
 
 ```text
@@ -196,8 +265,22 @@ The conversational confirmation with the student is U2's skill flow (US-8.1); U1
 | P11 | After inserting generated rows into every table, `deleteAll` leaves every table empty and reports exactly the inserted counts | Invariant (PBT-03) | BR-DEL |
 | P12 | For any label in the synonym table and any two different resolved sections, `matchProfileKey` never returns the same key for both; any returned key's section equals the resolved section; the control fingerprints of the two fields differ | Invariant (PBT-03) | BR-LBL-4, BR-LBL-8, BR-FP-4 |
 | P13 | For any shared or "section needed" label with a generated unclear section (missing, empty or an unknown heading), `matchProfileKey` returns `null` | Invariant (PBT-03) | BR-LBL-4 |
+| P14 | For generated runs, servers, times and process-existence answers, `ownerStatus` returns `OWN` exactly when the instance IDs are equal; startup cleanup never closes a run whose status is `OWN` or `LIVE_OTHER`; it always closes a run whose owner PID does not exist or equals the checking server's PID with a different instance, and every run with more than 24 hours since its last activity that is not `OWN`; the close reason is `session_ended` for an ended owner and `inactive` otherwise | Invariant (PBT-03) | BR-RUN-9, BR-RUN-10 |
 
 Generators come from `server/test/arbitraries.ts` (BR-PBT-1), with shrinking on and a printed seed (BR-PBT-3). Example-based tests still cover fixed cases such as "School" versus "University" and the generic `INTERNAL_ERROR` message (advisory PBT-10).
+
+### 8.1 Two-Process Test (NFR Q4 D)
+
+An integration test starts real server processes over stdio on one temporary database file (not `:memory:`). It runs on every CI job.
+
+U1 part (built with U1; runs are seeded through the repository, because C5 is built in U3):
+1. Seed an open run owned by live process A; start server B: the run stays open. Seed a run owned by a PID that does not exist and one whose `last_activity_at` is 25 hours old with a live owner; after B starts, they are closed as `session_ended` and `inactive`.
+2. A and B write at the same time (for example 200 inserts each): every call either succeeds or fails closed with `INTERNAL_ERROR`; nothing is partly written and `PRAGMA integrity_check` passes (BR-DB-6).
+3. Close B's standard input: B closes only its own open runs as `session_ended` and exits with code 0 (BR-RUN-12). Kill A hard: the next server start closes A's runs as `session_ended`.
+
+U3 part (added when C5 is built, through the real tools):
+4. A plans a page and sends phase `filled`; B calls `record_fill_result`, `undo_page`, `close_run` and `plan_fill` with A's `runId`: each fails with `RUN_STATE_INVALID` and the run is unchanged (BR-RUN-11).
+5. A calls `undo_page`: it returns exactly A's originals (BR-RUN-4).
 
 ## 9. Chrome plus MCP Spike (first step of Code Generation)
 
@@ -220,6 +303,7 @@ Generators come from `server/test/arbitraries.ts` (BR-PBT-1), with shrinking on 
 | Q6 A | BR-FP-5 to BR-FP-9 |
 | Q7 A | BR-MCP |
 | Q8 C, CQ4-CQ7 | BR-RUN, BR-MEM, section 5; stories US-7.2 and US-9.4 (new acceptance criteria) |
+| Change request 2026-12-15 (run ownership for two sessions; NFR Q4 D, NFR CQ2-CQ4 A, NFR CQ7 A) | BR-RUN-9 to BR-RUN-14, BR-MEM-1, BR-MEM-2, BR-DB-6, BR-DEL-3, section 1 step 3 and 5, section 1.1, section 3, section 5.1, P14, section 8.1, `domain-entities.md` 1.1, 3.1, 4 and 5 (`runs` owner columns) |
 | Q9 A, Q10 A | BR-VAL |
 | Q11 A | BR-DB-1, BR-DB-2 |
 | Q12 A | BR-MIG |

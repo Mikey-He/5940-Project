@@ -7,6 +7,7 @@
 | 1 | 2026-11-24 | Initial requirements for apply (fill, sensitive questions, open questions, teach a fix, shared fix library, review and undo) | `requirement-verification-questions.md` Q1-Q23 |
 | 2 | 2026-11-25 | Added application tracking (FR-11, FR-12), job fit ranking (FR-13) and the preference questionnaire (FR-10). Removed the shared fix library (FR-6) to keep scope achievable. Updated success criteria to SC1-SC7 | `requirement-change-questions.md` Q1-Q15 |
 | 2.1 | 2026-12-15 | FR-2.1: Claude also reports each field's section heading, which code uses to resolve labels shared across sections ("End date", "Start date", "Title") | U1 Functional Design change request (Mikey He, Eesha Kamran), `audit.md` |
+| 2.2 | 2026-12-15 | NFR-4.4: two Claude Code sessions at once share one data folder; a session never closes or undoes a fill run started in the other | U1 Functional Design change request for run ownership (NFR Requirements plan Q4, Mikey He, Eesha Kamran), `audit.md` |
 
 ## Intent Analysis Summary
 
@@ -164,6 +165,7 @@ Sharing fixes across students through a public rule folder, CI review and sync i
 - **NFR-4.1** Windows and macOS, with Google Chrome and Claude in Chrome, Node.js 22.13 or later, and Claude Code on a paid Claude plan. (Q16)
 - **NFR-4.2** One bundled server file using only the built-in `node:sqlite` module.
 - **NFR-4.3** English-language desktop forms, messages and postings only.
+- **NFR-4.4** Two Claude Code sessions can be open at once on the same laptop and share one data folder. Tracking, ranking and fills work in each, a session never closes or undoes a fill run started in the other, and a fill left open by a session that ended is closed automatically at the next start, or after 24 hours without activity.
 
 ### NFR-5 Testability and Maintainability
 - **NFR-5.1** Every deterministic decision (field matching, planning, rule schema, personal-data scan, answer scope, word limits, status rules, No response, auto-apply versus pending, undo, hard constraints, scoring, CSV export) has Vitest unit tests. (Q17)

@@ -20,7 +20,7 @@ plugins/job-application-assistant/
     sensitive.ts                C9 Sensitive Answer Guard
     plan.ts                     C10 Fill Planner
     rules.ts                    C11 Rule Service
-    core/ (schema.ts fingerprint.ts refs.ts sanitize.ts)   C12 Rule Core
+    core/ (schema.ts fingerprint.ts labels.ts runOwner.ts refs.ts sanitize.ts)   C12 Rule Core; labels.ts and runOwner.ts are U1 shared helpers
     questionnaire.ts            C21 Questionnaire Service
     tracker.ts, csv.ts          C22 Tracker Service
     score.ts                    C23 Fit Scorer
@@ -75,7 +75,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 
 ### C5 - Run Manager
 - **Purpose**: Enforce the order of a fill run and hold undo data.
-- **Responsibilities**: Page runs with states `planned -> filled -> verified -> closed`; reject out-of-order calls (`RUN_STATE_INVALID`); keep originals in memory for undo only; record labels, actions, outcomes and timings, never values.
+- **Responsibilities**: Page runs with states `planned -> filled -> verified -> closed`; reject out-of-order calls (`RUN_STATE_INVALID`); keep originals in memory for undo only; record labels, actions, outcomes and timings, never values. Each run belongs to the server process that created it: calls from another open session are refused, and only runs whose owner has ended or that had no activity for 24 hours are closed automatically (`core/runOwner.ts`, U1; updated 2026-12-15).
 - **Stories**: US-2.1, US-2.4, US-7.1, US-7.2
 
 ### C6 - Profile Service

@@ -2,7 +2,7 @@
 
 **Version 2** (after the change request): adds tracking and ranking tools and methods; removes shared-library tools (`list_share_candidates`, `export_rule_candidate`, `draft_rule_issue`, `sync_rules`). Detailed business rules are defined per unit in Functional Design during Construction.
 
-**Updated 2026-12-15 (U1 Functional Design)**: `NOT_IMPLEMENTED` error code; typed ID prefixes; `plan_fill` computes the page fingerprint and takes an optional `mode`; `record_fill_result` has two phases (`filled` with originals before typing, `verified` with read-backs); `undo_page` returns the page to `planned`; label normalization and the synonym table move to `core/labels.ts` (U1), and labels shared across sections ("End date", "Start date", "Title") are resolved with the field's section. Full rules: `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/`.
+**Updated 2026-12-15 (U1 Functional Design)**: `NOT_IMPLEMENTED` error code; typed ID prefixes; `plan_fill` computes the page fingerprint and takes an optional `mode`; `record_fill_result` has two phases (`filled` with originals before typing, `verified` with read-backs); `undo_page` returns the page to `planned`; label normalization and the synonym table move to `core/labels.ts` (U1), and labels shared across sections ("End date", "Start date", "Title") are resolved with the field's section. Run ownership (change request 2026-12-15): each run records its owner server (`srv_` instance ID and PID) and its last activity; C5 refuses calls on a run owned by another open session; startup closes only runs whose owner has ended or that had no activity for 24 hours; a clean shutdown closes the server's own runs (`core/runOwner.ts`, U1). Full rules: `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/`.
 
 ## Shared Types
 
@@ -103,6 +103,7 @@ keepOriginals(runId: string, originals: { ref: string; value: string }[]): Resul
 undoActions(runId: string): Result<{ ref: string; value: string }[]>;                     // filled or verified -> planned; originals discarded
 recordOutcome(runId: string, plan: PlannedAction[], readBacks: ReadBack[]): ReviewList;
 close(runId: string, reason: "next_page" | "done" | "abandoned"): void;
+// every call on an existing run first runs guardRun: ownerStatus from core/runOwner.ts (U1); BR-RUN-10 to BR-RUN-14
 ```
 
 ## C6 - Profile Service
@@ -167,6 +168,14 @@ matchProfileKey(label: string, sectionText: string | undefined): string | null;
   // index-free key, e.g. "experience.end_date"; a shared or generic label needs a resolved section, else null (ask_claude);
   // C10 adds the section index ("experience.1.end_date")
 labelKey(field: Field): string;                  // matchProfileKey(label, section), else "label:" + normalized label (+ "@" + heading for table labels); used in control fingerprints
+```
+
+## Run ownership (`core/runOwner.ts`, U1, used by C4 at startup and shutdown and by C5)
+```ts
+type OwnerStatus = "OWN" | "LIVE_OTHER" | "ENDED" | "INACTIVE";
+ownerStatus(run: { ownerInstance: string; ownerPid: number; lastActivityAt: string },
+            self: { instance: string; pid: number }, now: Date,
+            processExists: (pid: number) => boolean): OwnerStatus;   // pure; ENDED and INACTIVE runs are closed
 ```
 
 ## C14 - Repository

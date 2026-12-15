@@ -2,11 +2,11 @@
 
 **Version**: 2 (after the change request that added tracking and ranking and removed the shared fix library; see the change note below).
 **Organization**: Epic-based hybrid. Epics follow the vision features (E1-E5, E7), plus Data Control (E8), Recovering from Failures (E9), Demo Enablement (E10), Application Tracking (E11) and Job Ranking (E12). Stories inside each epic follow the student's journey.
-**Format**: "As a ..., I want ..., so that ...", Given/When/Then acceptance criteria including negative criteria, and a traceability line (requirements in `requirements.md` version 2, with version 2.1 changing FR-2.1, success criteria SC1-SC7 in `vision.md`).
+**Format**: "As a ..., I want ..., so that ...", Given/When/Then acceptance criteria including negative criteria, and a traceability line (requirements in `requirements.md` version 2, with version 2.1 changing FR-2.1 and version 2.2 adding NFR-4.4, success criteria SC1-SC7 in `vision.md`).
 **Personas**: P1 Maya (applicant and job ranker), P2 Daniel (open-question writer and tracker user), P3 Priya (international student), P4 Sam (teammate preparing the demo). See `personas.md`.
 
 **Change note (version 2)**: E6 Shared Fix Library (US-6.1 to US-6.4) and US-9.3 (GitHub unreachable) were removed with requirement FR-6. US-1.5, US-10.5, E11 (US-11.1 to US-11.7) and E12 (US-12.1 to US-12.4) were added. US-5.2, US-8.1, US-9.2, US-10.3 and US-10.4 were updated.
-**Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`.
+**Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`. The U1 run-ownership change request (2026-12-15) added two more US-7.2 criteria for two open sessions (NFR-4.4); see `aidlc-docs/construction/plans/u1-foundation-and-contracts-nfr-requirements-clarification-questions.md`.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -240,8 +240,10 @@ As a student, I want to undo everything the plugin changed on the current page, 
 - Given the plugin filled page 2, When Maya asks to undo, Then every field on page 2 returns to the value it had before the run.
 - Given an earlier page, Then undo does not try to change it and says so.
 - Given values were written but not yet read back (for example Chrome closed), When Maya asks to undo, Then every field still returns to its original value. *(added in Construction, U1 Functional Design)*
+- Given Maya is filling page 2 in one Claude Code session and opens a second session, When she asks to undo page 2 in the first session, Then every field returns to its original value. *(added in Construction, U1 run-ownership change request)*
+- Given that fill belongs to the first session, When she asks to undo it from the second session, Then nothing changes and Claude tells her to continue in the session that filled the page. *(added in Construction, U1 run-ownership change request)*
 
-**Traceability**: FR-7.2
+**Traceability**: FR-7.2, NFR-4.4
 
 ---
 

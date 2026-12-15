@@ -21,7 +21,7 @@ Job Application Assistant is a Claude Code plugin with three features described 
 
 ## Cloud provider and deployment model
 
-The product runs locally. There is no cloud deployment and no server of our own. Each student installs the plugin in Claude Code, and Claude Code starts our MCP server on the laptop over stdio when a session begins. Developers load the working copy with `claude --plugin-dir ./plugins/job-application-assistant --chrome`.
+The product runs locally. There is no cloud deployment and no server of our own. Each student installs the plugin in Claude Code, and Claude Code starts our MCP server on the laptop over stdio when a session begins. Two open sessions start two server processes that share one database file; each fill run belongs to the process that created it (U1 business rules BR-RUN-9 to BR-RUN-14). Developers load the working copy with `claude --plugin-dir ./plugins/job-application-assistant --chrome`.
 
 The only hosted service is Claude itself, which runs on Anthropic's service under the student's plan. If the student connects it, Claude's read-only Gmail connector is used to look for employer replies when the student asks. The MCP server opens no network ports and makes no network requests.
 

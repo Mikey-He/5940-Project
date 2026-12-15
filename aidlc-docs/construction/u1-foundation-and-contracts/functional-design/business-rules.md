@@ -1,7 +1,7 @@
 # U1 Foundation and Contracts - Business Rules
 
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-**Sources**: U1 functional design plan Q1-Q16, clarifications CQ1-CQ9, `component-methods.md`, `requirements.md` (NFR-2, NFR-5, FR-7.2, FR-8), `tech-env.md`.
+**Sources**: U1 functional design plan Q1-Q16, clarifications CQ1-CQ9, `component-methods.md`, `requirements.md` (NFR-2, NFR-5, FR-7.2, FR-8), `tech-env.md`; change request 2026-12-15 for run ownership (NFR Requirements plan Q4 D, clarifications CQ2-CQ4 A, CQ7 A).
 Each rule has an ID so tests and later units can cite it.
 
 ## BR-ID - Identifiers (Q2 B)
@@ -116,7 +116,7 @@ Examples:
 | BR-FP-8 | The version field `v` changes whenever the fingerprint inputs change, so old rules simply stop matching instead of matching the wrong control. Version 1 is defined with section-aware label keys; no rules or code existed before this change, so no earlier version is in use. |
 | BR-FP-9 | Only `http` and `https` page URLs are accepted; anything else is `INVALID_INPUT`. |
 
-## BR-RUN - Fill Run States (Q8 C, CQ4 B, CQ5 A, CQ6 A, CQ7 A)
+## BR-RUN - Fill Run States and Ownership (Q8 C, CQ4 B, CQ5 A, CQ6 A, CQ7 A; ownership change request 2026-12-15: NFR Q4 D, NFR CQ2-CQ4 A)
 
 A run has one or more pages; the state belongs to the current (last) page. `next_page` closes the current page only; `done` and `abandoned` close the page and the run.
 
@@ -141,14 +141,19 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | BR-RUN-6 | In `fill_sheet` mode, `record_fill_result` and `undo_page` fail with `RUN_STATE_INVALID` and the message "Not available in fill-sheet mode: the student typed the values." The run log still records labels, actions and timings (CQ7 A; US-9.4). |
 | BR-RUN-7 | `plan_fill` `mode` defaults to `browser`, is fixed for the whole run, and cannot change on later pages. |
 | BR-RUN-8 | Original values are kept in memory only (BR-MEM); the database stores page states and timings, never values. |
-| BR-RUN-9 | At server start, every run left open by an earlier session is closed as `abandoned` with `close_reason = "session_ended"`, because its original values are gone. |
+| BR-RUN-9 | At server start (after migrations), the server classifies every open run with `ownerStatus` (`business-logic-model.md` section 5.1) and closes as abandoned, page and run, only: (a) runs whose owner has ended - no process with `owner_pid` exists, or `owner_pid` equals this server's own PID (the PID was reused by this process) - with `close_reason = "session_ended"`; and (b) runs whose `last_activity_at` is more than 24 hours before `now`, with `close_reason = "inactive"`, even if a process with `owner_pid` exists, because that process may be an unrelated program that reused the PID (CQ2 A). Every other open run belongs to a live session and is left untouched, so opening a second Claude Code session never closes a fill the first session is still working on (Q4 D). All closes run in one transaction and the counts are logged (`runs_closed`). |
+| BR-RUN-10 | A run is owned by the server instance that created it (`owner_instance`, a `srv_` ID made at startup; `owner_pid` is stored next to it). Only the owner may continue or change the run: `plan_fill` with `runId`, `record_fill_result`, `undo_page` and `close_run`. Ownership is decided by the instance ID, never by the PID alone. |
+| BR-RUN-11 | One of those calls from a server that does not own the run fails with `RUN_STATE_INVALID` (CQ3 A). If the owner is live (not ended, not inactive), nothing changes and the message is "This run belongs to another open Claude Code session; continue it there." If the owner has ended or is inactive, the server first closes the run as in BR-RUN-9, then fails with "This fill ended with its Claude Code session, so its changes cannot be undone here. Start a new fill." No error code is added. |
+| BR-RUN-12 | Clean shutdown (CQ4 A): when the MCP transport closes (Claude Code closes standard input) or the process receives `SIGINT` or `SIGTERM`, the server closes its own open runs as abandoned with `close_reason = "session_ended"` in one transaction, clears its kept originals, logs `server_stopped` with counts and exits with code 0. It never closes runs owned by another instance. If that transaction fails (for example the database stays busy past the timeout, BR-DB-6), the server logs the failure and exits anyway; BR-RUN-9 closes those runs at a later start. After a crash (BR-TOOL-4) the server does not try to write; BR-RUN-9 is the safety net. |
+| BR-RUN-13 | Every accepted run call (`plan_fill`, `record_fill_result`, `undo_page`, `close_run`) sets the run's `last_activity_at` to `now` in the same transaction as its state change. A refused call does not. |
+| BR-RUN-14 | If the owner calls a run that another process has closed (BR-RUN-9 `inactive`) or that `delete_my_data` removed in another session, the owner discards that run's kept originals and returns the usual result: `RUN_STATE_INVALID` for a closed run, `NOT_FOUND` for a deleted one. |
 
 ## BR-MEM - Kept Originals (Inception Q5 B)
 
 | ID | Rule |
 | --- | --- |
-| BR-MEM-1 | Kept originals live in a map keyed by run ID and page index, inside the server process only. |
-| BR-MEM-2 | They are removed on undo, when the page or run closes, on `delete_my_data`, and when the process ends. |
+| BR-MEM-1 | Kept originals live in a map keyed by run ID and page index, inside the server process only, and only for runs that process owns (BR-RUN-10). |
+| BR-MEM-2 | They are removed on undo, when the page or run closes (including a close found later, BR-RUN-14), on `delete_my_data`, on clean shutdown (BR-RUN-12), and when the process ends. |
 | BR-MEM-3 | They are never logged, persisted or returned except by `undo_page`. |
 
 ## BR-DB - Database File and Repository (Q11 A, Q12 A; SECURITY-05, SECURITY-15)
@@ -160,6 +165,7 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | BR-DB-3 | C14 is the only module that imports `node:sqlite`. Every statement is prepared with parameters; values are never concatenated into SQL. Table and column names are constants in code. |
 | BR-DB-4 | Statements that must succeed together run in one transaction; on error the transaction is rolled back and the error is returned or thrown (fail closed), and statements are finalized in `finally`. |
 | BR-DB-5 | On open: `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 2000`. |
+| BR-DB-6 | Two or more server processes (one per open Claude Code session) may use the same database file (NFR Q4 D). WAL mode and the busy timeout let one process write at a time. A transaction still blocked after the busy timeout is rolled back and the call returns `INTERNAL_ERROR` (fail closed); nothing is partly written. |
 
 ## BR-MIG - Migrations (Q12 A)
 
@@ -178,7 +184,7 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | --- | --- |
 | BR-DEL-1 | `deleteAll` deletes every row of every table in one transaction, child tables first; if any delete fails, nothing is deleted. |
 | BR-DEL-2 | After the transaction commits, `VACUUM` runs so deleted data does not remain in free database pages. If `VACUUM` fails, the rows are still deleted; the result says so and the failure is logged. |
-| BR-DEL-3 | Kept originals in memory are cleared too (BR-MEM-2). |
+| BR-DEL-3 | Kept originals in this process's memory are cleared too (BR-MEM-2). `deleteAll` also deletes runs owned by another open session; that session discards its own kept originals at its next call on the run (BR-RUN-14). |
 | BR-DEL-4 | The schema, `user_version` and the log file stay; the log never holds personal values (NFR-2.4). |
 | BR-DEL-5 | The result lists the number of rows deleted per table. |
 
@@ -224,13 +230,13 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | SECURITY-08 | N/A | Single local user over stdio; no endpoints to authenticate. Object-level misuse is limited by server-issued, typed IDs (BR-ID) |
 | SECURITY-09 | Compliant | Generic error messages without stack traces, paths or versions (BR-ERR-2, BR-ERR-3); no default credentials; no sample endpoints |
 | SECURITY-10 | Compliant at this stage | Lock file, `npm ci`, `npm audit` and pinned CI versions are defined in U1 (unit definition); verified in NFR Requirements and Code Generation |
-| SECURITY-11 | Compliant | Security-critical logic isolated: validation in C4, SQL in C14, log allowlist in C15; misuse cases covered: a shared label filled from the wrong section (BR-LBL-4), prompt injection adding parameters (BR-VAL-1), ID confusion (BR-ID-3), out-of-order fill calls (BR-RUN-1), undo after a crash (BR-RUN-2) |
+| SECURITY-11 | Compliant | Security-critical logic isolated: validation in C4, SQL in C14, log allowlist in C15; misuse cases covered: a shared label filled from the wrong section (BR-LBL-4), prompt injection adding parameters (BR-VAL-1), ID confusion (BR-ID-3), out-of-order fill calls (BR-RUN-1), undo after a crash (BR-RUN-2), one session changing or undoing another session's run (BR-RUN-10, BR-RUN-11), a reused PID keeping a dead run open (BR-RUN-9) |
 | SECURITY-12 | N/A | No authentication, passwords or sessions in the product |
 | SECURITY-13 | Compliant | Stored JSON is validated on read (BR-VAL-6); rules are data interpreted as five fixed step types; no downloaded code |
 | SECURITY-14 | N/A | Local single-user tool; no alerting service. The log is not an audit log (application code may rotate it) |
-| SECURITY-15 | Compliant | Global handler (BR-TOOL-3, BR-TOOL-4); fail closed on invalid input, migrations and transactions (BR-VAL-2, BR-MIG-3, BR-DB-4); resources released in `finally` (BR-DB-4) |
+| SECURITY-15 | Compliant | Global handler (BR-TOOL-3, BR-TOOL-4); fail closed on invalid input, migrations, transactions and a busy database (BR-VAL-2, BR-MIG-3, BR-DB-4, BR-DB-6); resources released in `finally` (BR-DB-4); a failed shutdown close leaves cleanup to the next start (BR-RUN-12) |
 | PBT-02 | Compliant at design | Round-trip properties identified for every schema and every row mapping (`business-logic-model.md` section 8) |
-| PBT-03 | Compliant at design | Invariants identified for IDs, labels, sections, fingerprints, run states, envelope, logger and delete (including P12 and P13 for shared labels) |
+| PBT-03 | Compliant at design | Invariants identified for IDs, labels, sections, fingerprints, run states, envelope, logger and delete (including P12 and P13 for shared labels, and P14 for run ownership and cleanup) |
 | PBT-07 | Compliant at design | Shared domain generators with edge cases (BR-PBT-1, BR-PBT-2) |
 | PBT-08 | Compliant at design | Shrinking on, seed printed and replayable (BR-PBT-3) |
 | PBT-09 | Compliant | fast-check with Vitest (NFR-5.3) |

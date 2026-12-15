@@ -25,7 +25,9 @@ Orchestration follows Q2: **skills orchestrate the conversation and browser acti
 | planned, `fill_sheet` run only | `close_run` (next_page or done) | closed |
 | any open state | `close_run` (abandoned) | closed |
 
-Updated 2026-12-15 in U1 Functional Design (plan Q8, clarifications CQ4-CQ7); full rules in `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/business-rules.md`.
+Each run belongs to the server process that created it; with two Claude Code sessions open, a call from the other session is refused with `RUN_STATE_INVALID`, and startup closes only runs whose owner has ended or that had no activity for 24 hours (change request 2026-12-15).
+
+Updated 2026-12-15 in U1 Functional Design (plan Q8, clarifications CQ4-CQ7, run ownership change request); full rules in `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/business-rules.md`.
 
 1. Claude reads the page once and lists fields.
 2. `plan_fill` starts a page run and returns one action per field (`fill`, `rule`, `sensitive`, `upload`, `answer`, `ask_claude`, `skip`).
