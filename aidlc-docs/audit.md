@@ -613,7 +613,7 @@ Q4: A. The contracts are the same either way, so waiting would not change any U1
 Q5: A. A branch and pull request is the only way to meet the rule that Eesha approves before merge, and it is the first real run of our CI.
 Q6: A. Eesha reviews at all four checkpoints; a contract mistake should be caught before the repository and tools are built on it.
 Q7: B. Run the local checks at each checkpoint, but with the Node 24.12.0 already installed. CI runs Node 22.13.0 and 26 on every pull request, so the minimum version is already checked there; a second local Node version adds setup risk without adding coverage.
-Q8: A. Final names and descriptions settle the folder structure and validation now, and a \"not built yet\" body matches how the stub tools answer.
+Q8: A. Final names and descriptions settle the folder structure and validation now, and a "not built yet" body matches how the stub tools answer.
 
 We keep the five defaults."
 **AI Response**: "Wrote the 8 answers verbatim into construction/plans/u1-foundation-and-contracts-code-generation-plan.md. Checked them: no vague answers or contradictions (Q7 B stays consistent with U1-COMP-2 because @types/node 22 still rejects newer APIs in the type check, and CI covers Node 22.13.0 and 26.15.0). Note: the claude command is not yet visible from the AI's shell session (PATH not refreshed since the install); this does not block the spike, which Mikey runs in his own terminal, and is rechecked before step 18. Checked plan step P3. Updated the plan: an Answers Applied section, the spike path spikes/chrome-mcp/ and its file list, branch u1-foundation-and-contracts created before step 1, testers on steps 2, checkpoint and Node 24.12.0 wording, skill folder contents with owning units, and the pull request in step 19. Applied Q1 A to inception/application-design/unit-of-work.md (spikes/chrome-mcp/ added to the file tree). Impact check: requirements.md and stories.md need no edit; the file tree addition is a design-level change."
@@ -655,5 +655,57 @@ Please update tech-env.md, tech-stack-decisions.md and any design text that name
 **User Input**: "Yes, commit and push u1-foundation-and-contracts so Eesha can run the spike on macOS."
 **AI Response**: "Committing all staged changes (line-ending fix and .gitattributes, approved code generation plan, CQ1 and the Zod 4 document updates, requirements.md version 2.3, spike step 1) on branch u1-foundation-and-contracts and pushing it to origin, so Eesha Kamran can run spikes/chrome-mcp/README.md on macOS. No pull request yet (opened at the completion message, Q5 A). Impact check: committing changes no requirement or story."
 **Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 complete; branch pushed for step 2.
+
+---
+## Code Generation (U1) - Windows Spike Result Recorded
+**Timestamp**: 2026-12-15T20:16:44Z
+**User Input**: "Here is my Windows spike result form. I ran it today at 20:09 UTC. Please record it in spike-result.md now, but do not mark step 2 complete yet. Eesha's macOS run is still pending, and we will send her form when she finishes. Step 2 is complete only after both forms are in. After recording mine, please continue with steps 3 to 5 up to checkpoint 1.
+
+Tester: Mikey He
+Date and time (UTC): 2026-12-15 20:09
+Operating system and version: Windows 11 Home, Version 26H2 (OS Build 26300.10251)
+Node.js version: 24.12.0
+Claude Code version: 2.1.347
+Claude in Chrome extension version: 1.0.112
+Chrome version: 158.0.8127.108 (Official Build, 64-bit, Stable)
+
+spike-echo listed as connected in /mcp: not checked in /mcp; proven by the echo call succeeding
+Claude in Chrome tools available in the same session: yes, after a restart (see limits)
+Claude read the page: yes, all 6 fields, both End date fields under the right sections
+Claude called echo in the same turn: yes
+Permission prompts: none seen, because auto mode was on
+Optional fill and read-back: yes. Title under Work Experience 1 was set to "Spike test" and read back as "Spike test". Claude used the browser form-fill tool, not real keystrokes. The form was not submitted.
+Optional file:// page: not tried
+Anything else: 118 MCP servers loaded from the tester's account; a Claude Code update was pending
+
+Result: works with limits
+Limits:
+1. On the first launch ever, claude --chrome did not enable Chrome (status "not enabled in this session"). The one-time Chrome intro dialog did not appear during first-run setup. A second launch with --chrome showed the dialog and enabled it. Observed behavior, cause not confirmed.
+2. Permission prompts were not observed because auto mode was on. A student in default mode will see them.
+3. The fill used the form-fill tool on a plain HTML page. How sites built with React handle this kind of fill was not tested."
+**AI Response**: "Created construction/u1-foundation-and-contracts/spike-result.md with the Windows run recorded as reported (result: works with limits, three limits), the overall result and fallback decision marked pending until the macOS run, and notes for later units (second launch for first-time setup, prompts unobserved in auto mode, script-driven controls untested). Plan step 2 stays unchecked as requested. Continuing with steps 3 to 5 up to checkpoint 1. Impact check: recording the run changes no requirement or story; limit 1 may later affect set-up instructions (U2) and limit 3 is a U3 and U6 risk, both noted, not acted on."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 2 in progress (Windows recorded, macOS pending); starting step 3.
+
+---
+## Code Generation (U1) - Steps 3 to 5 Complete, Checkpoint 1
+**Timestamp**: 2026-12-15T20:22:07Z
+**User Input**: (none; continuing the request to do steps 3 to 5 up to checkpoint 1)
+**AI Response**: "Step 3: created plugins/job-application-assistant/ with .claude-plugin/plugin.json, .mcp.json and server/ (package.json with exact pins, package-lock.json, tsconfig.json, eslint.config.mjs, .prettierrc.json, .prettierignore, vitest.config.ts); added coverage/ and .build/ to .gitignore; verified with temporary probe files that the lint bans on node:sqlite outside db.ts, network modules, fetch and eval all fire. Step 4: confirmed library behavior against the pinned versions and wrote findings C1-C10 into nfr-design-patterns.md section 10 before any code depends on them (low-level SDK handlers for tools/list and tools/call; busy error errcode 5; BEGIN IMMEDIATE waits for busy_timeout; WAL side-file mode and SIGHUP not observable on Windows, left to the macOS and Ubuntu CI tests; claude plugin validate --strict needs no login, so CI runs it directly; z.toJSONSchema with target draft-7 covers the schemas, so src/tools/jsonSchema.ts is not created; metafile at server/.build/meta.json; Zod 4 issue codes; Action SHAs and runner labels ubuntu-26.04, windows-2025, macos-26). Updated logical-components.md, tech-stack-decisions.md (runners, SHAs, extra TypeScript options), nfr-requirements.md (U1-MAINT-5 outcome), unit-of-work.md (jsonSchema.ts removed from the file tree). Step 5: five SKILL.md files with final name and description and a not-built-yet body naming the unit; strict validation lists all five. Checkpoint 1 local checks on Node 24.12.0 passed: npm ci, typecheck, lint, format check, npm audit (0), plugin validation; build and tests not yet runnable (steps 13 and 6). Observation: the optional plugin-directory profile reports no LICENSE and no icon; not a gate for this project. Also fixed escaped quotes in two of today's audit entries (the Windows spike result and the Q8 answer) so the raw input reads exactly as given; five similar escapes from earlier sessions (lines 354-422) were left unchanged. Impact check: no requirement or story changes."
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1; waiting for Eesha Kamran's review and the macOS spike form.
+
+---
+## Code Generation (U1) - Checkpoint 1 Review: Changes Requested
+**Timestamp**: 2026-12-15T20:24:49Z
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**User Input**: "Checkpoint 1 review. Two small changes before we approve.
+
+1. Two skill stubs say "your" where they mean the student. skills/set-up-profile/SKILL.md says "asks to set up your profile" and skills/track-applications/SKILL.md says "asks to track your applications". Please change both to "their".
+2. Line 7 of aidlc-state.md still says "Code Generation (next)", but the Current Status section says checkpoint 1. Please make line 7 match.
+
+After the fixes, please commit and push u1-foundation-and-contracts. Eesha reviews on GitHub from her Mac, and right now the files are only staged, so she cannot see them. Do not continue to step 6 until we send her decision."
+**AI Response**: "Changed "your" to "their" in skills/set-up-profile/SKILL.md ("asks to set up their profile") and skills/track-applications/SKILL.md ("asks to track their applications"); no other skill stub says "your". Changed line 7 of aidlc-state.md to "Code Generation, Part 2 at checkpoint 1 (waiting for Eesha Kamran's review)". Committing all staged work (Windows spike result, steps 3-5, step 4 design updates, these fixes) on u1-foundation-and-contracts and pushing to origin so Eesha Kamran can review on GitHub. Not continuing to step 6 until her decision arrives. Impact check: no requirement or story changes."
+**Status**: Changes requested; fixes applied; checkpoint 1 approval pending
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1.
 
 ---

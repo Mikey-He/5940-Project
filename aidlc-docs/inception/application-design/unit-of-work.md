@@ -100,7 +100,6 @@ plugins/job-application-assistant/
     src/lifecycle.ts                  U1
     src/tools/wrapper.ts              U1
     src/tools/registry.ts             U1 (all 29 tools), units replace stub handlers
-    src/tools/jsonSchema.ts           U1 (only if neither Zod 4's z.toJSONSchema nor the MCP SDK covers our schemas)
     src/types.ts                      U1
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1

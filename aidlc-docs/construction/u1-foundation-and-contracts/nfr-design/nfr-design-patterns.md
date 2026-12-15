@@ -3,7 +3,7 @@
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
 **Stage**: CONSTRUCTION - NFR Design
 **Sources**: `u1-foundation-and-contracts-nfr-design-plan.md` (Q1-Q14) and its clarification questions (CQ1-CQ4), `nfr-requirements/nfr-requirements.md` and `tech-stack-decisions.md` (approved 2026-12-15), the approved U1 functional design.
-**Scope**: how U1's code and CI meet the U1 NFRs. Module names refer to `logical-components.md`. Statements about library behavior marked "(confirm in Code Generation)" are checked against the pinned versions when the code is written; if one is wrong, this document is updated first (working agreement 2).
+**Scope**: how U1's code and CI meet the U1 NFRs. Module names refer to `logical-components.md`. Statements about library behavior marked "(confirm in Code Generation)" are checked against the pinned versions when the code is written; if one is wrong, this document is updated first (working agreement 2). The results are in section 10 (Code Generation step 4, 2026-12-15).
 
 ## 1. Resilience Patterns
 
@@ -27,7 +27,7 @@ withRead(db, fn):                        (several reads that must see one snapsh
   same shape with BEGIN (deferred) and no writes
 ```
 
-- `BEGIN IMMEDIATE` takes the write lock before the first statement. In WAL mode a deferred transaction that reads and then writes can fail at once with "database is busy" when another process wrote in between, without waiting for the busy timeout (SQLite documentation; confirm in Code Generation). Taking the lock up front makes the 2-second wait of BR-DB-5 and BR-DB-6 apply to every write.
+- `BEGIN IMMEDIATE` takes the write lock before the first statement. In WAL mode a deferred transaction that reads and then writes can fail at once with "database is busy" when another process wrote in between, without waiting for the busy timeout (SQLite documentation; confirmed, section 10 C3). Taking the lock up front makes the 2-second wait of BR-DB-5 and BR-DB-6 apply to every write.
 - The callback is synchronous. `node:sqlite` (`DatabaseSync`) is synchronous, and Node handles signals and the next MCP request only between synchronous tasks, so a shutdown or a second tool call never lands inside a transaction. Parallel tool calls from Claude run one after the other; the wrapper needs no lock. A handler may do asynchronous work (for example U2 hashing a file) before or after its transaction, never inside it.
 - A single statement outside a helper runs in SQLite's own implicit transaction; U1 code uses the helpers for anything that writes more than one row.
 - Every handler that writes uses `withWrite`; repository functions that write assume they run inside one (they do not open their own), which keeps a tool call to one transaction.
@@ -45,7 +45,7 @@ No retry in application code anywhere. What happens depends on where the wait ha
 | Startup cleanup | Rolled back; log a `warn` line `startup_cleanup_skipped`; the server **continues to start** | Cleanup is a safety net that the next start repeats; skipping it never closes a live run (U1-CONC-2) |
 | Clean shutdown | Rolled back; log `shutdown_close_failed`; exit with code 0 | BR-RUN-12; the next start closes the runs |
 
-The busy error is recognized by SQLite's error code (`SQLITE_BUSY` family) on the thrown error, not by its message text (confirm the property name in Code Generation).
+The busy error is recognized by SQLite's error code (`SQLITE_BUSY` family) on the thrown error, not by its message text (confirmed, section 10 C2: `errcode & 0xff === 5` on the error thrown by `node:sqlite`).
 
 ### 1.3 Migrations under the lock (Q1 A)
 
@@ -105,7 +105,7 @@ shutdown(trigger):                          (trigger: transport_closed, SIGINT, 
   exit(0)
 ```
 
-- Triggers: the MCP transport's close event (Claude Code closes standard input; the usual signal on Windows), `SIGINT`, `SIGTERM` and `SIGHUP`. `SIGHUP` is sent when the terminal window running Claude Code is closed; on Windows Node raises it when the console window closes and the process has a few seconds before Windows ends it (Node documentation; confirm in Code Generation). The 3-second bound fits inside that.
+- Triggers: the MCP transport's close event (Claude Code closes standard input; the usual signal on Windows), `SIGINT`, `SIGTERM` and `SIGHUP`. `SIGHUP` is sent when the terminal window running Claude Code is closed; on Windows Node raises it when the console window closes and the process has a few seconds before Windows ends it (Node documentation; section 10 C5). The 3-second bound fits inside that.
 - Closing a terminal can fire `SIGHUP` and close standard input together; the run-once guard makes the second trigger a no-op.
 - Worst case time: one busy timeout (2 s) plus the close transaction, inside the 3-second timer.
 
@@ -169,7 +169,7 @@ log(level, event, meta):
 
 ### 5.1 Single validation gate (Q8 A; U1-SEC-2, BR-VAL-2, BR-VAL-3)
 
-- The wrapper is the only place tool input is validated. Tools are registered so that the MCP SDK passes arguments through without validating or formatting input errors: either the SDK's lower-level request handlers for `tools/list` and `tools/call`, or the high-level API if it can be configured that way (confirm in Code Generation, which records the path chosen).
+- The wrapper is the only place tool input is validated. Tools are registered so that the MCP SDK passes arguments through without validating or formatting input errors: either the SDK's lower-level request handlers for `tools/list` and `tools/call`, or the high-level API if it can be configured that way (confirmed, section 10 C1: the low-level handlers are used).
 - The JSON Schema that Claude sees in `tools/list` is generated from the same Zod schema: by Zod 4's built-in `z.toJSONSchema` (Zod 4 since U1 Code Generation CQ1, 2026-12-15), or the SDK's converter, if either covers our schemas; otherwise by a small converter in `tools/jsonSchema.ts` for the Zod features we use (objects marked strict, strings with length and pattern, numbers with bounds, enums, arrays with sizes, optional fields). A property test checks that generated valid inputs pass both the Zod schema and the produced JSON Schema's constraints, and that the produced schema forbids extra keys.
 - `INVALID_INPUT` messages are built from Zod issue paths and our own rule names (`longer than 300 characters`, `unexpected key`), never from Zod's message text, so no submitted value can appear (P4).
 
@@ -177,7 +177,7 @@ log(level, event, meta):
 
 On macOS and Linux, at every start, before SQLite opens the database:
 1. Create the folder with mode `0700` if missing; if it exists with wider permissions, `chmod 0700`.
-2. Create the database file empty with mode `0600` if missing (open with `wx`, then close), so SQLite gives the `-wal` and `-shm` side files the same mode as the database (SQLite's Unix behavior; confirm in Code Generation). If the database exists with wider permissions, `chmod 0600`.
+2. Create the database file empty with mode `0600` if missing (open with `wx`, then close), so SQLite gives the `-wal` and `-shm` side files the same mode as the database (SQLite's Unix behavior; section 10 C4). If the database exists with wider permissions, `chmod 0600`.
 3. For `jobapp.log`, `jobapp.log.1` and the database's `-wal` and `-shm` side files (for example `jobapp.db-wal`) when present: `chmod 0600` if wider.
 4. Each tightening logs one `warn` line with event `permissions_tightened` and a count, never a path.
 
@@ -205,12 +205,12 @@ ESLint in `checks`: `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-
 - **In-memory database**: unit and property tests call `open(":memory:")`; the two-process and performance tests use a temporary file because WAL and locking only exist on a file.
 - **Child-process harness**: `test/helpers/spawnServer.ts` starts the built bundle with a chosen `JOBAPP_DB`, speaks MCP over stdio, collects standard error lines, and can close standard input, send a signal or kill the process. It serves the two-process test (U1-TEST-5), the performance test (3.4) and the standard-output test (U1-REL-4).
 - **Seeded property tests**: one fast-check configuration in `test/pbt.ts` reads `PBT_SEED` and `PBT_RUNS` (100 by default, 1,000 nightly), prints the seed on every run and keeps shrinking on (U1-TEST-2, U1-TEST-3).
-- **Two-process test** (U1 part of `business-logic-model.md` section 8.1): seeded runs and startup cleanup; 200 concurrent inserts from each of two servers through `withWrite`, each succeeding or failing closed, then `PRAGMA integrity_check`; standard input closed, `SIGTERM` and (on macOS and Ubuntu) `SIGHUP` each close only the server's own runs within 3 seconds; hard kill followed by a new start closes the killed server's runs as `session_ended`. Windows sends no POSIX signals between processes, so on Windows the test uses the standard-input trigger and the hard kill (confirm in Code Generation).
+- **Two-process test** (U1 part of `business-logic-model.md` section 8.1): seeded runs and startup cleanup; 200 concurrent inserts from each of two servers through `withWrite`, each succeeding or failing closed, then `PRAGMA integrity_check`; standard input closed, `SIGTERM` and (on macOS and Ubuntu) `SIGHUP` each close only the server's own runs within 3 seconds; hard kill followed by a new start closes the killed server's runs as `session_ended`. Windows sends no POSIX signals between processes, so on Windows the test uses the standard-input trigger and the hard kill (section 10 C5).
 
 ## 7. Build and CI Patterns
 
 - **Scripts** (Q14 A): `server/scripts/build.mjs` and `server/scripts/check-deps.mjs` are plain JavaScript ES modules using only Node built-ins (plus the pinned `esbuild` API in `build.mjs`), checked by ESLint and Prettier. They run on Node 22.13.0 without flags.
-- **Deterministic bundle** (U1-MAINT-4, Q11 A): one esbuild call with fixed options: `entryPoints: ["src/index.ts"]`, `bundle: true`, `platform: "node"`, `format: "esm"`, `target: "node22.13"`, `outfile: "dist/index.js"`, `minify: false`, `sourcemap: false`, `legalComments: "eof"` (the MIT notices of the bundled packages collected at the end of the file), `charset: "utf8"`, `metafile: true` (written to a temporary path for `check-deps.mjs`, not committed), no `banner`, no `define` that reads the environment or the time. Built-in `node:` modules stay external. `.gitattributes` marks `server/dist/index.js` as `text eol=lf`.
+- **Deterministic bundle** (U1-MAINT-4, Q11 A): one esbuild call with fixed options: `entryPoints: ["src/index.ts"]`, `bundle: true`, `platform: "node"`, `format: "esm"`, `target: "node22.13"`, `outfile: "dist/index.js"`, `minify: false`, `sourcemap: false`, `legalComments: "eof"` (the MIT notices of the bundled packages collected at the end of the file), `charset: "utf8"`, `metafile: true` (written to `server/.build/meta.json` for `check-deps.mjs`; `.build/` is ignored by git, section 10 C8), no `banner`, no `define` that reads the environment or the time. Built-in `node:` modules stay external. `.gitattributes` marks `server/dist/index.js` as `text eol=lf`.
 - **Bundle check**: the `checks` job runs `build.mjs` and then `git diff --exit-code -- server/dist/index.js`.
 - **CI layout**: as in `tech-stack-decisions.md` section 4 (`ci.yml` with `test` on 6 jobs and `checks` on Ubuntu with Node 26.15.0; `nightly.yml`).
 
@@ -269,3 +269,20 @@ ESLint in `checks`: `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-
 | PBT-01, 04, 05, 06, 10 | Advisory (Partial mode) | Not blocking; P5 (idempotency) and P8 (model-based) still planned |
 
 No blocking findings.
+
+## 10. Confirmed in Code Generation (step 4, 2026-12-15)
+
+Checked against the installed pinned versions (`@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7, Claude Code 2.1.347) on Windows 11 with Node 24.12.0, unless a row says otherwise. Behavior that cannot be observed on that machine is marked and is checked by the named CI test on the named systems; if a test shows it wrong, this section is updated first.
+
+| # | Item | Finding | Effect on the design |
+| --- | --- | --- | --- |
+| C1 | Validation path (5.1) | The SDK's low-level `Server` (`@modelcontextprotocol/sdk/server/index.js`) has `setRequestHandler` for `ListToolsRequestSchema` and `CallToolRequestSchema`. The high-level `registerTool` validates input itself, answers with library text (for example "Input validation error: Invalid arguments for tool echo: Too small...") and emits JSON Schema without `additionalProperties: false` (seen in the spike) | `tools/wrapper.ts` registers `tools/list` and `tools/call` with the low-level handlers; the SDK never validates tool input |
+| C2 | Busy error (1.2) | A blocked `BEGIN IMMEDIATE` throws an `Error` with `code: "ERR_SQLITE_ERROR"`, `errcode: 5` (`SQLITE_BUSY`) and `errstr: "database is locked"` | `db.ts` recognizes busy as `(e.errcode & 0xff) === 5`; never by message text. CI's `db.test.ts` checks it again on Node 22.13.0 and 26.15.0 |
+| C3 | `BEGIN IMMEDIATE` and `busy_timeout` (1.1) | With another connection holding the write lock, `BEGIN IMMEDIATE` waited for the whole busy timeout (300 ms set, about 400 ms measured) before failing | As designed. `DatabaseSync` also exposes `isTransaction`, which `withWrite` uses to refuse nesting |
+| C4 | WAL side files take the database file's mode (5.2) | Not observable on Windows. SQLite documents that on Unix the `-wal` and `-shm` files get the database file's permissions | Kept as designed; the `prepareFiles` tightening at every start covers it either way. Checked by `lifecycle.test.ts` on the macOS and Ubuntu CI jobs |
+| C5 | Signals and owner detection (1.4, 1.6, 6) | `process.kill(pid, 0)` returns for a live PID and throws `ESRCH` for a missing one on Windows. Node documents that `SIGHUP` is raised on Windows when the console window closes; Windows cannot send POSIX signals to another process (`process.kill` with a signal ends the process) | As designed: on Windows the two-process test uses the standard-input trigger and the hard kill; `SIGTERM` and `SIGHUP` are tested on macOS and Ubuntu only |
+| C6 | `claude plugin validate --strict` without a login (U1-MAINT-5) | The pinned CLI (2.1.347, dev dependency) validates with an empty configuration folder and no API key; `--strict` exits 0 on the U1 scaffold | CI runs it directly in `checks`; the local-run fallback is not needed. Findings of the optional plugin-directory profile (`--profile directory`: no LICENSE, no icon, no `network.hosts`) are not used as a gate |
+| C7 | JSON Schema for `tools/list` (5.1) | `z.toJSONSchema(schema, { target: "draft-7", io: "input" })` covers every feature our schemas use: strict objects give `additionalProperties: false`, string length and pattern, integer and number bounds, enums, arrays with sizes, optional fields, nested strict objects, ISO date-time patterns. `z.url()` becomes `format: "uri"` (the `http`/`https` restriction stays in Zod) | `tools/jsonSchema.ts` is not created. Draft-07 is used because it is what SDK-built servers already send. The JSON Schema property test (5.1) runs against `z.toJSONSchema` output instead |
+| C8 | Build metafile path (7) | Needs a path outside `dist/` that git ignores | `server/.build/meta.json`; `.build/` and `coverage/` added to `.gitignore` |
+| C9 | Zod 4 issue codes (5.1, BR-VAL-3) | Failed parses report `invalid_type`, `too_big` and `too_small` (with `origin` and `maximum` or `minimum`), `invalid_value`, `invalid_format`, `unrecognized_keys` (with `keys`), each with a `path` | The `INVALID_INPUT` builder maps these codes and fields to our rule names (for example `longer than 300 characters`, `unexpected key`) and never reads Zod's message text |
+| C10 | GitHub Actions (`tech-stack-decisions.md` section 4) | Latest releases on 2026-12-15: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; `actions/upload-artifact` v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. Fixed runner labels: `ubuntu-26.04`, `windows-2025`, `macos-26` (the images `-latest` points to today) | Used in `ci.yml` and `nightly.yml` (step 16) |

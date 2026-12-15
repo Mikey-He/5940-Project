@@ -64,7 +64,8 @@ No other package is added without updating this document. Any new runtime depend
 
 Pinning rules (Q6 A):
 - Every Action, for example `actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, is referenced by a full 40-character commit SHA with the version in a comment. The SHAs are looked up and recorded in Code Generation.
-- Runner labels name a fixed image version, for example `ubuntu-24.04`, `windows-2025` and `macos-15`; the labels available on GitHub at that time are confirmed in Code Generation. `-latest` is never used.
+- Runner labels name a fixed image version: `ubuntu-26.04`, `windows-2025` and `macos-26` (confirmed in Code Generation step 4, 2026-12-15; `nfr-design-patterns.md` section 10 C10). `-latest` is never used.
+- Action SHAs recorded in step 4: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`, `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, `actions/upload-artifact` v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
 - `actions/setup-node` gets the exact Node versions above, never `22.x` or `lts/*`.
 - The repository is public, so the macOS and Windows jobs cost no Actions minutes (CQ6 A).
 
@@ -82,7 +83,7 @@ Pinning rules (Q6 A):
 
 | Gate | Configuration |
 | --- | --- |
-| TypeScript | `strict: true`, `noEmit` for the check, `module` and `moduleResolution` `NodeNext` |
+| TypeScript | `strict: true`, `noEmit` for the check, `module` and `moduleResolution` `NodeNext`; added in Code Generation step 3 (2026-12-15): `target` and `lib` `ES2023` (what Node 22 supports), `types: ["node"]`, `noUncheckedIndexedAccess` (an array or map lookup may be `undefined`, which matters for label tables and run pages), `noImplicitOverride`, `isolatedModules` and `verbatimModuleSyntax` (each file compiles alone, as esbuild needs), `skipLibCheck` |
 | ESLint | `@eslint/js` recommended, `typescript-eslint` recommended, `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-imports` for `node:sqlite` in every file except `db.ts`; `no-restricted-imports` for `node:http`, `node:https`, `node:net`, `node:tls`, `node:dgram`, `node:http2` and `no-restricted-globals` for `fetch` in `server/src` |
 | Prettier | Default settings, checked with `prettier --check` |
 
