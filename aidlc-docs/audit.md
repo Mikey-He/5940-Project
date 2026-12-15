@@ -542,3 +542,56 @@ We approve U1 NFR Requirements. Please commit and push all current changes to th
 **Context**: CONSTRUCTION - U1 NFR Requirements approved; next U1 NFR Design.
 
 ---
+## Session Resumption - U1 NFR Design Start
+**Timestamp**: 2026-12-15T19:30:38Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Read aidlc-state.md. The first unchecked stage line is the per-unit Functional Design line, which stays unchecked until every unit is done; for the current unit U1 it is complete, as is NFR Requirements (approved 2026-12-15). The next step for U1 is NFR Design, which had no plan file yet; every checkbox in the U1 Functional Design and NFR Requirements plans is checked. Loaded the NFR Design rules, the question format guide, the session continuity rules, the U1 NFR requirements, tech stack decisions and functional design. Created construction/plans/u1-foundation-and-contracts-nfr-design-plan.md: analysis of the NFR requirements, a check of the five question categories (scalability needs no question: one student on one laptop, bounded inputs and log, U1-SCALE-1 to U1-SCALE-3), 14 questions with a Recommendation line each and every [Answer]: left blank (transaction lock mode, busy handling, synchronous transactions, owner process detection, shutdown coordination and SIGHUP, prepared statement cache, performance measurement, validation gate versus the MCP SDK, file permissions including WAL side files, JOBAPP_DB path checks, license notices in the bundle, module layout, shared log file, script language), and an 8-step checklist with step 1 checked. Answers to Q5 B, Q6 A, Q10 A, Q11 A and Q12 A would reword approved rules (BR-RUN-12, BR-DB-4, BR-DB-1, tech-stack-decisions.md section 3, U1-TEST-1 and the unit-of-work.md file tree); those edits are made in plan step 5. Impact check: creating the plan changes no requirement or story."
+**Context**: CONSTRUCTION - U1 NFR Design, plan step 1 complete; waiting for the team's answers.
+
+---
+## NFR Design (U1) - Answers Recorded, Clarification Questions
+**Timestamp**: 2026-12-15T19:34:16Z
+**User Input**: "Here are Mikey's and Eesha's answers to the U1 NFR Design plan. Please write each one into its [Answer]: field as given, then check for gaps or contradictions.
+
+Q1: A. Taking the write lock up front makes the 2-second wait real and stops two servers from both running migration 1.
+Q2: A. A retry doubles the worst case for little gain, and refusing to start because another session is busy would break a working session.
+Q3: A. Synchronous transactions are atomic by construction, so no extra lock is needed.
+Q4: A. Built into Node and fast, and "when unsure, it exists" can only keep a run open longer, never close a live one.
+Q5: B. Students often just close the terminal window, and we want the run history correct right away, which was our CQ4 goal.
+Q6: A. Our SQL strings are constants, so a small cache is safe and saves work on every call.
+Q7: D. Same method as A, but a stub that returns NOT_IMPLEMENTED answers instantly, so timing 29 stubs in U1 would pass for the wrong reason. Each tool joins the performance test when its unit replaces the stub, and Build and Test requires all 29 tools to meet the budget with real handlers.
+Q8: A. One validation gate we control is the only way to guarantee error messages never echo a student's value.
+Q9: A. The WAL side files hold personal data too, and tightening instead of refusing keeps a teammate's demo working.
+Q10: A. A relative path or :memory: in production would put data in the wrong place or lose it silently.
+Q11: A. It keeps the MIT notices inside the one file we ship and stays reproducible.
+Q12: A. Smaller files can be tested without starting a server, and later units only touch registry.ts.
+Q13: A. One synchronous append per line never interleaves and loses nothing on a crash.
+Q14: A. Plain .mjs runs on Node 22.13 without a flag or a new dependency."
+**AI Response**: "Wrote the 14 answers verbatim into construction/plans/u1-foundation-and-contracts-nfr-design-plan.md. Checked them: Q1-Q6 and Q8-Q14 are clear and consistent (Q10 A matches the .mcp.json value ${CLAUDE_PLUGIN_DATA}/jobapp.db in tech-env.md; Q5 B and Q13 A fit the 3-second shutdown bound). Q7 needs clarification: (1) the letter D is not an option (Q7 has A, B, C Other); (2) Q7 contradicts the approved U1-PERF-1, which covers NOT_IMPLEMENTED stubs, and U1-TEST-6, and five other answers reword approved documents (Q5 B BR-RUN-12, Q6 A BR-DB-4, Q10 A BR-DB-1, Q11 A tech-stack-decisions.md section 3, Q12 A U1-TEST-1 and the unit-of-work.md file tree), so the team decides how those edits are approved; (3) delete_my_data is a real handler in U1, and repeated calls would time an empty database; (4) how a tool joins the performance test is not specified. Created construction/plans/u1-foundation-and-contracts-nfr-design-clarification-questions.md with 4 questions, a Recommendation line each and every [Answer]: blank. Plan step 2 stays open until the clarifications are answered. Impact check: recording the answers changes no requirement or story; the Q7 change would add a Build and Test criterion (all 29 tools meet the budget with real handlers), which is a design-level check under NFR-1.1 and NFR-1.2, not a change to requirements.md or stories.md."
+**Context**: CONSTRUCTION - U1 NFR Design, plan step 2 in progress; waiting for clarification answers.
+
+---
+## NFR Design (U1) - Clarifications Answered, Documents Generated
+**Timestamp**: 2026-12-15T19:40:40Z
+**User Input**: "Here are Mikey's and Eesha's answers to the 4 NFR Design clarification questions. Please write each one into its [Answer]: field as given.
+
+CQ1: A. Our letter was wrong again; record Q7 as C with our description unchanged.
+CQ2: A. These are small rewordings we already named when we answered, unlike BR-RUN-9, which was a new rule. One complete change list in the completion message is the clearest trail. Please list every changed rule there so Eesha can check each one.
+CQ3: A. delete_my_data with VACUUM is the U1 call most likely to miss 200 ms, so it should be timed now on realistic data. Good catch that the first call would empty the database.
+CQ4: A. A check that runs by itself cannot be forgotten, and one sample input per tool also serves the Build and Test stub check."
+**AI Response**: "Wrote the 4 answers verbatim into construction/plans/u1-foundation-and-contracts-nfr-design-clarification-questions.md. Applied CQ1 A: plan Q7 recorded as C with the team's description unchanged and a note that it was first written as D. Answers checked: no vague answers or contradictions remain. Checked plan step 2. Generated construction/u1-foundation-and-contracts/nfr-design/nfr-design-patterns.md (resilience: withWrite with BEGIN IMMEDIATE and synchronous callbacks, busy handling per context, migrations under the lock, processExists with process.kill(pid, 0), startup sequence, run-once shutdown on stdin close, SIGINT, SIGTERM and SIGHUP with a 3-second timer, crash handling, fail-closed wrapper; scalability justification; performance: statement cache, indexes, work done once, registry-driven performance test; shared log pattern; security: single validation gate, file protection including WAL side files, JOBAPP_DB check, lint bans, supply chain, value-free errors; testability; build and CI; traceability; extension compliance with no blocking findings) and logical-components.md (Mermaid component diagram with text alternative, checked by hand: flowchart TB, simple node IDs, no quotes or parentheses in labels except the cylinder shape; server modules, test components, build, CI and configuration components, shared resources). Updated approved documents (CQ2 A): business-rules.md (Sources, BR-ERR-5, BR-RUN-9, BR-RUN-12, BR-DB-1, BR-DB-2, BR-DB-4, BR-MIG-2, BR-LOG-4); business-logic-model.md (section 1 steps 2 and 7 and the startup-cleanup exception, section 1.1 triggers, section 3 new row, section 5.1 processExists, section 6 migration pseudocode, traceability row); nfr-requirements.md (change note, U1-PERF-1, U1-AVAIL-1, U1-CONC-3, U1-TEST-1, U1-TEST-6); tech-stack-decisions.md (section 3 bundle row, option values, scripts row; section 5 performance test row); unit-of-work.md (U1 responsibilities, file tree); components.md (file tree, C4 files, C14 responsibilities); component-methods.md (C14 withWrite, withRead and migrate note, C15 openLog); tech-env.md (note under the example endpoint). Design choices beyond the answers, flagged for review: withRead helper; busy errors recognized by SQLite error code; calls arriving after shutdown starts get INTERNAL_ERROR; a failed chmod stops the start; the exact invalid-JOBAPP_DB sentence; tools/jsonSchema.ts only if the SDK has no converter, with a property test; a reseed flag in registry entries; delete_my_data timed with 1 warm-up and 20 measured calls; startup best of 3; test/pbt.ts with PBT_RUNS; SIGHUP tested on macOS and Ubuntu only (Windows uses stdin close and hard kill); a clearKeptOriginals hook that does nothing until U3; esbuild charset utf8; test helpers spawnServer.ts and seed.ts. Impact check: requirements.md and stories.md need no edit (NFR-2.2 and NFR-4.4 are implemented, not changed; the new Build and Test budget check is design-level under NFR-1.1 and NFR-1.2). Checked plan steps 3-7. Presented the NFR Design completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (approve NFR design and proceed to Code Generation)"
+**Context**: CONSTRUCTION - U1 NFR Design complete, awaiting approval.
+
+---
+## NFR Design (U1) - Approval
+**Timestamp**: 2026-12-15T19:43:49Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (approve NFR design and proceed to Code Generation)"
+**User Input**: "Eesha checked the change list and the twelve extra choices, and we accept them. On the failed chmod: we accept stopping the server, because tightening is still the normal path that keeps a demo working, and only a case where personal data cannot be protected at all stops it.
+
+We approve U1 NFR Design. Please commit and push all current changes to the repository."
+**AI Response**: "Recorded the approval of U1 NFR Design, the change list to approved documents (business-rules.md, business-logic-model.md, nfr-requirements.md, tech-stack-decisions.md, unit-of-work.md, components.md, component-methods.md, tech-env.md) and the twelve extra choices, including stopping the start when chmod fails. Marked plan step 8 approved and U1 NFR Design completed in aidlc-state.md; next stage is U1 Code Generation, starting with the Chrome plus MCP spike. Committing every current change to main and pushing to origin. Impact check: recording the approval and committing change no requirement or story."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 NFR Design approved; next U1 Code Generation.
+
+---

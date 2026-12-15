@@ -272,6 +272,8 @@ server.registerTool(
 await server.connect(new StdioServerTransport());
 ```
 
+Note (U1 NFR Design, 2026-12-15): this example shows the idea, not the final structure. In the real server the MCP SDK does not validate input itself; the tool wrapper (`server/src/tools/wrapper.ts`) is the only validation gate, tools are listed in `server/src/tools/registry.ts`, and `JOBAPP_DB` is checked before the database opens (`aidlc-docs/construction/u1-foundation-and-contracts/nfr-design/`).
+
 ## Example function (fit score)
 
 ```ts

@@ -6,20 +6,20 @@
 ## 1. Server Startup
 
 1. Read `JOBAPP_DB`. If it is missing or empty, write a clear message to standard error and exit (BR-DB-1).
-2. Create the data folder if needed with owner-only permissions (BR-DB-2) and open the logger on `jobapp.log` next to the database (BR-LOG-3).
+2. Check that `JOBAPP_DB` is an absolute path to a `.db` file (BR-DB-1). Create the data folder if needed with owner-only permissions, tighten existing files (BR-DB-2), and open the logger on `jobapp.log` next to the database (BR-LOG-3).
 3. Open the database and set the pragmas (BR-DB-5). Create this server's instance ID (`srv_`) and note its own PID; both are stored as the owner of every run this server creates (BR-RUN-10).
 4. Read `PRAGMA user_version`. If it is newer than the code knows, log and exit (BR-MIG-4). Otherwise apply each pending migration in its own transaction (BR-MIG-2); on failure, roll back, log and exit (BR-MIG-3).
 5. Startup cleanup (BR-RUN-9, section 5.1): close only the open runs whose owner has ended (`session_ended`) or that had no activity for 24 hours (`inactive`). Runs of another live session stay open.
 6. Check the label tables: each (profile section, label) pair maps to at most one key and each section heading to at most one section; if not, log and exit (BR-LBL-5).
-7. Install the process-level error handlers (BR-TOOL-4).
+7. Install the process-level error handlers (BR-TOOL-4) and the shutdown triggers (section 1.1).
 8. Register all 29 tools through the wrapper (BR-TOOL-1, BR-TOOL-2); tools whose unit is not built return `NOT_IMPLEMENTED` (BR-ERR-4).
 9. Connect the MCP stdio transport and log `server_started` with the schema version.
 
-Any failure in steps 1-8 stops the server before it accepts a tool call (fail closed).
+Any failure in steps 1-8 stops the server before it accepts a tool call (fail closed). The one exception is step 5 when the database stays busy past the timeout: cleanup is skipped with a `warn` line and the server starts, because the next start repeats it and skipping never closes a live run (BR-RUN-9, NFR Design Q2 A).
 
 ## 1.1 Server Shutdown (BR-RUN-12)
 
-1. Triggers: the MCP transport closes (Claude Code closes standard input; this is the usual signal on Windows) or the process receives `SIGINT` or `SIGTERM`.
+1. Triggers: the MCP transport closes (Claude Code closes standard input; this is the usual signal on Windows) or the process receives `SIGINT`, `SIGTERM` or `SIGHUP` (the terminal window was closed; NFR Design Q5 B). Whichever comes first starts the shutdown; later triggers do nothing. A 3-second timer forces the exit if anything hangs (U1-CONC-3).
 2. Stop accepting tool calls. In one transaction, close this server's own open runs (pages and runs) as abandoned with `close_reason = "session_ended"`. Runs owned by another instance are never touched.
 3. Clear the kept originals (BR-MEM-2), log `server_stopped` with the number of runs closed, and exit with code 0.
 4. If the transaction fails (for example the database stays busy past the timeout, BR-DB-6), log the failure and exit anyway; startup cleanup in a later session closes those runs.
@@ -71,6 +71,7 @@ Text alternative:
 | Logger itself fails | Write the line to standard error instead (BR-LOG-6) | Unchanged |
 | Startup failure | Message to standard error; exit before accepting calls | Claude Code reports that the MCP server failed to start |
 | Database still busy after the busy timeout (another session is writing) | The transaction is rolled back; nothing is partly written (BR-DB-6) | `INTERNAL_ERROR` with the fixed generic message |
+| Startup cleanup blocked past the busy timeout | Rolled back; `warn` logged; the server starts anyway (NFR Design Q2 A) | None |
 | Clean shutdown cannot close its own runs | Log the failure; exit with code 0 anyway (BR-RUN-12) | None (the session is ending); the next startup closes the runs |
 
 ## 4. Labels and Fingerprints
@@ -196,7 +197,7 @@ guardRun(runId, now):                                (before every plan_fill wit
   otherwise (OWN): apply the state table (BR-RUN) and set last_activity_at = now  (BR-RUN-13)
 ```
 
-`processExists(pid)` asks the operating system whether a process with that PID exists; a "permission denied" answer counts as "exists". The mechanism (for example Node's `process.kill(pid, 0)`, which sends no signal) is fixed in NFR Design. `ownerStatus` is a pure function in `core/runOwner.ts` (U1): `now` and `processExists` are parameters (BR-TIME-4), so it is tested without real processes (P14). `guardRun` is called by C5 (U3).
+`processExists(pid)` asks the operating system whether a process with that PID exists; a "permission denied" answer counts as "exists". The mechanism is Node's `process.kill(pid, 0)`, which sends no signal: error `ESRCH` means the process does not exist, and any other error counts as "exists" (NFR Design Q4 A, `nfr-design-patterns.md` 1.4). `ownerStatus` is a pure function in `core/runOwner.ts` (U1): `now` and `processExists` are parameters (BR-TIME-4), so it is tested without real processes (P14). `guardRun` is called by C5 (U3).
 
 Why both the PID and the 24-hour rule: after a crash or a reboot, the operating system can give the dead owner's PID to an unrelated program, so the PID check alone could keep a dead run open forever. The 24-hour rule closes such a run within a day, and a real fill never goes 24 hours without a tool call (CQ2 A).
 
@@ -227,12 +228,13 @@ Text alternative:
 ## 6. Migrations
 
 ```text
-v = PRAGMA user_version
-if v > latest: log, exit                         (BR-MIG-4)
-for n in v+1 .. latest:
-  begin transaction
-    run migration n
-    PRAGMA user_version = n
+loop:
+  begin immediate transaction                    (waits for the write lock, NFR Design Q1 A)
+    v = PRAGMA user_version                      (read inside the lock, so two starting servers never both migrate)
+    if v > latest: rollback, log, exit           (BR-MIG-4)
+    if v == latest: commit, stop
+    run migration v+1
+    PRAGMA user_version = v+1
   commit, or rollback + log + exit on error      (BR-MIG-2, BR-MIG-3)
 ```
 
@@ -311,3 +313,4 @@ U3 part (added when C5 is built, through the real tools):
 | Q14 A | BR-LOG-4 |
 | Q15 A | BR-PBT |
 | Q16 A | BR-SPIKE, section 9 |
+| U1 NFR Design 2026-12-15 (plan Q1 A, Q2 A, Q4 A, Q5 B, Q9 A, Q10 A) | Section 1 steps 2, 7 and the exception after step 9, section 1.1 triggers, section 3 (startup cleanup row), section 5.1 (`processExists`), section 6 |

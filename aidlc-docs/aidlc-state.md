@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - NFR Design (next)
+- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation (next)
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -59,7 +59,7 @@
 - Units (version 2): U1 Foundation and Contracts, U2 Profile, Preferences and Answers, U3 Fill Planner and Skills, U4 Rule Learning, U5 Tracking and Ranking, U6 Fixtures, Tests and Demo. Build order (sequential, CQ2 A, 2026-12-15): U1, U6, U2, U4, U5, U3, then Build and Test. Owner of every unit: Mikey He; reviewer: Eesha Kamran
 - [ ] Functional Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15; U1 change request (run ownership for two sessions) APPROVED 2026-12-15
 - [ ] NFR Requirements - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-requirements/`)
-- [ ] NFR Design - EXECUTE (per unit)
+- [ ] NFR Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-design/`; approved with its change list to approved documents and twelve extra choices)
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE (per unit)
 - [ ] Build and Test - EXECUTE
@@ -70,8 +70,8 @@
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-- **Current Stage**: U1 NFR Design, not started
-- **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15)
-- **Next Step**: Start U1 NFR Design: create its plan with questions in `construction/plans/`
+- **Current Stage**: U1 Code Generation, not started
+- **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
+- **Next Step**: Start U1 Code Generation: create its plan in `construction/plans/`, with the Chrome plus MCP spike as the first step (BR-SPIKE-1)
 - **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
-- **Status**: U1 NFR Requirements approved and committed; ready for U1 NFR Design
+- **Status**: U1 NFR Design approved and committed; ready for U1 Code Generation

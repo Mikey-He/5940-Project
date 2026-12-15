@@ -26,7 +26,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - `server/src/core/fingerprint.ts`: control and page fingerprints.
 - `server/src/core/labels.ts`: label normalization and the synonym table that maps a label to a profile key; one table shared by the C10 planner (U3), the fingerprints and the C17 replay (U4).
 - `server/src/core/runOwner.ts`: run ownership (`ownerStatus`) used by startup cleanup and clean shutdown (U1) and by C5 (U3), so two Claude Code sessions can share one database without closing each other's runs (change request 2026-12-15).
-- C4 registration pattern and global error handler; all 29 tools registered with input schemas and `NOT_IMPLEMENTED` stubs.
+- C4 registration pattern and global error handler; all 29 tools registered with input schemas and `NOT_IMPLEMENTED` stubs. From U1 NFR Design: `src/index.ts` only calls `main()`; startup, cleanup and shutdown live in `src/lifecycle.ts`, the validation and result pipeline in `src/tools/wrapper.ts`, and the table of 29 tools (schema, owning unit, stub flag, sample input, handler) in `src/tools/registry.ts`, where later units replace stubs (`construction/u1-foundation-and-contracts/nfr-design/logical-components.md`).
 - C14 repository: database open, migrations for every table, parameterized helpers, `deleteAll`.
 - C15 logger with an allowlist.
 - CI skeleton: `npm ci`, build, tests with coverage, `npm audit`, `claude plugin validate --strict`; from U1 NFR Requirements also a 6-job matrix (Node 22.13.0 and 26.15.0 on Windows, macOS and Ubuntu), type, lint and format gates, the bundle-in-sync check, the runtime dependency allowlist, an SBOM artifact, the two-process and performance tests, and a nightly property run (`construction/u1-foundation-and-contracts/nfr-requirements/`).
@@ -96,7 +96,11 @@ plugins/job-application-assistant/
   skills/rank-this-job/SKILL.md       U5
   server/
     package.json, package-lock.json   U1
-    src/index.ts                      U1 (registration), units add handlers
+    src/index.ts                      U1 (entry, calls main())
+    src/lifecycle.ts                  U1
+    src/tools/wrapper.ts              U1
+    src/tools/registry.ts             U1 (all 29 tools), units replace stub handlers
+    src/tools/jsonSchema.ts           U1 (only if the MCP SDK has no Zod converter)
     src/types.ts                      U1
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1
@@ -118,6 +122,10 @@ plugins/job-application-assistant/
     src/csv.ts                        U5
     src/score.ts                      U5
     test/*.test.ts                    each unit for its modules
+    test/arbitraries.ts, test/pbt.ts  U1
+    test/helpers/                     U1 (spawnServer.ts, seed.ts)
+    scripts/build.mjs                 U1
+    scripts/check-deps.mjs            U1
     dist/index.js                     U1 build, committed
 tests/replay/                         U4
 fixtures/forms/                       U6
@@ -127,6 +135,8 @@ fixtures/postings/                    U6
 fixtures/answer-key.json              U6
 tools/score-demo.ts                   U6
 .github/workflows/ci.yml              U1 (skeleton), U4 (replay job)
+.github/workflows/nightly.yml         U1
+.gitattributes                        U1
 ```
 
 No `bin/` folder and no name starting with `claude-`. Application code never goes in `aidlc-docs/`.

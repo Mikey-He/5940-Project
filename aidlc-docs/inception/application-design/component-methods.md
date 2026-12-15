@@ -181,7 +181,9 @@ ownerStatus(run: { ownerInstance: string; ownerPid: number; lastActivityAt: stri
 ## C14 - Repository
 ```ts
 open(dbPath: string): Db;
-migrate(db: Db): void;
+migrate(db: Db): void;                               // reads user_version inside BEGIN IMMEDIATE (U1 NFR Design Q1 A)
+withWrite<T>(db: Db, fn: () => T): T;                // BEGIN IMMEDIATE; fn must be synchronous; rollback in finally (Q1 A, Q3 A)
+withRead<T>(db: Db, fn: () => T): T;                 // one snapshot for several reads
 records, documents, answers, sensitive, questionnaire, rules, runs,
 jobs, rankings, applications, statusHistory, pendingUpdates, processedMessages: typed parameterized query helpers;
 deleteAll(db: Db): Record<string, number>;
@@ -189,6 +191,7 @@ deleteAll(db: Db): Record<string, number>;
 
 ## C15 - Logger
 ```ts
+openLog(logPath: string): void;                       // shared by all server processes; one synchronous append per line (U1 NFR Design Q13 A)
 log(level: "info" | "warn" | "error", event: string, meta: { runId?: string; tool?: string; outcome?: string; durationMs?: number }): void;
 ```
 

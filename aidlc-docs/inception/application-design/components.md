@@ -12,7 +12,7 @@ plugins/job-application-assistant/
   skills/track-applications/    C19
   skills/rank-this-job/         C20
   server/src/
-    index.ts                    C4 Tool Layer
+    index.ts, lifecycle.ts, tools/   C4 Tool Layer (tools/wrapper.ts, tools/registry.ts; U1 NFR Design)
     run.ts                      C5 Run Manager
     profile.ts                  C6 Profile Service
     documents.ts                C7 Document Registry
@@ -71,6 +71,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 ### C4 - Tool Layer
 - **Purpose**: The only entry point for Claude into the server.
 - **Responsibilities**: Register each MCP tool with a bounded Zod input schema; call domain components; return `{ ok, code, message, data }`; top-level handler returns a generic `INTERNAL_ERROR` and logs details locally.
+- **Files (U1 NFR Design)**: `index.ts` (entry), `lifecycle.ts` (startup, cleanup, shutdown on stdin close, `SIGINT`, `SIGTERM`, `SIGHUP`), `tools/wrapper.ts` (the only input validation gate; the MCP SDK does not validate), `tools/registry.ts` (the 29 tools with owning unit, stub flag and sample input).
 - **Security**: SECURITY-05, SECURITY-15.
 
 ### C5 - Run Manager
@@ -110,7 +111,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 Shared rules are out of scope; there is nothing to download.
 
 ### C14 - Repository
-- **Responsibilities**: The only code that touches `node:sqlite`; migrations; parameterized queries for records, documents, answers, sensitive answers, questionnaire, rules, runs, jobs, rankings, applications, status history and pending updates; transactions; delete-all.
+- **Responsibilities**: The only code that touches `node:sqlite`; write transactions with `BEGIN IMMEDIATE` and synchronous work only; a prepared statement cache per connection; migrations; parameterized queries for records, documents, answers, sensitive answers, questionnaire, rules, runs, jobs, rankings, applications, status history and pending updates; transactions; delete-all.
 - **Security**: SECURITY-05, SECURITY-15
 
 ### C15 - Logger

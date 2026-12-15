@@ -47,10 +47,11 @@ No other package is added without updating this document. Any new runtime depend
 
 | Decision | Choice | Rationale |
 | --- | --- | --- |
-| Bundle | One ESM file `server/dist/index.js`, platform `node`, target `node22.13`, no minification, no source maps, no legal-comment or timestamp banners, built with a fixed set of options from one script | Teammates install without `npm install` (`tech-env.md`); deterministic output for the CI bundle check (Q8 A) |
+| Bundle | One ESM file `server/dist/index.js`, platform `node`, target `node22.13`, no minification, no source maps, no timestamp banners, license comments of bundled packages collected at the end of the file (`legalComments: "eof"`, NFR Design Q11 A), built with a fixed set of options from one script | Teammates install without `npm install` (`tech-env.md`); deterministic output for the CI bundle check (Q8 A) |
 | Line endings | `.gitattributes` marks `server/dist/index.js` as `text eol=lf` | A Windows checkout must not differ from the CI build |
 | Bundle check | CI builds with the pinned esbuild on Ubuntu with Node 26.15.0 and fails if `git diff --exit-code` shows a change in `server/dist/index.js` | Q8 A |
-| Exact option values | Decided in NFR Design | |
+| Exact option values | `nfr-design/nfr-design-patterns.md` section 7 | NFR Design Q11 A |
+| Build and check scripts | `server/scripts/build.mjs` and `server/scripts/check-deps.mjs`, plain JavaScript ES modules with Node built-ins only (plus the pinned `esbuild` API) | NFR Design Q14 A: they run on Node 22.13.0 without a flag or a new dependency |
 
 ## 4. Continuous Integration (GitHub Actions)
 
@@ -74,7 +75,7 @@ Pinning rules (Q6 A):
 | Property tests | fast-check 4.11.0; 100 runs per property on pull requests, 1,000 nightly; seed from `PBT_SEED` or random, always printed | Q13 A, PBT-08 |
 | Coverage | `@vitest/coverage-v8`, line thresholds per U1 module and for `server/src` (70%), stub handlers excluded | Q14 A |
 | Two-process test | Vitest test that starts the built server as child processes over stdio on a temporary database file | Q4 D |
-| Performance test | Vitest test with generated U1-PERF-3 data; p95 per tool from `durationMs`; startup time to the `initialize` answer; `PERF_ENFORCE=1` only on the Ubuntu and Node 26.15.0 job | Q1 A, Q2 A, Q3 A, CQ5 A |
+| Performance test | Vitest test with generated U1-PERF-3 data; p95 per non-stub tool from `durationMs`, tools taken from `tools/registry.ts` with their sample inputs, data reseeded where flagged (`delete_my_data`); startup time to the `initialize` answer; `PERF_ENFORCE=1` only on the Ubuntu and Node 26.15.0 job | Q1 A, Q2 A, Q3 A, CQ5 A; NFR Design Q7 C, CQ3 A, CQ4 A |
 
 ## 6. Code Quality Configuration
 

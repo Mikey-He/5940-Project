@@ -1,0 +1,271 @@
+# U1 Foundation and Contracts - NFR Design Patterns
+
+**Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
+**Stage**: CONSTRUCTION - NFR Design
+**Sources**: `u1-foundation-and-contracts-nfr-design-plan.md` (Q1-Q14) and its clarification questions (CQ1-CQ4), `nfr-requirements/nfr-requirements.md` and `tech-stack-decisions.md` (approved 2026-12-15), the approved U1 functional design.
+**Scope**: how U1's code and CI meet the U1 NFRs. Module names refer to `logical-components.md`. Statements about library behavior marked "(confirm in Code Generation)" are checked against the pinned versions when the code is written; if one is wrong, this document is updated first (working agreement 2).
+
+## 1. Resilience Patterns
+
+### 1.1 Write transaction under the lock (Q1 A, Q3 A)
+
+All database work goes through two helpers in `db.ts`:
+
+```text
+withWrite(db, fn):                       (any work that may write)
+  if a transaction is already open: throw  (no nesting)
+  BEGIN IMMEDIATE                          (waits up to busy_timeout = 2000 ms for the write lock)
+  try:
+    r = fn()
+    if r is a Promise (has a then function): throw  (callbacks must be synchronous)
+    COMMIT
+    return r
+  finally:
+    if still in the transaction: ROLLBACK
+
+withRead(db, fn):                        (several reads that must see one snapshot)
+  same shape with BEGIN (deferred) and no writes
+```
+
+- `BEGIN IMMEDIATE` takes the write lock before the first statement. In WAL mode a deferred transaction that reads and then writes can fail at once with "database is busy" when another process wrote in between, without waiting for the busy timeout (SQLite documentation; confirm in Code Generation). Taking the lock up front makes the 2-second wait of BR-DB-5 and BR-DB-6 apply to every write.
+- The callback is synchronous. `node:sqlite` (`DatabaseSync`) is synchronous, and Node handles signals and the next MCP request only between synchronous tasks, so a shutdown or a second tool call never lands inside a transaction. Parallel tool calls from Claude run one after the other; the wrapper needs no lock. A handler may do asynchronous work (for example U2 hashing a file) before or after its transaction, never inside it.
+- A single statement outside a helper runs in SQLite's own implicit transaction; U1 code uses the helpers for anything that writes more than one row.
+- Every handler that writes uses `withWrite`; repository functions that write assume they run inside one (they do not open their own), which keeps a tool call to one transaction.
+
+Satisfies: U1-CONC-1, U1-REL-1, BR-DB-4, BR-DB-6.
+
+### 1.2 Busy database after 2 seconds (Q2 A)
+
+No retry in application code anywhere. What happens depends on where the wait happened:
+
+| Where | Result | Why |
+| --- | --- | --- |
+| A tool call | Transaction rolled back; `INTERNAL_ERROR` with the fixed message (BR-ERR-3); log line with `outcome: "INTERNAL_ERROR"` and `errorName` | BR-DB-6; a retry would double the worst case |
+| A migration at startup | Rolled back; log; exit with a non-zero code (BR-MIG-3) | The server never runs on a half-known schema |
+| Startup cleanup | Rolled back; log a `warn` line `startup_cleanup_skipped`; the server **continues to start** | Cleanup is a safety net that the next start repeats; skipping it never closes a live run (U1-CONC-2) |
+| Clean shutdown | Rolled back; log `shutdown_close_failed`; exit with code 0 | BR-RUN-12; the next start closes the runs |
+
+The busy error is recognized by SQLite's error code (`SQLITE_BUSY` family) on the thrown error, not by its message text (confirm the property name in Code Generation).
+
+### 1.3 Migrations under the lock (Q1 A)
+
+```text
+migrate(db):
+  loop:
+    withWrite(db, () =>
+      v = PRAGMA user_version            (read inside the lock)
+      if v > latest: throw TooNew          (BR-MIG-4)
+      if v == latest: return DONE
+      run migration v+1
+      PRAGMA user_version = v+1)
+    until DONE
+```
+
+`user_version` is read inside the `BEGIN IMMEDIATE` transaction, so when two servers start at the same moment the second one waits for the first, then sees the new version and applies nothing. Each migration still has its own transaction (BR-MIG-2).
+
+### 1.4 Owner process detection (Q4 A)
+
+```text
+processExists(pid):
+  try: process.kill(pid, 0); return true     (signal 0 sends nothing; it only checks)
+  catch e:
+    if e.code == "ESRCH": return false        (no such process)
+    return true                                (EPERM or anything else: assume it exists)
+```
+
+- Lives in `lifecycle.ts` and is passed to the pure `ownerStatus` (`core/runOwner.ts`) as a parameter (BR-TIME-4 style), so P14 tests `ownerStatus` without real processes.
+- "When unsure, it exists" can only keep a run open longer; the 24-hour `inactive` rule still closes it (BR-RUN-9).
+- Node documents signal 0 as an existence check, and libuv supports it on Windows; the two-process test on all 6 CI jobs confirms it (U1-TEST-5).
+
+### 1.5 Startup sequence (fail closed, `business-logic-model.md` section 1)
+
+`lifecycle.startup()` runs the steps in order; any failure before the transport connects writes one plain sentence to standard error (U1-USE-2), logs when the logger is open, and exits with a non-zero code. The only step whose failure does not stop the server is startup cleanup when the database is busy (1.2). Steps:
+
+1. Check `JOBAPP_DB` (section 3.3).
+2. Prepare the folder and files with owner-only permissions (section 3.2); open the logger.
+3. `open(dbPath)`: pragmas `foreign_keys = ON`, `journal_mode = WAL`, `busy_timeout = 2000`; create the instance ID `srv_…` and note `process.pid`.
+4. `migrate(db)` (1.3).
+5. Startup cleanup in one `withWrite` (BR-RUN-9).
+6. Label table check (BR-LBL-5).
+7. Install process handlers (1.7) and shutdown triggers (1.6).
+8. Build the tool list from `tools/registry.ts` through the wrapper (section 3.1).
+9. Connect the stdio transport; log `server_started`.
+
+### 1.6 Clean shutdown (Q5 B, BR-RUN-12, U1-CONC-3)
+
+```text
+shutdown(trigger):                          (trigger: transport_closed, SIGINT, SIGTERM, SIGHUP)
+  if shuttingDown: return                     (runs at most once)
+  shuttingDown = true
+  setTimeout(exit(0), 3000).unref()           (hard bound; does not keep the process alive by itself)
+  wrapper.stopAccepting()                     (new calls get INTERNAL_ERROR; none can be mid-transaction, 1.1)
+  try: withWrite(db, close own open runs and their open pages, close_reason "session_ended")
+  catch: log shutdown_close_failed            (1.2)
+  clear kept originals; log server_stopped with counts; close db
+  exit(0)
+```
+
+- Triggers: the MCP transport's close event (Claude Code closes standard input; the usual signal on Windows), `SIGINT`, `SIGTERM` and `SIGHUP`. `SIGHUP` is sent when the terminal window running Claude Code is closed; on Windows Node raises it when the console window closes and the process has a few seconds before Windows ends it (Node documentation; confirm in Code Generation). The 3-second bound fits inside that.
+- Closing a terminal can fire `SIGHUP` and close standard input together; the run-once guard makes the second trigger a no-op.
+- Worst case time: one busy timeout (2 s) plus the close transaction, inside the 3-second timer.
+
+### 1.7 Crash handling (BR-TOOL-4)
+
+`uncaughtException` and `unhandledRejection` handlers log `errorName` and up to 5 `frames` (BR-LOG-5) and exit with code 1 without touching the database. Startup cleanup at the next start closes the crashed server's runs as `session_ended` (U1-REL-5).
+
+### 1.8 Fail-closed wrapper (BR-TOOL-2, BR-TOOL-3)
+
+The wrapper catches every exception from a handler and returns `INTERNAL_ERROR`; `withWrite` has already rolled back. A stored row that fails its schema on read (BR-VAL-6) is thrown as an internal error the same way.
+
+## 2. Scalability Patterns
+
+No pattern beyond the bounds already fixed: the design load is one student on one laptop (U1-SCALE-1). Every input is bounded by its strict schema (U1-SCALE-2), the log rotates at 5 MB (U1-SCALE-3, section 4), and the statement cache (3.1 below) has a fixed size because SQL text is constant. The only resource shared between processes, the database file, is handled by the resilience patterns in section 1.
+
+## 3. Performance Patterns
+
+### 3.1 Statement cache (Q6 A)
+
+`db.ts` keeps a `Map` from SQL text to prepared statement for each connection. The first use prepares; later uses reuse. SQL text is always a constant in code (BR-DB-3), so the map holds at most one entry per distinct statement (a few hundred at most across all units). The map is emptied when the connection closes. BR-DB-4 is reworded accordingly: transactions are always ended in `finally`; prepared statements live as long as the connection.
+
+### 3.2 Indexes (U1-PERF-4)
+
+Migration 1 creates an index on every foreign key column and every column a tool filters or looks up by, including a partial index on open runs (`runs` where `closed_at IS NULL`) for startup cleanup, `rules.control_fingerprint`, `status_changes.application_id`, `pending_updates.application_id`, `rankings.job_id` and `run_fields (run_id, page_index)`. A schema test lists the indexes from `sqlite_master` and compares them with the expected list.
+
+### 3.3 Work done once
+
+- Zod schemas are built once when the registry module loads, not per call.
+- The label and section tables are checked once at startup (BR-LBL-5) and normalized lookups are built into `Map`s at load time.
+- The wrapper reads the clock once per call (BR-TIME-4) and measures `durationMs` with `performance.now()` around validation, handler and envelope.
+
+### 3.4 Performance test (Q7 C, CQ3 A, CQ4 A; U1-TEST-6)
+
+- **Harness**: the test starts the built server (`server/dist/index.js`) as a child process over stdio with `JOBAPP_DB` pointing at a temporary `.db` file holding the U1-PERF-3 data, generated by `test/helpers/seed.ts` (under 10 seconds, U1-PERF-3).
+- **Which tools**: every tool in `tools/registry.ts` whose entry is not marked as a stub. In U1 that is `delete_my_data` only; each later unit's tools join automatically when its pull request replaces the stub, without editing the test (CQ4 A). Stubs are not timed, because `NOT_IMPLEMENTED` answers instantly and would pass for the wrong reason (Q7).
+- **Sample inputs**: each registry entry carries one valid sample input. The same inputs serve BR-ERR-5's Build and Test check that no tool still returns `NOT_IMPLEMENTED`.
+- **Method for most tools**: 3 warm-up calls, then 40 measured calls with the sample input; `durationMs` is read from the server's log lines; the 95th percentile is taken by nearest rank (the 38th of 40 sorted values).
+- **Tools that change the data a later call depends on**: a registry entry may mark its tool as needing a reseed. `delete_my_data` is the first: before each measured call the test seeds the U1-PERF-3 data again through the repository (not timed), 1 warm-up call and 20 measured calls, 95th percentile by nearest rank (the 19th of 20) (CQ3 A).
+- **Startup**: from process start to the `initialize` answer, best of 3 starts, once on a fresh database and once on the U1-PERF-3 data (U1-PERF-2).
+- **Enforcement**: budgets fail the test only when `PERF_ENFORCE=1`, set only on the Ubuntu job with Node 26.15.0; other jobs print their numbers (U1-PERF-5).
+- **Build and Test**: all 29 tools must meet U1-PERF-1 with real handlers (no stub left), measured by this same test.
+
+## 4. Logging Pattern (Q13 A)
+
+```text
+log(level, event, meta):
+  line = JSON.stringify(sanitize({ ts: now, level, event, ...meta }))   (allowlist, BR-LOG-1, BR-LOG-2)
+  try:
+    if size(jobapp.log) >= 5 MB: rename jobapp.log -> jobapp.log.1 (ignore failure)
+    appendFileSync(jobapp.log, line + "\n", { mode: 0o600 })   (open, append, close)
+  catch: (falls through to standard error)                     (BR-LOG-6)
+  write line to standard error
+```
+
+- One synchronous append per line: lines from two processes never mix inside a line, and nothing is buffered, so nothing is lost on a crash.
+- The size check before each write sees the other processes' lines too. If two processes rotate at the same moment, the worst case is one extra rotation; the bound stays about 10 MB (U1-SCALE-3).
+- `sanitize` drops every key not in the allowlist and every value that breaks its pattern before the line is built (P10).
+- Error records carry only `errorName` and up to 5 `frames` (function and file names) parsed from the stack; the message is never read into the line (BR-LOG-5).
+
+## 5. Security Patterns
+
+### 5.1 Single validation gate (Q8 A; U1-SEC-2, BR-VAL-2, BR-VAL-3)
+
+- The wrapper is the only place tool input is validated. Tools are registered so that the MCP SDK passes arguments through without validating or formatting input errors: either the SDK's lower-level request handlers for `tools/list` and `tools/call`, or the high-level API if it can be configured that way (confirm in Code Generation, which records the path chosen).
+- The JSON Schema that Claude sees in `tools/list` is generated from the same Zod schema: by the SDK's own converter if it exposes one, otherwise by a small converter in `tools/jsonSchema.ts` for the Zod features we use (objects marked strict, strings with length and pattern, numbers with bounds, enums, arrays with sizes, optional fields). A property test checks that generated valid inputs pass both the Zod schema and the produced JSON Schema's constraints, and that the produced schema forbids extra keys.
+- `INVALID_INPUT` messages are built from Zod issue paths and our own rule names (`longer than 300 characters`, `unexpected key`), never from Zod's message text, so no submitted value can appear (P4).
+
+### 5.2 File protection (Q9 A; U1-SEC-6, BR-DB-2)
+
+On macOS and Linux, at every start, before SQLite opens the database:
+1. Create the folder with mode `0700` if missing; if it exists with wider permissions, `chmod 0700`.
+2. Create the database file empty with mode `0600` if missing (open with `wx`, then close), so SQLite gives the `-wal` and `-shm` side files the same mode as the database (SQLite's Unix behavior; confirm in Code Generation). If the database exists with wider permissions, `chmod 0600`.
+3. For `jobapp.log`, `jobapp.log.1` and the database's `-wal` and `-shm` side files (for example `jobapp.db-wal`) when present: `chmod 0600` if wider.
+4. Each tightening logs one `warn` line with event `permissions_tightened` and a count, never a path.
+
+On Windows nothing is changed: the folder is inside the user's profile under `CLAUDE_PLUGIN_DATA`. A failing `chmod` stops the start (fail closed) with a plain message.
+
+### 5.3 `JOBAPP_DB` check (Q10 A; BR-DB-1)
+
+The value must be non-empty, an absolute path (`path.isAbsolute`), end in `.db`, and not name an existing folder. Otherwise the server writes one sentence to standard error and exits with a non-zero code: "JOBAPP_DB must be an absolute path to a .db file. Reinstall the plugin or fix it in .mcp.json." (a missing value keeps the BR-DB-1 sentence "JOBAPP_DB is not set. Reinstall the plugin or set it in .mcp.json."). `:memory:`, `file:` URIs and relative paths are refused. Tests open `:memory:` by calling `open(":memory:")` directly, never through `JOBAPP_DB`. The value from `tech-env.md`, `${CLAUDE_PLUGIN_DATA}/jobapp.db`, passes.
+
+### 5.4 Bans enforced by tools (U1-SEC-1, U1-SEC-3, U1-SEC-4)
+
+ESLint in `checks`: `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-imports` for `node:sqlite` outside `db.ts` and for `node:http`, `node:https`, `node:net`, `node:tls`, `node:dgram`, `node:http2` (with and without the `node:` prefix) in `server/src`; `no-restricted-globals` for `fetch`. SQL is built only from constant strings with `?` parameters.
+
+### 5.5 Supply chain (U1-SEC-7 to U1-SEC-11)
+
+`scripts/check-deps.mjs` (section 7) fails CI when: a version in `package.json` is not exact; runtime `dependencies` hold anything but `@modelcontextprotocol/sdk` and `zod`; esbuild's metafile lists an input from a prohibited package (`tech-env.md`: native database modules, browser automation, LLM SDKs, `axios`, `node-fetch`, scraping libraries); a workflow file uses an Action by tag instead of a 40-character SHA, or a runner label ending in `-latest`, or a Node version that is not exact. `npm audit --audit-level=high` and `npm sbom --sbom-format cyclonedx` run as separate CI steps.
+
+### 5.6 Errors that reveal nothing (U1-SEC-12)
+
+`INTERNAL_ERROR` has one constant message (BR-ERR-3). Startup failures print one fixed sentence per cause, no stack trace. The wrapper never places an exception's message into a result.
+
+## 6. Testability Patterns
+
+- **Injected time and process checks**: `now` and `processExists` are parameters (BR-TIME-4), so `ownerStatus`, cleanup and shutdown logic are tested with generated values (P14).
+- **In-memory database**: unit and property tests call `open(":memory:")`; the two-process and performance tests use a temporary file because WAL and locking only exist on a file.
+- **Child-process harness**: `test/helpers/spawnServer.ts` starts the built bundle with a chosen `JOBAPP_DB`, speaks MCP over stdio, collects standard error lines, and can close standard input, send a signal or kill the process. It serves the two-process test (U1-TEST-5), the performance test (3.4) and the standard-output test (U1-REL-4).
+- **Seeded property tests**: one fast-check configuration in `test/pbt.ts` reads `PBT_SEED` and `PBT_RUNS` (100 by default, 1,000 nightly), prints the seed on every run and keeps shrinking on (U1-TEST-2, U1-TEST-3).
+- **Two-process test** (U1 part of `business-logic-model.md` section 8.1): seeded runs and startup cleanup; 200 concurrent inserts from each of two servers through `withWrite`, each succeeding or failing closed, then `PRAGMA integrity_check`; standard input closed, `SIGTERM` and (on macOS and Ubuntu) `SIGHUP` each close only the server's own runs within 3 seconds; hard kill followed by a new start closes the killed server's runs as `session_ended`. Windows sends no POSIX signals between processes, so on Windows the test uses the standard-input trigger and the hard kill (confirm in Code Generation).
+
+## 7. Build and CI Patterns
+
+- **Scripts** (Q14 A): `server/scripts/build.mjs` and `server/scripts/check-deps.mjs` are plain JavaScript ES modules using only Node built-ins (plus the pinned `esbuild` API in `build.mjs`), checked by ESLint and Prettier. They run on Node 22.13.0 without flags.
+- **Deterministic bundle** (U1-MAINT-4, Q11 A): one esbuild call with fixed options: `entryPoints: ["src/index.ts"]`, `bundle: true`, `platform: "node"`, `format: "esm"`, `target: "node22.13"`, `outfile: "dist/index.js"`, `minify: false`, `sourcemap: false`, `legalComments: "eof"` (the MIT notices of the bundled packages collected at the end of the file), `charset: "utf8"`, `metafile: true` (written to a temporary path for `check-deps.mjs`, not committed), no `banner`, no `define` that reads the environment or the time. Built-in `node:` modules stay external. `.gitattributes` marks `server/dist/index.js` as `text eol=lf`.
+- **Bundle check**: the `checks` job runs `build.mjs` and then `git diff --exit-code -- server/dist/index.js`.
+- **CI layout**: as in `tech-stack-decisions.md` section 4 (`ci.yml` with `test` on 6 jobs and `checks` on Ubuntu with Node 26.15.0; `nightly.yml`).
+
+## 8. Traceability
+
+| NFR | Pattern |
+| --- | --- |
+| U1-PERF-1, U1-PERF-3, U1-PERF-5, U1-TEST-6 | 3.1, 3.2, 3.3, 3.4 |
+| U1-PERF-2 | 1.5, 3.3, 3.4 |
+| U1-PERF-4 | 3.2 |
+| U1-SCALE-1 to U1-SCALE-3 | 2, 4 |
+| U1-AVAIL-1 | 1.5, 5.3 |
+| U1-CONC-1 | 1.1, 1.2, 1.3 |
+| U1-CONC-2 | 1.2, 1.4, 1.6 |
+| U1-CONC-3 | 1.6 |
+| U1-SEC-1, U1-SEC-3, U1-SEC-4 | 5.4 |
+| U1-SEC-2 | 5.1 |
+| U1-SEC-5 | 4 |
+| U1-SEC-6 | 5.2 |
+| U1-SEC-7 to U1-SEC-11 | 5.5, 7 |
+| U1-SEC-12 | 5.6 |
+| U1-REL-1 | 1.1, 1.2, 1.8 |
+| U1-REL-2 | 1.3 |
+| U1-REL-3 | 1.1 (`deleteAll` in one `withWrite`; `VACUUM` after commit, outside any transaction) |
+| U1-REL-4 | 4 (never standard output), 6 (standard-output test) |
+| U1-REL-5 | 1.7 |
+| U1-COMP-1 to U1-COMP-3 | 7 |
+| U1-MAINT-1 to U1-MAINT-5 | 5.4, 7 |
+| U1-TEST-1 to U1-TEST-5, U1-TEST-7 | 6 |
+| U1-USE-1, U1-USE-2 | 1.5, 5.3, 5.6 |
+
+## 9. Extension Compliance Summary (U1 NFR Design)
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| SECURITY-01 | Compliant (adapted) | Owner-only folder, database, WAL side files and logs, tightened at every start (5.2); no data in transit from the server (5.4) |
+| SECURITY-02 | N/A | No network intermediaries |
+| SECURITY-03 | Compliant (adapted) | Allowlisted JSON lines, shared file with bounded rotation, never standard output (4) |
+| SECURITY-04 | N/A | No web application or HTTP endpoints |
+| SECURITY-05 | Compliant | One validation gate with strict bounded schemas; value-free error messages; parameterized SQL only (5.1, 5.4) |
+| SECURITY-06 | N/A | No cloud resources or IAM policies |
+| SECURITY-07 | Compliant | No network modules or `fetch`, enforced by lint (5.4) |
+| SECURITY-08 | N/A | Single local user over stdio; run ownership refuses cross-session changes (1.4, functional design BR-RUN-10, BR-RUN-11) |
+| SECURITY-09 | Compliant | Fixed generic messages; no stack traces, paths or library names (5.3, 5.6) |
+| SECURITY-10 | Compliant | Exact pins, pinned Actions and runners, runtime allowlist, prohibited-package bundle check, `npm audit`, SBOM (5.5, 7) |
+| SECURITY-11 | Compliant | Security-critical code isolated in `tools/wrapper.ts`, `db.ts`, `log.ts`, `core/runOwner.ts`; misuse cases tested (6) |
+| SECURITY-12 | N/A | No authentication or credentials in the product |
+| SECURITY-13 | Compliant | No `eval` or `new Function` (5.4); stored JSON validated on read (1.8); deterministic bundle checked against the committed file (7) |
+| SECURITY-14 | N/A | Local single-user tool; no alerting service |
+| SECURITY-15 | Compliant | Fail closed on every path, transactions always ended in `finally`, global handlers, bounded shutdown (1.1-1.8) |
+| PBT-02 | Compliant | Round-trip properties P1, P2 kept; the JSON Schema converter property (5.1) is an added check |
+| PBT-03 | Compliant | Invariants P3-P14 kept; `ownerStatus` stays pure with injected `processExists` (1.4, 6) |
+| PBT-07 | Compliant | Shared generators in `test/arbitraries.ts`; heavy data in `test/helpers/seed.ts` (6) |
+| PBT-08 | Compliant | Seed printed and replayable, shrinking on, nightly 1,000 runs (6) |
+| PBT-09 | Compliant | fast-check with Vitest |
+| PBT-01, 04, 05, 06, 10 | Advisory (Partial mode) | Not blocking; P5 (idempotency) and P8 (model-based) still planned |
+
+No blocking findings.
