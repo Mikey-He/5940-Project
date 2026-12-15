@@ -8,10 +8,21 @@ import { inject } from "vitest";
 export const PBT_SEED = inject("pbtSeed");
 export const PBT_RUNS = inject("pbtRuns");
 
+/** Time limit for property tests that build a database per run (1000 runs nightly). */
+export const PROPERTY_TIMEOUT_MS = 120_000;
+
 /** fc.assert with the shared seed and run count. */
 export function check<Ts extends [unknown, ...unknown[]]>(
   property: fc.IProperty<Ts>,
   params: fc.Parameters<Ts> = {},
 ): void {
   fc.assert(property, { seed: PBT_SEED, numRuns: PBT_RUNS, ...params });
+}
+
+/** fc.assert for asynchronous properties, with the shared seed and run count. */
+export async function checkAsync<Ts extends [unknown, ...unknown[]]>(
+  property: fc.IAsyncProperty<Ts>,
+  params: fc.Parameters<Ts> = {},
+): Promise<void> {
+  await fc.assert(property, { seed: PBT_SEED, numRuns: PBT_RUNS, ...params });
 }

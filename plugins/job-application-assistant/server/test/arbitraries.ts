@@ -25,7 +25,7 @@ import type {
   Application,
 } from "../src/types.js";
 import { SECTION_TABLE, SYNONYM_TABLE } from "../src/core/labels.js";
-import { toTimestamp } from "../src/core/schema.js";
+import { toTimestamp, type Row, type TableName } from "../src/core/schema.js";
 
 // ---------- Text ----------
 
@@ -478,3 +478,412 @@ export const fitResultArb: fc.Arbitrary<FitResult> = fc.record({
   dealBreakers: listArb(textArb(0, 200), 0, 20),
   unknowns: listArb(textArb(0, 200), 0, 20),
 });
+
+// ---------- Stored rows (domain-entities.md 5.2) ----------
+// One row generator per table, and `datasetArb`: rows for all 15 tables whose foreign keys point
+// at generated parents and whose unique columns do not collide, for P2 and P11 (BR-DB, BR-DEL).
+
+const bitArb = fc.constantFrom(0 as const, 1 as const);
+const nullable = <T>(arb: fc.Arbitrary<T>) => fc.option(arb, { nil: null });
+const hex = (n: number) =>
+  fc
+    .stringMatching(new RegExp(`^[0-9a-f]{${n}}$`))
+    .filter((s) => s.length === n);
+const machineCodeArb = fc.stringMatching(/^[a-z_]{1,50}$/);
+const runIdArb = idArb("run");
+const pageIndexArb = boundedInt(0, 999);
+const filePathArb = fc
+  .array(fc.stringMatching(/^[A-Za-z0-9_ .-]{1,20}$/), {
+    minLength: 1,
+    maxLength: 5,
+  })
+  .map((parts) => `/${parts.join("/")}`);
+const fingerprintHex = hex(16);
+const closeReasonArb = fc.constantFrom(
+  "next_page" as const,
+  "done" as const,
+  "abandoned" as const,
+  "session_ended" as const,
+  "inactive" as const,
+);
+const runStateArb = fc.constantFrom(
+  "planned" as const,
+  "filled" as const,
+  "verified" as const,
+  "closed" as const,
+);
+const actionKindArb = fc.constantFrom(
+  "fill" as const,
+  "rule" as const,
+  "sensitive" as const,
+  "upload" as const,
+  "answer" as const,
+  "ask_claude" as const,
+  "skip" as const,
+);
+const decidedByArb = fc.constantFrom(
+  "profile" as const,
+  "rule" as const,
+  "sensitive" as const,
+  "claude" as const,
+  "answer" as const,
+  "upload" as const,
+  "none" as const,
+);
+const textListArb = listArb(textArb(1, 200), 0, 20);
+
+export const rowArbs = {
+  profile_records: fc.record({
+    id: idArb("record"),
+    section: sectionArb,
+    fields: profileFieldsArb,
+    confirmed: bitArb,
+    dedupe_key: textArb(1, 512),
+    created_at: timestampArb,
+    updated_at: timestampArb,
+  }),
+  documents: fc.record({
+    kind: fc.constantFrom("resume" as const, "cover_letter" as const),
+    id: idArb("document"),
+    path: filePathArb,
+    file_name: textArb(1, 255),
+    size_bytes: boundedInt(0, Number.MAX_SAFE_INTEGER),
+    sha256: hex(64),
+    registered_at: timestampArb,
+  }),
+  answers: fc
+    .tuple(
+      fc.record({
+        id: idArb("answer"),
+        question: textArb(1, 500),
+        text: textArb(1, 5000),
+        word_count: boundedInt(0, 5000),
+        saved_at: timestampArb,
+      }),
+      fc.oneof(
+        fc.record({
+          scope_kind: fc.constant("application" as const),
+          scope_value: idArb("application"),
+        }),
+        fc.record({
+          scope_kind: fc.constant("company" as const),
+          scope_value: textArb(1, 200),
+        }),
+        fc.record({
+          scope_kind: fc.constant("general" as const),
+          scope_value: fc.constant(null),
+        }),
+      ),
+    )
+    .map(([base, scope]) => ({ ...base, ...scope })),
+  sensitive_answers: fc.record({
+    category: fc.constantFrom(
+      "sponsorship" as const,
+      "work_authorization" as const,
+      "gender" as const,
+      "race_ethnicity" as const,
+      "veteran" as const,
+      "disability" as const,
+    ),
+    id: idArb("sensitive"),
+    question: textArb(1, 300),
+    answer: textArb(1, 200),
+    saved_at: timestampArb,
+  }),
+  questionnaire: fc.record({
+    id: fc.constant(1 as const),
+    data: questionnaireArb,
+    saved_at: timestampArb,
+  }),
+  rules: fc.record({
+    id: idArb("rule"),
+    control_fingerprint: controlFingerprintArb,
+    steps: listArb(ruleStepArb, 1, 20),
+    enabled: bitArb,
+    failures: boundedInt(0, 1_000_000),
+    created_at: timestampArb,
+    disabled_at: nullable(timestampArb),
+  }),
+  runs: fc.record({
+    id: runIdArb,
+    mode: fc.constantFrom("browser" as const, "fill_sheet" as const),
+    owner_pid: boundedInt(1, 4_294_967_295),
+    owner_instance: idArb("server"),
+    started_at: timestampArb,
+    last_activity_at: timestampArb,
+    closed_at: nullable(timestampArb),
+    close_reason: nullable(
+      fc.constantFrom(
+        "done" as const,
+        "abandoned" as const,
+        "session_ended" as const,
+        "inactive" as const,
+      ),
+    ),
+  }),
+  run_pages: fc.record({
+    run_id: runIdArb,
+    page_index: pageIndexArb,
+    page_fingerprint: fingerprintHex.map((h) => `pf_${h}`),
+    url_host: hostArb,
+    state: runStateArb,
+    field_count: boundedInt(1, 200),
+    planned_at: timestampArb,
+    filled_at: nullable(timestampArb),
+    verified_at: nullable(timestampArb),
+    closed_at: nullable(timestampArb),
+    close_reason: nullable(closeReasonArb),
+  }),
+  run_fields: fc.record({
+    run_id: runIdArb,
+    page_index: pageIndexArb,
+    ref: refArb,
+    label: textArb(0, 300),
+    action: actionKindArb,
+    rule_id: nullable(idArb("rule")),
+    decided_by: nullable(decidedByArb),
+    outcome: nullable(machineCodeArb),
+  }),
+  jobs: fc.record({
+    id: idArb("job"),
+    company: textArb(1, 200),
+    role: textArb(1, 200),
+    link: nullable(webLinkArb),
+    link_key: nullable(textArb(1, 2048)),
+    posting_text: textArb(1, 20_000),
+    saved_at: timestampArb,
+  }),
+  rankings: fc.record({
+    id: idArb("ranking"),
+    job_id: idArb("job"),
+    score: boundedInt(0, 100),
+    deal_breakers: textListArb,
+    unknowns: textListArb,
+    facts: postingFactsArb,
+    judgements: fc.record({
+      skills: judgementArb,
+      interest: judgementArb,
+      niceToHaves: judgementArb,
+    }),
+    weights: fc.record({
+      skills: unitDouble,
+      interest: unitDouble,
+      niceToHaves: unitDouble,
+    }),
+    ranked_at: timestampArb,
+  }),
+  applications: fc.record({
+    id: idArb("application"),
+    company: textArb(1, 200),
+    role: textArb(1, 200),
+    link: nullable(webLinkArb),
+    link_key: nullable(textArb(1, 2048)),
+    job_id: nullable(idArb("job")),
+    applied_at: nullable(calendarDateArb),
+    status: statusArb,
+    student_edited_at: nullable(timestampArb),
+    created_at: timestampArb,
+    updated_at: timestampArb,
+  }),
+  status_changes: fc.record({
+    id: idArb("change"),
+    application_id: idArb("application"),
+    from_status: nullable(statusArb),
+    to_status: statusArb,
+    actor: fc.constantFrom("student" as const, "auto" as const),
+    source_kind: fc.constantFrom("student" as const, "message" as const),
+    message_id: nullable(messageIdArb),
+    evidence: nullable(textArb(1, 500)),
+    changed_at: timestampArb,
+    undone_at: nullable(timestampArb),
+  }),
+  pending_updates: fc.record({
+    id: idArb("proposal"),
+    application_id: idArb("application"),
+    new_status: statusArb,
+    evidence: textArb(1, 500),
+    source: statusSourceArb,
+    confidence: fc.constantFrom("high" as const, "low" as const),
+    created_at: timestampArb,
+    decision: nullable(fc.constantFrom("approve" as const, "reject" as const)),
+    resolved_at: nullable(timestampArb),
+  }),
+  processed_messages: fc.record({
+    message_id: messageIdArb,
+    processed_at: timestampArb,
+    outcome: machineCodeArb,
+  }),
+} satisfies { [T in TableName]: fc.Arbitrary<Row<T>> };
+
+export type Dataset = { [T in TableName]: Row<T>[] };
+
+/** Up to `max` rows with distinct values for each key function (unique columns). */
+function uniqueRows<T>(
+  arb: fc.Arbitrary<T>,
+  max: number,
+  keys: ((row: T) => unknown)[],
+): fc.Arbitrary<T[]> {
+  return fc.array(arb, { maxLength: max }).map((rows) => {
+    const seen = keys.map(() => new Set<unknown>());
+    return rows.filter((row) => {
+      const values = keys.map((k) => k(row));
+      if (values.some((v, i) => v !== null && seen[i]?.has(v) === true))
+        return false;
+      values.forEach((v, i) => seen[i]?.add(v));
+      return true;
+    });
+  });
+}
+
+const pick = <T>(items: readonly T[], i: number): T | undefined =>
+  items.length === 0 ? undefined : items[i % items.length];
+
+/**
+ * Rows for every table (0 to `max` each) with foreign keys pointing at generated parents and
+ * unique columns kept distinct. Child rows without a possible parent are dropped.
+ */
+export function datasetArb(max = 4): fc.Arbitrary<Dataset> {
+  const n = <T>(arb: fc.Arbitrary<T>) => fc.array(arb, { maxLength: max });
+  const choice = fc.nat({ max: 1000 });
+  return fc
+    .record({
+      profile_records: uniqueRows(rowArbs.profile_records, max, [
+        (r) => r.id,
+        (r) => r.dedupe_key,
+      ]),
+      documents: uniqueRows(rowArbs.documents, 2, [(r) => r.kind, (r) => r.id]),
+      answers: uniqueRows(rowArbs.answers, max, [(r) => r.id]),
+      sensitive_answers: uniqueRows(rowArbs.sensitive_answers, max, [
+        (r) => r.category,
+        (r) => r.id,
+      ]),
+      questionnaire: uniqueRows(rowArbs.questionnaire, 1, [(r) => r.id]),
+      rules: uniqueRows(rowArbs.rules, max, [(r) => r.id]),
+      runs: uniqueRows(rowArbs.runs, max, [(r) => r.id]),
+      run_pages: n(fc.tuple(rowArbs.run_pages, choice)),
+      run_fields: n(fc.tuple(rowArbs.run_fields, choice, choice)),
+      jobs: uniqueRows(rowArbs.jobs, max, [(r) => r.id, (r) => r.link_key]),
+      rankings: n(fc.tuple(rowArbs.rankings, choice)),
+      applications: n(fc.tuple(rowArbs.applications, choice, fc.boolean())),
+      processed_messages: uniqueRows(rowArbs.processed_messages, max, [
+        (r) => r.message_id,
+      ]),
+      status_changes: n(fc.tuple(rowArbs.status_changes, choice, choice)),
+      pending_updates: n(fc.tuple(rowArbs.pending_updates, choice)),
+    })
+    .map((g) => {
+      const distinct = <T>(rows: T[], key: (r: T) => string) => {
+        const seen = new Set<string>();
+        return rows.filter((r) => !seen.has(key(r)) && seen.add(key(r)));
+      };
+      const runPages = distinct(
+        g.run_pages.flatMap(([row, i]) => {
+          const run = pick(g.runs, i);
+          return run === undefined ? [] : [{ ...row, run_id: run.id }];
+        }),
+        (r) => `${r.run_id}/${r.page_index}`,
+      );
+      const runFields = distinct(
+        g.run_fields.flatMap(([row, i, j]) => {
+          const page = pick(runPages, i);
+          if (page === undefined) return [];
+          const rule = row.rule_id === null ? undefined : pick(g.rules, j);
+          return [
+            {
+              ...row,
+              run_id: page.run_id,
+              page_index: page.page_index,
+              rule_id: rule === undefined ? null : rule.id,
+            },
+          ];
+        }),
+        (r) => `${r.run_id}/${r.page_index}/${r.ref}`,
+      );
+      const rankings = distinct(
+        g.rankings.flatMap(([row, i]) => {
+          const job = pick(g.jobs, i);
+          return job === undefined ? [] : [{ ...row, job_id: job.id }];
+        }),
+        (r) => r.id,
+      );
+      const usedJobs = new Set<string>();
+      const applications = distinct(
+        g.applications.map(([row, i, linkJob]) => {
+          const job = linkJob ? pick(g.jobs, i) : undefined;
+          if (job === undefined || usedJobs.has(job.id)) {
+            return { ...row, job_id: null };
+          }
+          usedJobs.add(job.id);
+          return { ...row, job_id: job.id };
+        }),
+        (r) => r.id,
+      );
+      const seenLinkKeys = new Set<string>();
+      const uniqueApplications = applications.map((r) => {
+        if (r.link_key === null) return r;
+        if (seenLinkKeys.has(r.link_key)) return { ...r, link_key: null };
+        seenLinkKeys.add(r.link_key);
+        return r;
+      });
+      const statusChanges = distinct(
+        g.status_changes.flatMap(([row, i, j]) => {
+          const app = pick(uniqueApplications, i);
+          if (app === undefined) return [];
+          const message =
+            row.message_id === null ? undefined : pick(g.processed_messages, j);
+          return [
+            {
+              ...row,
+              application_id: app.id,
+              message_id: message === undefined ? null : message.message_id,
+            },
+          ];
+        }),
+        (r) => r.id,
+      );
+      const pendingUpdates = distinct(
+        g.pending_updates.flatMap(([row, i]) => {
+          const app = pick(uniqueApplications, i);
+          return app === undefined ? [] : [{ ...row, application_id: app.id }];
+        }),
+        (r) => r.id,
+      );
+      const dataset: Dataset = {
+        profile_records: g.profile_records,
+        documents: g.documents,
+        answers: g.answers,
+        sensitive_answers: g.sensitive_answers,
+        questionnaire: g.questionnaire,
+        rules: g.rules,
+        runs: g.runs,
+        run_pages: runPages,
+        run_fields: runFields,
+        jobs: g.jobs,
+        rankings,
+        applications: uniqueApplications,
+        processed_messages: g.processed_messages,
+        status_changes: statusChanges,
+        pending_updates: pendingUpdates,
+      };
+      return dataset;
+    });
+}
+
+/** Parents before children, so foreign keys hold while inserting. */
+export const INSERT_ORDER: readonly TableName[] = [
+  "profile_records",
+  "documents",
+  "answers",
+  "sensitive_answers",
+  "questionnaire",
+  "rules",
+  "runs",
+  "run_pages",
+  "run_fields",
+  "jobs",
+  "rankings",
+  "applications",
+  "processed_messages",
+  "status_changes",
+  "pending_updates",
+];

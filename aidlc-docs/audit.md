@@ -734,3 +734,96 @@ After the fixes, please commit and push u1-foundation-and-contracts. Eesha revie
 **Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 2 sent for review; plan step 2 still open for the macOS spike run
 
 ---
+
+## Code Generation (U1) - macOS Spike Run and Checkpoint 2 Review
+**Timestamp**: 2026-12-15T23:05:16Z
+**AI Prompt**: "Checkpoint 2: please review steps 6-9 (contracts, labels and fingerprints, run ownership, logger) and approve continuing to steps 10-12, or request changes."
+**User Input**: "Eesha finished the macOS spike run and reviewed checkpoint 2. Her result form and her review are pasted below, word for word.
+
+Please do the following:
+
+1. Record her run in spike-result.md as Run 2, mark plan step 2 complete, and write the overall result and the fallback decision (BR-SPIKE-3). Both runs are "works with limits", so browser mode stays U3's default and fill_sheet stays the fallback. Add the new findings to the notes for later units. A student sees about six prompts per site on first use unless they pick "Allow all actions for this session". read_page returns no field values, so read-back needs JavaScript and its own prompt (U3). A fresh Mac needed Node 22.13 or later and a PATH fix (README and the U2 set-up skill).
+
+2. Record Eesha's approval of checkpoint 2 (steps 6 to 9).
+
+3. Our decisions on her four comments:
+- Comment 1 (no "Full name" entry): do not change the label table now. Record it as an open item for U2 (profile fields) and U6 (fixture labels).
+- Comment 2 (a reused PID keeps a run open for up to 24 hours): write this into the design documents as an accepted limitation.
+- Comment 3 (an existing log file keeps wider permissions): fix it now. Update the design first, then make sure an existing jobapp.log is also set to owner-only, with a test.
+- Comment 4 (npm install scripts did not run on Mac): check at step 13 that npm run build works on macOS, and make sure the CI macOS job covers it.
+
+4. Run the impact check, then continue with steps 10 to 13 and stop at checkpoint 3 for Eesha's review.
+
+--- Eesha's macOS spike result form ---
+Tester: Eesha Kamran
+Date and time (UTC): 2026-12-15 21:42 UTC. The spike run finished at 2:42 AM local time on 2026-12-16, and my time zone is Pakistan Standard Time (PKT, UTC+05:00).
+Operating system and version: macOS 26.5.2 (Build 25F84) on Apple silicon (arm64).
+Node.js version: v26.15.0. I had to upgrade from v22.10.0 before the run, because 22.10 is below the required minimum of 22.13.
+Claude Code version: 2.1.348. This was a fresh install, and I had to add ~/.local/bin to my PATH before the claude command worked.
+Claude in Chrome extension version: 1.0.112.
+Chrome version: 158.0.8127.109 (Official Build) (arm64) during the spike run. The Chrome program now reports 159.0.8154.59, because an update was downloaded after the run.
+Auto mode was off (yes/no): Yes. The bottom bar showed "manual mode on" for the whole run.
+spike-echo listed as connected in /mcp (yes/no): Yes. It was listed as plugin:chrome-mcp-spike:spike-echo with 1 tool, and 11 MCP servers were loaded in total.
+Claude in Chrome tools available in the same session (yes/no): Yes. claude-in-chrome was listed as connected with 20 tools.
+Had to restart claude for Chrome to work (yes/no): No. The Chrome tools were connected when I launched Claude Code from the project folder. Before that, I launched it once from my home folder by mistake, and I did not check Chrome in that launch.
+Claude read the page (yes/no; fields it found): Yes. Claude found all six fields with their values. Under Contact, Full name was "Alex Example" and Email was "alex@example.com". Under Education, University was "Example State University" and End date was 2027-05. Under Work Experience 1, Title was "Research Assistant" and End date was 2026-08.
+Claude called echo in the same turn (yes/no): Yes. The echo tool returned Claude's 227-character summary unchanged, in the same turn.
+Permission prompts (each one, in order, and whether it repeated): All six prompts appeared in the terminal, and none appeared inside Chrome. Each prompt appeared once, and none of them repeated.
+  1. "Claude in Chrome wants to create a browser window and read your tabs", with the options Allow and Deny.
+  2. "Claude in Chrome wants to navigate on 127.0.0.1:8765", with the options Allow, Allow all actions on 127.0.0.1:8765 for this session, and Deny.
+  3. "Claude in Chrome wants to read the page on 127.0.0.1:8765", with the same three options.
+  4. "Claude in Chrome wants to take a screenshot on 127.0.0.1:8765", with the same three options.
+  5. "Claude in Chrome wants to run JavaScript on 127.0.0.1:8765", with the same three options.
+  6. "Tool use: plugin:chrome-mcp-spike:spike-echo - Echo (MCP)", with the options Yes, Yes and don't ask again for this tool in this project, and No.
+  Separately, a folder trust prompt appeared once, but only when I started Claude Code from my home folder by mistake. No trust prompt appeared in the project folder.
+Option chosen on the Chrome prompts ("Allow" or "Allow all actions for this session"): I chose "Allow" (one time) on every Chrome prompt, and "Yes" on the echo prompt.
+Optional fill and read-back (worked / did not work / not tried): Not tried.
+Optional file:// page (readable / not readable / not tried): Not tried.
+Anything else that looked wrong or slow: The read_page tool returned the headings and labels but not the field values, so Claude needed a read-only JavaScript call to get them, which caused prompt 5. The screenshot also cut off the University value. The whole turn took about 30 seconds. Setting up a fresh Mac needed a Node upgrade and a PATH fix. When I ran npm ci, npm warned that the install scripts for @anthropic-ai/claude-code@2.1.347, esbuild@0.28.2 and fsevents@2.3.3 were not run, but all tests still passed.
+Result (works / works with limits / fails): Works with limits.
+Limits (if any):
+  1. In default mode, a student sees six prompts on the first run (five from Chrome and one from the MCP tool) when choosing the one-time "Allow". I did not test whether "Allow all actions for this session" removes prompts 3 to 5, and that option only lasts for the current session.
+  2. The read_page tool does not return the values typed in the fields, so reading values back needs JavaScript and an extra prompt. This matters for the read-back step in U3.
+  3. A fresh Mac needed extra setup, because Node was below 22.13 and the claude command was not on the PATH after installation. The set-up instructions should cover both.
+Repository commit tested: b734287 on branch u1-foundation-and-contracts, "AI-DLC Construction U1 Code Generation: steps 6-9, checkpoint 2".
+npm test on Mac (passed / skipped / failed; owner-only permission test ran?): 204 passed, 0 skipped and 0 failed across 5 test files (vitest 5.1.2, property-test seed 1178206208). The owner-only test "creates the file owner-only (0600)" ran and passed; a verbose run of test/log.test.ts passed all 17 tests. npm ci added 234 packages and found 0 vulnerabilities.
+git status after the run: On branch u1-foundation-and-contracts, up to date with origin, with nothing to commit and a clean working tree.
+
+--- Eesha's checkpoint 2 review ---
+Checkpoint 2 review (U1 steps 6-9)
+Reviewer: Eesha Kamran
+
+Decision: I approve steps 6 to 9. I have four small comments below, and none of them block approval.
+
+What I checked: I reviewed types.ts, schema.ts, labels.ts, fingerprint.ts, runOwner.ts and log.ts, together with their tests. I also ran everything on my Mac, which runs macOS 26.5.2 with Node 26.15.0. On my Mac, npm ci installed the packages with 0 vulnerabilities, and npm test passed all 204 tests with none skipped. This includes the test that checks the log file is owner-only (0600), which is skipped on Windows, so it has now run on a real Mac. After the run, git status showed that no files had changed.
+
+What I think is good: The schemas are strict and have size limits, so unknown or oversized inputs are rejected, and the error messages never repeat what the user typed. The label matching does not guess when a label such as "End date" or "Start date" appears in more than one section and the section is unclear. The fingerprints stay the same when the order of the fields changes or when the page link has a query string, which is what we want for reusing learned fixes. The logger only writes keys from its allowlist, so personal text from a profile or a form never ends up in the log file.
+
+Comments that do not block approval:
+1. The label table in labels.ts has no entry for "Full name" or "Name", only for first name and last name. The spike page and many real forms have a "Full name" field, so for now Claude will fill that field instead of the code. This is fine for now. If we have time later, we could add a contact.full_name entry built from the first and last name, and the U6 fixture forms should use labels that match the table.
+2. In runOwner.ts, if a Claude Code session crashes and its process number is later reused by an unrelated program, the session's run stays open for up to 24 hours before the inactive cleanup closes it. I think this is acceptable, but it should be written down in the design documents.
+3. In log.ts, the owner-only file mode (0600) is set only when the log file is first created. If a jobapp.log file already exists with wider permissions, it keeps them. This is a minor point.
+4. When I ran npm ci on my Mac, npm warned that the install scripts for esbuild, fsevents and @anthropic-ai/claude-code did not run. The tests still passed, but please check at step 13 that npm run build also works on a fresh Mac."
+**AI Response**: "Recording the macOS run as Run 2 in spike-result.md, closing plan step 2 with overall result works with limits and fallback decision (browser mode stays U3's default; fill_sheet stays the fallback), recording Eesha Kamran's approval of checkpoint 2 and the team's decisions on her four comments, then the impact check and steps 10 to 13 up to checkpoint 3."
+**Status**: Checkpoint 2 approved (four non-blocking comments, decisions recorded)
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, plan step 2 closing; checkpoint 2 approved; starting comment fixes and step 10.
+
+---
+
+## Code Generation (U1) - Steps 10-13 and Checkpoint 3
+**Timestamp**: 2026-12-15T23:27:14Z
+**User Input**: (none; continuing the request logged in "macOS Spike Run and Checkpoint 2 Review")
+**AI Response**: "Item 1: recorded Eesha Kamran's macOS run as Run 2 in spike-result.md (works with limits); overall result works with limits; fallback decision (BR-SPIKE-3) not triggered: browser mode stays U3's default and fill_sheet the fallback; notes for later units (about six prompts per site on first use, read_page gives no field values so read-back needs JavaScript and its own prompt, fresh-Mac set-up needs Node 22.13+ and a PATH fix, Full name label, npm install scripts, folder trust prompt); plan step 2 checked. Item 2: recorded the checkpoint 2 approval at b734287 in the plan. Item 3: comment 1 recorded as an open item for U2 and U6 in domain-entities.md 6.2 (table unchanged); comment 2 written as an accepted limitation in business-logic-model.md 5.1, BR-RUN-9 and nfr-design-patterns.md 1.4; comment 3 fixed design first (BR-LOG-3, nfr-design-patterns.md 4 and 5.2, logical-components.md) then openLog tightens an existing jobapp.log and jobapp.log.1 to 0600 on macOS and Linux and logs permissions_tightened, with five tests; comment 4: nfr-design-patterns.md 7 now has every CI test job build and compare the bundle, and step 13 checked the build without install scripts. Item 4: impact check found one item: the requirements.md open item 'The Chrome plus MCP spike runs before Construction; the team decides on the fallback (Q20)' is now settled; requirements.md was not edited, pending the team's decision; no story changes. Steps 10-13 done, design first each time: step 10 db.ts with migration 1 (15 STRICT tables, keys and indexes listed in nfr-design-patterns.md 3.2; own nesting flag because isTransaction needs Node 22.16, C3), row generators and datasetArb, db.test.ts (P2, P11); step 11 tools/registry.ts (29 entries, delete_my_data real) and tools/wrapper.ts (low-level SDK handlers, envelope, value-free INVALID_INPUT messages per nfr-design-patterns.md 5.7), registry and wrapper tests including an MCP client over an in-memory transport; step 12 lifecycle.ts and index.ts (startup sentences in 5.6; finding C11: the SDK stdio transport ignores the end of standard input, so lifecycle listens for it), lifecycle.test.ts (startup half of P14); step 13 scripts/build.mjs and dist/index.js (smoke test over stdio passed; npm ci --ignore-scripts in another folder builds a byte-identical bundle). Checkpoint 3 local checks on Node 24.12.0 passed: npm ci, type check, lint, format check, npm audit (0), build, test:coverage (326 passed, 7 skipped on Windows; 92% lines), PBT_RUNS=1000 (after giving database-per-run property tests a 120-second limit; they had timed out at Vitest's 5-second default), plugin validate --strict; no CRLF. Requirements and stories impact of the step 10-13 doc changes: none."
+**AI Prompt**: "Checkpoint 3: please review steps 10-13 (repository and migration 1, tool registry and wrapper, startup and shutdown, build and committed bundle), run npm ci and npm run build on macOS to confirm the bundle is unchanged, and approve continuing to steps 14-19, or request changes. Also: should requirements.md mark the spike open item as resolved?"
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3; waiting for Eesha Kamran's review. Nothing committed yet.
+
+---
+
+## Code Generation (U1) - Checkpoint 3: Requirements Open Item and Commit
+**Timestamp**: 2026-12-15T23:34:51Z
+**AI Prompt**: "Commit and push u1-foundation-and-contracts so Eesha can review checkpoint 3? Also: should requirements.md mark the spike open item as resolved?"
+**User Input**: "Yes to both. Mark the open item in requirements.md as resolved, pointing to spike-result.md, add a change-log entry, and run the usual impact check. Then commit and push u1-foundation-and-contracts so Eesha can review checkpoint 3. Do not start step 14 until we send her decision."
+**AI Response**: "Marking the spike open item in requirements.md as resolved with a pointer to spike-result.md, adding a change-log entry, running the impact check, then committing and pushing u1-foundation-and-contracts. Step 14 waits for Eesha Kamran's checkpoint 3 decision."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3 sent for review.
+
+---

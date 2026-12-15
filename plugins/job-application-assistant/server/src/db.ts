@@ -1,0 +1,548 @@
+// Repository (C14, U1; BR-DB-3 to BR-DB-6, BR-MIG-1 to BR-MIG-6, BR-DEL-1 to BR-DEL-5, BR-VAL-6;
+// nfr-design-patterns.md 1.1 to 1.3, 3.1 and 3.2). The only module that imports node:sqlite.
+// Every statement is a constant string with ? parameters; table and column names come from the
+// row schemas in core/schema.ts, never from input. Rows are validated on write and on read.
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+import {
+  TABLE_NAMES,
+  rowSchemas,
+  type Row,
+  type TableName,
+} from "./core/schema.js";
+
+/** One connection with its statement cache and its own "transaction open" flag (C3). */
+export type Db = {
+  readonly raw: DatabaseSync;
+  readonly statements: Map<string, StatementSync>;
+  inTransaction: boolean;
+};
+
+export type OpenOptions = {
+  /** Busy timeout in milliseconds (BR-DB-5: 2000); replaced only by tests. */
+  busyTimeoutMs?: number;
+};
+
+export const BUSY_TIMEOUT_MS = 2000;
+
+// ---------- Errors (names pass the log's errorName rule; messages never hold values) ----------
+
+/** BR-MIG-4: the data was written by a newer plugin. */
+export class SchemaTooNewError extends Error {
+  override name = "SchemaTooNewError";
+  constructor() {
+    super("The plugin is older than its data.");
+  }
+}
+
+/** BR-VAL-6: a stored row failed its schema. The message names the table only. */
+export class StoredRowInvalidError extends Error {
+  override name = "StoredRowInvalidError";
+  constructor(readonly table: TableName) {
+    super(`A stored ${table} row failed validation.`);
+  }
+}
+
+/** A row given to the repository failed its schema (a programming error, never input). */
+export class RowInvalidError extends Error {
+  override name = "RowInvalidError";
+  constructor(readonly table: TableName) {
+    super(`A ${table} row failed validation before writing.`);
+  }
+}
+
+/** 1.1: transactions do not nest, and their callbacks are synchronous. */
+export class TransactionUseError extends Error {
+  override name = "TransactionUseError";
+}
+
+/** C2: SQLite's busy error, recognized by its error code, never by its message. */
+export function isBusy(err: unknown): boolean {
+  if (err === null || typeof err !== "object") return false;
+  const code = (err as { errcode?: unknown }).errcode;
+  return typeof code === "number" && (code & 0xff) === 5;
+}
+
+// ---------- Connection ----------
+
+/** Opens the database with the BR-DB-5 pragmas. `:memory:` is allowed here for tests only. */
+export function open(dbPath: string, options: OpenOptions = {}): Db {
+  const raw = new DatabaseSync(dbPath);
+  const timeout = options.busyTimeoutMs ?? BUSY_TIMEOUT_MS;
+  if (!Number.isInteger(timeout) || timeout < 0) {
+    raw.close();
+    throw new RangeError("busyTimeoutMs must be a whole number of 0 or more.");
+  }
+  try {
+    raw.exec("PRAGMA foreign_keys = ON");
+    raw.exec(`PRAGMA busy_timeout = ${timeout}`);
+    raw.exec("PRAGMA journal_mode = WAL");
+  } catch (err) {
+    raw.close();
+    throw err;
+  }
+  return { raw, statements: new Map(), inTransaction: false };
+}
+
+/** Ends the connection and empties its statement cache. */
+export function close(db: Db): void {
+  db.statements.clear();
+  db.raw.close();
+}
+
+/** 3.1: one prepared statement per constant SQL text, for the life of the connection. */
+function statement(db: Db, sql: string): StatementSync {
+  let stmt = db.statements.get(sql);
+  if (stmt === undefined) {
+    stmt = db.raw.prepare(sql);
+    db.statements.set(sql, stmt);
+  }
+  return stmt;
+}
+
+// ---------- Transactions (1.1) ----------
+
+function transaction<T>(db: Db, begin: string, fn: () => T): T {
+  if (db.inTransaction) {
+    throw new TransactionUseError("Transactions cannot be nested.");
+  }
+  db.raw.exec(begin);
+  db.inTransaction = true;
+  let committed = false;
+  try {
+    const result = fn();
+    if (
+      result !== null &&
+      (typeof result === "object" || typeof result === "function") &&
+      typeof (result as { then?: unknown }).then === "function"
+    ) {
+      throw new TransactionUseError(
+        "Transaction callbacks must be synchronous.",
+      );
+    }
+    db.raw.exec("COMMIT");
+    committed = true;
+    return result;
+  } finally {
+    db.inTransaction = false;
+    if (!committed) {
+      try {
+        db.raw.exec("ROLLBACK");
+      } catch {
+        // SQLite already rolled back (for example after a busy COMMIT); nothing is written.
+      }
+    }
+  }
+}
+
+/** Work that may write: BEGIN IMMEDIATE waits up to the busy timeout for the write lock. */
+export function withWrite<T>(db: Db, fn: () => T): T {
+  return transaction(db, "BEGIN IMMEDIATE", fn);
+}
+
+/** Several reads that must see one snapshot. */
+export function withRead<T>(db: Db, fn: () => T): T {
+  return transaction(db, "BEGIN", fn);
+}
+
+// ---------- Migrations (1.3, BR-MIG) ----------
+
+export type Migration = (db: Db) => void;
+
+const MIGRATION_1 = `
+CREATE TABLE profile_records (
+  id TEXT PRIMARY KEY NOT NULL,
+  section TEXT NOT NULL,
+  fields TEXT NOT NULL,
+  confirmed INTEGER NOT NULL,
+  dedupe_key TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX idx_profile_records_section ON profile_records (section);
+
+CREATE TABLE documents (
+  kind TEXT PRIMARY KEY NOT NULL,
+  id TEXT NOT NULL UNIQUE,
+  path TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  registered_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE answers (
+  id TEXT PRIMARY KEY NOT NULL,
+  question TEXT NOT NULL,
+  "text" TEXT NOT NULL,
+  scope_kind TEXT NOT NULL,
+  scope_value TEXT,
+  word_count INTEGER NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX idx_answers_scope ON answers (scope_kind, scope_value);
+
+CREATE TABLE sensitive_answers (
+  category TEXT PRIMARY KEY NOT NULL,
+  id TEXT NOT NULL UNIQUE,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE questionnaire (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+  data TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE rules (
+  id TEXT PRIMARY KEY NOT NULL,
+  control_fingerprint TEXT NOT NULL,
+  steps TEXT NOT NULL,
+  enabled INTEGER NOT NULL,
+  failures INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  disabled_at TEXT
+) STRICT;
+CREATE INDEX idx_rules_control_fingerprint ON rules (control_fingerprint);
+
+CREATE TABLE runs (
+  id TEXT PRIMARY KEY NOT NULL,
+  mode TEXT NOT NULL,
+  owner_pid INTEGER NOT NULL,
+  owner_instance TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  last_activity_at TEXT NOT NULL,
+  closed_at TEXT,
+  close_reason TEXT
+) STRICT;
+CREATE INDEX idx_runs_open ON runs (owner_instance) WHERE closed_at IS NULL;
+
+CREATE TABLE run_pages (
+  run_id TEXT NOT NULL REFERENCES runs (id),
+  page_index INTEGER NOT NULL,
+  page_fingerprint TEXT NOT NULL,
+  url_host TEXT NOT NULL,
+  state TEXT NOT NULL,
+  field_count INTEGER NOT NULL,
+  planned_at TEXT NOT NULL,
+  filled_at TEXT,
+  verified_at TEXT,
+  closed_at TEXT,
+  close_reason TEXT,
+  PRIMARY KEY (run_id, page_index)
+) STRICT;
+
+CREATE TABLE run_fields (
+  run_id TEXT NOT NULL,
+  page_index INTEGER NOT NULL,
+  ref TEXT NOT NULL,
+  label TEXT NOT NULL,
+  action TEXT NOT NULL,
+  rule_id TEXT REFERENCES rules (id),
+  decided_by TEXT,
+  outcome TEXT,
+  PRIMARY KEY (run_id, page_index, ref),
+  FOREIGN KEY (run_id, page_index) REFERENCES run_pages (run_id, page_index)
+) STRICT;
+CREATE INDEX idx_run_fields_rule_id ON run_fields (rule_id);
+
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY NOT NULL,
+  company TEXT NOT NULL,
+  role TEXT NOT NULL,
+  link TEXT,
+  link_key TEXT UNIQUE,
+  posting_text TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE rankings (
+  id TEXT PRIMARY KEY NOT NULL,
+  job_id TEXT NOT NULL REFERENCES jobs (id),
+  score INTEGER NOT NULL,
+  deal_breakers TEXT NOT NULL,
+  unknowns TEXT NOT NULL,
+  facts TEXT NOT NULL,
+  judgements TEXT NOT NULL,
+  weights TEXT NOT NULL,
+  ranked_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX idx_rankings_job_id ON rankings (job_id);
+
+CREATE TABLE applications (
+  id TEXT PRIMARY KEY NOT NULL,
+  company TEXT NOT NULL,
+  role TEXT NOT NULL,
+  link TEXT,
+  link_key TEXT UNIQUE,
+  job_id TEXT UNIQUE REFERENCES jobs (id),
+  applied_at TEXT,
+  status TEXT NOT NULL,
+  student_edited_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX idx_applications_status ON applications (status);
+
+CREATE TABLE processed_messages (
+  message_id TEXT PRIMARY KEY NOT NULL,
+  processed_at TEXT NOT NULL,
+  outcome TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE status_changes (
+  id TEXT PRIMARY KEY NOT NULL,
+  application_id TEXT NOT NULL REFERENCES applications (id),
+  from_status TEXT,
+  to_status TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  source_kind TEXT NOT NULL,
+  message_id TEXT REFERENCES processed_messages (message_id),
+  evidence TEXT,
+  changed_at TEXT NOT NULL,
+  undone_at TEXT
+) STRICT;
+CREATE INDEX idx_status_changes_application_id ON status_changes (application_id);
+CREATE INDEX idx_status_changes_message_id ON status_changes (message_id);
+
+CREATE TABLE pending_updates (
+  id TEXT PRIMARY KEY NOT NULL,
+  application_id TEXT NOT NULL REFERENCES applications (id),
+  new_status TEXT NOT NULL,
+  evidence TEXT NOT NULL,
+  source TEXT NOT NULL,
+  confidence TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  decision TEXT,
+  resolved_at TEXT
+) STRICT;
+CREATE INDEX idx_pending_updates_application_id ON pending_updates (application_id);
+`;
+
+/** BR-MIG-1: ordered and forward-only. Migration n moves user_version from n - 1 to n. */
+export const MIGRATIONS: readonly Migration[] = [
+  (db) => {
+    db.raw.exec(MIGRATION_1);
+  },
+];
+
+function userVersion(db: Db): number {
+  const row = statement(db, "PRAGMA user_version").get() as
+    { user_version?: unknown } | undefined;
+  const v = row?.user_version;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 0) {
+    throw new TypeError("user_version is not a whole number.");
+  }
+  return v;
+}
+
+/**
+ * BR-MIG-2 to BR-MIG-4: applies each pending migration in its own write transaction, reading
+ * user_version inside the lock, so two servers starting together never apply one twice.
+ * Returns the schema version reached. Throws SchemaTooNewError for data from a newer plugin.
+ */
+export function migrate(
+  db: Db,
+  migrations: readonly Migration[] = MIGRATIONS,
+): number {
+  const latest = migrations.length;
+  for (;;) {
+    const reached = withWrite(db, () => {
+      const v = userVersion(db);
+      if (v > latest) throw new SchemaTooNewError();
+      if (v === latest) return v;
+      const step = migrations[v];
+      if (step === undefined) throw new RangeError("Missing migration.");
+      step(db);
+      // The version is a whole number from code, never input (BR-DB-3).
+      db.raw.exec(`PRAGMA user_version = ${v + 1}`);
+      return null;
+    });
+    if (reached !== null) return reached;
+  }
+}
+
+/** The schema version stored in the database (for the server_started log line). */
+export function schemaVersion(db: Db): number {
+  return userVersion(db);
+}
+
+// ---------- Typed rows (BR-VAL-6) ----------
+
+type SqlValue = string | number | null;
+
+/** Columns stored as JSON text and parsed before validation (domain-entities.md 5.2). */
+const JSON_COLUMNS: { readonly [T in TableName]?: readonly string[] } = {
+  profile_records: ["fields"],
+  questionnaire: ["data"],
+  rules: ["steps"],
+  rankings: ["deal_breakers", "unknowns", "facts", "judgements", "weights"],
+  pending_updates: ["source"],
+};
+
+function columnsOf(table: TableName): string[] {
+  return Object.keys(rowSchemas[table].shape);
+}
+
+const quote = (name: string): string => `"${name}"`;
+
+/** Constant SQL per table, built once from the schema's column names. */
+const SQL = Object.fromEntries(
+  TABLE_NAMES.map((table) => {
+    const cols = columnsOf(table);
+    return [
+      table,
+      {
+        insert: `INSERT INTO ${quote(table)} (${cols.map(quote).join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`,
+        all: `SELECT ${cols.map(quote).join(", ")} FROM ${quote(table)} ORDER BY rowid`,
+        count: `SELECT COUNT(*) AS n FROM ${quote(table)}`,
+        deleteAll: `DELETE FROM ${quote(table)}`,
+      },
+    ];
+  }),
+) as Record<
+  TableName,
+  { insert: string; all: string; count: string; deleteAll: string }
+>;
+
+/** Validates a row and turns it into column values (JSON columns as text). */
+function encode<T extends TableName>(table: T, row: Row<T>): SqlValue[] {
+  const parsed = rowSchemas[table].safeParse(row);
+  if (!parsed.success) throw new RowInvalidError(table);
+  const json: readonly string[] = JSON_COLUMNS[table] ?? [];
+  const data = parsed.data as Record<string, unknown>;
+  return columnsOf(table).map((col) => {
+    const value = data[col];
+    if (json.includes(col)) return JSON.stringify(value);
+    if (value === undefined || value === null) return null;
+    if (typeof value === "string" || typeof value === "number") return value;
+    throw new RowInvalidError(table);
+  });
+}
+
+/** Parses JSON columns and validates a stored row; a failing row is never returned. */
+export function decode<T extends TableName>(
+  table: T,
+  stored: Record<string, unknown>,
+): Row<T> {
+  const json: readonly string[] = JSON_COLUMNS[table] ?? [];
+  const candidate: Record<string, unknown> = {};
+  for (const [col, value] of Object.entries(stored)) {
+    if (json.includes(col)) {
+      if (typeof value !== "string") throw new StoredRowInvalidError(table);
+      try {
+        candidate[col] = JSON.parse(value) as unknown;
+      } catch {
+        throw new StoredRowInvalidError(table);
+      }
+    } else {
+      candidate[col] = value;
+    }
+  }
+  const parsed = rowSchemas[table].safeParse(candidate);
+  if (!parsed.success) throw new StoredRowInvalidError(table);
+  return parsed.data as Row<T>;
+}
+
+/** Inserts one validated row. Runs inside the caller's withWrite (1.1). */
+export function insert<T extends TableName>(
+  db: Db,
+  table: T,
+  row: Row<T>,
+): void {
+  statement(db, SQL[table].insert).run(...encode(table, row));
+}
+
+/** Every row of a table, validated, in insertion order. */
+export function all<T extends TableName>(db: Db, table: T): Row<T>[] {
+  const rows = statement(db, SQL[table].all).all() as Record<string, unknown>[];
+  return rows.map((r) => decode(table, r));
+}
+
+/** The number of rows in a table. */
+export function count(db: Db, table: TableName): number {
+  const row = statement(db, SQL[table].count).get() as { n: number };
+  return row.n;
+}
+
+// ---------- Runs (BR-RUN-9, BR-RUN-12) ----------
+
+export type RunCloseCause = "session_ended" | "inactive";
+
+const OPEN_RUNS = `SELECT ${columnsOf("runs").map(quote).join(", ")} FROM "runs" WHERE "closed_at" IS NULL ORDER BY rowid`;
+const OPEN_RUNS_OF = `SELECT ${columnsOf("runs").map(quote).join(", ")} FROM "runs" WHERE "closed_at" IS NULL AND "owner_instance" = ? ORDER BY rowid`;
+const CLOSE_PAGES = `UPDATE "run_pages" SET "state" = 'closed', "closed_at" = ?, "close_reason" = ? WHERE "run_id" = ? AND "state" <> 'closed'`;
+const CLOSE_RUN = `UPDATE "runs" SET "closed_at" = ?, "close_reason" = ? WHERE "id" = ? AND "closed_at" IS NULL`;
+
+/** Every open run, or only those of one server instance. */
+export function openRuns(db: Db, ownerInstance?: string): Row<"runs">[] {
+  const rows = (
+    ownerInstance === undefined
+      ? statement(db, OPEN_RUNS).all()
+      : statement(db, OPEN_RUNS_OF).all(ownerInstance)
+  ) as Record<string, unknown>[];
+  return rows.map((r) => decode("runs", r));
+}
+
+/**
+ * Closes the given runs and their open pages as abandoned with `reason` (BR-RUN-9, BR-RUN-12).
+ * Runs inside the caller's withWrite. Returns how many runs and pages it closed.
+ */
+export function closeRuns(
+  db: Db,
+  runIds: readonly string[],
+  reason: RunCloseCause,
+  nowTs: string,
+): { runs: number; pages: number } {
+  let runs = 0;
+  let pages = 0;
+  for (const id of runIds) {
+    pages += Number(statement(db, CLOSE_PAGES).run(nowTs, reason, id).changes);
+    runs += Number(statement(db, CLOSE_RUN).run(nowTs, reason, id).changes);
+  }
+  return { runs, pages };
+}
+
+// ---------- Delete all my data (BR-DEL) ----------
+
+/** Child tables first (business-logic-model.md section 7). */
+export const DELETE_ORDER: readonly TableName[] = [
+  "run_fields",
+  "run_pages",
+  "runs",
+  "rankings",
+  "status_changes",
+  "pending_updates",
+  "applications",
+  "jobs",
+  "processed_messages",
+  "rules",
+  "answers",
+  "sensitive_answers",
+  "documents",
+  "profile_records",
+  "questionnaire",
+];
+
+/** BR-DEL-1, BR-DEL-5: empties every table in one transaction; returns rows deleted per table. */
+export function deleteAll(db: Db): Record<TableName, number> {
+  return withWrite(db, () => {
+    const counts = {} as Record<TableName, number>;
+    for (const table of DELETE_ORDER) {
+      counts[table] = Number(statement(db, SQL[table].deleteAll).run().changes);
+    }
+    return counts;
+  });
+}
+
+/** BR-DEL-2: VACUUM outside any transaction. Returns false (never throws) if it fails. */
+export function vacuum(db: Db): boolean {
+  if (db.inTransaction) return false;
+  try {
+    db.raw.exec("VACUUM");
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -201,6 +201,8 @@ guardRun(runId, now):                                (before every plan_fill wit
 
 Why both the PID and the 24-hour rule: after a crash or a reboot, the operating system can give the dead owner's PID to an unrelated program, so the PID check alone could keep a dead run open forever. The 24-hour rule closes such a run within a day, and a real fill never goes 24 hours without a tool call (CQ2 A).
 
+Accepted limitation (checkpoint 2 review comment 2, team decision 2026-12-15): if a Claude Code session crashes and its PID is later reused by an unrelated program, `ownerStatus` cannot tell that program from the owner and returns `LIVE_OTHER`, so the dead session's run stays open for up to 24 hours after its last activity. During that time another session cannot continue, undo or close it (`RUN_STATE_INVALID`, "belongs to another open Claude Code session"); the student can start a new fill. The next server start or `guardRun` call after the 24 hours closes it as `inactive`. No data is lost or changed by the wait. Telling the programs apart (for example by process start time) needs platform-specific code and is not worth it for this edge case.
+
 ```mermaid
 sequenceDiagram
     participant A as Server A in session 1

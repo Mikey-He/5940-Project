@@ -297,3 +297,5 @@ A heading not in this table makes the section unclear; it is never matched partl
 "Shared label" means the label is listed under keys in two sections, so a resolved section is always needed (BR-LBL-4). "Yes" marks a label that is listed once but is too generic to use without its section.
 
 Integrity rules (checked at startup and in tests, BR-LBL-5): each (profile section, normalized label) pair maps to at most one key; each normalized section heading belongs to at most one profile section.
+
+Open item (checkpoint 2 review comment 1, team decision 2026-12-15): the table has no entry for `full name` or `name`, so a "Full name" field (the spike page has one, and so do many real forms) is filled by Claude, not by the table. The table is not changed in U1. U2 decides whether the profile gets a `contact.full_name` key (for example built from the first and last name), and U6 writes its fixture forms with labels that match this table, adding any new entry together with U2.

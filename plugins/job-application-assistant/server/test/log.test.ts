@@ -1,6 +1,7 @@
 // Logger (U1 plan step 9): P10, rotation, standard-error fallback and error records (BR-LOG-1 to
 // BR-LOG-6).
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -238,6 +239,83 @@ describe("rotation (BR-LOG-4)", () => {
       expect(statSync(path).mode & 0o777).toBe(0o600);
     },
   );
+});
+
+describe("existing log files are made owner-only (BR-LOG-3, BR-DB-2)", () => {
+  const reopen = (platform?: NodeJS.Platform) => {
+    closeLog();
+    stderrLines = [];
+    openLog(path, {
+      writeStderr: (l) => stderrLines.push(l),
+      now: FIXED_NOW,
+      ...(platform === undefined ? {} : { platform }),
+    });
+  };
+  const tightenedLines = () =>
+    stderrLines
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .filter((l) => l.event === "permissions_tightened");
+
+  it.runIf(process.platform !== "win32")(
+    "sets an existing jobapp.log and jobapp.log.1 with wider permissions to 0600",
+    () => {
+      writeFileSync(path, "old line\n", { mode: 0o644 });
+      writeFileSync(`${path}.1`, "older line\n", { mode: 0o666 });
+      chmodSync(path, 0o644);
+      chmodSync(`${path}.1`, 0o666);
+      reopen();
+      expect(statSync(path).mode & 0o777).toBe(0o600);
+      expect(statSync(`${path}.1`).mode & 0o777).toBe(0o600);
+      expect(tightenedLines()).toEqual([
+        {
+          ts: "2026-12-15T20:09:00Z",
+          level: "warn",
+          event: "permissions_tightened",
+          counts: { files: 2 },
+        },
+      ]);
+      // The line names no path, and the file's content is kept.
+      expect(stderrLines.join("")).not.toContain(dir);
+      expect(readFileSync(path, "utf8")).toContain("old line");
+    },
+  );
+
+  it.runIf(process.platform !== "win32")(
+    "leaves owner-only files alone and logs nothing",
+    () => {
+      writeFileSync(path, "", { mode: 0o600 });
+      chmodSync(path, 0o600);
+      reopen();
+      expect(statSync(path).mode & 0o777).toBe(0o600);
+      expect(tightenedLines()).toEqual([]);
+    },
+  );
+
+  it("counts each existing log file it tightens (platform given)", () => {
+    // Runs on every system: Windows reports group and other bits for a writable file.
+    writeFileSync(path, "");
+    if (process.platform !== "win32") chmodSync(path, 0o644);
+    reopen("linux");
+    expect(tightenedLines()).toHaveLength(1);
+    expect(tightenedLines()[0]?.counts).toEqual({ files: 1 });
+  });
+
+  it("changes nothing on Windows", () => {
+    writeFileSync(path, "");
+    if (process.platform !== "win32") chmodSync(path, 0o644);
+    reopen("win32");
+    expect(tightenedLines()).toEqual([]);
+    if (process.platform !== "win32") {
+      expect(statSync(path).mode & 0o777).toBe(0o644);
+    }
+  });
+
+  it("does nothing when no log file exists yet", () => {
+    rmSync(path, { force: true });
+    reopen("linux");
+    expect(tightenedLines()).toEqual([]);
+    expect(existsSync(path)).toBe(false);
+  });
 });
 
 describe("failures never fail the caller (BR-LOG-6)", () => {

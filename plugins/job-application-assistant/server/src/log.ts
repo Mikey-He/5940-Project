@@ -1,8 +1,8 @@
 // Local log (C15, U1; BR-LOG-1 to BR-LOG-7; nfr-design-patterns.md section 4).
 // One JSON object per line, allowlisted keys and checked values only, one synchronous append per
 // line to jobapp.log (rotated at 5 MB) and a copy to standard error. Never standard output.
-// Logging never throws (BR-LOG-6).
-import { appendFileSync, renameSync, statSync } from "node:fs";
+// Logging never throws (BR-LOG-6). openLog sets existing log files owner-only (BR-LOG-3, BR-DB-2).
+import { appendFileSync, chmodSync, renameSync, statSync } from "node:fs";
 import { ERROR_CODES } from "./types.js";
 import { idOf, toTimestamp } from "./core/schema.js";
 
@@ -27,6 +27,8 @@ export type LogOptions = {
   writeStderr?: (line: string) => void;
   /** Clock; replaced only by tests. */
   now?: () => Date;
+  /** Operating system; replaced only by tests (permissions are tightened except on win32). */
+  platform?: NodeJS.Platform;
 };
 
 export const MAX_LOG_BYTES = 5 * 1024 * 1024;
@@ -59,14 +61,44 @@ const closedState = (): LogState => ({
 
 let state: LogState = closedState();
 
-/** Starts writing to `logPath` (next to the database file, BR-LOG-3). */
+/**
+ * Starts writing to `logPath` (next to the database file, BR-LOG-3). On macOS and Linux an existing
+ * `jobapp.log` or `jobapp.log.1` with any group or other permission is first set to 0600, and one
+ * `permissions_tightened` line is logged (checkpoint 2 review comment 3). A failing check or chmod
+ * throws, so startup fails closed (nfr-design-patterns.md 5.2).
+ */
 export function openLog(logPath: string, options: LogOptions = {}): void {
+  const platform = options.platform ?? process.platform;
+  const tightened =
+    platform === "win32" ? 0 : tightenLogFiles([logPath, `${logPath}.1`]);
   state = {
     path: logPath,
     maxBytes: options.maxBytes ?? MAX_LOG_BYTES,
     writeStderr: options.writeStderr ?? defaultStderr,
     now: options.now ?? (() => new Date()),
   };
+  if (tightened > 0) {
+    log("warn", "permissions_tightened", { counts: { files: tightened } });
+  }
+}
+
+/** Sets each existing file with a group or other permission bit to 0600; returns how many. */
+function tightenLogFiles(paths: string[]): number {
+  let count = 0;
+  for (const file of paths) {
+    let mode: number;
+    try {
+      mode = statSync(file).mode;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw err;
+    }
+    if ((mode & 0o077) !== 0) {
+      chmodSync(file, 0o600);
+      count += 1;
+    }
+  }
+  return count;
 }
 
 /** Stops writing to the file; later lines go to standard error only, as before openLog. */

@@ -1,5 +1,5 @@
 // Test runner configuration (U1-TEST-1): 70% line coverage for src/ and for each U1 module.
-// Stub handlers in src/tools/registry.ts are excluded from coverage where they are defined (step 11).
+// Stub handlers in src/tools/registry.ts are run by test/registry.test.ts, so nothing is excluded.
 import { defineConfig } from "vitest/config";
 
 const u1Modules = [

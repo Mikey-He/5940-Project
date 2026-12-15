@@ -63,7 +63,7 @@ Text alternative:
 | `core/fingerprint.ts` | Control and page fingerprints | `controlFingerprint`, `pageFingerprint` | `core/labels.ts`, `node:crypto` | BR-FP |
 | `core/runOwner.ts` | Pure owner classification | `ownerStatus(run, self, now, processExists)` | none | U1-CONC-2; BR-RUN-9, BR-RUN-10; P14 |
 | `db.ts` (C14) | The only importer of `node:sqlite`: open with pragmas, statement cache, `withWrite` (`BEGIN IMMEDIATE`) and `withRead`, migrations under the lock, typed parameterized helpers, rows validated on read, `deleteAll` then `VACUUM`, run helpers for cleanup and shutdown | `open(dbPath): Db`; `migrate(db): void`; `withWrite<T>(db, fn: () => T): T`; `withRead<T>(db, fn: () => T): T`; `openRuns(db)`; `closeRuns(db, ids, reason, now): Counts`; `deleteAll(db): Record<string, number>`; `vacuum(db): boolean`; `close(db): void`; table helpers per `component-methods.md` | `node:sqlite`, `core/schema.ts` | U1-PERF-1, U1-PERF-4, U1-CONC-1, U1-SEC-3, U1-REL-1 to U1-REL-3; BR-DB, BR-MIG, BR-DEL |
-| `log.ts` (C15) | Allowlist sanitizer; one synchronous append per line to the shared `jobapp.log` with mode `0600`; size check and rotation before each write; copy of every line to standard error; error records as `errorName` and `frames` only | `openLog(logPath): void`; `log(level, event, meta): void`; `errorMeta(e: unknown): { errorName, frames }` | `node:fs` | U1-SEC-5, U1-SCALE-3, U1-REL-4; BR-LOG |
+| `log.ts` (C15) | Allowlist sanitizer; one synchronous append per line to the shared `jobapp.log` with mode `0600`; `openLog` tightens an existing `jobapp.log` and `jobapp.log.1` to `0600` on macOS and Linux; size check and rotation before each write; copy of every line to standard error; error records as `errorName` and `frames` only | `openLog(logPath): void`; `log(level, event, meta): void`; `errorMeta(e: unknown): { errorName, frames }` | `node:fs` | U1-SEC-5, U1-SCALE-3, U1-REL-4; BR-LOG |
 
 The kept-originals store (BR-MEM) is built by C5 in U3 (`run.ts`); U1's shutdown and `delete_my_data` clear it through a `clearKeptOriginals()` hook that the registry passes in, which does nothing until U3 provides it.
 
@@ -80,7 +80,7 @@ The kept-originals store (BR-MEM) is built by C5 in U3 (`run.ts`); U1's shutdown
 | `twoProcess.test.ts` | The U1 part of `business-logic-model.md` section 8.1 | U1-TEST-5, U1-CONC-1 to U1-CONC-3 |
 | `performance.test.ts` | Registry-driven timing of every non-stub tool, reseeding where flagged, and startup time; enforces budgets only with `PERF_ENFORCE=1` | U1-TEST-6, U1-PERF-1, U1-PERF-2, U1-PERF-5 |
 
-Coverage (U1-TEST-1) counts `core/schema.ts`, `core/fingerprint.ts`, `core/labels.ts`, `core/runOwner.ts`, `db.ts`, `log.ts`, `lifecycle.ts`, `tools/wrapper.ts` and `tools/registry.ts` (with stub handlers excluded), and `tools/jsonSchema.ts` when it exists; `index.ts` holds one call and `types.ts` only types.
+Coverage (U1-TEST-1) counts `core/schema.ts`, `core/fingerprint.ts`, `core/labels.ts`, `core/runOwner.ts`, `db.ts`, `log.ts`, `lifecycle.ts`, `tools/wrapper.ts` and `tools/registry.ts` (its stub handlers are run by `registry.test.ts`, so none is excluded; changed in step 11), and `tools/jsonSchema.ts` when it exists; `index.ts` holds one call and `types.ts` only types.
 
 ## 4. Build, CI and Configuration Components
 
