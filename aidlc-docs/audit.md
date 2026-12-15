@@ -328,3 +328,120 @@ git clone https://github.com/Mikey-He/5940-Project.git 从这个5940的文件夹
 **Context**: INCEPTION complete (version 2). Workflow stopped before CONSTRUCTION.
 
 ---
+
+## Session Resumption - Start of Construction
+**Timestamp**: 2026-12-14T22:41:12Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. Our team is ready to begin the Construction phase."
+**AI Response**: "Read aidlc-state.md. Inception is complete (version 2). The first unchecked item is CONSTRUCTION - Functional Design (per unit); by the approved build order the first unit is U1 Foundation and Contracts. No Construction plan file existed yet, so the resume point is Functional Design Step 2 (create the U1 plan). Loaded the common rules, construction/functional-design.md, the enabled extension rules (Security Baseline; Property-Based Testing Partial) and the Inception artifacts U1 depends on (unit-of-work, dependencies, story map, components C4/C12/C14/C15/C17, component-methods, requirements, tech-env, application-design-plan answers). Updated the workflow scope in aidlc-state.md from Inception-only to Construction."
+**Context**: CONSTRUCTION - resumed; U1 Functional Design started.
+
+---
+
+## Functional Design (U1) - Plan and Recommended Answers
+**Timestamp**: 2026-12-14T22:48:30Z
+**User Input**: (none - AI step; recommended answers pre-filled for review as agreed earlier)
+**AI Response**: "Created aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-plan.md with 16 questions and a 9-step checklist (step 1, unit context analysis, done). The questions close gaps found in the approved contracts: NOT_IMPLEMENTED missing from ErrorCode (Q3), client-supplied versus server-computed page fingerprint (Q6), the unused 'filled' run state (Q8), plus ID formats, dates, fingerprints, MCP error signalling, strict inputs, error message content, database path, migrations, delete-all scope, log rotation, shared generators, spike timing and U2-U6 ownership timing. Pre-filled recommendations: Q1 B, Q2 B, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A, Q11 A, Q12 A, Q13 A, Q14 A, Q15 A, Q16 A. Waiting for the team to confirm or change each answer."
+**Context**: CONSTRUCTION - U1 Functional Design, Part 1 (plan) awaiting answers.
+
+---
+
+## Construction - Standing Rules and Question Format Change
+**Timestamp**: 2026-12-14T23:02:10Z
+**User Input**: "Two standing rules for the whole Construction phase:
+1. Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does.
+2. When you make a design decision during code generation, always make sure the documentation reflects this change before proceeding.
+
+Also, from now on, put your suggestion on a separate \"Recommendation:\" line under each question and leave every [Answer]: blank. Our team will write the answers and reasons ourselves. For the current U1 plan file, please move the pre-filled answers to \"Recommendation:\" lines and clear the [Answer]: fields."
+**AI Response**: "Recorded both standing rules and the new question format as Construction Working Agreements in aidlc-state.md. In u1-foundation-and-contracts-functional-design-plan.md, moved all 16 pre-filled answers and rationales to 'Recommendation:' lines (Q1 B, Q2 B, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A, Q11 A, Q12 A, Q13 A, Q14 A, Q15 A, Q16 A) and left every [Answer]: blank; updated the instructions paragraph to match. Impact check (rule 1): no impact on requirements.md or stories.md - the changes are to process and question format only."
+**Context**: CONSTRUCTION - U1 Functional Design, Part 1; working agreements updated; plan awaiting the team's answers.
+
+---
+
+## Functional Design (U1) - Team Answers
+**Timestamp**: 2026-12-15T18:00:11Z
+**User Input**: "Here are our team's answers for the U1 functional design plan. Please write each one into its [Answer]: field exactly as given, then check for gaps or contradictions before generating the design.
+
+Q1: A. The whole team agreed on this split. Mikey He and Eesha Kamran own all six units together: Mikey drives Claude Code and commits, and Eesha reviews every design and code generation step. Tifany Martinez leads the presentation and demo video together with Chen Chen and Liaba Gondal. We record it now because every unit after U1 depends on knowing who builds and who reviews.
+Q2: B. A typed prefix lets a tool reject the wrong kind of ID before anything breaks.
+Q3: A. All 29 tools exist from day one, and the final check makes sure no stub ships.
+Q4: A. ISO strings are readable in the tracker and logs, and a plain date avoids time zone shifts.
+Q5: A. This is our core value: a fix taught on "School" should also work on "University".
+Q6: A. Code should compute anything that must come out the same every time, and dropping the query string keeps private values out of history.
+Q7: A. isError is the standard signal Claude reacts to, and the code field keeps it precise.
+Q8: C. Keep filled as a real, visible state instead of passing through it inside one call. record_fill_result is called once right after values are written, with the original values, and moves the run to filled. It is called again with the read-backs and moves the run to verified. undo_page works from filled or verified. Reason: if Chrome crashes or the page closes between typing and checking, option A leaves the run in planned, so the student cannot undo values that are already on the page. Mikey found this gap while reviewing the plan, and Mikey and Eesha agreed on option C during their Construction discussion.
+Q9: A. Text on a web page should never be able to add extra parameters to our tools.
+Q10: A. Claude needs to know which field failed, but personal values must never appear in errors.
+Q11: A. One known location means uninstall really removes everything.
+Q12: A. Several units add columns, and we do not want to wipe a teammate's demo data.
+Q13: A. The log never holds personal values, so deleting all rows plus VACUUM is enough.
+Q14: A. 5 MB with one backup is plenty for a student laptop.
+Q15: A. One shared set of test generators keeps all units consistent.
+Q16: A. The contracts are the same either way, so we run the spike first thing in U1 Code Generation."
+**AI Response**: "Wrote all 16 answers verbatim into the [Answer]: fields of u1-foundation-and-contracts-functional-design-plan.md (Recommendation lines unchanged). Checked for contradictions and ambiguities. No issues: Q2, Q3, Q4, Q6, Q7, Q9-Q16. Found: (1) Q1 A contradicts the approved unit-of-work.md (one unit per teammate, Definition of Done item 4 'approved by a teammate other than the owner', parallel build order) and the README collaboration plan; (2) Q8 C still leaves a window if Chrome crashes after typing and before the first call; (3) Q8 C needs a two-call record_fill_result contract; (4) the state after undo is undefined; (5) fill-sheet fallback runs have no originals or read-backs and could never close as done; (6) Q5 A needs the C10 synonym table, which is in U3 (built last), from U1; (7) section indexes in the label key would stop a fix covering repeated education sections. Created u1-foundation-and-contracts-functional-design-clarification-questions.md with 9 questions, each with a Recommendation line and a blank [Answer]:. Requirements and stories impact check: Q1 none; Q6 none (plan_fill's pageFingerprint input appears only in component-methods.md and the tech-env.md example); Q8 C and clarification Q4-Q7 do not contradict FR-2.4, FR-7.2, US-2.1 or US-7.2 but would make US-7.2 stronger (undo also before read-back) and US-9.4 more specific (fill-sheet runs) - proposed acceptance-criteria additions are reported to the driver for a decision. Design generation is on hold until the clarifications are answered."
+**Context**: CONSTRUCTION - U1 Functional Design, Part 1; answers recorded; clarification questions open.
+
+---
+
+## Functional Design (U1) - Clarification Answers, Story Update and Design Generation
+**Timestamp**: 2026-12-15T18:08:33Z
+**User Input**: "Here are Mikey's and Eesha's answers to the 9 clarification questions. Please write each one into its [Answer]: field as given.
+
+CQ1: A. Mikey builds and opens every pull request, and Eesha must approve each one, which keeps the rule that someone other than the owner approves.
+CQ2: A. One unit at a time in dependency order. Parallel sessions would edit the same state and contract files at once, and Eesha reviews everything, so sequential is cleaner.
+CQ3: A. The README is our public plan, so it must match the AI-DLC record, including the video roles for Tifany, Chen and Liaba.
+CQ4: B. Good catch. Sending the originals before typing closes the gap completely, which was the whole point of our Q8 answer.
+CQ5: A. An explicit phase field is clearer than guessing from which fields are present, and it works with our strict schemas.
+CQ6: A. Undo should let the student start over on the same plan, which matches US-7.2.
+CQ7: A. The fallback still needs a run log for timings, but undo and read-back must be clearly reported as unavailable.
+CQ8: A. The planner, the fingerprint and the CI replay must use one table, otherwise \"School\" and \"University\" could match in one place and not another.
+CQ9: A. A fix taught on the first education section should work on every repeated section. Teach once is our core promise.
+
+Yes, please add the two acceptance criteria to US-7.2 and US-9.4 after recording these answers, with the impact check as usual. Then generate the U1 functional design."
+**AI Response**: "Wrote the 9 answers verbatim into the clarification file. Re-checked: no contradictions remain (CQ4 B moves phase 'filled' before typing, consistent with CQ5 A, CQ6 A and CQ7 A). Added the two acceptance criteria to US-7.2 and US-9.4 in stories.md (plus NFR-1.2 in US-9.4 traceability and a Construction note). Impact check: requirements.md needs no change (FR-7.2 already says undo restores the values the page had before the run; FR-2.9 and NFR-1.2 cover the fill-sheet run log). Updated documentation for the decisions before generating the design: component-methods.md (NOT_IMPLEMENTED, ID prefixes, PlanMode, plan_fill without pageFingerprint, two-phase record_fill_result, undo_page returns to planned, core/labels.ts), components.md (C10 uses core/labels.ts), services.md (S2 state table and steps), unit-of-work.md (owners Mikey He / reviewer Eesha Kamran, U1 purpose, core/labels.ts, Definition of Done reviewer), unit-of-work-dependency.md (sequential build order U1, U6, U2, U4, U5, U3, Build and Test; Mermaid and text alternative; no cross-unit test doubles), tech-env.md (plan_fill and record_fill_result rows, fill steps, examples marked non-authoritative, endpoint example computes the page fingerprint), README.md (collaboration plan roles and order, spike run by Mikey He as the first Construction step), aidlc-state.md. Generated aidlc-docs/construction/u1-foundation-and-contracts/functional-design/: domain-entities.md (value formats, ID prefixes, Result and ErrorCode, contract types with bounds, kept originals, 15 tables with an ER diagram and text alternative, label table), business-rules.md (BR-ID, TIME, VAL, ERR, MCP, TOOL, LBL, FP, RUN, MEM, DB, MIG, DEL, LOG, PBT, SPIKE; extension compliance summary: no blocking findings), business-logic-model.md (startup, tool pipeline sequence diagram, error handling, label and fingerprint algorithms, run state diagram, migrations, delete-all, 11 testable properties, spike procedure, traceability). Mermaid diagrams checked by hand: alphanumeric node IDs, no unescaped quotes, valid arrows; every diagram has a text alternative. Changed flowchart labels in unit-of-work-dependency.md from '1. …' to 'Step 1: …' to avoid Mermaid's list rendering. Presented the Functional Design completion message: Request Changes or Continue to NFR Requirements."
+**Context**: CONSTRUCTION - U1 Functional Design complete, awaiting approval.
+
+---
+
+## Functional Design (U1) - Change Request: Shared Labels Resolved by Section
+**Timestamp**: 2026-12-15T18:29:33Z
+**User Input**: "Request Changes for U1 Functional Design.
+
+We found a correctness bug in the synonym table. \"end date\" maps only to education.graduation_date, and BR-LBL-3 matches on the label text alone. On a form with a Work experience section, an \"End date\" field would be filled with the graduation date by exact code match, so Claude never gets a chance to catch it. The note under the table shows the cause: \"end date\" was dropped from experience only to keep each label unique. \"Start date\" and \"Title\" have the same problem.
+
+Please change the design so that labels shared across sections are resolved with the field's section. matchProfileKey should take the field's section text and use it to pick between keys, for example \"End date\" under a section named like \"Work experience\" maps to experience.end_date. When the section is missing or unclear, the field goes to ask_claude instead of being guessed. Keep the rule that each (section, label) pair maps to at most one key. Add experience.start_date and experience.end_date to the table, and add a property test showing the same label in two different sections never maps to the same key. Please check whether this affects the control fingerprint (labelKey), the requirements or the user stories.
+
+Mikey and Eesha found this while reviewing domain-entities.md."
+**AI Response**: "Made label matching section-aware. domain-entities.md section 6: added a section table (contact, education, experience headings, exact match after normalization and removal of a trailing number), rows with a 'section needed' column, and keys education.start_date, experience.start_date and experience.end_date ('end date' is now listed under both education.graduation_date and experience.end_date; 'start date' under both start-date keys); removed the old note; Field.section described as the section heading. business-rules.md: BR-LBL rewritten (BR-LBL-3 resolveSection; BR-LBL-4 matchProfileKey(label, sectionText) - a resolved section picks the key of that section or returns null when the label belongs to another section; with an unclear section only a single, not 'section needed' candidate is returned; BR-LBL-5 integrity per (section, label) pair and per heading; BR-LBL-6 labelKey adds '@' + heading for table labels that did not resolve; BR-LBL-8 same label in two sections never yields the same key) with an examples table. Design decisions beyond the request, flagged for review: 'title' is marked 'section needed' (it can mean a courtesy title), 'start date' is also added to education so it is a shared label, and a resolved section that contradicts a single candidate (for example 'Email' under Work Experience) returns null. Fingerprint impact: yes - labelKey is now section-aware, so 'End date' controls in education and experience get different control fingerprints and a taught fix can never cross sections (BR-FP-4); version stays v1 because no rules or code exist yet (BR-FP-8). business-logic-model.md: pseudocode for resolveSection, matchProfileKey and labelKey; startup check; P5 and P6 updated; P12 (same label in two sections never maps to the same key, key section equals resolved section, fingerprints differ) and P13 (shared or 'section needed' label with unclear section returns null) added; traceability row. Shared generators (BR-PBT-1) now include section headings and shared-label fields. Updated component-methods.md (resolveSection, matchProfileKey signature), components.md (C10) and the tech-env.md example note. Requirements and stories impact: requirements.md FR-2.1 lists label, type, options and element reference but not the section heading, which this design now depends on; FR-2.2 and FR-2.8 are consistent. stories.md: no current criterion contradicts the change; a new US-2.1 criterion for shared labels is proposed. Both proposals were reported to the driver; nothing changed in requirements.md or stories.md yet. Presented the Functional Design completion message again."
+**Context**: CONSTRUCTION - U1 Functional Design, change request applied; awaiting approval.
+
+---
+
+## Functional Design (U1) - Extra Choices Confirmed, Requirement and Story Edits, Approval
+**Timestamp**: 2026-12-15T18:57:39Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (approve functional design and proceed to NFR Requirements)"
+**User Input**: "We confirm all three extra choices. 1: yes, add education.start_date, because \"Start date\" has the same problem as \"End date\". 2: yes, \"Title\" needs a section, a courtesy title filled with a job title would be embarrassing. 3: yes, an \"Email\" under Work Experience is likely a supervisor's email, so Claude should decide.
+
+Yes to both edits: update FR-2.1 in requirements.md and add the new acceptance criterion to US-2.1 in stories.md, with the usual impact check.
+
+After those edits, we approve U1 Functional Design. Continue to NFR Requirements."
+**AI Response**: "The three extra choices were already in the revised design and are now confirmed (no further design change). Updated requirements.md: FR-2.1 now lists the section heading, change log row 2.1 added. Updated stories.md: new US-2.1 acceptance criterion for 'End date' under Work Experience and for an unclear section, FR-2.8 added to US-2.1 traceability, Construction note and header updated to mention requirements version 2.1. Impact check: the FR-2.1 change is covered by US-2.1 (traceability already lists FR-2.1); US-9.4 fill-sheet fields described by the student may lack a section, and shared labels then go to Claude or are flagged, which matches FR-2.3 and FR-2.8, so no further story or requirement change. tech-env.md fill step 1 now asks Claude for the section heading too, for consistency. Recorded the approval: plan step 9 checked, aidlc-state.md shows U1 Functional Design completed."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 Functional Design approved; proceeding to U1 NFR Requirements.
+
+---
+
+## NFR Requirements (U1) - Plan and Questions
+**Timestamp**: 2026-12-15T18:57:39Z
+**User Input**: (none - AI step)
+**AI Response**: "Loaded construction/nfr-requirements.md and the approved U1 functional design. Created aidlc-docs/construction/plans/u1-foundation-and-contracts-nfr-requirements-plan.md: analysis of what is already fixed (stack in tech-env.md, NFR-1 to NFR-6), 14 questions (tool-call time budget, startup time, test data volume, two sessions on one database, Node and OS test matrix, version and Actions pinning, running claude plugin validate in CI, keeping the committed bundle in sync, npm audit threshold, lint and type gates, runtime dependency allowlist, SBOM, property-test effort, coverage scope) and a 7-step checklist. Each question has a Recommendation line (Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A, Q11 A, Q12 A, Q13 A, Q14 A) and a blank [Answer]: for the team. Impact check: creating the plan changes no requirement or story."
+**Context**: CONSTRUCTION - U1 NFR Requirements, plan awaiting answers.
+
+---
+
+## Construction - Commit and Push (U1 Functional Design approved, NFR plan created)
+**Timestamp**: 2026-12-15T19:01:00Z
+**User Input**: "Yes, please commit and push all current changes to main."
+**AI Response**: "Checked the working tree after a conversation rewind: all files match the approved U1 Functional Design and the U1 NFR Requirements plan (14 blank answers). Committing every current change to main and pushing to origin. Impact check: committing changes no requirement or story."
+**Context**: CONSTRUCTION - U1 Functional Design approved and committed; U1 NFR Requirements plan awaiting answers.
+
+---

@@ -2,6 +2,8 @@
 
 **Version 2** (after the change request): adds tracking and ranking tools and methods; removes shared-library tools (`list_share_candidates`, `export_rule_candidate`, `draft_rule_issue`, `sync_rules`). Detailed business rules are defined per unit in Functional Design during Construction.
 
+**Updated 2026-12-15 (U1 Functional Design)**: `NOT_IMPLEMENTED` error code; typed ID prefixes; `plan_fill` computes the page fingerprint and takes an optional `mode`; `record_fill_result` has two phases (`filled` with originals before typing, `verified` with read-backs); `undo_page` returns the page to `planned`; label normalization and the synonym table move to `core/labels.ts` (U1), and labels shared across sections ("End date", "Start date", "Title") are resolved with the field's section. Full rules: `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/`.
+
 ## Shared Types
 
 ```ts
@@ -11,7 +13,10 @@ type ErrorCode =
   | "INVALID_INPUT" | "NOT_FOUND" | "RUN_STATE_INVALID" | "FILE_MISSING" | "FILE_CHANGED"
   | "FILE_TYPE_REJECTED" | "FILE_TOO_LARGE" | "RULE_SCHEMA_INVALID" | "PERSONAL_DATA_FOUND"
   | "CONFIRMATION_REQUIRED" | "QUESTIONNAIRE_MISSING" | "WEIGHTS_INVALID" | "EVIDENCE_MISSING"
-  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "INTERNAL_ERROR";
+  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "NOT_IMPLEMENTED" | "INTERNAL_ERROR";
+
+// IDs: a type prefix plus a UUID v4, e.g. "app_3f1c...". Prefixes: rec_ (profile record), doc_, ans_, sen_ (sensitive answer),
+// rule_, run_, job_, rank_, app_, chg_ (status change), prop_ (pending proposal). Each tool checks the prefix it expects.
 
 type DocumentKind = "resume" | "cover_letter";
 type Section = "contact" | "education" | "experience";
@@ -34,7 +39,8 @@ type StepType = "type" | "select_option" | "click" | "wait_for" | "read_back";
 type RuleStep = { type: StepType; target: string; value?: string };
 type Rule = { id: string; controlFingerprint: string; steps: RuleStep[]; enabled: boolean };
 type ReadBack = { ref: string; value: string | null; decidedBy: "profile" | "rule" | "sensitive" | "claude" | "answer" | "upload" | "none" };
-type RunState = "planned" | "filled" | "verified" | "closed";
+type RunState = "planned" | "filled" | "verified" | "closed";   // filled = originals kept, typing may have started
+type PlanMode = "browser" | "fill_sheet";
 
 // Tracking
 type Status = "ranked" | "in_progress" | "submitted" | "interview_invited" | "interview_scheduled" | "offer" | "rejected";
@@ -65,12 +71,12 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `set_sensitive_answer` | `{ category, question(≤300), answer(≤200) }` | `{ category }` | C9 |
 | `save_questionnaire` | `Questionnaire` | `{ saved: true }` or `WEIGHTS_INVALID` | C21 |
 | `get_questionnaire` | `{}` | `Questionnaire` or `QUESTIONNAIRE_MISSING` | C21 |
-| `plan_fill` | `{ runId?, pageUrl, pageFingerprint, fields (1..200) }` | `{ runId, pageIndex, plan }` | C5, C10 |
+| `plan_fill` | `{ runId?, pageUrl, fields (1..200), mode?: PlanMode }` | `{ runId, pageIndex, pageFingerprint, plan }` | C5, C10 |
 | `find_answers` | `{ question(≤500), company?, applicationId?, wordLimit? }` | `{ answers: { id, text, scope, old }[] }` | C8 |
 | `check_answer` | `{ text(≤5000), wordLimit? }` | `{ words, withinLimit }` | C8 |
 | `save_answer` | `{ text, scope, question }` | `{ id }` | C8 |
-| `record_fill_result` | `{ runId, readBacks, originalValues }` | `{ review, disabledRules }` | C5, C11 |
-| `undo_page` | `{ runId }` | `{ restore: { ref, value }[] }` | C5 |
+| `record_fill_result` | `{ runId, phase: "filled", originalValues (1..200) }` or `{ runId, phase: "verified", readBacks (1..200) }` | `{ state: "filled" }` or `{ review, disabledRules }` | C5, C11 |
+| `undo_page` | `{ runId }` | `{ restore: { ref, value }[], state: "planned" }` | C5 |
 | `close_run` | `{ runId, reason }` | `{ closed: true }` | C5 |
 | `propose_rule` | `{ field, steps (1..20) }` | `{ ruleId }` or `RULE_SCHEMA_INVALID` / `PERSONAL_DATA_FOUND` | C11, C12 |
 | `list_rules` | `{}` | `{ rules: { id, enabled, controlFingerprint }[] }` | C11 |
@@ -91,10 +97,10 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 
 ## C5 - Run Manager
 ```ts
-startPage(runId: string | undefined, pageUrl: string, pageFingerprint: string, fieldCount: number): { runId: string; pageIndex: number };
+startPage(runId: string | undefined, pageUrl: string, fields: Field[], mode: PlanMode): Result<{ runId: string; pageIndex: number; pageFingerprint: string }>;
 transition(runId: string, to: RunState): Result<void>;
-keepOriginals(runId: string, originals: { ref: string; value: string }[]): void;   // memory only
-undoActions(runId: string): Result<{ ref: string; value: string }[]>;
+keepOriginals(runId: string, originals: { ref: string; value: string }[]): Result<void>;   // memory only; planned -> filled; refused for fill_sheet runs
+undoActions(runId: string): Result<{ ref: string; value: string }[]>;                     // filled or verified -> planned; originals discarded
 recordOutcome(runId: string, plan: PlannedAction[], readBacks: ReadBack[]): ReviewList;
 close(runId: string, reason: "next_page" | "done" | "abandoned"): void;
 ```
@@ -132,8 +138,7 @@ answerFor(field: Field, category: SensitiveCategory): string | null;
 ## C10 - Fill Planner
 ```ts
 planFill(fields: Field[], profile: Profile, rules: Rule[], guard: SensitiveGuard): PlannedAction[];
-normalizeLabel(label: string): string;
-matchProfileKey(label: string): string | null;
+// label normalization and profile-key matching come from core/labels.ts (U1)
 ```
 
 ## C11 - Rule Service
@@ -147,11 +152,21 @@ list(): { id: string; enabled: boolean; controlFingerprint: string }[];
 ## C12 - Rule Core
 ```ts
 RuleSchema: z.ZodType<Rule>;
-controlFingerprint(field: Field): string;
-pageFingerprint(pageUrl: string, fields: Field[]): string;
+controlFingerprint(field: Field): string;               // in core/fingerprint.ts (U1); "cf_" + 16 hex
+pageFingerprint(pageUrl: string, fields: Field[]): string;  // in core/fingerprint.ts (U1); "pf_" + 16 hex; query and fragment dropped
 resolveSteps(rule: Rule, profile: Profile): ResolvedStep[];
 sanitize(steps: RuleStepInput[], profile: Profile): RuleStep[];
 scanPersonalData(rule: Rule, profileValues: string[]): { ok: boolean; findings: string[] };
+```
+
+## Labels (`core/labels.ts`, U1, shared by C10, C12 and C17)
+```ts
+normalizeLabel(label: string): string;
+resolveSection(sectionText: string | undefined): Section | null;          // exact match on the section table; null = unclear
+matchProfileKey(label: string, sectionText: string | undefined): string | null;
+  // index-free key, e.g. "experience.end_date"; a shared or generic label needs a resolved section, else null (ask_claude);
+  // C10 adds the section index ("experience.1.end_date")
+labelKey(field: Field): string;                  // matchProfileKey(label, section), else "label:" + normalized label (+ "@" + heading for table labels); used in control fingerprints
 ```
 
 ## C14 - Repository

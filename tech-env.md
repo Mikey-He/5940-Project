@@ -93,8 +93,8 @@ The student drags the PDF into the Claude Code prompt or types its path. Both gi
 | `register_document` | File path and kind (résumé or cover letter) | Accepts only PDF or DOCX up to 10 MB. Stores the path with its size and hash |
 | `get_document` | Kind | Confirms the file still exists and is unchanged, then returns its path. Otherwise asks Claude to request the file again |
 | `save_profile_records` | Records extracted by Claude | Validates and deduplicates them, then stores them as unconfirmed until the student confirms |
-| `plan_fill` | Page URL and fingerprint. A list of fields, each with its label and type plus options and an element reference | Matches fields to profile facts and saved rules. Returns a plan plus the fields left for Claude |
-| `record_fill_result` | Run ID and read-back values | Compares them with the plan and flags mismatches. Disables a failing rule locally |
+| `plan_fill` | Page URL, a list of fields (each with its label and type plus options and an element reference), and an optional mode (`browser` or `fill_sheet`) | Computes the page fingerprint itself, matches fields to profile facts and saved rules. Returns a plan plus the fields left for Claude |
+| `record_fill_result` | Run ID and a phase: `filled` with the page's original values (sent before typing), then `verified` with the read-back values | Keeps the originals for undo; then compares read-backs with the plan, flags mismatches and disables a failing rule locally |
 | `find_answers` | Question text and word limit | Returns scoped saved answers that fit the limit |
 | `save_answer` | Answer text and scope | Stores an approved answer |
 | `propose_rule` | Steps from a demonstration | Validates the steps and replaces personal values with profile references. Saves the result as a personal rule |
@@ -111,11 +111,11 @@ The student drags the PDF into the Claude Code prompt or types its path. Both gi
 
 ## Filling an application
 
-1. The fill skill asks Claude to read the page structure once and list every field with its label and type, plus any options.
+1. The fill skill asks Claude to read the page structure once and list every field with its label, section heading and type, plus any options.
 2. Claude calls `plan_fill`. Code fills what it can match exactly. It attaches a saved rule to any control the rule's fingerprint matches.
 3. Claude decides only the fields code could not place, using the label and its section. For a file field, Claude calls `get_document` and uploads that file through Claude in Chrome.
-4. Claude executes the plan in one batch with the browser's form tools and then reads every value back.
-5. Claude calls `record_fill_result` and shows the review list. The plugin logs the application in the tracker with `log_application`. The student checks the page, submits it personally, and then confirms the submission so the tracker shows Submitted.
+4. Claude reads the page's current values and sends them with `record_fill_result` (phase `filled`) before typing anything, so undo works even if the browser closes mid-fill. Claude then executes the plan in one batch with the browser's form tools and reads every value back.
+5. Claude calls `record_fill_result` (phase `verified`) and shows the review list. The plugin logs the application in the tracker with `log_application`. The student checks the page, submits it personally, and then confirms the submission so the tracker shows Submitted.
 
 Claude in Chrome pauses at login pages and CAPTCHAs for the student. The skill never clicks a submit button.
 
@@ -186,6 +186,8 @@ Run `npm ci` and `npm run build`, then `npm test` and `npx playwright test`.
 
 ## Example function (plan a fill)
 
+The examples below were written before Construction and are simplified. Where they differ, the contracts in `aidlc-docs/inception/application-design/component-methods.md` and the U1 functional design (control fingerprints from `core/labels.ts`, section-aware label matching so that "End date" under work experience is never filled with the graduation date, server-computed page fingerprint, two-phase `record_fill_result`) are authoritative.
+
 ```ts
 // server/src/plan.ts. Code decides every field it can, and Claude handles only the rest
 import { z } from "zod";
@@ -239,6 +241,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { Field, planFill } from "./plan.js";
+import { pageFingerprint } from "./core/fingerprint.js";
 import { openDb, confirmedProfile, cachedRules, startRun } from "./db.js";
 
 const db = openDb(process.env.JOBAPP_DB!);
@@ -252,12 +255,12 @@ server.registerTool(
       "Fill 'fill' and 'rule' entries exactly as given. Decide only 'ask_claude' entries yourself.",
     inputSchema: {
       pageUrl: z.string().url(),
-      pageFingerprint: z.string().min(8).max(128),
       fields: z.array(Field).min(1).max(200),
     },
   },
-  async ({ pageUrl, pageFingerprint, fields }) => {
-    const plan = planFill(fields, confirmedProfile(db), cachedRules(db), pageFingerprint);
+  async ({ pageUrl, fields }) => {
+    const pageFp = pageFingerprint(pageUrl, fields);   // computed by the server, query string dropped
+    const plan = planFill(fields, confirmedProfile(db), cachedRules(db), pageFp);
     const runId = startRun(db, pageUrl, plan.length);   // stores labels and actions, never values
     return {
       content: [{ type: "text", text: JSON.stringify({ runId, plan }) }],

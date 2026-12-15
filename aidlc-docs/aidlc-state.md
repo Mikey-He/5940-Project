@@ -4,10 +4,10 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: INCEPTION COMPLETE (version 2, after the tracking and ranking change request) - stopped before CONSTRUCTION (mid-semester milestone boundary)
+- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Functional Design (plan created, awaiting answers)
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
-- **Workflow Scope**: Mid-semester milestone - INCEPTION only. Stop after Units Generation approval; Construction starts in the final project.
+- **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
 - **Driver**: Mikey He (ch2373) runs Claude Code, records the team's answers and approvals, and commits to `main`
 
 ## Workspace State
@@ -35,6 +35,11 @@
 | Resiliency Baseline | No | Requirements Analysis |
 | Property-Based Testing | Yes (Partial: PBT-02, 03, 07, 08, 09 blocking) | Requirements Analysis |
 
+## Construction Working Agreements (set 2026-12-14)
+1. Every document update is checked for impact on `inception/requirements/requirements.md` and `inception/user-stories/stories.md`; the driver is told whenever there is an impact.
+2. A design decision made during Code Generation is written into the documentation before code generation continues.
+3. Question and plan files give a suggestion on a separate "Recommendation:" line under each question and leave every `[Answer]:` blank; the team writes its own answers and reasons.
+
 ## Execution Plan Summary
 - **Total Stages to Execute**: 11
 - **Stages to Execute**: Workspace Detection, Requirements Analysis, User Stories, Workflow Planning, Application Design, Units Generation; per unit in Construction: Functional Design, NFR Requirements, NFR Design, Code Generation; then Build and Test
@@ -51,9 +56,9 @@
 - [x] Units Generation - COMPLETED (version 2 approved after change request)
 
 ### CONSTRUCTION PHASE (final project)
-- Units (version 2): U1 Foundation and Contracts (whole team), U2 Profile, Preferences and Answers, U3 Fill Planner and Skills, U4 Rule Learning, U5 Tracking and Ranking, U6 Fixtures, Tests and Demo (build order: U1; U2, U4, U5, U6 in parallel; U3; Build and Test)
-- [ ] Functional Design - EXECUTE (per unit)
-- [ ] NFR Requirements - EXECUTE (per unit)
+- Units (version 2): U1 Foundation and Contracts, U2 Profile, Preferences and Answers, U3 Fill Planner and Skills, U4 Rule Learning, U5 Tracking and Ranking, U6 Fixtures, Tests and Demo. Build order (sequential, CQ2 A, 2026-12-15): U1, U6, U2, U4, U5, U3, then Build and Test. Owner of every unit: Mikey He; reviewer: Eesha Kamran
+- [ ] Functional Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15
+- [ ] NFR Requirements - EXECUTE (per unit) - IN PROGRESS: U1 plan at `construction/plans/u1-foundation-and-contracts-nfr-requirements-plan.md`
 - [ ] NFR Design - EXECUTE (per unit)
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE (per unit)
@@ -63,7 +68,10 @@
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete)
-- **Current Stage**: Inception complete
-- **Next Stage**: CONSTRUCTION - U1 Foundation and Contracts (final project; assign owners and reviewers for U2-U6 first)
-- **Status**: Stopped before Construction as required by the mid-semester milestone
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
+- **Current Stage**: NFR Requirements, plan with 14 questions (`construction/plans/u1-foundation-and-contracts-nfr-requirements-plan.md`); each has a Recommendation line and a blank [Answer]:
+- **Completed for U1**: Functional Design (approved 2026-12-15 after one change request)
+- **Next Step**: Team writes its answers; then generate `construction/u1-foundation-and-contracts/nfr-requirements/`
+- **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
+- **Status**: Awaiting answers to the U1 NFR Requirements plan

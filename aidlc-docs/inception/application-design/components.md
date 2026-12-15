@@ -95,7 +95,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 - **Stories**: US-3.1, US-3.2, US-2.2
 
 ### C10 - Fill Planner
-- **Responsibilities**: Normalize labels; synonym-table matching; route sensitive fields to C9; attach personal rules by control fingerprint; one action per field.
+- **Responsibilities**: Normalize labels and match them, together with the field's section heading, through the shared label and section tables in `core/labels.ts` (U1, updated 2026-12-15); route sensitive fields to C9; attach personal rules by control fingerprint; one action per field.
 - **Stories**: US-2.1, US-2.2, US-2.3, US-5.2, US-9.4
 
 ### C11 - Rule Service

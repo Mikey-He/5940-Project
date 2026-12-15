@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | 1 | 2026-11-24 | Initial requirements for apply (fill, sensitive questions, open questions, teach a fix, shared fix library, review and undo) | `requirement-verification-questions.md` Q1-Q23 |
 | 2 | 2026-11-25 | Added application tracking (FR-11, FR-12), job fit ranking (FR-13) and the preference questionnaire (FR-10). Removed the shared fix library (FR-6) to keep scope achievable. Updated success criteria to SC1-SC7 | `requirement-change-questions.md` Q1-Q15 |
+| 2.1 | 2026-12-15 | FR-2.1: Claude also reports each field's section heading, which code uses to resolve labels shared across sections ("End date", "Start date", "Title") | U1 Functional Design change request (Mikey He, Eesha Kamran), `audit.md` |
 
 ## Intent Analysis Summary
 
@@ -54,7 +55,7 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 - **FR-1.8** One install supports one profile, one résumé and one cover letter. (Q10)
 
 ### FR-2 Fill an Application (vision 2)
-- **FR-2.1** When the student says "fill this application", Claude reads the page structure once and lists every field with its label, type, options and element reference.
+- **FR-2.1** When the student says "fill this application", Claude reads the page structure once and lists every field with its label, section heading, type, options and element reference.
 - **FR-2.2** `plan_fill` matches fields to confirmed profile facts and saved personal rules (by control fingerprint) and returns one planned action per field.
 - **FR-2.3** For an `ask_claude` field, Claude fills it only when the label clearly maps to exactly one confirmed profile fact, marked "decided by Claude"; otherwise it leaves the field blank and flagged. (Q8)
 - **FR-2.4** Claude fills the page in one batch, reads every value back and reports through `record_fill_result`.

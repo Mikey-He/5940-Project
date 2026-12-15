@@ -1,12 +1,12 @@
 # Units of Work
 
-**Version 2** (after the change request): six units, one foundation unit plus one unit per README work stream (unit plan Question 8: A). Tracking and ranking form U5; the shared fix library is removed; fixtures and demo move to U6.
+**Version 2** (after the change request), **updated 2026-12-15 in U1 Functional Design** (owners, sequential build order, shared label table; see `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`): six units, one foundation unit plus one unit per README work stream (unit plan Question 8: A). Tracking and ranking form U5; the shared fix library is removed; fixtures and demo move to U6.
 
 The product is one deployable Claude Code plugin with one bundled MCP server, plus repository assets (CI, fixtures). Units are **modules for development**, not separately deployed services. Decisions come from `aidlc-docs/inception/plans/unit-of-work-plan.md` (Q1-Q8).
 
 | Unit | Name | Components | Primary stories | README work stream |
 | --- | --- | --- | --- | --- |
-| U1 | Foundation and Contracts | C4 (skeleton), C14, C15, C12 (schema and fingerprints), C17 (CI skeleton), plugin packaging | none directly; enables all | built jointly by the team |
+| U1 | Foundation and Contracts | C4 (skeleton), C14, C15, C12 (schema and fingerprints), C17 (CI skeleton), plugin packaging | none directly; enables all | foundation (built first) |
 | U2 | Profile, Preferences and Answers | C1, C6, C7, C8, C9, C21 | 11 | Profile, preferences and answer store |
 | U3 | Fill Planner and Skills | C2, C5, C10 | 9 | Fill planner and skills |
 | U4 | Rule Learning | C3, C11, C12 (references, sanitizer, scan), C17 (replay job) | 4 | Rule learning |
@@ -17,13 +17,14 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 
 ## U1 - Foundation and Contracts
 
-**Purpose**: Make every other unit buildable in parallel and retire the riskiest assumption first. Built jointly by the team in the first Construction week.
+**Purpose**: Fix the shared contracts every other unit builds on and retire the riskiest assumption first. Built first; Mikey He builds, Eesha Kamran reviews.
 
 **Responsibilities**
 - Chrome plus MCP spike: a hello-world plugin with one MCP tool used in the same session as Claude in Chrome; the team decides on the fallback from the result (requirements Q20).
 - Plugin scaffold: `.claude-plugin/plugin.json`, `.mcp.json`, five skill folders, esbuild bundle to `server/dist/index.js`, pinned `package.json` and `package-lock.json`.
 - Shared contracts in `server/src/types.ts` and `server/src/core/schema.ts`: fill types (`Field`, `PlannedAction`, `ReadBack`, `Rule`, `RunState`), tracking types (`Status`, `Application`, `StatusProposal`), ranking types (`Questionnaire`, `PostingFacts`, `Judgement`, `FitResult`), `Result` and `ErrorCode`, with Zod schemas.
 - `server/src/core/fingerprint.ts`: control and page fingerprints.
+- `server/src/core/labels.ts`: label normalization and the synonym table that maps a label to a profile key; one table shared by the C10 planner (U3), the fingerprints and the C17 replay (U4).
 - C4 registration pattern and global error handler; all 29 tools registered with input schemas and `NOT_IMPLEMENTED` stubs.
 - C14 repository: database open, migrations for every table, parameterized helpers, `deleteAll`.
 - C15 logger with an allowlist.
@@ -43,7 +44,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 **Purpose**: Turn an open application page into a verified, reviewable fill that lands in the tracker.
 
 **Responsibilities**
-- C10 Fill Planner, C5 Run Manager, C2 Fill-Application Skill (including fill-sheet fallback mode and the `log_application` call after a fill).
+- C10 Fill Planner (matching through U1's `core/labels.ts`), C5 Run Manager, C2 Fill-Application Skill (including fill-sheet fallback mode and the `log_application` call after a fill).
 - Tools: `plan_fill`, `record_fill_result`, `undo_page`, `close_run`.
 - End-to-end integration of U2, U4 and U5 into the fill flow.
 
@@ -98,6 +99,7 @@ plugins/job-application-assistant/
     src/types.ts                      U1
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1
+    src/core/labels.ts                U1
     src/core/refs.ts                  U4
     src/core/sanitize.ts              U4
     src/db.ts                         U1
@@ -127,25 +129,27 @@ tools/score-demo.ts                   U6
 
 No `bin/` folder and no name starting with `claude-`. Application code never goes in `aidlc-docs/`.
 
-## Ownership (Q5, Q8)
+## Ownership (unit plan Q5 and Q8, revised by U1 functional design plan Q1 and clarifications CQ1-CQ3)
 
-U1 is built jointly in the first Construction week. Owners and reviewers for U2-U6 are assigned at the first Construction meeting and recorded in `aidlc-state.md`. Each of the five teammates owns one unit and reviews a different one.
+The whole team agreed on this split in Construction. Mikey He builds every unit (drives Claude Code, commits and opens every pull request) and is the owner of record. Eesha Kamran reviews every design and code generation step and must approve every pull request. Tifany Martinez leads the presentation and demo video together with Chen Chen and Liaba Gondal.
 
 | Unit | Owner | Reviewer |
 | --- | --- | --- |
-| U1 | whole team | whole team |
-| U2 | to be assigned | to be assigned |
-| U3 | to be assigned | to be assigned |
-| U4 | to be assigned | to be assigned |
-| U5 | to be assigned | to be assigned |
-| U6 | to be assigned | to be assigned |
+| U1 | Mikey He | Eesha Kamran |
+| U2 | Mikey He | Eesha Kamran |
+| U3 | Mikey He | Eesha Kamran |
+| U4 | Mikey He | Eesha Kamran |
+| U5 | Mikey He | Eesha Kamran |
+| U6 | Mikey He | Eesha Kamran |
+
+Units are built one at a time in dependency order (U1, U6, U2, U4, U5, U3, then Build and Test); see `unit-of-work-dependency.md`.
 
 ## Definition of Done (Q7)
 
 1. Every acceptance criterion of the unit's mapped stories passes (`unit-of-work-story-map.md`).
 2. Unit and property tests pass with at least 70% line coverage for its modules; PBT-02, 03, 07, 08 and 09 met where they apply.
 3. Its Security Baseline compliance summary has no blocking findings.
-4. Its pull request is approved by a teammate other than the owner.
+4. Its pull request is approved by a teammate other than the owner (Eesha Kamran).
 
 ## Per-Unit Construction Stages
 

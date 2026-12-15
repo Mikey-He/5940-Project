@@ -2,10 +2,11 @@
 
 **Version**: 2 (after the change request that added tracking and ranking and removed the shared fix library; see the change note below).
 **Organization**: Epic-based hybrid. Epics follow the vision features (E1-E5, E7), plus Data Control (E8), Recovering from Failures (E9), Demo Enablement (E10), Application Tracking (E11) and Job Ranking (E12). Stories inside each epic follow the student's journey.
-**Format**: "As a ..., I want ..., so that ...", Given/When/Then acceptance criteria including negative criteria, and a traceability line (requirements in `requirements.md` version 2, success criteria SC1-SC7 in `vision.md`).
+**Format**: "As a ..., I want ..., so that ...", Given/When/Then acceptance criteria including negative criteria, and a traceability line (requirements in `requirements.md` version 2, with version 2.1 changing FR-2.1, success criteria SC1-SC7 in `vision.md`).
 **Personas**: P1 Maya (applicant and job ranker), P2 Daniel (open-question writer and tracker user), P3 Priya (international student), P4 Sam (teammate preparing the demo). See `personas.md`.
 
 **Change note (version 2)**: E6 Shared Fix Library (US-6.1 to US-6.4) and US-9.3 (GitHub unreachable) were removed with requirement FR-6. US-1.5, US-10.5, E11 (US-11.1 to US-11.7) and E12 (US-12.1 to US-12.4) were added. US-5.2, US-8.1, US-9.2, US-10.3 and US-10.4 were updated.
+**Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -80,9 +81,10 @@ As a student, I want to say "fill this application" on an open form and have the
 - Given a confirmed profile and an open fixture form, When Maya says "fill this application", Then Claude reads the page once, `plan_fill` returns one action per field, and Claude fills all `fill` and `rule` actions in one batch.
 - Given the page is filled, When the batch finishes, Then every value is read back and reported through `record_fill_result`.
 - Given a field matches a profile fact exactly (for example "Email Address"), Then its value comes from the profile, not from Claude.
+- Given an "End date" field under "Work Experience", Then it is filled from the experience end date, never the graduation date; given an "End date" field whose section is missing or not recognized, Then code does not fill it and Claude decides it or flags it. *(added in Construction, U1 Functional Design)*
 - Given a two-page fixture form, When the run completes, Then the time from request to review list is under 5 minutes, excluding Maya's review time, and the timing is logged.
 
-**Traceability**: FR-2.1, FR-2.2, FR-2.4, NFR-1.1, NFR-1.2, SC1
+**Traceability**: FR-2.1, FR-2.2, FR-2.4, FR-2.8, NFR-1.1, NFR-1.2, SC1
 
 ### US-2.2 Let Claude decide only clear unmatched fields
 **Persona**: P1 Maya
@@ -237,6 +239,7 @@ As a student, I want to undo everything the plugin changed on the current page, 
 **Acceptance criteria**
 - Given the plugin filled page 2, When Maya asks to undo, Then every field on page 2 returns to the value it had before the run.
 - Given an earlier page, Then undo does not try to change it and says so.
+- Given values were written but not yet read back (for example Chrome closed), When Maya asks to undo, Then every field still returns to its original value. *(added in Construction, U1 Functional Design)*
 
 **Traceability**: FR-7.2
 
@@ -289,8 +292,9 @@ As a student, I want a fallback when Claude in Chrome and the plugin cannot run 
 - Given the Chrome tools are unavailable, When Maya says "fill this application" and pastes or describes the form, Then the plugin produces a field-by-field fill sheet in chat with values from her confirmed profile and flagged fields marked.
 - Then sensitive and open-question rules still apply in the fill sheet (exact-match sensitive answers only; no unapproved drafts).
 - Given the browser path is unavailable, Then tracking and ranking still work, because they need no browser control.
+- Given a fill-sheet run, Then it is logged with labels, actions and timings, and undo and read-back are reported as unavailable. *(added in Construction, U1 Functional Design)*
 
-**Traceability**: FR-2.9, NFR-3.1
+**Traceability**: FR-2.9, NFR-3.1, NFR-1.2
 
 ---
 

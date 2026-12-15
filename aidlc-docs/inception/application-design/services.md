@@ -18,17 +18,22 @@ Orchestration follows Q2: **skills orchestrate the conversation and browser acti
 
 | From | Event | To |
 | --- | --- | --- |
-| planned | batch fill done, originals sent | filled |
-| filled | `record_fill_result` | verified |
+| planned | `record_fill_result` phase `filled` (originals sent before typing) | filled |
+| filled | `record_fill_result` phase `verified` (read-backs) | verified |
+| filled or verified | `undo_page` (originals restored, then discarded) | planned |
 | verified | `close_run` (next_page or done) | closed |
-| any state | `close_run` (abandoned) | closed |
+| planned, `fill_sheet` run only | `close_run` (next_page or done) | closed |
+| any open state | `close_run` (abandoned) | closed |
+
+Updated 2026-12-15 in U1 Functional Design (plan Q8, clarifications CQ4-CQ7); full rules in `aidlc-docs/construction/u1-foundation-and-contracts/functional-design/business-rules.md`.
 
 1. Claude reads the page once and lists fields.
 2. `plan_fill` starts a page run and returns one action per field (`fill`, `rule`, `sensitive`, `upload`, `answer`, `ask_claude`, `skip`).
 3. Claude handles `ask_claude` fields only when the label clearly maps to one confirmed fact.
 4. Uploads use `get_document` (hash check). Open questions use `find_answers`, a draft if needed, `check_answer`, and the student's approval.
-5. Claude reads originals, fills in one batch, reads every value back; `record_fill_result` verifies, counts rule outcomes, disables failing rules, returns the review list.
-6. Undo on request through `undo_page`.
+5. Claude reads the page's current values and sends them with `record_fill_result` (phase `filled`) before typing; then fills in one batch and reads every value back; `record_fill_result` (phase `verified`) verifies, counts rule outcomes, disables failing rules, returns the review list.
+6. Undo on request through `undo_page` (from `filled` or `verified`; the page returns to `planned`).
+   Fill-sheet fallback (`plan_fill` mode `fill_sheet`): no originals, read-backs or undo; the run closes from `planned` and the run log still records labels, actions and timings.
 7. Multipage: after approval, Claude clicks "Next" (never a submit control), `close_run(next_page)`, repeat.
 8. At the end: `close_run(done)` and `log_application` (status In progress, or the existing Ranked entry moves to In progress). The student submits personally.
 
