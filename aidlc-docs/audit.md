@@ -1396,3 +1396,11 @@ Then commit, push and stop before starting U2. Eesha is awake now and may contin
 **Context**: CONSTRUCTION - U6 Code Generation approved by Mikey He; U2 Functional Design starting
 
 ---
+
+## U2 Functional Design - Plan and Questions
+**Timestamp**: 2026-12-16T06:45:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T06:30:00Z, "start U2 Functional Design")
+**AI Response**: "Created branch `u2-profile-preferences-and-answers` from `u6-fixtures-tests-and-demo` at `6c210d2`. Analyzed U2's unit definition, its 11 stories, FR-1, FR-3, FR-4, FR-8, FR-10 and NFR-2, components C1, C6, C7, C8, C9 and C21, U1's fixed tool inputs and tables, and U6's fixture applicants and forms. Wrote `construction/plans/u2-profile-preferences-and-answers-functional-design-plan.md` with 7 steps and 20 questions, each with a Recommendation line and a blank [Answer]: tag: Full name (the U1 and U6 open item), street and postal code, deduplication key, re-run with differing values, removing a wrong record (U1 contract change in A), edit meaning, record order, dates and current jobs, accepted files, paths, changed files, sensitive question matching (FR-3.3 reading in A), sensitive options, answer matching, scope, answer age, word counting (shared with the U6 scorer in A), repeated saves, questionnaire edits and weights, delete confirmation. frontend-components.md is not applicable (no UI). Impact check: no change to requirements.md or stories.md yet; Question 12 A may lead to a clarification of FR-3.3's wording, which will be reported with the design. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 Functional Design, steps 1 done, step 2 waiting for answers
+
+---
