@@ -1360,3 +1360,11 @@ Then rerun the page tests, push, and continue to step 15 without stopping until 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2 complete at checkpoint 4; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran's review of U6 is still required before any merge to main.
 
 ---
+
+## U6 Code Generation - Checkpoint 4 CI Fix
+**Timestamp**: 2026-12-16T05:45:00Z
+**User Input**: (none new)
+**AI Response**: "CI run 49723668833 for the checkpoint 4 commit `e4aae05` passed on 6 of 7 jobs; windows-2025 with Node 22.13.0 timed out two SQLite copy tests at Vitest's 5 s default (`save.test.ts` 'refuses an unknown name and a missing database' 5.5 s, `readOnly.test.ts` 'copies a closed source' 8.5 s), while the same files took 1.6-2.5 s on that job in the run before. The unit test project now allows 20 s per test (`vitest.config.ts`), recorded in the aidlc-state U1 changes table, the plan and the code summary. The completion message waits until CI passes on all jobs."
+**Context**: CONSTRUCTION - U6 Code Generation checkpoint 4, CI fix before the completion message
+
+---

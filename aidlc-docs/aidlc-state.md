@@ -70,6 +70,7 @@ U6 changes some U1 files on branch `u6-fixtures-tests-and-demo`. U1's pull reque
 | The web-link generator no longer makes host labels starting `xn--` (invalid punycode the URL parser refuses; failed P20 on one CI job, seed 1089567682) | `server/test/arbitraries.ts` | U6 Code Generation, CI fix after checkpoint 2 |
 | "The generator reaches every table" gets the property time limit (`PROPERTY_TIMEOUT_MS`); it timed out at 6.2 s against the 5 s default on windows-2025 with Node 26.15.0 (CI run 49706795569) | `server/test/db.test.ts` | U6 Code Generation step 15 |
 | The performance test runs alone after the other test files (two Vitest projects); the property seed is chosen once for both; recorded in U1 `nfr-design-patterns.md` 3.4 | `server/vitest.config.ts`, `server/test/globalSetup.ts` | U6 Code Generation step 16 (CI run 49719160874 failed U1-PERF-1 under load) |
+| The unit test project's time limit is 20 s instead of Vitest's 5 s default: two SQLite copy tests timed out on windows-2025 with Node 22.13.0 (CI run 49723668833) while the same files took 1.6-2.5 s in the run before | `server/vitest.config.ts` | U6 Code Generation step 19 |
 | Fixture files and the scorer's place | `inception/application-design/unit-of-work.md`, `component-methods.md` C18 | U6 Functional Design |
 
 ## Execution Plan Summary

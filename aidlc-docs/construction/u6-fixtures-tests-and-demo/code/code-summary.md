@@ -74,7 +74,7 @@ Paths are relative to `plugins/job-application-assistant/server/` unless they st
 | --- | --- |
 | `package.json`, `package-lock.json` | `@playwright/test` 1.66.0; scripts `build:demo`, `demo:serve`, `demo:save`, `demo:score`, `demo:resumes`, `demo:key`, `test:pages` |
 | `scripts/build.mjs` | Demo entries to `.build/demo/` |
-| `vitest.config.ts`, `test/globalSetup.ts` | 80% per-file coverage for the scorer; the performance test runs alone after the other files (U1 change, step 16) |
+| `vitest.config.ts`, `test/globalSetup.ts` | 80% per-file coverage for the scorer; the performance test runs alone after the other files (U1 change, step 16); 20 s time limit per unit test, after two SQLite copy tests timed out on a Windows runner (U1 change, step 19) |
 | `.github/workflows/ci.yml` | Timed fixture-check and scorer step (U6-PERF-1); timed Chromium and page-test step (U6-PERF-2); traces artifact |
 
 ## 3. Verification (step 19)
@@ -125,7 +125,7 @@ Each was written into the design before the code (working agreement 2):
 
 ## 6. Changes to U1 Files
 
-Listed in `aidlc-state.md` ("U6 changes some U1 files"): the ESLint rule for `demo/`, `openReadOnly`, `check:deps` for demo files, the demo build and scripts, test generators, the web-link generator fix, the property time limit on "the generator reaches every table", and the performance test running alone. Eesha Kamran reviews these as part of U6.
+Listed in `aidlc-state.md` ("U6 changes some U1 files"): the ESLint rule for `demo/`, `openReadOnly`, `check:deps` for demo files, the demo build and scripts, test generators, the web-link generator fix, the property time limit on "the generator reaches every table", the performance test running alone, and the 20 s unit-test time limit. Eesha Kamran reviews these as part of U6.
 
 ## 7. Extension Compliance Summary (U6 Code Generation)
 
