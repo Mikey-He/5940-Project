@@ -267,9 +267,12 @@ export type PostingFactsBase = {
   arrangement: Arrangement | null;
   payMax: number | null;
 };
-/** What the posting says about one questionnaire must-have (U5 DE 9). */
+/**
+ * What the posting says about one questionnaire must-have (U5 DE 9). A yes or no needs a quote:
+ * a missing one is EVIDENCE_MISSING from the fit core (BR-EVD-5), not a schema error.
+ */
 export type MustHaveFact =
-  | { item: string; answer: "yes" | "no"; quote: string }
+  | { item: string; answer: "yes" | "no"; quote?: string }
   | { item: string; answer: "unknown" };
 export type PostingFacts = PostingFactsBase & { mustHaves: MustHaveFact[] };
 export type Judgement = { score: number; evidence: string[] };

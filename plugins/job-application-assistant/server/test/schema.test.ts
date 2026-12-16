@@ -357,15 +357,14 @@ describe("U5 contract changes (U5 domain-entities.md 14)", () => {
     ).toBe(false);
   });
 
-  it("must-haves have a quote for yes and no, none for unknown, each item once", () => {
+  it("must-haves have no quote with unknown, and each item once", () => {
     const facts = (mustHaves: unknown) => ({
       ...SAMPLES.score_job,
       facts: { ...sampleFacts, mustHaves },
     });
     expect(parse("score_job", facts([]))).toBe(true);
-    expect(parse("score_job", facts([{ item: "A", answer: "no" }]))).toBe(
-      false,
-    );
+    // A yes or no without a quote passes the schema; the fit core makes it EVIDENCE_MISSING.
+    expect(parse("score_job", facts([{ item: "A", answer: "no" }]))).toBe(true);
     expect(
       parse("score_job", facts([{ item: "A", answer: "unknown", quote: "q" }])),
     ).toBe(false);

@@ -459,19 +459,19 @@ const postingFactsShape = {
 /** The stated facts without must-haves; the U6 fixture facts use this shape. */
 export const PostingFactsBaseSchema: z.ZodType<PostingFactsBase> =
   z.strictObject(postingFactsShape);
-/** What the posting says about one must-have: a quote for yes and no, none for unknown (U5 DE 9). */
+/** One must-have answer (U5 DE 9): no quote with unknown; a missing yes or no quote is BR-EVD-5's. */
 export const MustHaveFactSchema: z.ZodType<MustHaveFact> = z.discriminatedUnion(
   "answer",
   [
     z.strictObject({
       item: text(1, 200),
       answer: z.literal("yes"),
-      quote: text(1, 500),
+      quote: text(1, 500).optional(),
     }),
     z.strictObject({
       item: text(1, 200),
       answer: z.literal("no"),
-      quote: text(1, 500),
+      quote: text(1, 500).optional(),
     }),
     z.strictObject({ item: text(1, 200), answer: z.literal("unknown") }),
   ],

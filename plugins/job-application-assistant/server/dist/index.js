@@ -31037,12 +31037,12 @@ var MustHaveFactSchema = external_exports.discriminatedUnion(
     external_exports.strictObject({
       item: text(1, 200),
       answer: external_exports.literal("yes"),
-      quote: text(1, 500)
+      quote: text(1, 500).optional()
     }),
     external_exports.strictObject({
       item: text(1, 200),
       answer: external_exports.literal("no"),
-      quote: text(1, 500)
+      quote: text(1, 500).optional()
     }),
     external_exports.strictObject({ item: text(1, 200), answer: external_exports.literal("unknown") })
   ]

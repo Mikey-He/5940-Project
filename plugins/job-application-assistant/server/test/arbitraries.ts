@@ -489,11 +489,14 @@ export const questionnaireArb: fc.Arbitrary<Questionnaire> = fc.record(
   },
 );
 export const mustHaveFactArb: fc.Arbitrary<MustHaveFact> = fc.oneof(
-  fc.record({
-    item: textArb(1, 200),
-    answer: fc.constantFrom("yes" as const, "no" as const),
-    quote: textArb(1, 500),
-  }),
+  fc.record(
+    {
+      item: textArb(1, 200),
+      answer: fc.constantFrom("yes" as const, "no" as const),
+      quote: textArb(1, 500),
+    },
+    { requiredKeys: ["item", "answer"] },
+  ),
   fc.record({ item: textArb(1, 200), answer: fc.constant("unknown" as const) }),
 );
 export const postingFactsBaseArb: fc.Arbitrary<PostingFactsBase> = fc.record({

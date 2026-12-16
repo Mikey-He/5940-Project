@@ -16,11 +16,13 @@ Rules are in `business-rules.md`; flows are in `business-logic-model.md`. Everyt
 
 1. Parse the link as a URL.
 2. Drop the scheme, so `http` and `https` give one key (Q1 addition).
-3. Lowercase the host, drop a leading `www.` and drop a default port (80, 443).
+3. Lowercase the host, drop every leading `www.` and drop a default port (80, 443).
 4. Drop the fragment (`#...`).
 5. Drop the tracking parameters, with names compared case-insensitively: every `utm_*`, plus `gclid`, `fbclid`, `ref` and `source`.
 6. Sort the remaining query parameters by name, then by value. Each one keeps its original case and encoding.
-7. Drop one trailing `/` from the path. The path otherwise keeps its case.
+7. Drop the trailing `/` characters from the path. The path otherwise keeps its case.
+
+Steps 3 and 7 drop every leading `www.` and every trailing `/`, not just one, so the key of a key is the same key (property P-U5-2; changed in U5 Code Generation step 5, 2026-12-16, design first). User names and passwords in a link are not part of the key.
 
 The key is the host, then the path, then `?` and the parameters when any remain.
 
@@ -37,7 +39,7 @@ The key is the host, then the path, then `?` and the parameters when any remain.
 | With a link | The existing entry has the same `link_key` |
 | Without a link | The existing entry also has no link, and the same `identityKey(company)` and `identityKey(role)` |
 
-- `identityKey(text)`: normalized (below); every run of characters that are not Unicode letters or digits becomes one space; trimmed. "Globex, Inc." and "globex inc" are the same.
+- `identityKey(text)`: normalized (below); every run of characters that are not Unicode letters (with their combining marks) or digits becomes one space; trimmed. "Globex, Inc." and "globex inc" are the same.
 - **Normalization** shared by `identityKey`, `messageKey` and `evidenceKey` (U5 NFR Design Q5 A, Mikey He, 2026-12-16): Unicode NFKC first (a non-breaking space, full-width letters, ligatures and composed or decomposed accents become one form), then `toLowerCase()` (independent of the computer's language setting); every Unicode white space character counts as white space. So text copied from a PDF or a web page gives the same key as the same text typed.
 - An entry with a link never merges with one without a link.
 - Applications and jobs follow the same rule, each table on its own.
@@ -224,7 +226,7 @@ Rules for both lists:
 
 ## 13. Rankings, the Ranked Entry and the Comparison (Q18 A)
 
-**Ranking**: every `score_job` adds one `rankings` row (U1 columns: score, deal-breakers, unknowns, facts, judgements, effective weights, `ranked_at`). A job's **latest ranking** is the one with the latest `ranked_at`, with ties broken by ID.
+**Ranking**: every `score_job` adds one `rankings` row (U1 columns: score, deal-breakers, unknowns, facts, judgements, effective weights, `ranked_at`). A job's **latest ranking** is the one with the latest `ranked_at`, with ties broken by ID (the larger ID wins; U5 Code Generation step 8).
 
 **Ranked entry**: on a job's first ranking, the job gets a tracker entry when it has none:
 - **An existing application**: an application with no job that is the same entry by section 2 (same link key, or same company and role without a link) is linked to the job (`job_id`). Its status is kept.

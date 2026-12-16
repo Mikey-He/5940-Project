@@ -105,7 +105,7 @@ One pure function, `normalizeText(s)`, is shared by `identityKey`, `messageKey` 
 2. `toLowerCase()`
 3. White space is matched with `\s` under the `u` flag, which covers every Unicode white space character.
 
-Each key then applies its own rule from the functional design (DE 2, DE 4, DE 10). The quote marks `evidenceKey` removes are listed once in code: `"`, `'`, U+2018, U+2019, U+201A, U+201B, U+201C, U+201D, U+201E, U+201F, U+2032 and U+2033.
+Each key then applies its own rule from the functional design (DE 2, DE 4, DE 10). `identityKey` keeps combining marks with their letters (`\p{L}\p{M}\p{N}`), so a word in a script with marks stays whole (U5 Code Generation step 5). The quote marks `evidenceKey` removes are listed once in code: `"`, `'`, U+2018, U+2019, U+201A, U+201B, U+201C, U+201D, U+201E, U+201F, U+2032 and U+2033.
 
 ## 7. Result Bounds and Logs
 

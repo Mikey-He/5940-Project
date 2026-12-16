@@ -2594,3 +2594,11 @@ I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, st
 **Context**: CONSTRUCTION - U5 Code Generation, checkpoint 1
 
 ---
+
+## U5 Code Generation - Checkpoint 2
+**Timestamp**: 2026-12-16T17:25:59Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 5 to 8 done: core/linkKey.ts, core/tracker.ts, core/csv.ts and core/fit.ts with tests and properties P-U5-1 to P-U5-6, P-U5-8 (core part), P-U5-9 to P-U5-12 and P-U5-14, the CSV parser and the byte-for-byte example files, and U5's coverage thresholds. Design first: DE 1 drops every leading www. and every trailing / (so P-U5-2 holds), DE 2 keeps combining marks with letters, DE 13 breaks a tie by the larger ID; a must-have quote is optional in the schema so a missing one is EVIDENCE_MISSING (BR-EVD-5). .gitattributes marks the CSV example folder binary. Local checks passed (988 tests, 37 page tests, 15 replay tests). Checkpoint 1 CI run 49855948276 passed."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 2
+
+---

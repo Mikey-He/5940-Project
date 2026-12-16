@@ -1,0 +1,8 @@
+﻿Company,Role,Link,Status,Date applied,Last updated,Status changes
+'=1+1 Analytics,"Analyst, ""Data""",https://a.example.com/j?x=1,No response,2026-11-01,2026-11-01,2
+" Leading space","Line1
+Line2",,Ranked,,2026-12-15,1
+''quoted,'-5 Ops,,Offer,2026-10-01,2026-12-01,4
+'@home	Tab,'+plus,,Interview invited,2026-11-20,2026-12-10,3
+"'CR start",'	Tab start,,Interview scheduled,2026-11-21,2026-12-11,1
+Café Über 日本,"Data Analyst ",,In progress,,2026-12-16,1

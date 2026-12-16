@@ -142,8 +142,9 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 ### Checkpoint 2 - Pure cores
 
-- [ ] Step 5 - `src/core/linkKey.ts`: `linkKey` (DE 1), `normalizeText` (NFKC, `toLowerCase()`, Unicode white space; `nfr-design-patterns.md` 6), `identityKey` (DE 2), `messageKey` and `messageIdOf` (DE 4, `node:crypto`). Example tests and properties P-U5-1, P-U5-2 and P-U5-5. Stories: US-11.1, US-11.3, US-12.1.
-- [ ] Step 6 - `src/core/tracker.ts`:
+- [x] Step 5 - `src/core/linkKey.ts`: `linkKey` (DE 1), `normalizeText` (NFKC, `toLowerCase()`, Unicode white space; `nfr-design-patterns.md` 6), `identityKey` (DE 2), `messageKey` and `messageIdOf` (DE 4, `node:crypto`). Example tests and properties P-U5-1, P-U5-2 and P-U5-5. Stories: US-11.1, US-11.3, US-12.1.
+  - Done 2026-12-16: P-U5-2 does not hold if only one `www.` and one trailing `/` are dropped (`www.www.` hosts, paths ending in `//`), so DE 1 was changed first to drop every leading `www.` and every trailing `/`; DE 2 now says letters keep their combining marks. Tests: `test/u5/linkKey.test.ts`, generators in `test/u5/arbitraries.ts`.
+- [x] Step 6 - `src/core/tracker.ts`:
   - the status order and open statuses (DE 3);
   - `decide` for `update_status` (BR-AUTO, BR-STU; `nfr-design-patterns.md` 2);
   - the `confirm_submission` and approval rules (BR-SUB, BR-PND);
@@ -151,16 +152,21 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - `trackerRows`: display status, filter, sort and paging (DE 7, BR-NR).
 
   Example tests and properties P-U5-6, P-U5-8 (core part) and P-U5-12. 90% branch coverage. Stories: US-11.2, US-11.3, US-11.4, US-11.5.
-- [ ] Step 7 - `src/core/csv.ts` (DE 8): headers, cells, quoting, the formula guard, the byte order mark and CRLF. `test/u5/csvParse.ts` (a hand-written RFC 4180 parser) and the byte-for-byte example files in `test/u5/csv/`. Properties P-U5-3 and P-U5-4. 90% branch coverage. Story: US-11.6.
-- [ ] Step 8 - `src/core/fit.ts`:
+  - Done 2026-12-16: `candidatesOf`, `decideMessage`, `decideStudent`, `submission`, `approval`, `undoTarget`, `displayStatus`, `trackerRows`, `pageOf` and `timelineEntry`. Tests: `test/u5/tracker.test.ts`. Branch coverage 94%.
+- [x] Step 7 - `src/core/csv.ts` (DE 8): headers, cells, quoting, the formula guard, the byte order mark and CRLF. `test/u5/csvParse.ts` (a hand-written RFC 4180 parser) and the byte-for-byte example files in `test/u5/csv/`. Properties P-U5-3 and P-U5-4. 90% branch coverage. Story: US-11.6.
+  - Done 2026-12-16: the example files `tracker-example.csv` (six rows: every guard character, quoting, a line break, a cell ending in a space, non-Latin text) and `tracker-empty.csv` were written byte by byte with Python, apart from the writer. `.gitattributes` marks the folder binary, because `* text=auto eol=lf` would otherwise turn their CRLFs into LF. Tests: `test/u5/csv.test.ts`, parser `test/u5/csvParse.ts`.
+- [x] Step 8 - `src/core/fit.ts`:
   - `evidenceKey` and the quote check (DE 10);
   - the hard constraints with their deal-breaker and unknown texts (DE 9, DE 12);
   - effective weights and the score (DE 11);
   - comparison rows and order (DE 13).
 
   Example tests and properties P-U5-9, P-U5-10, P-U5-11 and P-U5-14. 90% branch coverage. Stories: US-12.2, US-12.3, US-12.4.
+  - Done 2026-12-16: a yes or no must-have without a quote must be `EVIDENCE_MISSING` (BR-EVD-5), but step 1's schema refused it as `INVALID_INPUT`. The schema now leaves the quote optional, and `evidenceProblem` reports it. The tie between two latest rankings is broken by the larger ID (DE 13 updated first). P-U5-10 checks the deal-breakers against a reference derivation and U6's `violationFlagged`. P-U5-11 cuts quotes at grapheme boundaries. Tests: `test/u5/fit.test.ts`.
   - `vitest.config.ts`: U5's per-file thresholds (U5-TEST-1). `test/u5/arbitraries.ts` and `test/arbitraries.ts` extended (U5-TEST-2).
+  - Done 2026-12-16: thresholds as planned; branch coverage `fit.ts` 98.8%, `tracker.ts` 94%, `linkKey.ts` and `csv.ts` 100%. The export path check in `files.ts` gets its 90% in step 10.
   - Checkpoint 2: local checks; bundle rebuilt; commit and push; CI on all jobs.
+  - Local checks 2026-12-16: build, `build:demo`, typecheck, lint, format check, `npm audit` (0 vulnerabilities), `check:deps`, 988 tests passed and 13 skipped with coverage (U5 tests also at 1,000 property runs), 37 page tests, 15 replay tests. Checkpoint 1 CI run 49855948276 passed on all jobs.
 
 ### Checkpoint 3 - Stores, export file access, tools
 
