@@ -2733,3 +2733,18 @@ All six findings are fixed and checked. Please continue with checkpoint 6: the R
 **Context**: CONSTRUCTION - U5 Code Generation, step 17 re-run (Mikey He), checkpoint 6 start
 
 ---
+
+## U5 Code Generation - Performance Failure Timebox
+**Timestamp**: 2026-12-16T19:12:41Z
+**User Input**: "Good that you caught and are correcting the wrong explanation. Please timebox this, because U3 still has to be built today.
+
+1. Wait for the diagnostic run and make one fix based on what it shows, design first as you planned.
+2. If that fix does not make the Ubuntu jobs pass by 2:45 PM Eastern, stop investigating and use this fallback instead: when a timed tool misses its budget, the test measures it once more on a freshly prepared season, and only fails if the second measurement also misses. Record it in nfr-design-patterns.md 8 as a measurement rule for shared CI runners, with the evidence you collected (only Ubuntu, about half the jobs, the same tools at 1 ms otherwise). Add an open item to look at the cause again in Build and Test.
+3. Do not change the product to make the test pass. Keep synchronous = FULL and keep the 200 ms budget.
+4. Remove the extra diagnostic output from CI before the completion message, or keep it only if it is part of the fix.
+
+Then finish checkpoint 6 and send the completion message with every checkpoint commit listed."
+**AI Response**: "Before this input: CI run 49879125871 (c3fad91) failed on Ubuntu Node 26, resolve_pending_update p95 225 ms against the enforced 200 ms, so the write-ahead log explanation recorded at checkpoint 6 was wrong; diagnostic 62dcc3e (fsync probe and first read after the reseed) pushed, run 49881278800. Now: one fix from the diagnostic, design first; if the Ubuntu jobs do not pass by 2:45 PM Eastern (19:45Z), the re-measure fallback recorded in nfr-design-patterns.md 8 with the evidence and a Build and Test open item. synchronous = FULL and the 200 ms budget unchanged; the diagnostic output removed unless part of the fix."
+**Context**: CONSTRUCTION - U5 Code Generation, step 19 (Mikey He)
+
+---

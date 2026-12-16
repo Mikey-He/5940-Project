@@ -158,7 +158,7 @@ Server (`plugins/job-application-assistant/server/`):
 | `src/db.ts`, `src/types.ts`, `src/core/schema.ts`, `src/tools/registry.ts` (U1) | The tracker and jobs statements; U5's contract changes and the two new error codes; the real U5 entries and samples |
 | `src/store/questionnaire.ts` (U2) | `storedQuestionnaire`, the same read inside the caller's transaction |
 | `test/u5/*` (14 files and 2 example CSV files) | Cores, properties P-U5-1 to P-U5-14, tools, export, result bounds, failures part-way, the fixture replay (SC6, SC7) and the skill text |
-| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | U5-SCALE-1's data, every U5 tool timed, `score_job` with 30 quotes, the reseed log truncation (`nfr-design-patterns.md` 8), three two-process cases |
+| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | U5-SCALE-1's data, every U5 tool timed, `score_job` with 30 quotes, the season-changing tools timed on their own targets (`nfr-design-patterns.md` 8), three two-process cases |
 | `demo/score/tracking.ts`, `demo/score/ranking.ts` (U6) | Change request 10; a comment citing Q17 A |
 | `vitest.config.ts`, `dist/index.js` | U5's coverage thresholds; the rebuilt bundle |
 
@@ -190,7 +190,19 @@ On Ubuntu, the three U5 tools that are timed on a freshly reseeded season swung 
 | 49872988738 | 11 / 224 (failed) | 1 / 166 | 1 / 1 |
 | 49874520298 | 14 / 7 | 1 / 114 | 1 / 1 |
 
-Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms. `resolve_pending_update` writes a single change, so the candidate count is not the cause. The cost comes from the test's own 10 MB reseed just before the timed call. The fix is in the measurement, not the budget: after each reseed the test truncates the write-ahead log, untimed (`nfr-design-patterns.md` 8). Locally the three tools then measure 20, 8 and 7 ms. The final CI run below confirms the fix on Ubuntu. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
+Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms. `resolve_pending_update` writes a single change and is 1 ms in other runs, so the tool code is not the cause.
+
+Truncating the write-ahead log after each reseed (`c3fad91`) did not help: run 49879125871 failed with `resolve_pending_update` at 225 ms.
+
+The diagnostic run 49881278800 (`62dcc3e`) found the cause:
+- the server's first read after a reseed stayed at 1 to 4 ms;
+- the two slow `update_status` calls (144 and 111 ms on Node 26) came while a 4 KB fsync in the same folder rose from 1 ms to 44 ms.
+
+Each commit's fsync (`synchronous = FULL`, unchanged) was waiting on a disk that the test kept busy with a 10 MB reseed before every call.
+
+The fix is in the measurement (`nfr-design-patterns.md` 8): these three tools are timed on one seeded season, each call on its own application or proposal. The truncation and the diagnostic were removed. Budgets are unchanged.
+
+Locally `update_status`, `resolve_pending_update` and `undo_last_change` now measure 25, 4 and 4 ms. The final CI run is in the audit entry. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
 
 ## 4. Decisions Made During Code Generation
 
@@ -203,7 +215,7 @@ Each was written into the design before the code (working agreement 2):
 - NFR Design 7: count lines use the event `tool_counts` (U1's name rule refuses digits).
 - U6 change request 10 and the `ranking.ts` comment (Q17 A).
 - Walkthrough findings (section 1.4): BR-SKL-8 (the plugin decides the export path), BR-SKL-9 (the date applied after an approved submission), BR-SKL-6 and BR-SKL-7 (skills fit also reads the registered résumé, optionally, with the claim rule), U2 BR-PRO-1 (the degree line) and BR-QST-6 (the questionnaire read-back), requirements 2.11.
-- NFR Design 8 (step 19): the performance test truncates the write-ahead log after each reseed, so a timed call is not charged for the test's own 10 MB bulk write.
+- NFR Design 8 (step 19): the tools that change the season are timed on one seeded season, each call on its own target, so the test's own 10 MB reseeds no longer keep the shared runner's disk busy while a commit waits on fsync. The product is unchanged (`synchronous = FULL`, 200 ms).
 
 ## 5. Open Items for Other Units
 

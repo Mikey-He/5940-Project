@@ -5,20 +5,14 @@
 // with `sampleFile` is timed on a generated file of that size (U2-PERF-1: 10 MB in 1 second).
 // U5: the export has 1 second (U5-PERF-2) and writes a new file on every call.
 // U5-PERF-1: score_job is also timed with a 20,000-character posting and 30 quotes.
-import {
-  closeSync,
-  fsyncSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  rmSync,
-  writeFileSync,
-  writeSync,
-} from "node:fs";
+// U5 nfr-design-patterns.md 8: the tools that change the season are timed on one seeded season,
+// each call on its own target, so the test does not keep the disk busy with a 10 MB reseed before
+// every call; only delete_my_data is reseeded before each call.
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { close, deleteAll, migrate, open, type Db } from "../src/db.js";
+import { all, close, deleteAll, migrate, open, type Db } from "../src/db.js";
 import { SAMPLE_IDS, toolRegistry } from "../src/tools/registry.js";
 import { LONG_POSTING_QUOTES, seedSeason } from "./helpers/seed.js";
 import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
@@ -60,28 +54,35 @@ const percentile = (values: number[], p: number): number => {
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? NaN;
 };
 
-/**
- * Diagnostic (U5 step 19, not a budget): the time to write and fsync 4 KB in the database's folder,
- * which shows how fast the disk answers an fsync at that moment.
- */
-function fsyncProbe(folder: string): number {
-  const t0 = performance.now();
-  const fd = openSync(join(folder, "fsync-probe"), "w");
-  try {
-    writeSync(fd, Buffer.alloc(4096, 1));
-    fsyncSync(fd);
-  } finally {
-    closeSync(fd);
-  }
-  return Math.round(performance.now() - t0);
-}
+/** Tools timed on one season, each call on its own target (U5 nfr-design-patterns.md 8). */
+const OWN_TARGET_TOOLS = new Set([
+  "update_status",
+  "resolve_pending_update",
+  "undo_last_change",
+]);
 
-/** Checkpoints the write-ahead log and truncates it; fails the test if another connection blocks it. */
-function truncateLog(db: Db): void {
-  const row = db.raw.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get() as {
-    busy: number;
-  };
-  expect(row.busy, "the write-ahead log checkpoint after the reseed").toBe(0);
+/** The arguments of call i: the sample, or the sample on the season's i-th target. */
+function argsFor(
+  name: string,
+  sample: Record<string, unknown>,
+  db: Db,
+  i: number,
+): Record<string, unknown> {
+  if (name === "resolve_pending_update") {
+    const proposals = all(db, "pending_updates").filter(
+      (p) => p.resolved_at === null,
+    );
+    return { ...sample, proposalId: proposals[0]?.id };
+  }
+  const apps = all(db, "applications");
+  const applicationId = apps[i]?.id;
+  if (name === "update_status")
+    return {
+      ...sample,
+      applicationId,
+      source: { kind: "message", messageId: `<perf-${i}@mail.example>` },
+    };
+  return { ...sample, applicationId };
 }
 
 /** A database path in its own folder; the server creates the folder and file owner-only. */
@@ -175,22 +176,6 @@ describe("performance (U1-TEST-6)", () => {
           const warmUps = tool.reseed ? 1 : 3;
           const measured = tool.reseed ? 20 : 40;
           const durations: number[] = [];
-          const probeFsync: number[] = [];
-          const probeRead: number[] = [];
-          const durationOf = async (name: string, before: number) => {
-            const find = () =>
-              server
-                .logLines()
-                .slice(before)
-                .find((l) => l.event === "tool_call" && l.tool === name);
-            let line = find();
-            for (let w = 0; line === undefined && w < 200; w += 1) {
-              await new Promise((r) => setTimeout(r, 10));
-              line = find();
-            }
-            expect(line).toBeDefined();
-            return line?.durationMs as number;
-          };
           const base = tool.sample as Record<string, unknown>;
           const hasPath = "path" in base;
           const file =
@@ -207,25 +192,10 @@ describe("performance (U1-TEST-6)", () => {
               ? { ...base, path: file.path }
               : tool.sample;
           for (let i = 0; i < warmUps + measured; i += 1) {
-            if (tool.reseed || i === 0) {
+            const ownTarget = OWN_TARGET_TOOLS.has(tool.name);
+            if ((tool.reseed && !ownTarget) || i === 0) {
               deleteAll(db);
               seedSeason(db);
-              // U5 nfr-design-patterns.md 8: the reseed's 10 MB write-ahead log is checkpointed and
-              // truncated here, untimed, so the timed call measures only the tool. Not before
-              // delete_my_data: truncating the log is part of its own work (BR-DEL-6).
-              if (tool.reseed && tool.name !== "delete_my_data")
-                truncateLog(db);
-              // Diagnostic (U5 step 19): the disk's fsync time, and the server's first call after
-              // the test's connection wrote the season (a read, not timed against a budget).
-              if (tool.reseed && i >= warmUps) {
-                probeFsync.push(fsyncProbe(dirname(path)));
-                const readBefore = server.logLines().length;
-                const read = await server.callTool("list_pending_updates", {});
-                expect(read.ok, JSON.stringify(read)).toBe(true);
-                probeRead.push(
-                  await durationOf("list_pending_updates", readBefore),
-                );
-              }
               if (file !== undefined && !hasPath) {
                 const registered = await server.callTool(
                   "register_document",
@@ -240,18 +210,26 @@ describe("performance (U1-TEST-6)", () => {
             const args =
               tool.name === "export_tracker_csv"
                 ? { ...base, path: exportPath(i) }
-                : sample;
+                : ownTarget && db !== undefined
+                  ? argsFor(tool.name, base, db, i)
+                  : sample;
             const result = await server.callTool(tool.name, args);
             expect(result.ok, JSON.stringify(result)).toBe(true);
             // The log line comes on standard error, which can be read after the answer on
             // standard output: wait up to 2 seconds for it.
-            const ms = await durationOf(tool.name, before);
-            if (i >= warmUps) durations.push(ms);
+            const find = () =>
+              server
+                .logLines()
+                .slice(before)
+                .find((l) => l.event === "tool_call" && l.tool === tool.name);
+            let line = find();
+            for (let w = 0; line === undefined && w < 200; w += 1) {
+              await new Promise((r) => setTimeout(r, 10));
+              line = find();
+            }
+            expect(line).toBeDefined();
+            if (i >= warmUps) durations.push(line?.durationMs as number);
           }
-          if (probeFsync.length > 0)
-            report(
-              `${tool.name} diagnostic: fsync p95 ${percentile(probeFsync, 0.95)} ms (max ${Math.max(...probeFsync)}), first read after the reseed p95 ${percentile(probeRead, 0.95)} ms (max ${Math.max(...probeRead)}), calls ${durations.join(" ")}`,
-            );
           const p95 = percentile(durations, 0.95);
           report(
             `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms, budget ${budget} ms${ENFORCE ? ", enforced" : ""})`,
