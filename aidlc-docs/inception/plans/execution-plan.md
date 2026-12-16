@@ -140,6 +140,7 @@ Phase 3: OPERATIONS .......... PLACEHOLDER (not required for the course)
   - **Rationale**: Implementation planning and code generation needed for each unit.
 - [ ] Build and Test - EXECUTE (ALWAYS)
   - **Rationale**: Build, unit, property, replay and scenario tests verify SC1-SC7.
+  - **Public-page trial** (added by Mikey He, 2026-12-16): try the finished plugin on one or two public application pages that need no sign-in, with a synthetic applicant from `fixtures/applicants/`. The plugin fills but never submits: the person running the trial stops before Submit and closes the page. No account is created, no sign-in or CAPTCHA is attempted (the scope line of `requirements.md`), and the pages are chosen by a person, not found by searching job boards. The record lists, per field, whether it was filled, flagged or missed, with the page and date; it is not part of SC1-SC7.
 
 ### OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER

@@ -34,6 +34,14 @@ export class SchemaTooNewError extends Error {
   }
 }
 
+/** U6 patterns 4.1: a read-only open found data not yet migrated to this build's version. */
+export class SchemaTooOldError extends Error {
+  override name = "SchemaTooOldError";
+  constructor() {
+    super("The data is older than the plugin and was not migrated.");
+  }
+}
+
 /** BR-VAL-6: a stored row failed its schema. The message names the table only. */
 export class StoredRowInvalidError extends Error {
   override name = "StoredRowInvalidError";
@@ -366,6 +374,33 @@ export function migrate(
 /** The schema version stored in the database (for the server_started log line). */
 export function schemaVersion(db: Db): number {
   return userVersion(db);
+}
+
+/**
+ * Opens a database for reading only (U6 nfr-design-patterns.md 4.1, U6-REL-1): used by the demo
+ * copy helper and the scorer, never by the plugin server. It sets no pragma that writes, never
+ * migrates, does not create a missing file, and refuses a schema version other than this
+ * build's: SchemaTooNewError for a newer one, SchemaTooOldError for an older one. Any write
+ * through the returned handle fails inside SQLite (SQLITE_READONLY).
+ */
+export function openReadOnly(dbPath: string, options: OpenOptions = {}): Db {
+  const timeout = options.busyTimeoutMs ?? BUSY_TIMEOUT_MS;
+  if (!Number.isInteger(timeout) || timeout < 0) {
+    throw new RangeError("busyTimeoutMs must be a whole number of 0 or more.");
+  }
+  const raw = new DatabaseSync(dbPath, { readOnly: true });
+  const db: Db = { raw, statements: new Map(), inTransaction: false };
+  try {
+    raw.exec("PRAGMA foreign_keys = ON");
+    raw.exec(`PRAGMA busy_timeout = ${timeout}`);
+    const v = userVersion(db);
+    if (v > MIGRATIONS.length) throw new SchemaTooNewError();
+    if (v < MIGRATIONS.length) throw new SchemaTooOldError();
+  } catch (err) {
+    close(db);
+    throw err;
+  }
+  return db;
 }
 
 // ---------- Typed rows (BR-VAL-6) ----------

@@ -14,7 +14,14 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "check:deps": "node scripts/check-deps.mjs"
+    "check:deps": "node scripts/check-deps.mjs",
+    "build:demo": "node scripts/build.mjs --demo",
+    "demo:serve": "npm run build:demo && node .build/demo/serve.js",
+    "demo:save": "npm run build:demo && node .build/demo/save.js",
+    "demo:score": "npm run build:demo && node .build/demo/score.js",
+    "demo:resumes": "npm run build:demo && node .build/demo/resumes.js",
+    "demo:key": "npm run build:demo && node .build/demo/writeKey.js",
+    "test:pages": "playwright test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -23,6 +30,7 @@
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.347",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",

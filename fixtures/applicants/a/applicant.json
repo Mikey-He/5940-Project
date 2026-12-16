@@ -1,0 +1,168 @@
+{
+  "applicantId": "a",
+  "role": "Domestic student who needs no sponsorship, with two education entries. Teaches the searchable school and the custom dropdown on the first run, so the later run needs fewer corrections (SC2).",
+  "profile": {
+    "contact": {
+      "first_name": "Talia",
+      "last_name": "Vreeland",
+      "email": "talia.vreeland@example.com",
+      "phone": "607-555-0134",
+      "street": "418 Cobbleford Lane",
+      "city": "Fernhollow",
+      "state": "NY",
+      "postal_code": "14892",
+      "website": "taliavreeland.example.com"
+    },
+    "education": [
+      {
+        "school": "Wrenbury College",
+        "degree": "Bachelor of Arts",
+        "major": "Statistics",
+        "start_date": "2023-08",
+        "graduation_date": "2027-05"
+      },
+      {
+        "school": "Ashgrove Community College",
+        "degree": "Associate of Science",
+        "major": "Applied Mathematics",
+        "start_date": "2021-08",
+        "graduation_date": "2023-05"
+      }
+    ],
+    "experience": [
+      {
+        "company": "Pemberline Grocers",
+        "title": "Inventory Data Intern",
+        "start_date": "2025-06",
+        "end_date": "2025-08"
+      }
+    ]
+  },
+  "missing": [],
+  "sensitive": {
+    "sponsorship": "No",
+    "work_authorization": "Yes",
+    "gender": "Woman",
+    "veteran": "I am not a protected veteran",
+    "disability": "No, I do not have a disability"
+  },
+  "questionnaire": {
+    "roles": [
+      "Data analyst",
+      "Business intelligence analyst"
+    ],
+    "industries": [
+      "Retail",
+      "Consumer goods"
+    ],
+    "locations": [
+      "New York, NY",
+      "Remote"
+    ],
+    "arrangements": [
+      "hybrid",
+      "remote"
+    ],
+    "minPay": 52000,
+    "startDate": "2027-06-01",
+    "mustHaves": [
+      "SQL"
+    ],
+    "niceToHaves": [
+      "Tableau"
+    ]
+  },
+  "savedAnswers": [
+    {
+      "question": "How did you hear about us?",
+      "answer": "Campus career fair"
+    }
+  ],
+  "documents": {
+    "resume": "resume.pdf",
+    "cover_letter": "cover-letter.pdf"
+  },
+  "taughtControls": [
+    "searchable_school",
+    "custom_dropdown"
+  ],
+  "resume": {
+    "layout": "classic",
+    "asOf": "2026-12",
+    "education": [
+      {
+        "location": "Utica, NY",
+        "gpa": "3.78",
+        "coursework": [
+          "Regression Analysis",
+          "Probability Theory",
+          "Data Visualization",
+          "Database Systems"
+        ]
+      },
+      {
+        "location": "Binghamton, NY",
+        "gpa": "3.91",
+        "coursework": [
+          "Calculus III",
+          "Linear Algebra",
+          "Programming in Python"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "location": "Syracuse, NY",
+        "bullets": [
+          "Built a weekly stock-level report in SQL and Excel covering 1,200 products across 6 stores",
+          "Cut out-of-stock items on the produce shelves by 18% by flagging slow reorders two days earlier",
+          "Cleaned 3 years of supplier delivery records (about 40,000 rows) and documented every step for the next intern"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Bike Share Demand Forecast",
+        "context": "Course project",
+        "date": "2026-04",
+        "bullets": [
+          "Modeled daily rentals from 2 years of public trip data with weather and holiday effects; 11% error on held-out months",
+          "Presented the results to a class of 35 with a short Tableau dashboard"
+        ]
+      },
+      {
+        "name": "Campus Dining Survey",
+        "context": "Student government",
+        "date": "2025-11",
+        "bullets": [
+          "Designed and analyzed a survey of 640 students; the findings led to 2 new late-night menu options"
+        ]
+      }
+    ],
+    "skills": {
+      "languages": [
+        "Python",
+        "R",
+        "SQL"
+      ],
+      "tools": [
+        "Excel",
+        "Tableau",
+        "Git",
+        "Jupyter"
+      ]
+    }
+  },
+  "coverLetter": {
+    "date": "2026-12-01",
+    "formId": "form-1",
+    "employerCity": "New York, NY",
+    "greeting": "Dear Hiring Manager,",
+    "paragraphs": [
+      "I am writing to apply for the Data Analyst Intern position at Northwind Analytics. I am a junior at Wrenbury College, where I am completing a Bachelor of Arts in Statistics, and I am looking for a summer role where careful analysis turns into decisions that people actually use. Your work helping retailers understand their customers is exactly the kind of problem I want to spend my summer on, and I would bring strong SQL and R skills and a habit of checking every number twice. I also enjoy the part of the work that happens before any model is fit: asking which question a report must answer and who will read it.",
+      "Last summer, as the Inventory Data Intern at Pemberline Grocers, I built a weekly stock-level report covering 1,200 products across six stores. By flagging slow reorders two days earlier, the produce team cut out-of-stock items by 18 percent. I also cleaned three years of supplier delivery records and wrote down every step so that the next intern could repeat the work. In my coursework I modeled bike share demand from two years of trip data and presented the results to classmates who had never used a regression model. Both experiences taught me to explain uncertainty in plain words and to keep my analysis easy for someone else to rerun.",
+      "I would welcome the chance to bring the same care to the client reports and dashboards your team builds. I am available from June 2027 and happy to work in your hybrid arrangement in New York. Thank you for considering my application; I look forward to talking with you about how I can help your analytics team."
+    ],
+    "closing": "Sincerely,"
+  }
+}

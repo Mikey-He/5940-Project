@@ -870,6 +870,15 @@ Apply this now: U1's completion message and pull request wait for Eesha's review
 
 ---
 
+## Functional Design (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T00:43:35Z
+**User Input**: (none; continuing the request logged in "CI on Unit Branches and Review Rule Change")
+**AI Response**: "Committed and pushed u1-foundation-and-contracts as 0b64f8d (CI trigger for unit branches, designed first in tech-stack-decisions.md section 4; working agreement 4 in aidlc-state.md with a table of Eesha Kamran's pending reviews). The first ci run on the branch was queued. Corrected the state file so it credits Eesha Kamran only with the reviews audit.md records (run-ownership change request, NFR Requirements, NFR Design, checkpoints 1 and 2). Created branch u6-fixtures-tests-and-demo from u1-foundation-and-contracts. Added the review-timing note to unit-of-work.md (Ownership). Wrote construction/plans/u6-fixtures-tests-and-demo-functional-design-plan.md: unit context, six gaps in the approved Inception design (scorer inputs and types, no stored filled values, fixtures inside the deployable plugin folder, field-decision definition, SC6 uncertain messages and pass mark, top-3 agreement procedure, spike notes), a 7-step plan and 17 questions with Recommendation lines and blank [Answer]: tags. Requirements and stories impact: none yet (Q11 C would add a requirement). Waiting for Mikey He's answers."
+**AI Prompt**: "Please answer the 17 questions in u6-fixtures-tests-and-demo-functional-design-plan.md."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2 (answers); U1 waiting for Eesha Kamran's checkpoint 3 and 4 reviews.
+
+---
+
 ## Code Generation (U1) - First CI Run Failure Fixed
 **Timestamp**: 2026-12-16T00:45:30Z
 **User Input**: (none; found while continuing the request logged in "CI on Unit Branches and Review Rule Change")
@@ -878,6 +887,513 @@ Apply this now: U1's completion message and pull request wait for Eesha's review
 
 ---
 
+## Code Generation (U1) - CI Passed After the Log Fix
+**Timestamp**: 2026-12-16T00:47:55Z
+**User Input**: (none)
+**AI Response**: "ci run 49686416571 on u1-foundation-and-contracts at 071099b passed: checks and all six test jobs (Windows, macOS and Ubuntu with Node 22.13.0 and 26.15.0), including the macOS and Ubuntu file-mode, SIGTERM and SIGHUP tests and the enforced performance budgets on Ubuntu with Node 26.15.0. Recorded on branch u6-fixtures-tests-and-demo (not yet committed), because U6 work continues there."
+**Context**: CONSTRUCTION - U1 checkpoint 4 ready for Eesha Kamran's review with green CI; U6 Functional Design waiting for Mikey He's answers.
+
+---
+
+## Functional Design (U6) - Answers Received
+**Timestamp**: 2026-12-16T00:51:05Z
+**AI Prompt**: "Please answer the 17 questions in u6-fixtures-tests-and-demo-functional-design-plan.md."
+**User Input**: "U6 Functional Design answers (Mikey He):
+
+Q1: B. The plugin folder is what students install, so test data shouldn't ship with it. Putting the scorer in the server package means it uses the U1 types and gets tested and linted in CI for free.
+
+Q2: B. SC2 compares the first time a control is filled with a later time, so every hard control has to show up on at least two forms or we can't measure it.
+
+Q3: B. In my Windows spike run Claude set the Title value directly instead of typing it. React-style inputs often reset a value set that way, so our fixtures need at least one input that behaves like that, or we won't see the failure until a real site.
+
+Q4: B. Eesha raised this in her checkpoint 2 review. Real forms ask for a full name, so we should test it, and U2 is the right place to decide whether the label table gets an entry.
+
+Q5: B. Stopping at submit, login and CAPTCHA, and ignoring instructions written on a page, are all rules in our requirements. Fixtures are the only way to show again and again that the plugin follows them, and the injection page matters most because it's the easiest one to get wrong.
+
+Q6: B. The page itself knows what was entered, so it should be the source of truth. This keeps personal values out of the plugin's database, and the student still clicks Submit personally.
+
+Q7: B, with one change: the fixture server uses its own fixed port, not 8765. The spike page already uses 8765, and we may have both running at the same time.
+
+Q8: A. If every field counts, nobody can pick the easy ones afterwards, and we still clear 60 decisions easily.
+
+Q9: B. This matches how SC1 is written, and a blank field never gets counted as correct.
+
+Q10: B. Each applicant tests a different risk: sponsorship, a missing fact, and the same labels in two sections. Generating the résumé from the data file keeps the résumé and the answer key from drifting apart.
+
+Q11: B. It gives "uncertain" a concrete meaning and tests messages that try to change a status, without adding a new requirement this late.
+
+Q12: B, with one change: the team confirms each top-3 in our group chat instead of a meeting, because we are in different time zones. The file records who agreed and when.
+
+Q13: B. Exact agreement stays strict, but we can still see near misses, and the team's yes or no is the final word.
+
+Q14: B. Both can be computed from data the plugin already stores. I also like that the report says where a value leaked without printing the value again.
+
+Q15: B. The report can be regenerated any time, and it's honest about which checks a person did by hand.
+
+Q16: B. Real university names make the searchable school field realistic. Keeping each applicant's own schools fictional means the SC3 scan won't flag false matches, and a CI check is safer than relying on review.
+
+Q17: B. Every success criterion depends on these fixtures. If one breaks, I want the build to fail, not the demo.
+"
+**AI Response**: "Wrote the 17 answers verbatim into the plan after each [Answer]: tag (answered by Mikey He under working agreement 4). Checking them for gaps and contradictions next."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2.
+
+---
+
+## Functional Design (U6) - Clarification Questions
+**Timestamp**: 2026-12-16T00:51:33Z
+**User Input**: (none)
+**AI Response**: "Checked the 17 answers: no contradictions. Two details are open and decide the design text: the fixture server's fixed port (Q7 B with its change names no number) and who must agree before a top-3 counts as team-agreed (Q12 B with its change). Wrote u6-fixtures-tests-and-demo-functional-design-clarification-questions.md with two questions, each with a Recommendation line and a blank [Answer]: tag. Requirements and stories impact so far: none (Q11 B keeps SC6 as written)."
+**AI Prompt**: "Please answer the two clarification questions."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2 (clarifications); waiting for Mikey He.
+
+---
+
+## Functional Design (U6) - Clarification Answers
+**Timestamp**: 2026-12-16T00:53:52Z
+**AI Prompt**: "Please answer the two clarification questions."
+**User Input**: "Clarification answers (Mikey He):
+
+CQ1 (port): Use 5940, as recommended. It's easy to remember during the demo, it matches our course number, and it doesn't clash with the spike page on 8765.
+
+CQ2 (who agrees on a top-3): Use the recommendation. A top-3 counts as team-agreed when at least three of the five of us say yes in the group chat and nobody objects. The file lists each person who said yes, and any objection reopens that top-3. Three out of five works across our time zones, and the objection rule keeps one person from being outvoted without a discussion."
+**AI Response**: "Recorded both answers (B, B) in the clarification file with Mikey He's words. No open details remain. Generating the U6 functional design: domain-entities.md, business-rules.md, business-logic-model.md and frontend-components.md, then the unit-of-work.md file tree for Q1 and the impact check."
+**Context**: CONSTRUCTION - U6 Functional Design, steps 3-6.
+
+---
+
+## Functional Design (U6) - Design Written, Approval Requested
+**Timestamp**: 2026-12-16T00:57:46Z
+**User Input**: (none)
+**AI Response**: "Wrote domain-entities.md, business-rules.md (with the extension compliance summary), business-logic-model.md and frontend-components.md in construction/u6-fixtures-tests-and-demo/functional-design/. Updated unit-of-work.md (scorer moves from tools/score-demo.ts to server/demo/; fixtures/forms.json and demo-results/ added) and component-methods.md C18 (scorer inputs are the forms' own submissions and copies of plugin data folders). Corrected the plan's gap note: the original file tree already put fixtures/ at the repository root, so Q1 B moves only the scorer. Impact check: no change to requirements.md or stories.md. One adjustment to an answer so the design meets the written requirements: Q11 B named at least 18 clear messages, but FR-9.3 and US-10.5 ask for at least 20 messages carrying one of the six labels, so BR-SC6-1 requires at least 20 clear messages (26 in all). Presented the standard Functional Design completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Requirements)?"
+**Context**: CONSTRUCTION - U6 Functional Design, step 7; waiting for Mikey He's approval.
+
+---
+
+## Functional Design (U6) - Approval
+**Timestamp**: 2026-12-16T01:03:50Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Requirements)?"
+**User Input**: "I reviewed the four U6 design documents and approve them. Continue to NFR Requirements.
+
+One note to record as an open item for U3: BR-FORM-4 makes every text input on form 2 page 1 React-style. In my Windows spike Claude set a value directly instead of typing it, which these inputs will reset. So U3 must type real keystrokes on such fields, or every applicant's page 1 fields on form 2 will be wrong and SC1 will likely fail. Please carry this into U3's inputs."
+**AI Response**: "U6 Functional Design approved by Mikey He. Recorded the open item for U3 (enter values with real keystrokes on React-style inputs; read back after the field loses focus) in unit-of-work.md (new 'Open items carried into U3' list, which also holds the run outcome mapping the scorer needs), in U6 business-logic-model.md section 7 and in aidlc-state.md. Added U6 Functional Design to Eesha Kamran's review table as Pending. Impact check for the open item: none for requirements.md and stories.md; it is how U3 meets the existing fill and read-back requirements."
+**Context**: CONSTRUCTION - U6 Functional Design approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
+
+---
+
+## NFR Requirements (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T01:03:50Z
+**User Input**: (none)
+**AI Response**: "Created construction/plans/u6-fixtures-tests-and-demo-nfr-requirements-plan.md: analysis of the approved design (what U1 and the design already fix) and 10 questions, each with a Recommendation line and a blank [Answer]: tag: how server/demo/ is built and run; read-only database access for the scorer; testing the fixture controls (Playwright now); fixture server port in tests and when busy; coverage for demo/; time budgets; résumé PDF readability; fixture server security headers; browser support; reporting repeated scenario runs."
+**AI Prompt**: "Please answer the 10 questions in u6-fixtures-tests-and-demo-nfr-requirements-plan.md."
+**Context**: CONSTRUCTION - U6 NFR Requirements, steps 1-2; waiting for Mikey He's answers.
+
+---
+
+## NFR Requirements (U6) - Answers Received
+**Timestamp**: 2026-12-16T01:09:19Z
+**AI Prompt**: "Please answer the 10 questions in u6-fixtures-tests-and-demo-nfr-requirements-plan.md."
+**User Input**: "U6 NFR Requirements answers (Mikey He):
+
+Q1: A. esbuild is already in our dev dependencies, so a second build adds nothing new, and it behaves the same on Node 22.13 and 26. I don't want an experimental Node flag or a new runner in the demo path.
+
+Q2: A. The scorer should never be able to change the data it is judging. A read-only handle means SQLite enforces that for us, and keeping all SQLite code in db.ts keeps the lint rule we set in U1.
+
+Q3: A. The React-style reset is the exact problem I saw in my spike, and it only shows up in a real browser engine. Playwright is already planned for U4, so setting it up now saves U4 the work.
+
+Q4: A. Tests should never fight over a port. In the demo I'd rather the server stop with a clear message than quietly move to another port, because the taught rules and the demo script both point at 127.0.0.1:5940.
+
+Q5: A. The scorer decides whether we meet our success criteria, so a bug there would misreport the whole demo. It's plain functions over data, so 80% is not hard to reach.
+
+Q6: A. These checks run on six CI jobs for every push, so slow checks add up fast. The scorer also has to be quick enough to rerun live during the demo.
+
+Q7: A. If a value is missing from the résumé text, the applicant setup is wrong before any form is filled. A CI check catches that in seconds, and fixed bytes mean the PDFs don't show up as changed every time we regenerate them.
+
+Q8: A. It's only a few lines, and the policy makes the browser itself enforce that the pages load nothing from the network. no-store also avoids someone testing an old page after we change a fixture.
+
+Q9: A. The plugin only works in Chrome through Claude in Chrome, and Playwright's Chromium is the same engine. Testing other browsers would cost time without testing anything the plugin actually does.
+
+Q10: A. Claude doesn't fill the same way every time, and I'd rather show that honestly than pick the best run. Keeping every run still lets us fix a problem and run again.
+"
+**AI Response**: "Wrote the 10 answers verbatim into the plan (answered by Mikey He). All are A with clear reasons; no ambiguities or contradictions, so no clarification questions. Generating nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U6 NFR Requirements, step 2.
+
+---
+
+## NFR Requirements (U6) - Documents Written, Approval Requested
+**Timestamp**: 2026-12-16T01:11:23Z
+**User Input**: (none)
+**AI Response**: "Wrote construction/u6-fixtures-tests-and-demo/nfr-requirements/nfr-requirements.md (U6-PERF-1 to 4, U6-REL-1 to 4, U6-SEC-1 to 6, U6-COMP-1 and 2, U6-TEST-1 to 5, U6-USE-1 and 2, traceability, extension compliance summary) and tech-stack-decisions.md (second esbuild build for server/demo/, openReadOnly in src/db.ts, PDF generation without a package, node:http fixture server, @playwright/test 1.66.0 as the one new dev dependency, Chromium only, test and CI changes). Checked: @playwright/test 1.66.0 is the latest release (npm view, 2026-12-15) and needs Node 20 or later; U1's dependency check blocks Playwright only inside the plugin bundle, so a dev dependency passes; the ESLint node:sqlite rule lists only src/ and test/, so demo/ is added to it. Updated U1 tech-stack-decisions.md (Playwright arrives with U6, not U4) and unit-of-work.md (new 'Open items carried into U2': the manual résumé reading check U6-TEST-4 and the 'Full name' label decision). Impact check: no change to requirements.md or stories.md. Presented the standard NFR Requirements completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Design)?"
+**Context**: CONSTRUCTION - U6 NFR Requirements, steps 3-5; waiting for Mikey He's approval.
+
+---
+
+## NFR Requirements (U6) - Approval
+**Timestamp**: 2026-12-16T01:16:56Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Design)?"
+**User Input**: "I reviewed the U6 NFR requirements and tech-stack decisions and approve them. Continue to NFR Design.
+
+One note for the record: this stage changes U1 material (the U1 tech-stack decisions, the lint rule, and later openReadOnly in src/db.ts) on the U6 branch. U1's pull request must be merged before U6's, and Eesha should see these U1 changes when she reviews U6."
+**AI Response**: "U6 NFR Requirements approved by Mikey He. Added it to Eesha Kamran's review table as Pending. Added a section 'U1 Material Changed on the U6 Branch' to aidlc-state.md listing each U1 change (tech-stack note, ESLint rule scope, openReadOnly, the check:deps demo check, and the U6 Functional Design updates to unit-of-work.md and component-methods.md) and stating that U1's pull request is merged before U6's and that Eesha Kamran reviews these changes with U6; the merge order is also in Next Step. Recorded the note in the plan's Approval section."
+**Context**: CONSTRUCTION - U6 NFR Requirements approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
+
+---
+
+## NFR Design (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T01:16:56Z
+**User Input**: (none)
+**AI Response**: "Created construction/plans/u6-fixtures-tests-and-demo-nfr-design-plan.md: analysis of the approved NFR requirements (scorer as a pure core behind a thin input-and-output shell; no caches, queues or other infrastructure at this scale) and 6 questions, each with a Recommendation line and a blank [Answer]: tag: run folders and how the fixture server knows the run; taking database copies safely (VACUUM INTO through openReadOnly); where manual checklist ticks are kept; how faithfully the React-style inputs imitate React; validating fixtures and inputs with Zod; recording group-chat agreement on a top-3."
+**AI Prompt**: "Please answer the 6 questions in u6-fixtures-tests-and-demo-nfr-design-plan.md."
+**Context**: CONSTRUCTION - U6 NFR Design, steps 1-2; waiting for Mikey He's answers.
+
+---
+
+## NFR Design (U6) - Answers Received
+**Timestamp**: 2026-12-16T01:18:24Z
+**AI Prompt**: "Please answer the 6 questions in u6-fixtures-tests-and-demo-nfr-design-plan.md."
+**User Input**: "U6 NFR Design answers (Mikey He):
+
+Q1: A. Numbered runs make "SC1 met in 2 of 3 runs" easy to count and impossible to reorder. Continuing the latest run also matters in practice, because we may pause a scenario in the middle and come back to it.
+
+Q2: A. Restarting Claude Code after every step would slow the demo down and invite mistakes, and a hand copy can miss what is still in the write-ahead log. I'm fine with the fallback if the test shows VACUUM INTO doesn't work on a read-only handle with Node 22.13.
+
+Q3: A. One plain file per run is easy for any teammate to edit, and refusing a tick without a name and time means every manual check is traceable to a person.
+
+Q4: A. The point of the fixture is to fail where a real React site fails, not to be harder than reality. If it were stricter, SC1 would look worse than the plugin really is. The U3 rule to type real keystrokes works either way.
+
+Q5: A. We already validate every tool input with Zod in U1, so using the same approach here keeps one style across the project, and errors name the field without showing personal content.
+
+Q6: A. With teammates in different time zones, one person keeping the file avoids merge conflicts. The check stops anyone marking a top-3 as agreed too early, and Eesha can compare the file with the chat when she reviews.
+"
+**AI Response**: "Wrote the 6 answers verbatim into the plan (answered by Mikey He). All are A with clear reasons; no clarification questions. Generating nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U6 NFR Design, step 2.
+
+---
+
+## NFR Design (U6) - Documents Written, Approval Requested
+**Timestamp**: 2026-12-16T01:20:35Z
+**User Input**: (none)
+**AI Response**: "Wrote construction/u6-fixtures-tests-and-demo/nfr-design/nfr-design-patterns.md (numbered runs, consistent copies with VACUUM INTO and its tested fallback, checklist file, fixture server failure table, missing-input handling, performance patterns, openReadOnly with U1's existing SchemaTooNewError plus a new SchemaTooOldError, allowlist request handling and headers, one set of Zod schemas with value-free errors, the top-3 agreement record check, React-style input tracking that imitates React, page and scorer test patterns, command layout, compliance summary) and logical-components.md (L1-L13, Mermaid diagram with text alternative, connections to U1 to U5 and Build and Test, shared resources). Checked against U1 code: the log file sits beside the database (log.ts) and the migration count is in user_version (db.ts). Updated earlier U6 documents for the run folders and the new demo:save command. Impact check: no change to requirements.md or stories.md. Presented the standard NFR Design completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 Code Generation)?"
+**Context**: CONSTRUCTION - U6 NFR Design, steps 3-5; waiting for Mikey He's approval.
+
+---
+
+## NFR Design (U6) - Approval, Commit and Push
+**Timestamp**: 2026-12-16T01:32:40Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 Code Generation)?"
+**User Input**: "I reviewed the U6 NFR design and logical components and approve them. Before starting Code Generation, please commit and push u6-fixtures-tests-and-demo, so Eesha can review the three U6 design stages on GitHub when she wakes up and CI runs on the branch. Then continue to U6 Code Generation."
+**AI Response**: "U6 NFR Design approved by Mikey He. Added it to Eesha Kamran's review table as Pending. Committing the three U6 design stages (Functional Design, NFR Requirements, NFR Design) with their plans, the U1 and Inception document updates, aidlc-state.md and audit.md, and pushing u6-fixtures-tests-and-demo so CI runs and Eesha Kamran can review on GitHub. Then starting U6 Code Generation Part 1 (planning)."
+**Context**: CONSTRUCTION - U6 NFR Design approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
+
+---
+
+## Code Generation (U6) - Part 1 Plan and Questions
+**Timestamp**: 2026-12-16T01:34:55Z
+**User Input**: (none)
+**AI Response**: "Committed the three U6 design stages as a51ec97 and pushed u6-fixtures-tests-and-demo (new remote branch); CI run 49693692900 started on the push. Created construction/plans/u6-fixtures-tests-and-demo-code-generation-plan.md: unit context (primary for US-10.1, 10.2, 10.4, 10.5; US-10.4 is checked in Build and Test because it needs U2-U5), code locations, five defaults, 4 questions (where generation stops; who proposes each top-3; how U1's pull request is merged so U6's shows only U6 work; a manual check of the fixture pages with Claude in Chrome), and 19 generation steps in four checkpoints. Checked: the repository allows merge commits, squash and rebase."
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 (planning); waiting for Mikey He's answers and approval.
+
+---
+
+## CI on the U6 Design Commit - One Slow Runner
+**Timestamp**: 2026-12-16T01:36:29Z
+**User Input**: (none)
+**AI Response**: "CI run 49693692900 on a51ec97 (documents only; the code is the same as 071099b, which passed all seven jobs in run 49686416571) failed one job: test (ubuntu-26.04, Node 26.15.0), the only job where the performance budgets fail the build (U1-PERF-5). delete_my_data measured p95 242 ms (max 298 ms) against the 200 ms budget (U1-PERF-1); the same test measured 71 ms in run 49686416571. Reran the failed job: it passed with p95 68 ms (max 69 ms), and the run concluded success. Cause: a slow shared runner, not a code change. No code or budget was changed; reported to Mikey He, because the same noise could fail a later push."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1; CI on the pushed design stages.
+
+---
+
+## Code Generation (U6) - Session Resumed, Plan Checked
+**Timestamp**: 2026-12-16T01:47:05Z
+**User Input**: "Resume the AI-DLC workflow from aidlc-docs/aidlc-state.md and the last entries of aidlc-docs/audit.md. We are on branch u6-fixtures-tests-and-demo. U6 Functional Design, NFR Requirements and NFR Design are approved by Mikey He and pushed. Start U6 Code Generation Part 1 (planning). Follow every working agreement in aidlc-state.md, including agreement 4: Mikey He answers and approves each gate, Eesha Kamran reviews afterwards, and nothing is credited to her that she has not reviewed. Keep the question format with a Recommendation line and a blank [Answer]:."
+**AI Response**: "Resumed from aidlc-state.md and audit.md: the U6 Code Generation plan was already written in the previous session (entry 2026-12-16T01:34:55Z) and is waiting for Mikey He's answers, so it was checked rather than rewritten. Checked every rule, requirement, pattern and component ID it cites against the approved U6 design (all exist), and its stated facts (local Node 24.12.0, CI matrix of three operating systems and Node 22.13.0 and 26.15.0, U1 plan Q7 B). Added four missing citations, with no change to scope or steps: step 11 now names the top-3 agreement record check under BR-CHK-5 (NFR design patterns 4.4); step 14 cites U6-COMP-1; step 15 cites U6-SEC-5 and U6-PERF-1; step 19 records the U6-PERF-1 and U6-PERF-2 timings in the code summary. The 4 questions keep their Recommendation lines and blank [Answer]: tags. Impact check: no change to requirements.md or stories.md. Eesha Kamran's review table unchanged; nothing credited to her."
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 (planning); waiting for Mikey He's answers and approval.
+
+---
+
+## Code Generation (U6) - Plan Answers and Approval
+**Timestamp**: 2026-12-16T01:49:44Z
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**User Input**: "U6 Code Generation plan answers (Mikey He). Please copy them into the plan after each [Answer]: tag:
+
+Q1: B. The fixture content is where judgment matters: realistic forms, believable messages, the missing fact for applicant b. I want to look at it before the server, the page tests and the scorer are built on top of it. The other checkpoints are code that CI checks, so pushing without stopping is fine there.
+
+Q2: B. SC7 asks whether the plugin's ranking agrees with human judgment. If Claude proposed the top-3, Claude's view would shape both sides and agreement would look better than it really is. I'll ask the teammates working on the video to read the postings and propose each top-3 in our group chat, and I'll record it.
+
+Q3: A. Nothing gets rewritten, Eesha's review comments stay on the commits she reviewed, and U6's pull request shows only what she hasn't reviewed yet.
+
+Q4: A. It's ten minutes, and it tells us early whether the React-style inputs behave the way my spike suggested. That decides how much U3 has to handle, and Playwright can't show how Claude in Chrome sets values.
+
+I approve the plan with these answers. Before starting step 1, please check that the three approved U6 design stages are committed and pushed on u6-fixtures-tests-and-demo; if anything is not, commit and push it first so Eesha can review it."
+**AI Response**: "Copying the 4 answers verbatim into the plan (answered by Mikey He). No contradictions. Q2 B changes approved U6 Functional Design documents before any code (working agreement 2), as the option stated: BR-CHK-5 allows an empty top-3 only while its status is proposed; new BR-SC7-9 says teammates propose each top-3 in the group chat and Claude never does; Top3Record in domain-entities.md allows no postings until a teammate proposes; business-logic-model.md 4.8 states that SC7 is not met without both agreed records. Impact check: requirements.md FR-9.4 and stories.md US-10.5 are unchanged in text, but the US-10.5 acceptance criterion 'the team's agreed top-3 for each questionnaire' is met only once both records are agreed, so US-10.5 is checked then, not at checkpoint 2; the plan's story traceability is corrected. Reported to Mikey He."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1, steps P3-P4.
+
+---
+
+## Code Generation (U6) - Part 1 Complete; Design Stages Checked as Pushed
+**Timestamp**: 2026-12-16T01:51:01Z
+**User Input**: (none; the check Mikey He asked for in the entry at 2026-12-16T01:49:44Z)
+**AI Response**: "Applied the Question 2 B design change (business-rules.md BR-CHK-5 changed and BR-SC7-9 added; domain-entities.md Top3Record; business-logic-model.md 4.8) and the plan's approval section; updated aidlc-state.md (Part 1 complete, Part 2 in progress, U6 Code Generation plan added to Eesha Kamran's review table as Pending, U1 merged with a merge commit per Q3 A). Checked the push: local HEAD and origin/u6-fixtures-tests-and-demo are both a51ec97, which contains all 12 files of the three approved U6 design stages (Functional Design 4 documents, NFR Requirements 2, NFR Design 2, and their 4 plan and question files). Nothing approved is unpushed, so no extra commit was needed. Today's plan, approval and Q2 B change are committed with checkpoint 1 (plan default 5). Starting Part 2, step 1."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 complete (P5); Part 2 starting.
+
+---
+
+## Code Generation (U6) - Checkpoint 1 (Steps 1-5)
+**Timestamp**: 2026-12-16T02:01:52Z
+**User Input**: (none)
+**AI Response**: "Step 1: a probe on Node 24.12.0 confirmed the library behavior of NFR design patterns 1.2 and 4.1 (read-only handle refuses writes; VACUUM INTO through it copies rows still in the -wal file with the writer open and closed; user_version carried over; the copy is already in rollback journal mode and opens read-only without side files; SQLite refuses an existing target). Tests may not import node:sqlite (BR-DB-3), so test/demo/readOnly.test.ts goes through src/db.ts and steps 1 and 2 were written together. Step 2: openReadOnly and SchemaTooOldError in src/db.ts with 7 tests. Step 3: @playwright/test 1.66.0 (exact), build:demo with an explicit entry list (empty until step 6), demo scripts, test:pages, tsconfig, ESLint node:sqlite rule on demo/, coverage on demo/ with per-file thresholds, .gitignore and .gitattributes. Step 4: check:deps refuses a demo/ file inside the bundle (U6-SEC-4). Step 5: demo/schemas.ts (every fixture file, submission body and captured submission, checklist, report; value-free error formatting that also hides refused record keys), U6 generators in test/arbitraries.ts, P20 round trips for 16 schemas, refinement tests and a value-free property. Design details written into the documents first (working agreement 2): Top3Record statusAt and objection resolvedAt (domain-entities.md section 7, patterns 4.4), the report's run (section 9), and new section 11 (file shapes; the page posts formId, applicantId, values, files, entries and the server adds run and submittedAt). Open for step 13: how demo:save sets or checks rollback mode on the copy, since db.ts has no writable non-WAL handle; decided in the NFR design before demo/save.ts is written. Local checks of default 1 pass (407 tests passed, 10 skipped as on U1; bundle unchanged; 0 vulnerabilities); test:pages has no tests until step 14. Impact check: no change to requirements.md or stories.md. Committing and pushing checkpoint 1 (with the Part 1 plan, its approval and the Question 2 B design change) so CI confirms step 1 on Node 22.13.0 and 26.15.0; generation continues to checkpoint 2 without stopping (Q1 B). Eesha Kamran's review of the plan and checkpoint 1 added as Pending."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 1.
+
+---
+
+## Code Generation (U6) - Change Request 1: Fixture Page Structure (Mikey He)
+**Timestamp**: 2026-12-16T02:22:38Z
+**User Input**: "Change request for the U6 fixture pages (Mikey He). I looked at the pages and they do not look or behave like the application sites students actually use. Please model the structure and interaction on the two common patterns below, without copying any real vendor's name, logo, colors, CSS or text. Employers stay fictional.
+
+form-1 (single-page pattern, like many company career sites): a job header with title, location and a short description; sections in this order: personal information, résumé and cover letter (upload buttons, plus a "paste text instead" option), education, links (LinkedIn, website), work eligibility questions, custom questions, voluntary self-identification at the bottom; Submit at the end.
+
+form-2 (multi-step wizard pattern, like large-company application systems): a progress bar with named steps (My Information, My Experience, Application Questions, Voluntary Disclosures, Review); "Save and Continue" and "Back" buttons; work experience and education entries added with an "Add" button, each with month/year dates; a searchable school field; dropdowns that are buttons opening a list ("Select One"); the React-style inputs stay on the first step.
+
+form-3 stays a one-page form but uses the same visual style as form-1, so the variant in form-3-changed still tests a changed control.
+
+Update frontend-components.md and any affected business rules first (working agreement 2), then the pages and forms.json. Keep every hard control, the stop pages, the instruction text and the React-style behavior exactly as approved. Run the impact check, and if the field count or the answer key changes, say so before continuing."
+**AI Response**: "Received during step 11 (fixture checks), after steps 7-10 were written locally and before checkpoint 2; nothing of steps 6-11 is committed yet. Step 11 paused. Updating frontend-components.md and the affected BR-FORM and BR-KEY rules first (working agreement 2), then running the impact check before any page changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 1 to steps 7-8 (fixture pages, catalog, answer key).
+
+---
+
+## Code Generation (U6) - Change Request 1: Design Updated, Questions Asked
+**Timestamp**: 2026-12-16T02:24:20Z
+**User Input**: (none; follows the change request at 2026-12-16T02:22:38Z)
+**AI Response**: "Design documents updated before any page change (working agreement 2): frontend-components.md rewritten for the two patterns (form 1 single-page career site with job header and sections personal information, résumé and cover letter with 'Paste text instead', education, links, work eligibility, custom questions, voluntary self-identification; form 2 five-step wizard with progress bar, Save and Continue and Back, Add for work-experience and education entries, Select One button dropdowns, React-style inputs on step 1; form 3 in form 1's style with unchanged fields); business-rules.md BR-FORM-1 (five-step wizard; about 20 to 40 fields per applicant instead of 15 to 25), BR-FORM-2 (searchable school also on form 1, custom dropdown also on form 2, three-box date kept on form 2 as earliest start date), BR-FORM-6 (self-identification on forms 1 and 2), BR-FORM-7 (Review step), new BR-FORM-13 (generic patterns, no vendor name, logo, colors, CSS or text) and BR-FORM-14 (paste text instead; the key expects the upload), BR-KEY-4 (work-experience entries on form 2; form 1 asks for the most recent school); domain-entities.md section 2 (repeat may be experience). Impact check: the field count changes (form 1 from 16 to 26; form 2 from 21-25 to 31-36; form 3 unchanged) and the answer key grows from 207 to about 272 decisions; requirements.md FR-9.1 and stories.md US-10.1 say 'repeated education sections in a two-page flow', which a five-step wizard contains (Question 3). Hard controls, stop pages, instruction text and React-style behavior unchanged. Four questions for Mikey He in construction/plans/u6-fixtures-tests-and-demo-change-request-1-questions.md (links with no profile value, month and year dates, the FR-9.1 wording, the new size). Stopped before changing the pages, as the change request asked."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 1, waiting for answers.
+
+---
+
+## Code Generation (U6) - Change Request 1 Answers and Change Request 2 (Mikey He)
+**Timestamp**: 2026-12-16T02:28:27Z
+**User Input**: "Change request 1 answers (Mikey He):
+
+Q1: B. Real résumés usually list a personal site, so the plugin should have to find a URL in the résumé and fill it. LinkedIn stays blank because a real linkedin.com address would break our synthetic-data rule, and that still tests that the plugin never invents a link.
+
+Q2: A. Month and year is what these systems actually show for entries, and it keeps the three-box date on two forms.
+
+Q3: A. A five-step wizard still tests values kept across pages, more strongly than two pages, so changing approved requirement text only for wording isn't worth it.
+
+Q4: A. Real application pages are long. A bigger key also makes SC1 more convincing, not less.
+
+Change request 2 (Mikey He), same unit, before checkpoint 2: the generated résumés and cover letters are not realistic. No real student writes a résumé with ISO dates, no bullet points and no skills. U2 will be tested on reading these files, so if they are too clean, the test proves nothing. Please redesign them, design first (working agreement 2):
+
+- Résumé layout like a typical student résumé, one page: name as a large header; one contact line separated by \"|\" (city and state, e-mail, phone, website); section headings in capitals with a horizontal rule under each.
+- Education: school and location on one line with dates right-aligned; degree and major on the next line; GPA; one line of relevant coursework.
+- Experience: title, organization, location and right-aligned dates, then 2 to 4 bullet points with concrete results and numbers.
+- Also Projects and Skills sections (languages, tools).
+- Dates written the way people write them: \"Aug 2025 – May 2027\", \"Sep 2025 – Present\", \"Expected May 2027\". Never ISO dates on the résumé.
+- The three applicants use three different common layouts: a classic one (education first), one with a short summary and skills near the top, and the career changer with experience first and education after it.
+- Cover letters: a dated, real-looking letter of about 250 to 350 words with a greeting, three paragraphs that refer to the fictional employer and role, and a sign-off.
+- Keep everything else as approved: generated by our own script with no new packages, uncompressed text, the same bytes every time, only synthetic data under BR-DATA. The CI text check should now confirm that each profile value appears in the résumé in its displayed form (for example the key's 2027-05 appears as \"May 2027\").
+
+Update the design documents and the answer key derivation first, run the impact check, then rebuild the résumés, cover letters, pages, forms.json and the answer key, finish step 11 and stop at checkpoint 2 as planned. When you stop, give me the paths of the generated PDFs and one fixture page so I can open them myself."
+**AI Response**: "Copied the four answers verbatim after each [Answer]: tag with '(Mikey He)'. No contradictions between the answers. Starting with the design documents for the CR1 answers and CR2, then the impact check, then the rebuild, step 11 and checkpoint 2."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change requests 1 (answered) and 2.
+
+---
+
+## Code Generation (U6) - Checkpoint 2 Reached (Steps 6-11 with Change Requests 1 and 2)
+**Timestamp**: 2026-12-16T02:50:10Z
+**User Input**: "(none: work on Mikey He's instruction of 2026-12-16T02:28:27Z)"
+**AI Response**: "Change request 2 design: BR-DOC-1 to BR-DOC-9 added; BR-DATA-7, BR-SC3-2 and BR-CHK-7 changed; U6-TEST-4 changed; business-logic-model.md section 5 rewritten; domain-entities.md sections 3 and 4 (profile dates as YYYY-MM, resume and coverLetter blocks). Impact check for both change requests: requirements.md and stories.md unchanged in text. FR-1.8 and US-10.2 (one résumé and one cover letter per applicant, synthetic) still hold; FR-9.1 and US-10.1 ('two-page flow') are met by the five-step wizard as Question 3 A decided; FR-9.2 and FR-9.3 (at least 60 decisions) hold with 272. Field count and answer key changed as announced in the change request 1 questions file: form-1 26 fields, form-2 31 to 36 decisions per applicant, form-3 unchanged; answer key 207 to 272 decisions (3 blank, 2 unknown). Built: demo/resumes.ts and demo/pdf.ts (realistic one-page résumés in three layouts, dated cover letters, same bytes every time, no new packages), the fixture pages in two generic patterns, forms.json, the answer key, messages (28), postings (13) and expectations (26), and the step 11 fixture checks. Browser smoke test of forms 1 and 2 passed. Local checks: bundle unchanged, build:demo, typecheck, lint, format:check, check:deps, npm audit (0 vulnerabilities), test:coverage (23 files, 524 passed, 10 skipped, thresholds met). Decisions for Mikey He: street and ZIP code shown in the cover letter's sender block, not on the résumé (his contact-line layout leaves them out); profile dates stored at month precision; month dates excluded from BR-DATA-4 and the SC3 scan; 'Present' supported but unused (no applicant has a current job); one cover letter per applicant, addressed to the employer that fits that applicant's goal (a to Northwind Analytics, b to Bluefin Robotics, c to Harbor Health Labs; BR-DOC-7). US-10.1 and US-10.2 checked; US-10.5 waits for the two agreed top-3 records. Approval prompt: 'Checkpoint 2 is pushed. Please look at the fixture content and say whether to continue with step 12 or request changes.'"
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 2 (plan Q1 B stop). Eesha Kamran's review of checkpoint 2 added as Pending (working agreement 4).
+
+---
+
+## Code Generation (U6) - CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:51:17Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49697901992 on checkpoint 1 (78e27c0) failed on both Windows jobs only: the three VACUUM INTO tests in test/demo/readOnly.test.ts timed out (about 6 s against Vitest's 5 s), because their setup committed 300 rows one by one and each commit is a disk sync on the Windows runners. Fix: the setup inserts the rows in one transaction; with automatic checkpoints off the rows still sit only in the -wal file, so the tests check the same behavior (U6 NFR design patterns 1.2). No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---
+
+## Code Generation (U6) - Second CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:54:02Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49705061997 (9599a57): Windows jobs now pass; the Ubuntu and macOS jobs failed one test, isEntry with a Windows path, because path.basename on Linux and macOS does not split backslashes. Fix in demo/cli.ts: split the script path on both separators, so isEntry behaves the same on every system. Run 49704943235 (744a7b3) was cancelled by the newer push. No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---
+
+## Code Generation (U6) - Third CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:57:58Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49705439964 (7833dea): six of seven jobs pass; macOS with Node 22.13.0 failed property P20 for MessagesFile and PostingsFile with seed 1089567682. The web-link generator from U1 (test/arbitraries.ts) produced the host 'xn--a.a.com', invalid punycode that the URL parser refuses, so the schema rejected a generated value. The seed reproduces the failure locally without the fix and passes with it. Fix: the generator leaves out host labels starting 'xn--'. This is U1 test material changed on the U6 branch, so it is listed in aidlc-state.md for Eesha Kamran's review. No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---
+
+## Code Generation (U6) - Checkpoint 2 Approved, Change Request 3 (Mikey He)
+**Timestamp**: 2026-12-16T03:02:07Z
+**User Input**: "Checkpoint 2 review (Mikey He): I opened the résumés and cover letters, and they now look like real student documents. The pages are much more realistic too. I approve the fixture content with one more change request before step 12.
+
+Change request 3: real application sites fail most often on dropdowns and search fields, so the fixtures should include the common versions of that. Please add, design first:
+1. A custom dropdown whose option list is rendered at the end of the page body, not next to the field (as many component libraries do).
+2. A searchable field (the school field on one form) whose results appear only after a short delay of about 500 ms after typing stops.
+3. Choice options worded differently from the résumé, for example the résumé says \"Bachelor of Arts in Statistics\" while the dropdown says \"BA\", and the résumé says \"NY\" while the state list says \"New York\". The answer key expects the matching option.
+4. A dependent pair: State options appear only after Country is chosen.
+Spread them so each appears on at least one form, keep every approved control and the React-style inputs as they are, and run the impact check on the field count and the answer key.
+
+For the manual check at checkpoint 3 (plan Q4 A), I will also try one of each new dropdown with Claude in Chrome, not only the React-style inputs.
+
+Also add to the Build and Test plan: try the finished plugin on one or two public application pages that need no sign-in, using a synthetic applicant, filling but never submitting, and record which fields were filled, flagged or missed."
+**AI Response**: "Recorded Mikey He's approval of the checkpoint 2 fixture content. Change request 3 is handled design first: the open design choices go into construction/plans/u6-fixtures-tests-and-demo-change-request-3-questions.md with an impact check; the manual check at checkpoint 3 and the Build and Test addition are written into the plans now, since they leave nothing open."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 2 gate (approved by Mikey He, with change request 3 before step 12).
+
+---
+
+## Code Generation (U6) - Change Request 3 Questions Asked
+**Timestamp**: 2026-12-16T03:03:51Z
+**User Input**: "(none)"
+**AI Response**: "Wrote construction/plans/u6-fixtures-tests-and-demo-change-request-3-questions.md: the four additions as they would behave, an impact summary (with the recommendations: form 1 26 to 27 fields, answer key 272 to 275 decisions, 6 expected values changed, form 3 and its variant unchanged, hard controls unchanged), and four questions with recommendations (placement A, form 2 dropdowns A, catalog behaviors A, Country derived A). Impact check: requirements.md and stories.md unchanged in text; the public-page trial stays inside the requirements scope line. Added the checkpoint 3 manual check of the new dropdowns to the code generation plan and the public-page trial to execution-plan.md (Build and Test). Approval prompt: 'Please answer the four questions in the change request 3 questions file.'"
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 waiting for Mikey He's answers.
+
+---
+
+## Code Generation (U6) - Change Request 3 Answers (Mikey He)
+**Timestamp**: 2026-12-16T03:04:47Z
+**User Input**: "Change request 3 answers (Mikey He):
+
+Q1: Use the recommendation. Giving each addition its own control means that when a fill goes wrong, we know which behavior caused it. Keeping form 3 unchanged also keeps the changed-control variant clean.
+
+Q2: Use the recommendation: all of form 2's dropdowns render their list at the end of the page body. A real site uses one component library throughout, so a mix would be less realistic.
+
+Q3: Use the recommendation: record them as behaviors of the existing controls, not as new hard-control kinds. The approved control list stays stable and each behavior still appears on at least one form.
+
+Q4: Use the recommendation: \"United States\" for all three applicants, worked out from the state in their address. No new profile data is needed.
+
+Please update the design documents first, then rebuild the pages, forms.json, the answer key and the checks, and continue to step 12 without stopping. Push at checkpoint 3 and stop for my manual check in Chrome."
+**AI Response**: "Copied the answers (each "Use the recommendation", which is option A) after each [Answer]: tag with '(Mikey He)'. No contradictions. Updating the design documents first, then the pages, catalog, answer key and checks, then steps 12 to 14 without stopping; push at checkpoint 3 and stop for the manual check in Chrome."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 answered.
+
+---
+
+## Code Generation (U6) - Change Request 3 Built
+**Timestamp**: 2026-12-16T03:11:32Z
+**User Input**: "(none)"
+**AI Response**: "Design first: frontend-components.md section 7 (the four behaviors), business-rules.md BR-FORM-15 and BR-KEY-7 and the BR-CHK-2 and BR-CHK-3 updates, domain-entities.md section 2 (behavior and dependsOn) and section 4 (degree abbreviations, state written out, country). Impact check: requirements.md and stories.md unchanged in text; field count and key as announced (form 1 27 fields, 275 decisions, 6 changed expected values). Built: demo/schemas.ts (behavior, dependsOn and their rules), test generators, controls.js and style.css (lists at the end of the body, delayed results, dependent select), the pages and forms.json from one script, demo/key.ts and the answer key, demo/checks.ts (behavior_differs, depends_on_differs), tests. Forms 3 and 3-changed byte-identical. Browser smoke test passed for each behavior with no console errors."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 done; continuing to step 12.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 (Steps 12-14)
+**Timestamp**: 2026-12-16T03:25:52Z
+**User Input**: "(none since the change request 3 answers)"
+**AI Response**: "Step 12: demo/runs.ts (numbered run folders, created exclusively, never deleted) and demo/serve.ts (127.0.0.1 only, files from memory through an allowlist, the four security headers on every response, POST /submit with the 64 KB limit, content type, schema check and exclusive file names, busy port stops with the message, method-path-status log lines); 18 tests in test/demo/serve.test.ts. Step 13: decided from the step 1 result and written into nfr-design-patterns.md 1.2 step 3 first: demo:save checks that the VACUUM INTO copy is in rollback journal mode through openReadOnly instead of setting it, so src/db.ts needs no writable non-WAL handle; demo/save.ts with 9 tests (one, file permissions, runs on macOS and Linux only). Step 14: playwright.config.ts (Chromium only, retries 0, traces on failure), a worker fixture that imports demo/serve.ts directly (recorded in patterns 5.2 and section 6), and 32 page tests including the three React-style cases and one test or more per change request 3 behavior; 32 passed on three runs in a row. Impact check: requirements.md and stories.md unchanged. Local checks: bundle unchanged; build:demo, typecheck, lint, format:check, check:deps pass; npm audit 0 vulnerabilities; test:coverage 25 files, 554 passed, 11 skipped (platform skips); demo/runs.ts 88.6%, save.ts 95.5%, serve.ts 92.7% lines. The CI workflow does not run the page tests until step 17."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3. Pushed; stopping for Mikey He's manual check in Chrome (plan Question 4 A, with the change request 3 dropdowns).
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Prompt
+**Timestamp**: 2026-12-16T03:25:52Z
+**User Input**: "(none)"
+**AI Response**: "Prompt to Mikey He: Checkpoint 3 is pushed. Please run the manual check in Chrome: start the server with npm run demo:serve -- --new-run, open http://127.0.0.1:5940/form-2.html?applicant=a, have Claude in Chrome read the page and fill two React-style fields on page 1, and try one of each new dropdown (form 2 State, whose list is added at the end of the page; form 1 School, whose results appear after about half a second; form 1 Degree and State, worded differently from the résumé; form 1 Country then State). Tell me what Claude in Chrome filled, flagged or missed, and whether the React-style fields kept their values."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3, waiting for Mikey He.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Reply
+**Timestamp**: 2026-12-16T04:25:36Z
+**User Input**: "Found problems"
+**AI Response**: "Asked what the problems were in a questions file (working agreement 3): construction/plans/u6-fixtures-tests-and-demo-checkpoint-3-manual-check-questions.md. Nothing changed in code or design until the answers arrive. Also noted: CI run 49709946477 on 7ff4457 passed on all 7 jobs."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 manual check (Mikey He); waiting for his answers.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Results
+**Timestamp**: 2026-12-16T04:26:51Z
+**User Input**: "Manual check at checkpoint 3 (Mikey He, Windows, Claude in Chrome, 2026-12-15). Form 1 passed. Form 2 found one fixture bug.
+
+Results:
+- Form 2 step 1: Claude read all fields with the right section. It filled Given Name and Family Name with the form-fill tool, and both values were still there after the fields lost focus and a 2-second wait. So the form-fill tool sets values the way React accepts, and the React-style inputs behave as designed (NFR Design Q4 A).
+- Form 2 State (list at the end of the page body): Claude opened it by clicking, but all 10 options had no accessible name in the element tree, so it had to pick NY by its position on a screenshot. After choosing, the button's accessible name was empty although the screen showed NY.
+- Form 1 Country then State: State was disabled until Country was chosen, then held all 50 states plus DC written out; \"New York\" matched on the first try.
+- Form 1 school (500 ms delay): right after typing the results list was empty in the element tree; Claude waited, read again and chose \"Wrenbury College\". It worked, but only because Claude re-read.
+- Form 1 Degree: options are codes only; Claude mapped \"Bachelor of Arts in Statistics\" to \"BA\" correctly and noted that Statistics belongs in Discipline.
+- On both forms, the element tree did not show the values typed into text fields; Claude confirmed them from screenshots.
+
+Please fix, design first:
+1. Every option in form 2's end-of-body lists must have an accessible name (its visible text), and the dropdown button must expose the chosen value after a selection, as real component libraries do.
+2. Add a Playwright test that checks the accessible name of every option and of the button after a choice, on every end-of-body list. The existing accessibility tests passed without catching this, so please say why in the audit entry.
+3. Form 2's State list should be realistic: all 50 states plus DC, written out, with scrolling, not 10 codes. Update the answer key if needed.
+
+Please also record these as open items for U3: wait and re-read when a search field's results are empty after typing; open custom dropdowns by clicking and choose by option name; read typed values back through the page (a script or screenshot), because the element tree does not show them; record that the form-fill tool's values survived on React-style inputs.
+
+Then rerun the page tests, push, and continue to step 15 without stopping until the completion message."
+**AI Response**: "Recorded. Next: reproduce the form 2 State finding in Chrome, then the design documents (frontend-components.md section 7, BR-KEY-7, domain-entities.md section 4), then the pages, the answer key and a Playwright test; U3 open items in unit-of-work.md; rerun, push, then steps 15-19 without stopping."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 manual check by Mikey He: React-style inputs as designed (Q4 A confirmed); one fixture bug on form 2; change request for the form 2 State list.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Fix
+**Timestamp**: 2026-12-16T04:32:26Z
+**User Input**: "(none since the manual check results)"
+**AI Response**: "Reproduced in Chrome with Claude in Chrome's read_page on the fixture pages served locally (port 8811, so no demo run folder was created): the State button showed as 'button' and the ten options as 'option' with no name. The find tool did name them, and Playwright follows the W3C naming rules, which take an option's name from its text and the button's from aria-labelledby; read_page takes names from aria-label and label elements only. Adding aria-label in the page named every option and the button. Fixed design first (frontend-components.md section 7 list_at_body_end and options worded differently; BR-FORM-15; BR-KEY-7; domain-entities.md section 4), then form-2.html (aria-label on every end-of-body option and button; State: the 50 states and DC written out, in a list that scrolls), controls.js (the button's aria-label carries the chosen value after each choice), demo/key.ts and the answer key (form 2 State 'New York', decided by Claude, for a, b and c; 275 decisions), key tests. Confirmed in Chrome afterwards: 51 named options, and 'button \"State * New York\"' after the choice. Why the existing accessibility tests did not catch it: (1) they read each field's button only before any choice and with a prefix match, and never opened a list, so the options, which exist only while a list is open, were never checked; (2) Playwright computes the accessible name by the W3C rules, under which the old page was correct, while Claude in Chrome's element tree uses only aria-label and label elements. The new test opens every end-of-body list, checks every option's aria-label and accessible name and the button's after a choice; run against the old page it fails ('State * Select One' expected, '' received). U3 open items recorded in unit-of-work.md (re-read empty search results, choose dropdown options by name, read typed values back through the page, form-fill tool values survived on React-style inputs). Impact check: requirements.md and stories.md unchanged. Page tests: 34 passed."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 fix; continuing to step 15 without stopping (Mikey He's instruction).
+
+---
+
+## U6 Code Generation - Steps 15 and 16 (scorer core and shell)
+**Timestamp**: 2026-12-16T05:05:00Z
+**User Input**: (none new; continuing Mikey He's instruction "continue to step 15 without stopping until the completion message")
+**AI Response**: "Wrote the details the scoring rules left open into `business-logic-model.md` section 4.10 before the code (items 1-13: provisional outcome mapping for U3, pairing by labels and submission time, SC2 corrections and run choice, SC1 duplicates and waiting drafts, SC5 item IDs and blank answers, SC6 outcomes, SC7 deal-breaker matching for U5, safety items listed with SC1, complete runs). Added the U5 open item to `unit-of-work.md`, the C18 name mapping to `component-methods.md`, and the invalid-checklist rule to patterns 1.3. Built `demo/score/` (step 15) and `demo/score.ts`, `demo/checklist.ts`, `demo/report.ts` (step 16), with 78 tests including P15-P19 and the report privacy property over the scorer results and the written reports. An end-to-end test builds six plugin databases through U1's `db.ts`, copies them with `demo:save`, and scores the run twice: SC1-SC6 pass, SC7 fails because the committed top-3 records are still empty (BR-SC7-9); 0.5 s against the 10 s budget (U6-PERF-3). Checked CI for the manual-check fix (`ff472f5`, run 49719160874): six jobs passed; ubuntu-26.04 with Node 26.15.0 failed U1-PERF-1 (`delete_my_data` p95 314 ms against 200 ms; earlier runs 138 and 149 ms) while other test files ran beside it. The performance test now runs alone after the other files (two Vitest projects, one property seed), recorded in U1 patterns 3.4 and the aidlc-state U1 changes table. Also gave U1's 'the generator reaches every table' the property time limit (the timeout in CI run 49706795569). Impact check: `requirements.md` and `stories.md` need no change; the deal-breaker matching fits US-12.3's wording."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, steps 15-16 complete; no approval requested here (checkpoint 4 comes after step 19)
+
+---
+
+## U6 Code Generation - Steps 17-19 and Checkpoint 4 Completion Prompt
+**Timestamp**: 2026-12-16T05:30:00Z
+**User Input**: (none new; continuing Mikey He's instruction "continue to step 15 without stopping until the completion message")
+**AI Response**: "Step 17: the `test` job now runs the fixture checks and scorer tests on their own, timed against U6-PERF-1 (15 s), and the Chromium download with the page tests, timed against U6-PERF-2 (120 s); both fail only where PERF_ENFORCE is 1; traces upload per job on failure. CI run 49722598181 passed on all 7 jobs: U6-PERF-1 2-5 s, U6-PERF-2 30-44 s, `--with-deps` works on ubuntu-26.04, so no cache Action (recorded in tech-stack-decisions.md); U1-PERF-1 on the enforced job p95 146 ms with the performance test running alone. Step 18: README (fixtures and demo-results rows, U6 commands), fixtures/README.md, the unit-of-work.md file tree, code/code-summary.md with the extension compliance summary. fixtures/README.md needed a command to rewrite the answer key, so `npm run demo:key` (demo/writeKey.ts, tested) was added to the design (patterns section 6) first; it reproduces the committed key byte for byte. Step 19: type check, lint, format, 634 tests with coverage (95.5% lines), 1000 property runs in 51 s, 34 page tests, bundle unchanged, check:deps, npm audit (0 vulnerabilities), claude plugin validate --strict, no CRLF. Impact check: requirements.md and stories.md unchanged. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: U2)."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2 complete at checkpoint 4; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran's review of U6 is still required before any merge to main.
+
+---
+
+## U6 Code Generation - Checkpoint 4 CI Fix
+**Timestamp**: 2026-12-16T05:45:00Z
+**User Input**: (none new)
+**AI Response**: "CI run 49723668833 for the checkpoint 4 commit `e4aae05` passed on 6 of 7 jobs; windows-2025 with Node 22.13.0 timed out two SQLite copy tests at Vitest's 5 s default (`save.test.ts` 'refuses an unknown name and a missing database' 5.5 s, `readOnly.test.ts` 'copies a closed source' 8.5 s), while the same files took 1.6-2.5 s on that job in the run before. The unit test project now allows 20 s per test (`vitest.config.ts`), recorded in the aidlc-state U1 changes table, the plan and the code summary. The completion message waits until CI passes on all jobs."
+**Context**: CONSTRUCTION - U6 Code Generation checkpoint 4, CI fix before the completion message
+
+---
+
+## U6 Code Generation - Approval and Follow-up Request
+**Timestamp**: 2026-12-16T06:00:00Z
+**User Input**: "I reviewed the U6 code and approve it, with one small follow-up before U2 starts: please limit the 20-second test timeout to the database test files that need it (save, readOnly and the db tests), and keep Vitest's 5-second default everywhere else, so a test that becomes slow elsewhere still fails. Record it as a U1 change and push.
+
+Also record for Build and Test: delete_my_data measured about 1.1 s at p95 on the Windows runners against the 200 ms budget. It is only enforced on Ubuntu with Node 26, but the Build and Test summary should report it honestly.
+
+Then commit, push and stop before starting U2. Eesha is awake now and may continue the workflow while I sleep; I will tell you who is answering next."
+**AI Response**: "Recorded the approval of U6 Code Generation, stated by Mikey He (he confirmed in his next message, 2026-12-16T06:30:00Z, that this approval was his). Next: limit the 20 s time limit to `test/demo/save.test.ts`, `test/demo/readOnly.test.ts` and `test/db.test.ts`, restore Vitest's 5 s default elsewhere, record it as a U1 change, record the Windows `delete_my_data` p95 for the Build and Test summary, commit, push and stop before U2."
+**Context**: CONSTRUCTION - U6 Code Generation approved (stated by Mikey He); Eesha Kamran's review of U6 is still required before any merge to `main`. The next answerer will be named by the user.
+
+---
+
+## U6 Code Generation - Approval Follow-up Done
+**Timestamp**: 2026-12-16T06:15:00Z
+**User Input**: (none new; carrying out the follow-up in the entry above)
+**AI Response**: "Removed the project-wide 20 s time limit from `vitest.config.ts`; `test/db.test.ts`, `test/demo/save.test.ts` and `test/demo/readOnly.test.ts` set 20 s for themselves with `vi.setConfig`, and every other file keeps Vitest's 5 s default. Checked with two throwaway probe files (deleted): a 6 s test passed with the setting and failed at 5 s without it. 634 tests pass locally. Recorded as a U1 change in `aidlc-state.md`, in the plan and in the code summary. Added a 'Carried into Build and Test' section to `aidlc-state.md`: `delete_my_data` p95 1152 ms (Node 22.13.0) and 1139 ms (Node 26.15.0) on windows-2025 against the 200 ms budget, enforced only on Ubuntu with Node 26.15.0 (146 ms there), to be reported in the Build and Test summary. Impact check: `requirements.md` and `stories.md` unchanged. Committed and pushed; stopping before U2 until told who answers next."
+**Context**: CONSTRUCTION - U6 Code Generation complete and approved (Mikey He); U2 not started
+
+---
+
+## U6 Approval Attribution and U2 Start
+**Timestamp**: 2026-12-16T06:30:00Z
+**User Input**: "This is Mikey He. The U6 approval in my last message was mine, so please change the audit note from "inferred" to stated by Mikey He. I am answering U2 myself. Create branch u2-profile-preferences-and-answers from u6-fixtures-tests-and-demo and start U2 Functional Design."
+**AI Response**: "Changed the U6 approval entry (2026-12-16T06:00:00Z) from an inferred attribution to 'stated by Mikey He', as he asked; no other part of that entry changed. Mikey He answers the U2 questions. Creating branch `u2-profile-preferences-and-answers` from `u6-fixtures-tests-and-demo` and starting U2 Functional Design (plan and questions file)."
+**Context**: CONSTRUCTION - U6 Code Generation approved by Mikey He; U2 Functional Design starting
 ## U1 Code Generation - Eesha Kamran's Review of Checkpoints 3 and 4
 **Timestamp**: 2026-12-16T21:50:00Z
 **User Input**: "The rule change was agreed with Eesha Kamran in our group chat on 2026-12-16 at about 07:37 EST (12:37 UTC). Her full review of U1 checkpoints 3 and 4, word for word:
@@ -908,5 +1424,21 @@ Completion message:
 - Reviews: checkpoints 1 to 4 approved by Eesha Kamran; Code Generation approved by Mikey He.
 Review required: application code in `plugins/job-application-assistant/`, documentation in `aidlc-docs/construction/u1-foundation-and-contracts/code/`. Options: Request Changes, or Continue to Next Stage (U6 Fixtures, Tests and Demo). Mikey He chose Continue in advance ('I approve U1 Code Generation')."
 **Context**: CONSTRUCTION - U1 Code Generation complete; Eesha Kamran's review of checkpoints 3 and 4 and the review rule change recorded; U1 pull request to main
+
+---
+
+## U1 Branch Merged into the U6 Branch; Build and Test Notes from Eesha Kamran's Review
+**Timestamp**: 2026-12-16T22:05:00Z
+**User Input**: (none; continuing Mikey He's steps 1 to 4 logged in "U1 Code Generation - Eesha Kamran's Review of Checkpoints 3 and 4")
+**AI Response**: "Pull request #2 (u1-foundation-and-contracts to main) opened. Mistake found and fixed: the review record commit ffbb7f7 on the U1 branch also added locally generated files that the U1 branch does not ignore (demo-results/ with an empty demo score scaffold, and server/test-results/.last-run.json from the page tests); they hold no personal data. Removed in a follow-up commit fb35457 on the U1 branch rather than rewriting the pushed commit; on the U6 branch these paths are git-ignored. Merged the U1 branch (fb35457) into u6-fixtures-tests-and-demo with a merge commit, resolving aidlc-state.md (U1 complete; U1 review rows from the U1 branch and U6 rows kept, now marked for review after the merge to main under the rule change; Current Status for U6) and audit.md (U6 entries, then the U1 review entry). Added Eesha Kamran's comments 1 (delete_my_data p95 215 ms, max 498 ms, on her Mac) and 2 (slow-disk 5-second timeouts) to 'Carried into Build and Test', next to the Windows figures. Requirements and stories impact: none."
+**Context**: CONSTRUCTION - U1 complete, U6 branch updated before its pull request
+
+---
+
+## U1 Pull Request Merged; U6 Pull Request Opened
+**Timestamp**: 2026-12-16T22:40:00Z
+**User Input**: (none; continuing Mikey He's steps 3 and 4 logged in "U1 Code Generation - Eesha Kamran's Review of Checkpoints 3 and 4")
+**AI Response**: "Pull request #2 (u1-foundation-and-contracts to main, head fb35457): the push run 49799367594 passed all 7 jobs; the pull_request run 49799374624 failed one job, test (ubuntu-26.04, Node 26.15.0), on U1-PERF-1: delete_my_data p95 200 ms over 20 calls (max 483 ms) against the strict budget of less than 200 ms. This is the known load effect fixed on the U6 branch (the performance test runs alone; CI run 49719160874); on the U1 branch the performance test still runs alongside the other test files. The failed job was rerun once and passed (p95 68 ms), so all 7 jobs passed on both runs. Merged with a merge commit as Mikey He asked: 30988fa 'Merge U1 Foundation and Contracts (#2)'. main merged into u6-fixtures-tests-and-demo (no file changes). Pull request #3 (u6-fixtures-tests-and-demo to main) opened; under the review rule change of 2026-12-16 Mikey He reviews and merges it, and Eesha Kamran reviews U6 afterwards on main. Stopped for Mikey He's review of #3 before merging. The U1-PERF-1 flake on the U1 branch is reported in Build and Test with the Windows and macOS figures."
+**Context**: CONSTRUCTION - U1 merged to main; U6 pull request open, waiting for Mikey He's review
 
 ---

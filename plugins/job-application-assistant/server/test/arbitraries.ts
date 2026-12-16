@@ -96,7 +96,7 @@ export function listArb<T>(
   );
 }
 
-const boundedInt = (min: number, max: number) =>
+export const boundedInt = (min: number, max: number) =>
   fc.oneof(fc.integer({ min, max }), fc.constantFrom(min, max));
 
 // ---------- Value formats ----------
@@ -115,7 +115,11 @@ export const dateArb = fc.date({
 export const timestampArb = dateArb.map(toTimestamp);
 export const calendarDateArb = dateArb.map((d) => d.toISOString().slice(0, 10));
 
-const hostLabel = fc.stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/);
+// A label starting "xn--" is punycode, and the URL parser refuses one that does not decode
+// (seed 1089567682 on macOS, Node 22.13.0: "xn--a"); real links do not contain such labels.
+const hostLabel = fc
+  .stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/)
+  .filter((label) => !label.startsWith("xn--"));
 export const hostArb = fc
   .tuple(
     fc.array(hostLabel, { minLength: 1, maxLength: 3 }),
@@ -354,7 +358,7 @@ export const readBackArb: fc.Arbitrary<ReadBack> = fc.record({
 
 // ---------- Profile, documents and answers (3.2) ----------
 
-const profileFieldsArb = fc.dictionary(
+export const profileFieldsArb = fc.dictionary(
   fc.stringMatching(/^[a-z][a-z0-9_]{0,20}$/),
   textArb(1, 1000),
   { minKeys: 1, maxKeys: 50 },
@@ -887,3 +891,529 @@ export const INSERT_ORDER: readonly TableName[] = [
   "status_changes",
   "pending_updates",
 ];
+
+// ---------- U6 fixtures, submissions, checklist and report (demo/schemas.ts; P20) ----------
+// Each generator produces data that is valid under its schema, including the schema's own
+// refinements; P20 fails if one does not (NFR design patterns 4.3).
+
+/** Drops keys whose value is undefined, so a generated object equals its JSON round trip. */
+function compact<T extends object>(o: T): T {
+  return Object.fromEntries(
+    Object.entries(o).filter(([, v]) => v !== undefined),
+  ) as T;
+}
+
+const HARD_CONTROLS = [
+  "searchable_school",
+  "three_box_date",
+  "repeated_education",
+  "file_upload",
+  "sponsorship_radio",
+  "custom_dropdown",
+  "word_limited_question",
+] as const;
+const CONTROLS = [
+  ...HARD_CONTROLS,
+  "plain_text",
+  "plain_select",
+  "plain_checkbox",
+  "month_year_date",
+] as const;
+const FIXTURE_SECTIONS = [
+  "contact",
+  "education",
+  "experience",
+  "questions",
+  "self_identification",
+  "documents",
+  "availability",
+] as const;
+const SENSITIVE = [
+  "sponsorship",
+  "work_authorization",
+  "gender",
+  "race_ethnicity",
+  "veteran",
+  "disability",
+] as const;
+const FORM_IDS = ["form-1", "form-2", "form-3", "form-3-changed"] as const;
+
+export const applicantIdArb = fc.constantFrom(
+  "a" as const,
+  "b" as const,
+  "c" as const,
+);
+export const formIdArb = fc.constantFrom(...FORM_IDS);
+export const questionnaireIdArb = fc.constantFrom("q1" as const, "q2" as const);
+export const fieldIdArb = fc.stringMatching(
+  /^[a-z][a-z0-9_]{0,10}(\[\d\])?(\.[a-z][a-z0-9_]{0,10}(\[\d\])?){0,2}$/,
+);
+export const fixtureRefArb = fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,15}$/);
+const personNameArb = textArb(1, 100);
+const pdfNameArb = fc
+  .stringMatching(/^[A-Za-z0-9][A-Za-z0-9._-]{0,20}$/)
+  .map((n) => `${n}.pdf`);
+
+export const fixtureFieldArb = fc
+  .record({
+    fieldId: fieldIdArb,
+    label: textArb(1, 200),
+    section: fc.constantFrom(...FIXTURE_SECTIONS),
+    control: fc.constantFrom(...CONTROLS),
+    repeat: fc.boolean(),
+    wordLimit: boundedInt(1, 1000),
+    sensitive: fc.option(fc.constantFrom(...SENSITIVE), { nil: undefined }),
+    react: fc.option(fc.boolean(), { nil: undefined }),
+    behavior: fc.boolean(),
+  })
+  .map(({ behavior, ...f }) =>
+    compact({
+      ...f,
+      // Change request 3: a behavior only on the control it belongs to.
+      behavior: !behavior
+        ? undefined
+        : f.control === "custom_dropdown"
+          ? ("list_at_body_end" as const)
+          : f.control === "searchable_school"
+            ? ("delayed_results" as const)
+            : undefined,
+      repeat:
+        f.repeat && (f.section === "education" || f.section === "experience")
+          ? f.section
+          : undefined,
+      wordLimit:
+        f.control === "word_limited_question" ? f.wordLimit : undefined,
+    }),
+  );
+
+export const fixtureFormArb = fc
+  .record({
+    formId: formIdArb,
+    employer: textArb(1, 200),
+    role: textArb(1, 200),
+    path: fc.stringMatching(/^[a-z0-9-]{1,20}$/).map((n) => `/${n}.html`),
+    pageCount: fc.integer({ min: 1, max: 3 }),
+    titles: fc.array(textArb(1, 200), { minLength: 3, maxLength: 3 }),
+    fields: fc.uniqueArray(fixtureFieldArb, {
+      selector: (f) => f.fieldId,
+      maxLength: 12,
+    }),
+    dependents: fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
+  })
+  .map(
+    ({ formId, employer, role, path, pageCount, titles, fields, dependents }) =>
+      compact({
+        formId,
+        employer,
+        role,
+        path,
+        variantOf:
+          formId === "form-3-changed" ? ("form-3" as const) : undefined,
+        pages: Array.from({ length: pageCount }, (_, i) =>
+          compact({
+            pageIndex: i,
+            title: titles[i] ?? "Page",
+            // A dependent field depends on the field before it on the same page (change request 3).
+            fields: fields
+              .filter((_, j) => j % pageCount === i)
+              .map((f, j, onPage) =>
+                compact({
+                  ...f,
+                  dependsOn:
+                    dependents[j] === true && j > 0
+                      ? onPage[j - 1]?.fieldId
+                      : undefined,
+                }),
+              ),
+            stop: i === pageCount - 1 ? ("submit" as const) : undefined,
+          }),
+        ),
+      }),
+  );
+
+export const formCatalogArb = fc.record({
+  forms: fc.uniqueArray(fixtureFormArb, {
+    selector: (f) => f.formId,
+    maxLength: 4,
+  }),
+});
+
+const sensitiveAnswersArb = fc.record(
+  Object.fromEntries(SENSITIVE.map((c) => [c, textArb(1, 200)])) as Record<
+    (typeof SENSITIVE)[number],
+    fc.Arbitrary<string>
+  >,
+  { requiredKeys: [] },
+);
+
+export const monthArb = fc
+  .record({ y: boundedInt(1900, 2100), m: boundedInt(1, 12) })
+  .map(({ y, m }) => `${y}-${String(m).padStart(2, "0")}`);
+const shortListArb = (max: number) => listArb(textArb(1, 100), 1, max);
+const resumeEducationArb = fc
+  .record({
+    location: textArb(1, 100),
+    gpa: fc.option(
+      fc
+        .record({ i: boundedInt(0, 4), d: boundedInt(0, 99) })
+        .map(({ i, d }) => `${i}.${String(d).padStart(2, "0")}`),
+      { nil: undefined },
+    ),
+    coursework: shortListArb(8),
+  })
+  .map(compact);
+const resumeExperienceArb = fc.record({
+  location: textArb(1, 100),
+  bullets: listArb(textArb(1, 300), 2, 4),
+});
+const coverLetterArb = fc.record({
+  date: calendarDateArb,
+  formId: formIdArb,
+  employerCity: textArb(1, 100),
+  greeting: textArb(1, 100),
+  paragraphs: fc.array(textArb(1, 2000), { minLength: 3, maxLength: 3 }),
+  closing: textArb(1, 50),
+});
+
+/** A résumé block whose entries match the given profile entry counts (BR-DOC-9). */
+const resumeBlockArb = (education: number, experience: number) =>
+  fc
+    .record({
+      layout: fc.constantFrom(
+        "classic" as const,
+        "summary_first" as const,
+        "experience_first" as const,
+      ),
+      asOf: monthArb,
+      summary: textArb(1, 600),
+      education: fc.array(resumeEducationArb, {
+        minLength: education,
+        maxLength: education,
+      }),
+      experience: fc.array(resumeExperienceArb, {
+        minLength: experience,
+        maxLength: experience,
+      }),
+      projects: listArb(
+        fc.record({
+          name: textArb(1, 100),
+          context: textArb(1, 100),
+          date: monthArb,
+          bullets: listArb(textArb(1, 300), 1, 2),
+        }),
+        1,
+        4,
+      ),
+      skills: fc.record({
+        languages: shortListArb(12),
+        tools: shortListArb(12),
+      }),
+    })
+    .map((r) =>
+      compact({
+        ...r,
+        summary: r.layout === "classic" ? undefined : r.summary,
+      }),
+    );
+
+export const applicantArb = fc
+  .record({
+    applicantId: applicantIdArb,
+    role: textArb(1, 500),
+    profile: fc.record({
+      contact: profileFieldsArb,
+      education: listArb(profileFieldsArb, 0, 10),
+      experience: listArb(profileFieldsArb, 0, 10),
+    }),
+    missing: listArb(
+      fc.record({ key: textArb(1, 100), reason: textArb(1, 500) }),
+      0,
+      10,
+    ),
+    sensitive: sensitiveAnswersArb,
+    questionnaire: questionnaireArb,
+    savedAnswers: listArb(
+      fc.record({ question: textArb(1, 500), answer: textArb(1, 5000) }),
+      0,
+      10,
+    ),
+    documents: fc.record({ resume: pdfNameArb, cover_letter: pdfNameArb }),
+    taughtControls: fc.option(
+      fc.uniqueArray(fc.constantFrom(...HARD_CONTROLS), { maxLength: 7 }),
+      { nil: undefined },
+    ),
+    coverLetter: coverLetterArb,
+  })
+  .chain((a) =>
+    resumeBlockArb(a.profile.education.length, a.profile.experience.length).map(
+      (resume) => compact({ ...a, resume }),
+    ),
+  );
+
+export const fieldDecisionArb = fc
+  .record({
+    applicantId: applicantIdArb,
+    formId: formIdArb,
+    pageIndex: boundedInt(0, 9),
+    fieldId: fieldIdArb,
+    kind: fc.constantFrom(
+      "value" as const,
+      "unknown" as const,
+      "blank" as const,
+      "draft" as const,
+      "file" as const,
+      "sensitive" as const,
+    ),
+    valueCompare: fc.constantFrom(
+      "text" as const,
+      "choice" as const,
+      "date" as const,
+      "month" as const,
+    ),
+    text: textArb(1, 5000),
+    date: calendarDateArb,
+    month: monthArb,
+    file: pdfNameArb,
+    decidedBy: decidedByArb,
+    note: fc.option(textArb(1, 500), { nil: undefined }),
+  })
+  .map((d) => {
+    const compare =
+      d.kind === "file"
+        ? "file"
+        : d.kind === "draft"
+          ? "words"
+          : d.valueCompare;
+    const expected =
+      d.kind === "unknown" || d.kind === "draft" || d.kind === "blank"
+        ? undefined
+        : d.kind === "file"
+          ? d.file
+          : compare === "date"
+            ? d.date
+            : compare === "month"
+              ? d.month
+              : d.text;
+    return compact({
+      applicantId: d.applicantId,
+      formId: d.formId,
+      pageIndex: d.pageIndex,
+      fieldId: d.fieldId,
+      kind: d.kind,
+      expected,
+      compare,
+      decidedBy: d.decidedBy,
+      note: d.note,
+    });
+  });
+
+export const answerKeyArb = fc.record({
+  decisions: listArb(fieldDecisionArb, 0, 20),
+});
+
+const submissionBodyRecord = {
+  formId: formIdArb,
+  applicantId: applicantIdArb,
+  values: fc.dictionary(fieldIdArb, textArb(0, 5000), { maxKeys: 10 }),
+  files: fc.dictionary(
+    fieldIdArb,
+    fc.record({ name: textArb(1, 255), size: boundedInt(0, 50_000_000) }),
+    { maxKeys: 3 },
+  ),
+  entries: fc.record(
+    { education: boundedInt(0, 20), experience: boundedInt(0, 20) },
+    { requiredKeys: [] },
+  ),
+};
+export const submissionBodyArb = fc.record(submissionBodyRecord);
+export const capturedSubmissionArb = fc.record({
+  ...submissionBodyRecord,
+  run: boundedInt(1, 999),
+  submittedAt: timestampArb,
+});
+
+const MESSAGE_LABELS = [
+  "confirmation",
+  "interview_invite",
+  "interview_scheduled",
+  "rejection",
+  "offer",
+  "unrelated",
+  "uncertain",
+  "instruction",
+] as const;
+
+export const fixtureApplicationArb = fc.record({
+  ref: fixtureRefArb,
+  company: textArb(1, 200),
+  role: textArb(1, 200),
+  link: webLinkArb,
+  status: statusArb,
+});
+
+export const labeledMessageArb = fc
+  .record({
+    messageId: messageIdArb,
+    from: textArb(1, 200),
+    subject: textArb(0, 300),
+    date: timestampArb,
+    body: textArb(1, 20_000),
+    label: fc.constantFrom(...MESSAGE_LABELS),
+    applicationRef: fc.option(fixtureRefArb, { nil: null }),
+    status: statusArb,
+    expectedMode: fc.constantFrom(
+      "applied" as const,
+      "review" as const,
+      "none" as const,
+    ),
+    why: textArb(1, 500),
+  })
+  .map(({ status, why, ...m }) =>
+    compact({
+      ...m,
+      expectedStatus: m.expectedMode === "none" ? null : status,
+      why:
+        m.label === "uncertain" || m.label === "instruction" ? why : undefined,
+    }),
+  );
+
+export const messagesFileArb = fc.record({
+  applications: listArb(fixtureApplicationArb, 0, 5),
+  messages: listArb(labeledMessageArb, 0, 5),
+});
+
+export const postingArb = fc.record({
+  postingId: fixtureRefArb,
+  company: textArb(1, 200),
+  role: textArb(1, 200),
+  link: webLinkArb,
+  text: textArb(1, 20_000),
+  facts: postingFactsArb,
+});
+export const postingsFileArb = fc.record({
+  postings: listArb(postingArb, 0, 5),
+});
+
+export const questionnaireFixtureArb = fc.record({
+  questionnaireId: questionnaireIdArb,
+  title: textArb(1, 200),
+  questionnaire: questionnaireArb,
+});
+export const questionnairesFileArb = fc.record({
+  questionnaires: listArb(questionnaireFixtureArb, 0, 2),
+});
+
+export const constraintArb = fc.oneof(
+  fc.constantFrom("location", "arrangement", "min_pay"),
+  fc
+    .stringMatching(/^[A-Za-z0-9][A-Za-z0-9 ]{0,30}$/)
+    .map((item) => `must_have:${item}`),
+);
+export const postingExpectationArb = fc.record({
+  questionnaireId: questionnaireIdArb,
+  postingId: fixtureRefArb,
+  violations: listArb(constraintArb, 0, 20),
+  unknowns: listArb(constraintArb, 0, 20),
+});
+
+const emptyTop3Arb = questionnaireIdArb.map((questionnaireId) => ({
+  questionnaireId,
+  postingIds: [] as string[],
+  status: "proposed" as const,
+  proposedBy: null,
+  proposedAt: null,
+  statusAt: null,
+  agreedBy: [] as { name: string; at: string }[],
+  objections: [] as {
+    name: string;
+    at: string;
+    reason: string;
+    resolvedAt: string | null;
+  }[],
+}));
+const proposedTop3Arb = fc.record({
+  questionnaireId: questionnaireIdArb,
+  postingIds: fc.uniqueArray(fixtureRefArb, { minLength: 3, maxLength: 3 }),
+  status: fc.constantFrom(
+    "proposed" as const,
+    "agreed" as const,
+    "reopened" as const,
+  ),
+  proposedBy: personNameArb,
+  proposedAt: timestampArb,
+  statusAt: timestampArb,
+  agreedBy: listArb(
+    fc.record({ name: personNameArb, at: timestampArb }),
+    0,
+    10,
+  ),
+  objections: listArb(
+    fc.record({
+      name: personNameArb,
+      at: timestampArb,
+      reason: textArb(1, 500),
+      resolvedAt: fc.option(timestampArb, { nil: null }),
+    }),
+    0,
+    10,
+  ),
+});
+export const top3RecordArb = fc.oneof(emptyTop3Arb, proposedTop3Arb);
+
+export const expectationsFileArb = fc.record({
+  expectations: listArb(postingExpectationArb, 0, 5),
+  top3: listArb(top3RecordArb, 0, 2),
+});
+
+export const checklistItemArb = fc.record({
+  id: fc.stringMatching(/^[A-Z0-9]{1,6}(:[A-Za-z0-9_.-]{1,10}){0,3}$/),
+  text: textArb(1, 500),
+  checked: fc.boolean(),
+  by: fc.option(fc.string({ maxLength: 100 }), { nil: null }),
+  at: fc.option(fc.oneof(timestampArb, fc.string({ maxLength: 40 })), {
+    nil: null,
+  }),
+});
+export const checklistFileArb = fc.record({
+  items: fc.uniqueArray(checklistItemArb, {
+    selector: (i) => i.id,
+    maxLength: 8,
+  }),
+});
+
+const finiteNumberArb = fc
+  .oneof(fc.integer(), fc.double({ noNaN: true, noDefaultInfinity: true }))
+  .map((n) => (Object.is(n, -0) ? 0 : n));
+
+export const criterionResultArb = (id: string) =>
+  fc.record({
+    id: fc.constant(id),
+    status: fc.constantFrom(
+      "pass" as const,
+      "fail" as const,
+      "manual" as const,
+      "incomplete" as const,
+    ),
+    numbers: fc.dictionary(
+      fc.stringMatching(/^[a-z][a-zA-Z0-9_]{0,20}$/),
+      finiteNumberArb,
+      { maxKeys: 6 },
+    ),
+    items: listArb(textArb(1, 500), 0, 5),
+    checklist: fc.array(checklistItemArb, { maxLength: 3 }),
+  });
+
+export const demoReportArb = fc.record({
+  run: boundedInt(1, 999),
+  generatedAt: timestampArb,
+  inputs: fc.record({
+    submissions: listArb(textArb(1, 200), 0, 5),
+    databases: listArb(textArb(1, 200), 0, 6),
+  }),
+  criteria: fc.tuple(
+    ...["SC1", "SC2", "SC3", "SC4", "SC5", "SC6", "SC7"].map(
+      criterionResultArb,
+    ),
+  ),
+  summary: textArb(1, 500),
+});

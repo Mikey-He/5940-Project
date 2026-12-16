@@ -1,0 +1,246 @@
+{
+  "expectations": [
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-01",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-02",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-03",
+      "violations": [
+        "arrangement",
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-04",
+      "violations": [
+        "arrangement"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-05",
+      "violations": [
+        "location"
+      ],
+      "unknowns": [
+        "min_pay"
+      ]
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-06",
+      "violations": [
+        "min_pay"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-07",
+      "violations": [],
+      "unknowns": [
+        "arrangement",
+        "location"
+      ]
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-08",
+      "violations": [
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-09",
+      "violations": [
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-10",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-11",
+      "violations": [
+        "arrangement",
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-12",
+      "violations": [],
+      "unknowns": [
+        "min_pay"
+      ]
+    },
+    {
+      "questionnaireId": "q1",
+      "postingId": "posting-13",
+      "violations": [
+        "arrangement",
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-01",
+      "violations": [
+        "location"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-02",
+      "violations": [
+        "arrangement",
+        "min_pay",
+        "must_have:Visa sponsorship"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-03",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-04",
+      "violations": [
+        "location"
+      ],
+      "unknowns": [
+        "must_have:Visa sponsorship"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-05",
+      "violations": [],
+      "unknowns": [
+        "min_pay"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-06",
+      "violations": [
+        "location",
+        "min_pay"
+      ],
+      "unknowns": [
+        "must_have:Visa sponsorship"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-07",
+      "violations": [
+        "min_pay",
+        "must_have:Visa sponsorship"
+      ],
+      "unknowns": [
+        "arrangement",
+        "location"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-08",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-09",
+      "violations": [
+        "location",
+        "min_pay"
+      ],
+      "unknowns": [
+        "must_have:Visa sponsorship"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-10",
+      "violations": [
+        "arrangement",
+        "must_have:Visa sponsorship"
+      ],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-11",
+      "violations": [],
+      "unknowns": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-12",
+      "violations": [
+        "arrangement"
+      ],
+      "unknowns": [
+        "min_pay",
+        "must_have:Visa sponsorship"
+      ]
+    },
+    {
+      "questionnaireId": "q2",
+      "postingId": "posting-13",
+      "violations": [
+        "min_pay"
+      ],
+      "unknowns": []
+    }
+  ],
+  "top3": [
+    {
+      "questionnaireId": "q1",
+      "postingIds": [],
+      "status": "proposed",
+      "proposedBy": null,
+      "proposedAt": null,
+      "statusAt": null,
+      "agreedBy": [],
+      "objections": []
+    },
+    {
+      "questionnaireId": "q2",
+      "postingIds": [],
+      "status": "proposed",
+      "proposedBy": null,
+      "proposedAt": null,
+      "statusAt": null,
+      "agreedBy": [],
+      "objections": []
+    }
+  ]
+}

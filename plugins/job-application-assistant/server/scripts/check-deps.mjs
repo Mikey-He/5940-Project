@@ -3,6 +3,7 @@
 // dependencies hold anything but the allowlist, when the bundle contains a prohibited package
 // (tech-env.md) or a native module, or when a workflow file uses an Action without a full commit
 // SHA, a "-latest" runner label or an inexact Node version. Run after `npm run build`.
+// U6-SEC-4: also fails when a file under server/demo/ is an input of the plugin bundle.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -94,11 +95,21 @@ export function isProhibited(name) {
   );
 }
 
-/** Problems with esbuild's metafile: prohibited packages or native modules inside the bundle. */
+/** U6-SEC-4: a demo program file (server/demo/), which must never reach the plugin bundle. */
+export function isDemoInput(inputPath) {
+  return inputPath.split(/[\\/]/)[0] === "demo";
+}
+
+/**
+ * Problems with esbuild's metafile: prohibited packages, native modules or demo files inside
+ * the bundle. Input paths are relative to server/, as esbuild writes them.
+ */
 export function checkMetafile(meta) {
   const problems = [];
   const seen = new Set();
   for (const input of Object.keys(meta.inputs ?? {})) {
+    if (isDemoInput(input))
+      problems.push(`bundle: ${input} is a demo file (U6-SEC-4).`);
     if (input.endsWith(".node"))
       problems.push(`bundle: ${input} is a native module.`);
     const name = packageOf(input);

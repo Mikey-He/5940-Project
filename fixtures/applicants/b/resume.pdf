@@ -1,0 +1,92 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3527 >>
+stream
+0.6 w 54 677 m 558 677 l S
+0.6 w 54 626 m 558 626 l S
+0.6 w 54 575 m 558 575 l S
+0.6 w 54 412 m 558 412 l S
+0.6 w 54 335 m 558 335 l S
+BT /F2 20 Tf 194.87 718 Td (Rasmus Adeyemi-Lund) Tj ET
+BT /F1 9.5 Tf 116.11 702 Td (Quarry Bend, NY | rasmus.al@example.org | 315-555-0177 | rasmusadeyemi.example.org) Tj ET
+BT /F2 11 Tf 54 681 Td (SUMMARY) Tj ET
+BT /F1 10 Tf 54 664 Td (Robotics graduate student focused on motion planning and embedded software, with two years of lab work on) Tj ET
+BT /F1 10 Tf 54 651 Td (mobile robots. Looking for a software engineering internship building reliable robot software.) Tj ET
+BT /F2 11 Tf 54 630 Td (SKILLS) Tj ET
+BT /F2 10 Tf 54 613 Td (Languages: ) Tj ET
+BT /F1 10 Tf 112.9 613 Td (C++, Python, C, MATLAB) Tj ET
+BT /F2 10 Tf 54 600 Td (Tools: ) Tj ET
+BT /F1 10 Tf 86.78 600 Td (ROS 2, Gazebo, Git, Linux, Docker) Tj ET
+BT /F2 11 Tf 54 579 Td (EDUCATION) Tj ET
+BT /F2 10 Tf 54 562 Td (Calloway Institute of Technology) Tj ET
+BT /F1 10 Tf 210.14 562 Td (, Boston, MA) Tj ET
+BT /F1 10 Tf 415.69 562 Td (Aug 2025 \226 Expected May 2027) Tj ET
+BT /F1 10 Tf 54 549 Td (Master of Science in Autonomous Systems) Tj ET
+BT /F1 10 Tf 489.62 549 Td (GPA: 3.86/4.00) Tj ET
+BT /F1 10 Tf 54 536 Td (Relevant coursework: Robot Motion Planning, State Estimation, Embedded Real-Time Systems, Machine) Tj ET
+BT /F1 10 Tf 54 523 Td (Learning) Tj ET
+BT /F2 10 Tf 54 506 Td (Nordhaven Polytechnic) Tj ET
+BT /F1 10 Tf 165.14 506 Td (, Trondheim, Norway) Tj ET
+BT /F1 10 Tf 462.93 506 Td (Sep 2020 \226 Jun 2024) Tj ET
+BT /F1 10 Tf 54 493 Td (Bachelor of Engineering in Mechatronics) Tj ET
+BT /F1 10 Tf 489.62 493 Td (GPA: 3.62/4.00) Tj ET
+BT /F1 10 Tf 54 480 Td (Relevant coursework: Digital Signal Processing, Electric Drives, Microcontroller Programming) Tj ET
+BT /F2 10 Tf 54 463 Td (Kestrel Bay University) Tj ET
+BT /F1 10 Tf 160.15 463 Td (, Brisbane, Australia) Tj ET
+BT /F1 10 Tf 516.86 463 Td (Jan 2023) Tj ET
+BT /F1 10 Tf 54 450 Td (Exchange Semester in Control Systems) Tj ET
+BT /F1 10 Tf 54 437 Td (Relevant coursework: Nonlinear Feedback Design, Field Robotics) Tj ET
+BT /F2 11 Tf 54 416 Td (EXPERIENCE) Tj ET
+BT /F2 10 Tf 54 399 Td (Graduate Research Assistant) Tj ET
+BT /F1 10 Tf 193.49 399 Td (, Harlowe Motion Lab, Boston, MA) Tj ET
+BT /F1 10 Tf 460.16 399 Td (Sep 2025 \226 May 2026) Tj ET
+BT /F1 10 Tf 59 386 Td (\225) Tj ET
+BT /F1 10 Tf 70 386 Td (Wrote a ROS 2 path planner in C++ that cut route computation for a warehouse robot from 900 ms to 120 ms) Tj ET
+BT /F1 10 Tf 59 373 Td (\225) Tj ET
+BT /F1 10 Tf 70 373 Td (Ran 150 test drives on 3 robots and built a Python tool that summarizes failures for the weekly lab meeting) Tj ET
+BT /F1 10 Tf 59 360 Td (\225) Tj ET
+BT /F1 10 Tf 70 360 Td (Co-authored a workshop paper on safe robot speed limits near people) Tj ET
+BT /F2 11 Tf 54 339 Td (PROJECTS) Tj ET
+BT /F2 10 Tf 54 322 Td (Line-Following Rover) Tj ET
+BT /F1 10 Tf 155.68 322 Td ( | Team of 4) Tj ET
+BT /F1 10 Tf 517.42 322 Td (Apr 2024) Tj ET
+BT /F1 10 Tf 59 309 Td (\225) Tj ET
+BT /F1 10 Tf 70 309 Td (Designed the motor driver board and firmware in C; the rover finished the 40 m course 22% faster than the) Tj ET
+BT /F1 10 Tf 70 296 Td (class average) Tj ET
+BT /F2 10 Tf 54 279 Td (Drone Landing Simulator) Tj ET
+BT /F1 10 Tf 173.46 279 Td ( | Personal project) Tj ET
+BT /F1 10 Tf 515.2 279 Td (Dec 2025) Tj ET
+BT /F1 10 Tf 59 266 Td (\225) Tj ET
+BT /F1 10 Tf 70 266 Td (Simulated landings on a moving platform in Gazebo; 94 of 100 trials landed within 10 cm of the target) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4034
+%%EOF

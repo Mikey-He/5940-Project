@@ -1,0 +1,160 @@
+{
+  "postings": [
+    {
+      "postingId": "posting-01",
+      "company": "Larchmont Data Partners",
+      "role": "Data Analyst",
+      "link": "https://jobs.example.com/posting-01",
+      "text": "Data Analyst\nLarchmont Data Partners\n\nLarchmont Data Partners helps regional retailers understand their customers. We are hiring a Data Analyst to join our New York, NY team.\n\nWhat you will do:\n- Build weekly sales and inventory reports in SQL and Python\n- Work with account managers to answer client questions with data\n- Maintain dashboards used by more than 40 client stores\n\nWhat we are looking for:\n- A degree in statistics, mathematics, economics or a related field\n- Comfort with SQL and one scripting language\n- Clear writing; you will present findings to non-technical clients\n\nArrangement: hybrid, three days a week in our Manhattan office.\nPay: $68,000 to $78,000 per year, plus an annual bonus.\nWe sponsor H-1B visas for this role.",
+      "facts": {
+        "location": "New York, NY",
+        "arrangement": "hybrid",
+        "payMax": 78000
+      }
+    },
+    {
+      "postingId": "posting-02",
+      "company": "Copperfield Health Analytics",
+      "role": "Junior Data Analyst",
+      "link": "https://jobs.example.com/posting-02",
+      "text": "Junior Data Analyst\nCopperfield Health Analytics\n\nCopperfield Health Analytics builds reporting tools for community clinics. Join us as a Junior Data Analyst.\n\nResponsibilities:\n- Clean and validate clinic visit data\n- Produce monthly quality reports for clinic directors\n- Help design new metrics with our public-health experts\n\nRequirements:\n- Bachelor's degree in a quantitative or health-related field\n- Experience with SQL or R\n- Interest in healthcare data and patient privacy\n\nThis is a fully remote position open to candidates anywhere in the United States.\nSalary range: $56,000 to $64,000.\nWe are unable to sponsor employment visas for this position.",
+      "facts": {
+        "location": "Remote (US)",
+        "arrangement": "remote",
+        "payMax": 64000
+      }
+    },
+    {
+      "postingId": "posting-03",
+      "company": "Harrowgate Robotics",
+      "role": "Robotics Software Engineer",
+      "link": "https://jobs.example.com/posting-03",
+      "text": "Robotics Software Engineer\nHarrowgate Robotics\n\nHarrowgate Robotics designs mobile robots for hospital logistics. We are looking for a Robotics Software Engineer for our Boston, MA lab.\n\nYou will:\n- Write and test motion-planning and navigation software in C++\n- Run experiments with our robot fleet in the lab and at partner hospitals\n- Improve our simulation tools\n\nYou have:\n- A degree in robotics, computer science, mechanical or electrical engineering\n- Experience with C++ and ROS\n- Experience testing software on real hardware\n\nThe role is on-site in Boston, five days a week, because the work happens on the robots.\nCompensation: $85,000 to $95,000 per year.\nVisa sponsorship is available.",
+      "facts": {
+        "location": "Boston, MA",
+        "arrangement": "onsite",
+        "payMax": 95000
+      }
+    },
+    {
+      "postingId": "posting-04",
+      "company": "Kingsbridge Retail Analytics",
+      "role": "Data Analyst",
+      "link": "https://jobs.example.com/posting-04",
+      "text": "Data Analyst\nKingsbridge Retail Analytics\n\nKingsbridge Retail Analytics is a small consultancy serving fashion brands. We need a Data Analyst in New York, NY.\n\nThe job:\n- Analyze store and online sales for our clients\n- Build forecasts for seasonal demand\n- Prepare slide decks summarizing insights\n\nThe candidate:\n- Degree in a quantitative field\n- Strong Excel and SQL skills; Python is a plus\n- Comfortable working directly with clients\n\nOur team works on-site in our SoHo office every day.\nPay: up to $70,000 per year, depending on experience.",
+      "facts": {
+        "location": "New York, NY",
+        "arrangement": "onsite",
+        "payMax": 70000
+      }
+    },
+    {
+      "postingId": "posting-05",
+      "company": "Ravenmoor Autonomy",
+      "role": "Perception Engineer",
+      "link": "https://jobs.example.com/posting-05",
+      "text": "Perception Engineer\nRavenmoor Autonomy\n\nRavenmoor Autonomy builds perception systems for agricultural vehicles. We are hiring a Perception Engineer in Pittsburgh, PA.\n\nWhat you will work on:\n- Camera and lidar object detection pipelines\n- Sensor calibration and data collection in the field\n- Evaluation tools for detection quality\n\nWhat you bring:\n- Graduate or undergraduate degree in robotics, computer vision or a related field\n- Python and C++; experience with ROS is a plus\n- Willingness to travel to field tests a few times a year\n\nHybrid schedule: two days a week in our Pittsburgh office.\nCompetitive salary and equity.\nWe will sponsor work visas for the right candidate.",
+      "facts": {
+        "location": "Pittsburgh, PA",
+        "arrangement": "hybrid",
+        "payMax": null
+      }
+    },
+    {
+      "postingId": "posting-06",
+      "company": "Bellweather Insurance",
+      "role": "Business Data Analyst",
+      "link": "https://jobs.example.com/posting-06",
+      "text": "Business Data Analyst\nBellweather Insurance\n\nBellweather Insurance is looking for a Business Data Analyst to support our claims team in New York, NY.\n\nDuties:\n- Track claims volumes and processing times\n- Build reports in SQL and our BI tool\n- Identify process improvements with claims managers\n\nQualifications:\n- Bachelor's degree\n- One year of experience with data analysis (internships count)\n- Attention to detail\n\nThis is a hybrid role with two office days per week.\nSalary: $50,000 to $55,000 per year with full benefits.",
+      "facts": {
+        "location": "New York, NY",
+        "arrangement": "hybrid",
+        "payMax": 55000
+      }
+    },
+    {
+      "postingId": "posting-07",
+      "company": "Fernbrook Civic Lab",
+      "role": "Data Analyst, Public Sector",
+      "link": "https://jobs.example.com/posting-07",
+      "text": "Data Analyst, Public Sector\nFernbrook Civic Lab\n\nFernbrook Civic Lab is a nonprofit that helps city agencies use data to improve services. We are hiring a Data Analyst for our public-sector projects.\n\nYou will:\n- Analyze service-request and permit data for partner cities\n- Write short public reports and briefings\n- Teach agency staff to use simple dashboards\n\nYou have:\n- A degree in data science, public policy, statistics or similar\n- SQL and either Python or R\n- A commitment to public service\n\nLocation and work schedule will be discussed with finalists, depending on the partner city.\nPay: $54,000 to $62,000.\nWe cannot sponsor visas at this time.",
+      "facts": {
+        "location": null,
+        "arrangement": null,
+        "payMax": 62000
+      }
+    },
+    {
+      "postingId": "posting-08",
+      "company": "Stonecrop Motion Systems",
+      "role": "Controls Software Engineer",
+      "link": "https://jobs.example.com/posting-08",
+      "text": "Controls Software Engineer\nStonecrop Motion Systems\n\nStonecrop Motion Systems makes precision motion stages for lab automation. Join our Boston, MA team as a Controls Software Engineer.\n\nResponsibilities:\n- Develop real-time control software for motor drives\n- Tune controllers and characterize system performance\n- Work with mechanical and electrical engineers on new products\n\nRequirements:\n- Degree in mechatronics, electrical, mechanical engineering or computer science\n- C or C++ on embedded systems\n- Understanding of feedback control\n\nHybrid: three days on-site in Boston, two days remote.\nSalary range: $78,000 to $88,000.\nVisa sponsorship is available for this role.",
+      "facts": {
+        "location": "Boston, MA",
+        "arrangement": "hybrid",
+        "payMax": 88000
+      }
+    },
+    {
+      "postingId": "posting-09",
+      "company": "Midline Freight",
+      "role": "Operations Data Analyst",
+      "link": "https://jobs.example.com/posting-09",
+      "text": "Operations Data Analyst\nMidline Freight\n\nMidline Freight moves goods across the Midwest. We are hiring an Operations Data Analyst in Chicago, IL.\n\nIn this role you will:\n- Monitor on-time delivery and route efficiency\n- Build Python and SQL tools for the dispatch team\n- Present weekly operations reviews\n\nYou should have:\n- A degree in industrial engineering, operations research, statistics or similar\n- SQL and Python\n- Interest in logistics\n\nHybrid, with Tuesdays and Thursdays in our Chicago office.\nPay: $58,000 to $66,000 per year.",
+      "facts": {
+        "location": "Chicago, IL",
+        "arrangement": "hybrid",
+        "payMax": 66000
+      }
+    },
+    {
+      "postingId": "posting-10",
+      "company": "Thornquist Media",
+      "role": "Audience Insights Analyst",
+      "link": "https://jobs.example.com/posting-10",
+      "text": "Audience Insights Analyst\nThornquist Media\n\nThornquist Media runs podcasts and newsletters with millions of readers. We are hiring an Audience Insights Analyst.\n\nThe work:\n- Analyze listener and reader behavior across our shows\n- Design and read A/B tests for newsletter features\n- Share insights with editors and the sales team\n\nAbout you:\n- Degree in statistics, data science, economics or similar\n- SQL and Python or R\n- Curiosity about media and audiences\n\nFully remote within the United States.\nSalary: $64,000 to $72,000.\nWe are not able to sponsor visas for this role.",
+      "facts": {
+        "location": "Remote (US)",
+        "arrangement": "remote",
+        "payMax": 72000
+      }
+    },
+    {
+      "postingId": "posting-11",
+      "company": "Ashcombe Field Robotics",
+      "role": "Robotics Software Engineer, New Grad",
+      "link": "https://jobs.example.com/posting-11",
+      "text": "Robotics Software Engineer, New Grad\nAshcombe Field Robotics\n\nAshcombe Field Robotics builds inspection robots for bridges and tunnels. We are hiring a new-graduate Robotics Software Engineer in Pittsburgh, PA.\n\nYou will:\n- Develop localization and mapping software\n- Test robots at our outdoor test site\n- Contribute to our ROS-based software stack\n\nYou have:\n- A recent degree in robotics, computer science or engineering\n- C++ or Python, and some ROS experience\n- Enjoy hands-on work with hardware\n\nThis position is on-site in Pittsburgh.\nPay: $74,000 to $82,000 per year.\nWe sponsor visas for new graduates.",
+      "facts": {
+        "location": "Pittsburgh, PA",
+        "arrangement": "onsite",
+        "payMax": 82000
+      }
+    },
+    {
+      "postingId": "posting-12",
+      "company": "Wildersea Analytics",
+      "role": "Data Analyst",
+      "link": "https://jobs.example.com/posting-12",
+      "text": "Data Analyst\nWildersea Analytics\n\nWildersea Analytics provides market research for outdoor and travel companies. We are looking for a Data Analyst to join our distributed team.\n\nResponsibilities:\n- Analyze survey and web-traffic data\n- Build client reports and visualizations\n- Help maintain our data pipelines\n\nRequirements:\n- Bachelor's degree in a quantitative field\n- SQL; Python or R\n- Excellent written communication\n\nThis is a remote role; our team works across US time zones.\nSalary is competitive and depends on experience.",
+      "facts": {
+        "location": "Remote (US)",
+        "arrangement": "remote",
+        "payMax": null
+      }
+    },
+    {
+      "postingId": "posting-13",
+      "company": "Glenmere Robotics",
+      "role": "Embedded Software Engineer",
+      "link": "https://jobs.example.com/posting-13",
+      "text": "Embedded Software Engineer\nGlenmere Robotics\n\nGlenmere Robotics builds small educational robots for schools. We are hiring an Embedded Software Engineer in Boston, MA.\n\nWhat you will do:\n- Write firmware for our robot controllers in C\n- Build test fixtures and automated hardware tests\n- Support our curriculum team with new robot features\n\nWhat we look for:\n- Degree in electrical engineering, computer engineering or similar\n- Embedded C experience\n- Interest in education\n\nOn-site in our Boston workshop.\nPay: $60,000 to $68,000 per year.\nWe sponsor work visas.",
+      "facts": {
+        "location": "Boston, MA",
+        "arrangement": "onsite",
+        "payMax": 68000
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "questionnaires": [
+    {
+      "questionnaireId": "q1",
+      "title": "Data analyst, New York, hybrid or remote, at least $60,000",
+      "questionnaire": {
+        "roles": [
+          "Data Analyst"
+        ],
+        "industries": [
+          "Healthcare",
+          "Media"
+        ],
+        "locations": [
+          "New York, NY"
+        ],
+        "arrangements": [
+          "hybrid",
+          "remote"
+        ],
+        "minPay": 60000,
+        "startDate": "2027-06-01",
+        "mustHaves": [],
+        "niceToHaves": [
+          "Healthcare data",
+          "Mentorship"
+        ]
+      }
+    },
+    {
+      "questionnaireId": "q2",
+      "title": "Robotics software, Boston or Pittsburgh, on-site or hybrid, needs sponsorship",
+      "questionnaire": {
+        "roles": [
+          "Robotics Software Engineer"
+        ],
+        "industries": [
+          "Robotics"
+        ],
+        "locations": [
+          "Boston, MA",
+          "Pittsburgh, PA"
+        ],
+        "arrangements": [
+          "onsite",
+          "hybrid"
+        ],
+        "minPay": 70000,
+        "startDate": "2027-06-07",
+        "mustHaves": [
+          "Visa sponsorship"
+        ],
+        "niceToHaves": [
+          "ROS",
+          "Work with real hardware"
+        ]
+      }
+    }
+  ]
+}

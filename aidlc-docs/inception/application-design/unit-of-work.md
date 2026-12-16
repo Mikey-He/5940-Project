@@ -40,6 +40,10 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C6 Profile Service, C7 Document Registry, C8 Answer Service, C9 Sensitive Answer Guard, C21 Questionnaire Service.
 - Tools: `register_document`, `get_document`, `save_profile_records`, `confirm_profile_section`, `get_profile`, `set_sensitive_answer`, `save_questionnaire`, `get_questionnaire`, `find_answers`, `check_answer`, `save_answer`, `delete_my_data`.
 
+**Open items carried into U2** (decide in U2)
+- From U6 NFR Requirements (Mikey He, 2026-12-15, U6-TEST-4): a teammate confirms once by hand that Claude reads every value of each generated fixture résumé correctly, and records it in U2's Code Generation summary. A CI check already proves every value is in each PDF's text.
+- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it).
+
 ## U3 - Fill Planner and Skills
 
 **Purpose**: Turn an open application page into a verified, reviewable fill that lands in the tracker.
@@ -48,6 +52,15 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C10 Fill Planner (matching through U1's `core/labels.ts`), C5 Run Manager, C2 Fill-Application Skill (including fill-sheet fallback mode and the `log_application` call after a fill).
 - Tools: `plan_fill`, `record_fill_result`, `undo_page`, `close_run`.
 - End-to-end integration of U2, U4 and U5 into the fill flow.
+
+**Open items carried into U3** (decide in U3 Functional Design)
+- From U6 Functional Design (Mikey He, 2026-12-15): U3 must enter values with real keystrokes on inputs that behave like React controlled inputs, not set the value directly. The U6 fixture form 2 makes every text input on page 1 behave this way (BR-FORM-4), and such inputs put their own value back when it is set any other way. In the U1 spike Claude set the Title value with the browser form-fill tool instead of typing (`construction/u1-foundation-and-contracts/spike-result.md`). Without real keystrokes every applicant's form 2 page 1 fields are wrong and SC1 likely fails. U3 also has to read the value back after the field loses focus, so a reset is caught (BR-RUN read-back).
+- From U6 Functional Design: the mapping from `run_fields.outcome` codes to "flagged", "failed" and "read-back mismatch" the demo scorer uses (U6 `business-logic-model.md` section 7).
+- From the U6 checkpoint 3 manual check (Mikey He, Claude in Chrome on Windows, 2026-12-16; `audit.md` "Checkpoint 3 Manual Check Results"):
+  - The form-fill tool's values survived on form 2's React-style inputs (Given Name and Family Name, still there after the fields lost focus and a 2-second wait). So the form-fill tool sets values the way React accepts, and real keystrokes are not required for them; this updates the first item above. The read-back after focus leaves stays.
+  - When a search field's results are empty right after typing, wait and read again before deciding (form 1's school shows its results about 500 ms after typing stops).
+  - Open custom dropdowns by clicking and choose the option by its name, not by its position on a screenshot.
+  - Read typed values back through the page (a script or a screenshot): Claude in Chrome's element tree does not show the values typed into text fields.
 
 ## U4 - Rule Learning
 
@@ -69,6 +82,9 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C23 Fit Scorer: saved jobs, hard constraints, unknowns, evidence check, cap at 35, weights, rankings, Ranked status through C22, comparison.
 - C19 Track-Applications Skill (message classification prompts, pending review, table rendering, Gmail as a stretch goal) and C20 Rank-This-Job Skill (fact extraction, judgements with quotes, explanations).
 - Tools: `log_application`, `confirm_submission`, `update_status`, `list_pending_updates`, `resolve_pending_update`, `undo_last_change`, `list_applications`, `export_tracker_csv`, `save_job`, `score_job`, `compare_jobs`.
+
+**Open items carried into U5** (decide in U5 Functional Design)
+- From U6 Code Generation step 15 (2026-12-16): the wording of a ranking's `deal_breakers`. The demo scorer counts an expected violation as flagged when a deal-breaker mentions it (`location`, `arrangement`, pay or salary, or the must-have item; U6 `business-logic-model.md` section 4.10 item 8). U5 confirms this or changes the matching in `server/demo/score/ranking.ts`.
 
 ## U6 - Fixtures, Tests and Demo
 
@@ -125,6 +141,12 @@ plugins/job-application-assistant/
     test/helpers/                     U1 (spawnServer.ts, seed.ts)
     scripts/build.mjs                 U1
     scripts/check-deps.mjs            U1
+    playwright.config.ts              U6 (fixture-page tests, Chromium only)
+    test/pages/                       U6 (Playwright specs and the worker fixture)
+    test/demo/                        U6 (fixture checks, scorer, server, copy helper and PDF tests)
+    demo/                             U6 (not bundled): schemas.ts, fixtures.ts, checks.ts, key.ts, pdf.ts,
+                                        resumes.ts, writeKey.ts, runs.ts, serve.ts, save.ts, score.ts,
+                                        score/ (SC1-SC7), checklist.ts, report.ts, cli.ts, paths.ts
     dist/index.js                     U1 build, committed
 tests/replay/                         U4
 fixtures/forms/                       U6
@@ -132,12 +154,16 @@ fixtures/applicants/                  U6
 fixtures/messages/                    U6
 fixtures/postings/                    U6
 fixtures/answer-key.json              U6
-tools/score-demo.ts                   U6
-.github/workflows/ci.yml              U1 (skeleton), U4 (replay job)
+fixtures/forms.json                   U6 (form catalog)
+fixtures/README.md                    U6 (what each fixture is for, synthetic-data rules, recording a top-3)
+demo-results/                         U6 (written during a demo run; ignored by git)
+.github/workflows/ci.yml              U1 (skeleton), U6 (page tests, timed budgets), U4 (replay job)
 .github/workflows/nightly.yml         U1
 .gitattributes                        U1
 spikes/chrome-mcp/                    U1 (Chrome plus MCP spike, kept as the record of BR-SPIKE-1; not part of the plugin)
 ```
+
+U6 Functional Design (2026-12-15, plan Q1 B): the demo scorer moved from `tools/score-demo.ts` into the server package (`server/demo/`) so it shares U1's types, checks and CI; the fixtures stay at the repository root, outside the plugin.
 
 No `bin/` folder and no name starting with `claude-`. Application code never goes in `aidlc-docs/`.
 
@@ -155,6 +181,8 @@ The whole team agreed on this split in Construction. Mikey He builds every unit 
 | U6 | Mikey He | Eesha Kamran |
 
 Units are built one at a time in dependency order (U1, U6, U2, U4, U5, U3, then Build and Test); see `unit-of-work-dependency.md`.
+
+Review timing changed 2026-12-15 (Mikey He; `aidlc-state.md` working agreement 4): Mikey He, as owner, answers the questions and approves each stage gate; Eesha Kamran reviews each finished stage afterwards, in order, on GitHub, and changes she asks for are handled as change requests. Her review is still required before any pull request is merged to `main`.
 
 ## Definition of Done (Q7)
 
