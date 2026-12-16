@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation, Part 2 at checkpoint 3 (waiting for Eesha Kamran's review)
+- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation, Part 2 at checkpoint 4 (checkpoint 3 review from Eesha Kamran pending; generation did not pause at checkpoint 3)
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -70,8 +70,8 @@
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-- **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 3 (steps 1-13 complete; checkpoints 1 and 2 approved by Eesha Kamran)
+- **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 4 (steps 1-18 complete; step 19 local verification done, pull request and completion message not yet; checkpoints 1 and 2 approved by Eesha Kamran; checkpoint 3 review pending)
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
-- **Next Step**: Eesha Kamran reviews checkpoint 3 (steps 10-13: repository and migration 1, tool registry and wrapper, startup and shutdown, build and committed bundle) and runs `npm ci` and `npm run build` on macOS; then steps 14-19 (integration tests, dependency check, CI, documentation, local plugin check, completion) to checkpoint 4
+- **Next Step**: Eesha Kamran's checkpoint 3 review (steps 10-13) and checkpoint 4 review (steps 14-19); CI's first run on the pushed branch; if checkpoint 3 asks for changes, steps 14-19 are adjusted; then the pull request to `main` and the completion message
 - **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
-- **Status**: U1 Code Generation at checkpoint 3; local checks passed. Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours
+- **Status**: U1 Code Generation at checkpoint 4; local checks passed. Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours

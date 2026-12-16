@@ -827,3 +827,32 @@ Comments that do not block approval:
 **Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3 sent for review.
 
 ---
+
+## Code Generation (U1) - Review Plan Change: No Pause at Checkpoint 3
+**Timestamp**: 2026-12-15T23:37:05Z
+**User Input**: "Eesha is in UTC+05:00 and will most likely review after she wakes up. So we are changing the review plan: do not pause at checkpoint 3. Continue with steps 14 to 18 and the local verification in step 19, then stop at checkpoint 4, before the completion message. When Eesha's checkpoint 3 review arrives, we will send it to you; if she requests changes, the later steps will be adjusted to match. Please record this change in the plan and audit.md, and do not write that Eesha approved checkpoint 3."
+**AI Response**: "Recorded the change in the code generation plan (Answers Applied, Q6, and the checkpoint 3 line): checkpoint 3 (steps 10-13, commit d25ea0e) stays open for Eesha Kamran's review, which is not yet received; generation continues with steps 14-18 and the step 19 local verification, then stops at checkpoint 4 before the completion message and before the pull request is opened. If her checkpoint 3 review requests changes, steps 14-19 are adjusted to match. Continuing with step 14."
+**Status**: Review plan changed; checkpoint 3 review pending (not approved)
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3 open; starting step 14.
+
+---
+
+## Code Generation (U1) - Steps 14-19 and Checkpoint 4
+**Timestamp**: 2026-12-16T00:13:57Z
+**User Input**: (none; continuing the request logged in "Review Plan Change: No Pause at Checkpoint 3")
+**AI Response**: "Steps 14-17 done and step 19's local verification done; step 18 partly done. Design first (working agreement 2): business-logic-model.md 8.1 and nfr-design-patterns.md 6 record that U1's two-process concurrent writes are delete_my_data calls from two servers plus run-and-pages inserts from the test process (U1 has no insert tool), and that a server closing its own runs is checked end to end only from U3 (a server's instance ID is never written out); nfr-design-patterns.md 7 already had every CI test job build and compare the bundle. Step 14: test/helpers/spawnServer.ts, test/helpers/seed.ts, stdout.test.ts, twoProcess.test.ts, performance.test.ts (Windows: start 136 ms, delete_my_data p95 132 ms, 400 of 400 concurrent deletes ok, integrity_check ok). Step 15: scripts/check-deps.mjs with check-deps.d.mts and checkDeps.test.ts (29 tests). Step 16: .github/workflows/ci.yml and nightly.yml with the step 4 SHAs and runner labels; not yet run on GitHub. Step 17: code/code-summary.md and the README Development section. Step 18: with the pinned CLI and an empty configuration folder the plugin is found and its server command resolved, but Claude Code does not start the server until the folder is trusted, which needs an interactive logged-in session; the exact command was run over stdio on a temporary database instead (29 tools, NOT_IMPLEMENTED stub, delete_my_data ok) and plugin validate --strict passed; the in-Claude check is left to Mikey He. Step 19 local checks on Node 24.12.0 passed: npm ci, type check, lint, format check, npm audit (0), build (bundle unchanged), check:deps, test:coverage (367 passed, 9 skipped on Windows; 92% lines), PBT_RUNS=1000 (seed 1299511630), plugin validate --strict; no CRLF. Impact check of every document changed in steps 14-17: no change to requirements.md or stories.md. Stopped at checkpoint 4 before the pull request and the completion message. Eesha Kamran's checkpoint 3 review has not been received; nothing in this entry records an approval of checkpoint 3. Nothing committed since d25ea0e."
+**AI Prompt**: "Checkpoint 4: steps 14-19 are ready for review. Please load the plugin in Claude Code to finish step 18, and tell me whether to commit and push the branch so CI runs and Eesha can review checkpoints 3 and 4 together."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 4; waiting for the team. Checkpoint 3 review pending.
+
+---
+
+## Code Generation (U1) - Step 18 In-Claude Check and Commit for Checkpoints 3 and 4
+**Timestamp**: 2026-12-16T00:35:59Z
+**AI Prompt**: "Commit and push so CI runs and Eesha can review checkpoints 3 and 4?"
+**User Input**: "I did the step 18 check. From the repository root I ran claude --plugin-dir plugins/job-application-assistant (browser tools off) and trusted the folder. /mcp showed job-apply connected with 29 tools. I asked Claude to list the tools and call one that is not built yet. It called get_profile, which returned {"ok":false,"code":"NOT_IMPLEMENTED","message":"This tool is not built yet (unit U2)."}. One note for the record: in its summary Claude said 28 tools, but its own list had 11 names under U2 while the heading said 10, so that was a counting slip in Claude's answer, not a missing tool; registry.ts and /mcp both show 29. No files were changed.
+
+Please record step 18 as done, then commit and push u1-foundation-and-contracts so CI can run and Eesha can review checkpoints 3 and 4 together. Do not open the pull request or write the completion message until her review arrives."
+**AI Response**: "Recorded Mikey He's in-Claude check in the plan and marked step 18 done (job-apply connected with 29 tools in /mcp; get_profile answered NOT_IMPLEMENTED naming U2; Claude's summary of 28 tools was a counting slip in its answer, since registry.ts and /mcp both show 29). Updated aidlc-state.md. Committing and pushing u1-foundation-and-contracts so CI runs and Eesha Kamran can review checkpoints 3 and 4 together. The pull request and the completion message wait for her review."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 4; step 18 complete; checkpoint 3 and 4 reviews pending.
+
+---

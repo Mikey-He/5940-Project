@@ -1,0 +1,84 @@
+# Continuous integration for the Job Application Assistant (U1; tech-stack-decisions.md section 4,
+# nfr-design-patterns.md section 7). Actions are pinned by full commit SHA, runners and Node by
+# exact version (U1-SEC-8); scripts/check-deps.mjs checks this file.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: plugins/job-application-assistant/server
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025, macos-26]
+        node: [22.13.0, 26.15.0]
+    env:
+      # Performance budgets fail the build only on Ubuntu with Node 26.15.0 (U1-PERF-5).
+      PERF_ENFORCE: ${{ (matrix.os == 'ubuntu-26.04' && matrix.node == '26.15.0') && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install (exact versions from the lock file)
+        run: npm ci
+      - name: Build the bundle
+        run: npm run build
+      - name: Bundle equals the committed file (U1-MAINT-4, review comment 4)
+        run: git diff --exit-code -- dist/index.js
+      - name: Unit, property, two-process and performance tests with coverage (seed printed)
+        run: npm run test:coverage
+
+  checks:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - name: Install (exact versions from the lock file)
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Format check
+        run: npm run format:check
+      - name: Build the bundle
+        run: npm run build
+      - name: Bundle equals the committed file (U1-MAINT-4)
+        run: git diff --exit-code -- dist/index.js
+      - name: Dependency check (U1-SEC-7, U1-SEC-8, U1-SEC-10)
+        run: npm run check:deps
+      - name: Audit (high and critical fail, U1-SEC-9)
+        run: npm audit --audit-level=high
+      - name: Software bill of materials (U1-SEC-11)
+        run: npm sbom --sbom-format cyclonedx > "$RUNNER_TEMP/sbom.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/sbom.cdx.json
+          if-no-files-found: error
+      - name: Plugin validation (U1-MAINT-5; pinned CLI, no login)
+        run: |
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          ./node_modules/.bin/claude plugin validate --strict ..
