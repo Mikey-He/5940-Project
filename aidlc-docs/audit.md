@@ -1234,3 +1234,30 @@ Update the design documents and the answer key derivation first, run the impact 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
 
 ---
+
+## Code Generation (U6) - Checkpoint 2 Approved, Change Request 3 (Mikey He)
+**Timestamp**: 2026-12-16T03:02:07Z
+**User Input**: "Checkpoint 2 review (Mikey He): I opened the résumés and cover letters, and they now look like real student documents. The pages are much more realistic too. I approve the fixture content with one more change request before step 12.
+
+Change request 3: real application sites fail most often on dropdowns and search fields, so the fixtures should include the common versions of that. Please add, design first:
+1. A custom dropdown whose option list is rendered at the end of the page body, not next to the field (as many component libraries do).
+2. A searchable field (the school field on one form) whose results appear only after a short delay of about 500 ms after typing stops.
+3. Choice options worded differently from the résumé, for example the résumé says \"Bachelor of Arts in Statistics\" while the dropdown says \"BA\", and the résumé says \"NY\" while the state list says \"New York\". The answer key expects the matching option.
+4. A dependent pair: State options appear only after Country is chosen.
+Spread them so each appears on at least one form, keep every approved control and the React-style inputs as they are, and run the impact check on the field count and the answer key.
+
+For the manual check at checkpoint 3 (plan Q4 A), I will also try one of each new dropdown with Claude in Chrome, not only the React-style inputs.
+
+Also add to the Build and Test plan: try the finished plugin on one or two public application pages that need no sign-in, using a synthetic applicant, filling but never submitting, and record which fields were filled, flagged or missed."
+**AI Response**: "Recorded Mikey He's approval of the checkpoint 2 fixture content. Change request 3 is handled design first: the open design choices go into construction/plans/u6-fixtures-tests-and-demo-change-request-3-questions.md with an impact check; the manual check at checkpoint 3 and the Build and Test addition are written into the plans now, since they leave nothing open."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 2 gate (approved by Mikey He, with change request 3 before step 12).
+
+---
+
+## Code Generation (U6) - Change Request 3 Questions Asked
+**Timestamp**: 2026-12-16T03:03:51Z
+**User Input**: "(none)"
+**AI Response**: "Wrote construction/plans/u6-fixtures-tests-and-demo-change-request-3-questions.md: the four additions as they would behave, an impact summary (with the recommendations: form 1 26 to 27 fields, answer key 272 to 275 decisions, 6 expected values changed, form 3 and its variant unchanged, hard controls unchanged), and four questions with recommendations (placement A, form 2 dropdowns A, catalog behaviors A, Country derived A). Impact check: requirements.md and stories.md unchanged in text; the public-page trial stays inside the requirements scope line. Added the checkpoint 3 manual check of the new dropdowns to the code generation plan and the public-page trial to execution-plan.md (Build and Test). Approval prompt: 'Please answer the four questions in the change request 3 questions file.'"
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 waiting for Mikey He's answers.
+
+---
