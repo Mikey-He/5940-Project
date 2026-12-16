@@ -119,6 +119,21 @@ describe("htmlFields and catalogProblems (BR-CHK-2)", () => {
     ]);
   });
 
+  it("compares behaviors and dependencies with the catalog (change request 3)", () => {
+    const withBehavior = PAGE.replace(
+      'data-control="plain_text" data-required="true"',
+      'data-control="plain_text" data-required="true" data-behavior="delayed_results" data-depends-on="x.y"',
+    );
+    const [email] = htmlFields(withBehavior);
+    expect(email?.behavior).toBe("delayed_results");
+    expect(email?.dependsOn).toBe("x.y");
+    expect(email?.required).toBe(true);
+    expect(catalogProblems("p.html", FORM, withBehavior)).toEqual([
+      "p.html: contact.email: behavior_differs",
+      "p.html: contact.email: depends_on_differs",
+    ]);
+  });
+
   it("undoes HTML escapes", () => {
     expect(unescapeHtml("a &amp; b &lt;c&gt; &quot;d&quot; &#x27;e&#39;")).toBe(
       `a & b <c> "d" 'e'`,

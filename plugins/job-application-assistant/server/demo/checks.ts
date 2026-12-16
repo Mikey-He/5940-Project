@@ -18,6 +18,9 @@ export type HtmlField = {
   pageIndex: number;
   react: boolean;
   required: boolean;
+  /** Change request 3: `data-behavior` and `data-depends-on` of the field element. */
+  behavior?: string;
+  dependsOn?: string;
 };
 
 const ENTITIES: Record<string, string> = {
@@ -60,13 +63,20 @@ export function htmlFields(html: string): HtmlField[] {
     const end = marks[i + 1]?.index ?? html.length;
     const chunk = html.slice(start, end);
     const fieldId = unescapeHtml(m[1] ?? "");
+    const opening = /^[^>]*/.exec(chunk)?.[0] ?? "";
+    const behavior = /\sdata-behavior="([^"]*)"/.exec(opening)?.[1];
+    const dependsOn = /\sdata-depends-on="([^"]*)"/.exec(opening)?.[1];
     out.push({
       fieldId,
       control: m[2],
       label: labels.get(fieldId) ?? "",
       pageIndex: page,
       react: /\sdata-react(?:="true")?[\s>]/.test(chunk),
-      required: /^[^>]*data-required="true"/.test(chunk),
+      required: /data-required="true"/.test(opening),
+      ...(behavior === undefined ? {} : { behavior }),
+      ...(dependsOn === undefined
+        ? {}
+        : { dependsOn: unescapeHtml(dependsOn) }),
     });
   }
   return out;
@@ -99,6 +109,10 @@ export function catalogProblems(
         problems.push(`${file}: ${f.fieldId}: react_differs`);
       if (h.required !== f.label.endsWith(" *"))
         problems.push(`${file}: ${f.fieldId}: required_mark_differs`);
+      if (h.behavior !== f.behavior)
+        problems.push(`${file}: ${f.fieldId}: behavior_differs`);
+      if (h.dependsOn !== f.dependsOn)
+        problems.push(`${file}: ${f.fieldId}: depends_on_differs`);
     }
   }
   for (const id of page.keys()) {

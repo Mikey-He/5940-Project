@@ -1261,3 +1261,29 @@ Also add to the Build and Test plan: try the finished plugin on one or two publi
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 waiting for Mikey He's answers.
 
 ---
+
+## Code Generation (U6) - Change Request 3 Answers (Mikey He)
+**Timestamp**: 2026-12-16T03:04:47Z
+**User Input**: "Change request 3 answers (Mikey He):
+
+Q1: Use the recommendation. Giving each addition its own control means that when a fill goes wrong, we know which behavior caused it. Keeping form 3 unchanged also keeps the changed-control variant clean.
+
+Q2: Use the recommendation: all of form 2's dropdowns render their list at the end of the page body. A real site uses one component library throughout, so a mix would be less realistic.
+
+Q3: Use the recommendation: record them as behaviors of the existing controls, not as new hard-control kinds. The approved control list stays stable and each behavior still appears on at least one form.
+
+Q4: Use the recommendation: \"United States\" for all three applicants, worked out from the state in their address. No new profile data is needed.
+
+Please update the design documents first, then rebuild the pages, forms.json, the answer key and the checks, and continue to step 12 without stopping. Push at checkpoint 3 and stop for my manual check in Chrome."
+**AI Response**: "Copied the answers (each "Use the recommendation", which is option A) after each [Answer]: tag with '(Mikey He)'. No contradictions. Updating the design documents first, then the pages, catalog, answer key and checks, then steps 12 to 14 without stopping; push at checkpoint 3 and stop for the manual check in Chrome."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 answered.
+
+---
+
+## Code Generation (U6) - Change Request 3 Built
+**Timestamp**: 2026-12-16T03:11:32Z
+**User Input**: "(none)"
+**AI Response**: "Design first: frontend-components.md section 7 (the four behaviors), business-rules.md BR-FORM-15 and BR-KEY-7 and the BR-CHK-2 and BR-CHK-3 updates, domain-entities.md section 2 (behavior and dependsOn) and section 4 (degree abbreviations, state written out, country). Impact check: requirements.md and stories.md unchanged in text; field count and key as announced (form 1 27 fields, 275 decisions, 6 changed expected values). Built: demo/schemas.ts (behavior, dependsOn and their rules), test generators, controls.js and style.css (lists at the end of the body, delayed results, dependent select), the pages and forms.json from one script, demo/key.ts and the answer key, demo/checks.ts (behavior_differs, depends_on_differs), tests. Forms 3 and 3-changed byte-identical. Browser smoke test passed for each behavior with no console errors."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 done; continuing to step 12.
+
+---

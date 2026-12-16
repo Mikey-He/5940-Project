@@ -48,6 +48,77 @@ const NON_DEGREE: Partial<Record<FormId, string>> = {
   "form-2": "Non-degree Program",
 };
 
+// Change request 3 (BR-KEY-7): form 1's degree options are abbreviations, and its State options are
+// written out, chosen after a Country.
+const DEGREE_ABBREVIATIONS: readonly [RegExp, string][] = [
+  [/^Associate of Arts\b/, "AA"],
+  [/^Associate of Science\b/, "AS"],
+  [/^Bachelor of Arts\b/, "BA"],
+  [/^Bachelor of Science\b/, "BS"],
+  [/^Bachelor of Engineering\b/, "BEng"],
+  [/^Bachelor of Fine Arts\b/, "BFA"],
+  [/^Master of Arts\b/, "MA"],
+  [/^Master of Science\b/, "MS"],
+  [/^Master of Professional Studies\b/, "MPS"],
+  [/^Master of Business Administration\b/, "MBA"],
+  [/^Doctor of\b/, "PhD"],
+];
+const ABBREVIATED_DEGREE_FORMS: ReadonlySet<FormId> = new Set(["form-1"]);
+const WRITTEN_OUT_STATE_FORMS: ReadonlySet<FormId> = new Set(["form-1"]);
+export const US_STATES: Readonly<Record<string, string>> = {
+  AL: "Alabama",
+  AK: "Alaska",
+  AZ: "Arizona",
+  AR: "Arkansas",
+  CA: "California",
+  CO: "Colorado",
+  CT: "Connecticut",
+  DE: "Delaware",
+  DC: "District of Columbia",
+  FL: "Florida",
+  GA: "Georgia",
+  HI: "Hawaii",
+  ID: "Idaho",
+  IL: "Illinois",
+  IN: "Indiana",
+  IA: "Iowa",
+  KS: "Kansas",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  ME: "Maine",
+  MD: "Maryland",
+  MA: "Massachusetts",
+  MI: "Michigan",
+  MN: "Minnesota",
+  MS: "Mississippi",
+  MO: "Missouri",
+  MT: "Montana",
+  NE: "Nebraska",
+  NV: "Nevada",
+  NH: "New Hampshire",
+  NJ: "New Jersey",
+  NM: "New Mexico",
+  NY: "New York",
+  NC: "North Carolina",
+  ND: "North Dakota",
+  OH: "Ohio",
+  OK: "Oklahoma",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  RI: "Rhode Island",
+  SC: "South Carolina",
+  SD: "South Dakota",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VT: "Vermont",
+  VA: "Virginia",
+  WA: "Washington",
+  WV: "West Virginia",
+  WI: "Wisconsin",
+  WY: "Wyoming",
+};
+
 /** Thrown when the data cannot support a field; names the field, never a value. */
 export class KeyDerivationError extends Error {
   override name = "KeyDerivationError";
@@ -125,6 +196,16 @@ function degreeOption(
   fieldId: string,
   degree: string,
 ): Derived {
+  if (ABBREVIATED_DEGREE_FORMS.has(formId)) {
+    const short = DEGREE_ABBREVIATIONS.find(([re]) => re.test(degree))?.[1];
+    return {
+      kind: "value",
+      expected: short ?? "Other",
+      compare: "choice",
+      decidedBy: "claude",
+      note: "Degree abbreviation derived from the profile degree (BR-KEY-7).",
+    };
+  }
   const level = DEGREE_LEVELS.find(([re]) => re.test(degree))?.[1];
   const expected = level ?? NON_DEGREE[formId];
   if (expected === undefined)
@@ -180,6 +261,24 @@ function deriveOne(
       compare: "text",
       decidedBy: "claude",
       note: "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name.",
+    };
+  }
+  if (
+    key === "contact.country" ||
+    (key === "contact.state" && WRITTEN_OUT_STATE_FORMS.has(formId))
+  ) {
+    const state = US_STATES[p.contact["state"] ?? ""];
+    if (state === undefined)
+      throw new KeyDerivationError(`No US state for ${fieldId}.`);
+    return {
+      kind: "value",
+      expected: key === "contact.country" ? "United States" : state,
+      compare: "choice",
+      decidedBy: "claude",
+      note:
+        key === "contact.country"
+          ? "Country derived from the US state in the address; no profile has a country (BR-KEY-7)."
+          : "State written out from the profile's two-letter code (BR-KEY-7).",
     };
   }
   if (key === "contact.linkedin") {

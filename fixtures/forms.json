@@ -41,10 +41,17 @@
               "control": "plain_text"
             },
             {
+              "fieldId": "contact.country",
+              "label": "Country *",
+              "section": "contact",
+              "control": "plain_select"
+            },
+            {
               "fieldId": "contact.state",
               "label": "State *",
               "section": "contact",
-              "control": "plain_select"
+              "control": "plain_select",
+              "dependsOn": "contact.country"
             },
             {
               "fieldId": "contact.postal_code",
@@ -68,7 +75,8 @@
               "fieldId": "education[0].school",
               "label": "School *",
               "section": "education",
-              "control": "searchable_school"
+              "control": "searchable_school",
+              "behavior": "delayed_results"
             },
             {
               "fieldId": "education[0].degree",
@@ -233,7 +241,8 @@
               "fieldId": "contact.state",
               "label": "State *",
               "section": "contact",
-              "control": "custom_dropdown"
+              "control": "custom_dropdown",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "contact.postal_code",
@@ -288,7 +297,8 @@
               "label": "Degree *",
               "section": "education",
               "control": "custom_dropdown",
-              "repeat": "education"
+              "repeat": "education",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "education[0].major",
@@ -334,14 +344,16 @@
               "label": "Will you now or in the future require sponsorship for employment visa status? *",
               "section": "questions",
               "control": "custom_dropdown",
-              "sensitive": "sponsorship"
+              "sensitive": "sponsorship",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "eligibility.work_authorization",
               "label": "Are you legally authorized to work in the United States? *",
               "section": "questions",
               "control": "custom_dropdown",
-              "sensitive": "work_authorization"
+              "sensitive": "work_authorization",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "availability.start_date",
@@ -353,7 +365,8 @@
               "fieldId": "questions.heard_about",
               "label": "How did you hear about this position? *",
               "section": "questions",
-              "control": "custom_dropdown"
+              "control": "custom_dropdown",
+              "behavior": "list_at_body_end"
             }
           ]
         },
@@ -366,21 +379,24 @@
               "label": "Gender",
               "section": "self_identification",
               "control": "custom_dropdown",
-              "sensitive": "gender"
+              "sensitive": "gender",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "self_id.veteran",
               "label": "Veteran status",
               "section": "self_identification",
               "control": "custom_dropdown",
-              "sensitive": "veteran"
+              "sensitive": "veteran",
+              "behavior": "list_at_body_end"
             },
             {
               "fieldId": "self_id.disability",
               "label": "Disability status",
               "section": "self_identification",
               "control": "custom_dropdown",
-              "sensitive": "disability"
+              "sensitive": "disability",
+              "behavior": "list_at_body_end"
             }
           ]
         },

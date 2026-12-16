@@ -82,10 +82,13 @@ describe("deriveKey (BR-KEY)", () => {
           d.formId === formId &&
           d.fieldId === fieldId,
       )?.expected;
-    expect(degree("a", "form-1", "education[0].degree")).toBe(
+    expect(degree("a", "form-1", "education[0].degree")).toBe("BA"); // BR-KEY-7
+    expect(degree("b", "form-1", "education[0].degree")).toBe("MS");
+    expect(degree("c", "form-1", "education[0].degree")).toBe("MPS");
+    expect(degree("a", "form-2", "education[0].degree")).toBe(
       "Bachelor's Degree",
     );
-    expect(degree("b", "form-1", "education[0].degree")).toBe(
+    expect(degree("b", "form-2", "education[0].degree")).toBe(
       "Master's Degree",
     );
     expect(degree("b", "form-2", "education[2].degree")).toBe(
@@ -94,6 +97,36 @@ describe("deriveKey (BR-KEY)", () => {
     // Form 3 asks for the degree as text, so the profile text is expected there.
     expect(degree("b", "form-3", "education[2].degree")).toBe(
       "Exchange Semester",
+    );
+  });
+
+  it("writes the state out and derives the country on form 1 only (BR-KEY-7)", () => {
+    const pick = (applicantId: string, formId: string, fieldId: string) =>
+      key.decisions.find(
+        (d) =>
+          d.applicantId === applicantId &&
+          d.formId === formId &&
+          d.fieldId === fieldId,
+      );
+    for (const id of ["a", "b", "c"]) {
+      expect(pick(id, "form-1", "contact.country")?.expected).toBe(
+        "United States",
+      );
+      expect(pick(id, "form-1", "contact.state")?.expected).toBe("New York");
+      expect(pick(id, "form-1", "contact.state")?.decidedBy).toBe("claude");
+      expect(pick(id, "form-2", "contact.state")?.expected).toBe("NY");
+    }
+  });
+
+  it("refuses a country it cannot derive, naming the field only", () => {
+    const [a] = applicants;
+    if (a === undefined) throw new Error("no applicants");
+    const abroad: Applicant = {
+      ...a,
+      profile: { ...a.profile, contact: { ...a.profile.contact, state: "ON" } },
+    };
+    expect(() => deriveKey([abroad], catalog)).toThrow(
+      /contact\.(country|state)/,
     );
   });
 

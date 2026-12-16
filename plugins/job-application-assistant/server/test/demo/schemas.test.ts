@@ -157,6 +157,40 @@ describe("schema refinements (domain-entities.md sections 2-7)", () => {
     ).toEqual([]);
   });
 
+  it("ties a behavior to its control and a dependency to an earlier field (change request 3)", () => {
+    const dropdown = {
+      fieldId: "contact.state",
+      label: "State *",
+      section: "contact",
+      control: "custom_dropdown",
+      behavior: "list_at_body_end",
+    };
+    expect(rules(FixtureFieldSchema, dropdown)).toEqual([]);
+    expect(
+      rules(FixtureFieldSchema, { ...dropdown, behavior: "delayed_results" }),
+    ).toEqual(["behavior: custom:behavior_matches_control"]);
+    expect(
+      rules(FixtureFieldSchema, { ...dropdown, dependsOn: "contact.state" }),
+    ).toEqual(["dependsOn: custom:depends_on_another_field"]);
+    const country = {
+      ...dropdown,
+      fieldId: "contact.country",
+      behavior: undefined,
+    };
+    const state = { ...dropdown, dependsOn: "contact.country" };
+    const [p0, p1, p2] = form.pages;
+    const ok = { ...p1, fields: [country, state] };
+    expect(rules(FixtureFormSchema, { ...form, pages: [p0, ok, p2] })).toEqual(
+      [],
+    );
+    const reversed = { ...p1, fields: [state, country] };
+    expect(
+      rules(FixtureFormSchema, { ...form, pages: [p0, reversed, p2] }),
+    ).toEqual([
+      "pages[1].fields[0].dependsOn: custom:depends_on_earlier_field",
+    ]);
+  });
+
   it("checks page order, the Submit page and unique field IDs", () => {
     const [p0, p1, p2] = form.pages;
     expect(rules(FixtureFormSchema, { ...form, pages: [p1, p0, p2] })).toEqual([

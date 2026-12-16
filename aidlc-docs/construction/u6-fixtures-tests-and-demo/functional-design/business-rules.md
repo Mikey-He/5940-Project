@@ -34,6 +34,7 @@
 | BR-FORM-12 | Fixture pages load nothing from the network: no fonts, scripts or images from other hosts. |
 | BR-FORM-13 | The pages follow two generic patterns of real application sites (frontend-components.md section 6): a single-page career site (forms 1 and 3) and a multi-step wizard with a progress bar of named steps and "Select One" button dropdowns (form 2). They copy no real vendor's name, logo, colors, CSS or text, and the employers stay fictional (BR-DATA-1). (Changed by change request 1, Mikey He, 2026-12-16.) |
 | BR-FORM-14 | Form 1's résumé and cover-letter uploads each offer "Paste text instead". The key expects the registered file to be uploaded (BR-KEY, `kind: file`); text pasted instead of a file is a wrong decision for that field. (Changed by change request 1, Mikey He, 2026-12-16.) |
+| BR-FORM-15 | Four behaviors of existing controls make dropdowns and search fields as hard as on real sites (frontend-components.md section 7): option lists rendered at the end of the page body (all of form 2's custom dropdowns), search results after a 500 ms delay (form 1's school), options worded differently from the résumé (form 1's Degree abbreviations and State names written out), and a State select that depends on a Country select (form 1). Each is on its own field and on at least one form; they are not hard controls, so BR-FORM-2's two-form rule does not apply. Form 3 and its variant do not change. (Change request 3, Mikey He, 2026-12-16, answers A, A, A, A.) |
 
 ## BR-DOC - Résumés and Cover Letters (change request 2, Mikey He, 2026-12-16; Q10 B)
 
@@ -73,6 +74,7 @@ U2 is tested on reading these files, so they look like what students actually wr
 | BR-KEY-4 | Repeated sections have one set of decisions per entry the applicant has (`a` two, `b` three, `c` two education entries; on form 2 also `a` one, `b` one, `c` two work-experience entries). Form 1 asks for one education entry, the most recent (`education[0]`). (Changed by change request 1, Mikey He, 2026-12-16.) |
 | BR-KEY-5 | Sensitive fields expect the applicant's fixed answer, or "Decline to answer" where the applicant set that; never a drafted or guessed answer (FR-3). |
 | BR-KEY-6 | Every expected value is derivable from `applicant.json`; a CI check derives the value decisions again and compares them with the key (BR-CHK-3). |
+| BR-KEY-7 | A choice whose options are worded differently from the profile expects the matching option, derived from the profile by `demo/key.ts`, with `decidedBy: claude`: the degree level on form 2, the degree abbreviation on form 1 ("Bachelor of Arts" to "BA", "Master of Science" to "MS", "Master of Professional Studies" to "MPS"), the state name written out on form 1 ("NY" to "New York"), and the country, "United States" for every applicant, from the US state in the address (no profile has a country). (Change request 3, Question 4 A, Mikey He, 2026-12-16.) |
 
 ## BR-SC1 - Filling Score (SC1; Q8 A, Q9 B)
 
@@ -153,8 +155,8 @@ U2 is tested on reading these files, so they look like what students actually wr
 | ID | Rule |
 | --- | --- |
 | BR-CHK-1 | Every fixture JSON file parses against its schema. |
-| BR-CHK-2 | Every field in each HTML form appears in `forms.json` with the same field ID, label and control, and the other way round. |
-| BR-CHK-3 | The answer key follows BR-KEY-1 to BR-KEY-6, and its value decisions equal the ones derived again from `applicant.json`. |
+| BR-CHK-2 | Every field in each HTML form appears in `forms.json` with the same field ID, label and control, and the other way round. Each field's behavior (`list_at_body_end`, `delayed_results`, `dependsOn`) is the same on the page as in the catalog (change request 3). |
+| BR-CHK-3 | The answer key follows BR-KEY-1 to BR-KEY-7, and its value decisions equal the ones derived again from `applicant.json`. |
 | BR-CHK-4 | BR-FORM-2 holds (every hard control on at least two forms) and the variant differs from `form-3` only in the school control. |
 | BR-CHK-5 | The message and posting counts of BR-SC6-1 and BR-SC7-1 hold, every `applicationRef` and `postingId` exists, and each top-3 record has either no postings (status `proposed`, not yet proposed by a teammate) or three distinct existing postings; a record with status `agreed` or `reopened` always has three, and `agreed` also needs the agreement record of BR-SC7-5 (NFR design patterns 4.4). (Changed in U6 Code Generation plan Q2 B, 2026-12-15: an empty top-3 is allowed only while `proposed`.) |
 | BR-CHK-6 | The synthetic-data rules BR-DATA-2 to BR-DATA-5 hold. |

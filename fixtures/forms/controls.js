@@ -84,6 +84,12 @@
     const list = document.getElementById(input.getAttribute("aria-controls"));
     const minChars = Number(input.dataset.minChars || "1");
     const enterOnly = input.dataset.select === "enter";
+    // Change request 3: results only after the typing has stopped for data-delay-ms.
+    const field = input.closest(".field");
+    const delayed = field.dataset.behavior === "delayed_results";
+    const delayMs = Number(field.dataset.delayMs || "0");
+    const status = field.querySelector(".search-status");
+    let timer = null;
     let selected = "";
     let active = -1;
 
@@ -127,9 +133,22 @@
       active = -1;
     };
 
+    const cancelPending = () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      if (status) status.textContent = "";
+    };
     input.addEventListener("input", () => {
       selected = "";
-      open();
+      if (!delayed) return open();
+      close();
+      cancelPending();
+      if (input.value.trim().length < minChars) return;
+      if (status) status.textContent = "Searching…";
+      timer = setTimeout(() => {
+        cancelPending();
+        open();
+      }, delayMs);
     });
     input.addEventListener("keydown", (e) => {
       const opts = options();
@@ -148,6 +167,7 @@
       }
     });
     input.addEventListener("blur", () => {
+      cancelPending();
       close();
       if (input.value !== selected) {
         if (SCHOOLS.includes(input.value)) selected = input.value;
@@ -196,55 +216,118 @@
 
   function wireDropdown(field) {
     const button = field.querySelector(".dropdown-button");
-    const list = field.querySelector(".dropdown-list");
     const shown = field.querySelector(".dropdown-value");
-    const opts = Array.from(list.querySelectorAll('[role="option"]'));
+    // Change request 3: with list_at_body_end the options wait in a <template>, and opening the
+    // dropdown adds the list as the last child of <body>, placed under the button.
+    const atBodyEnd = field.dataset.behavior === "list_at_body_end";
+    const template = field.querySelector("template.dropdown-options");
+    let list = atBodyEnd ? null : field.querySelector(".dropdown-list");
     field.dropdownValue = "";
+    const opts = () => (list ? Array.from(list.querySelectorAll('[role="option"]')) : []);
+    const isOpen = () => (atBodyEnd ? list !== null : !list.hidden);
+
     const close = () => {
-      list.hidden = true;
       button.setAttribute("aria-expanded", "false");
-    };
-    const openList = () => {
-      list.hidden = false;
-      button.setAttribute("aria-expanded", "true");
-      const current = opts.find((o) => o.getAttribute("aria-selected") === "true") || opts[0];
-      if (current) current.focus();
+      if (!atBodyEnd) {
+        list.hidden = true;
+        return;
+      }
+      if (list) list.remove();
+      list = null;
+      button.removeAttribute("aria-controls");
     };
     const choose = (o) => {
-      opts.forEach((x) => x.setAttribute("aria-selected", String(x === o)));
       field.dropdownValue = o.textContent;
       shown.textContent = o.textContent;
+      if (!atBodyEnd) opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
       close();
       button.focus();
       clearError(field);
     };
-    button.addEventListener("click", () => (list.hidden ? openList() : close()));
+    const wireOptions = () => {
+      const all = opts();
+      all.forEach((o, i) => {
+        o.addEventListener("click", () => choose(o));
+        o.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            (all[i + 1] || o).focus();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            (all[i - 1] || o).focus();
+          } else if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            choose(o);
+          } else if (e.key === "Escape") {
+            close();
+            button.focus();
+          }
+        });
+      });
+    };
+    const buildAtBodyEnd = () => {
+      list = document.createElement("div");
+      list.className = "dropdown-list at-body-end";
+      list.id = `${button.id}-list`;
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-labelledby", `${button.id}-label`);
+      list.append(template.content.cloneNode(true));
+      for (const o of opts())
+        o.setAttribute("aria-selected", String(o.textContent === field.dropdownValue));
+      const box = button.getBoundingClientRect();
+      list.style.left = `${box.left + window.scrollX}px`;
+      list.style.top = `${box.bottom + window.scrollY}px`;
+      list.style.width = `${box.width}px`;
+      document.body.append(list);
+      button.setAttribute("aria-controls", list.id);
+      wireOptions();
+    };
+    const openList = () => {
+      if (atBodyEnd) buildAtBodyEnd();
+      else list.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      const all = opts();
+      const current = all.find((o) => o.getAttribute("aria-selected") === "true") || all[0];
+      if (current) current.focus();
+    };
+
+    if (!atBodyEnd) wireOptions();
+    button.addEventListener("click", () => (isOpen() ? close() : openList()));
     button.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
         e.preventDefault();
-        openList();
+        if (!isOpen()) openList();
       }
     });
-    opts.forEach((o, i) => {
-      o.addEventListener("click", () => choose(o));
-      o.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          (opts[i + 1] || o).focus();
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          (opts[i - 1] || o).focus();
-        } else if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          choose(o);
-        } else if (e.key === "Escape") {
-          close();
-          button.focus();
-        }
-      });
-    });
     document.addEventListener("click", (e) => {
-      if (!field.contains(e.target)) close();
+      if (!isOpen() || field.contains(e.target) || (list && list.contains(e.target))) return;
+      close();
+    });
+  }
+
+  // ---------- Dependent select (change request 3): State after Country ----------
+
+  function wireDependent(field) {
+    const select = field.querySelector("select");
+    const source = document.querySelector(`[data-field-id="${field.dataset.dependsOn}"] select`);
+    const placeholder = (text) => {
+      const o = document.createElement("option");
+      o.value = "";
+      o.textContent = text;
+      return o;
+    };
+    source.addEventListener("change", () => {
+      const set = Array.from(field.querySelectorAll("template[data-option-set]")).find(
+        (t) => t.dataset.optionSet === source.value,
+      );
+      if (set === undefined) {
+        select.replaceChildren(placeholder("Select a country first"));
+        select.disabled = true;
+      } else {
+        select.replaceChildren(placeholder("Select…"), set.content.cloneNode(true));
+        select.disabled = false;
+      }
+      select.dispatchEvent(new Event("change", { bubbles: true }));
     });
   }
 
@@ -302,6 +385,7 @@
     ))
       wireDate(el);
     for (const el of root.querySelectorAll('[data-control="custom_dropdown"]')) wireDropdown(el);
+    for (const el of root.querySelectorAll(".field[data-depends-on]")) wireDependent(el);
     for (const el of root.querySelectorAll("textarea[data-word-limit]")) wireWordCount(el);
     for (const el of root.querySelectorAll('input[type="file"]')) wireFile(el);
     for (const el of root.querySelectorAll("button.paste-toggle")) wirePaste(el);

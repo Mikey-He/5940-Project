@@ -70,3 +70,8 @@ button.submit, button.next, button.stop-action { background: #20415f; color: #ff
 .review dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
 .review dt { font-weight: 600; }
 .review dd { margin: 0; }
+
+/* Change request 3: a dropdown list added at the end of <body>, placed under its button by script. */
+.dropdown-list.at-body-end { position: absolute; z-index: 10; right: auto; }
+.search-status { margin: 4px 0 0; font-size: 14px; color: #555f6b; min-height: 1em; }
+select:disabled { color: #8a939d; background: #f3f5f7; }

@@ -39,21 +39,25 @@
       <label for="f-contact-city" id="f-contact-city-label" data-label-for="contact.city">City *</label>
       <input id="f-contact-city" type="text" autocomplete="off">
     </div>
-    <div class="field" data-field-id="contact.state" data-control="plain_select" data-required="true">
-      <label for="f-contact-state" id="f-contact-state-label" data-label-for="contact.state">State *</label>
-      <select id="f-contact-state">
+    <div class="field" data-field-id="contact.country" data-control="plain_select" data-required="true">
+      <label for="f-contact-country" id="f-contact-country-label" data-label-for="contact.country">Country *</label>
+      <select id="f-contact-country">
         <option value="">Select…</option>
-        <option>CA</option>
-        <option>CO</option>
-        <option>IL</option>
-        <option>MA</option>
-        <option>MI</option>
-        <option>NJ</option>
-        <option>NY</option>
-        <option>PA</option>
-        <option>TX</option>
-        <option>WA</option>
+        <option>United States</option>
+        <option>Canada</option>
+        <option>Australia</option>
+        <option>United Kingdom</option>
       </select>
+    </div>
+    <div class="field" data-field-id="contact.state" data-control="plain_select" data-required="true" data-depends-on="contact.country">
+      <label for="f-contact-state" id="f-contact-state-label" data-label-for="contact.state">State *</label>
+      <select id="f-contact-state" disabled>
+        <option value="">Select a country first</option>
+      </select>
+      <template data-option-set="United States"><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option></template>
+      <template data-option-set="Canada"><option>Alberta</option><option>British Columbia</option><option>Manitoba</option><option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Northwest Territories</option><option>Nova Scotia</option><option>Nunavut</option><option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option><option>Saskatchewan</option><option>Yukon</option></template>
+      <template data-option-set="Australia"><option>Australian Capital Territory</option><option>New South Wales</option><option>Northern Territory</option><option>Queensland</option><option>South Australia</option><option>Tasmania</option><option>Victoria</option><option>Western Australia</option></template>
+      <template data-option-set="United Kingdom"><option>England</option><option>Northern Ireland</option><option>Scotland</option><option>Wales</option></template>
     </div>
     <div class="field" data-field-id="contact.postal_code" data-control="plain_text" data-required="true">
       <label for="f-contact-postal_code" id="f-contact-postal_code-label" data-label-for="contact.postal_code">ZIP code *</label>
@@ -83,21 +87,29 @@
   </section>
   <section class="form-section" data-section="Education">
     <h2>Education</h2>
-    <div class="field" data-field-id="education[0].school" data-control="searchable_school" data-required="true">
+    <div class="field" data-field-id="education[0].school" data-control="searchable_school" data-required="true" data-behavior="delayed_results" data-delay-ms="500">
       <label for="f-education-0-school" id="f-education-0-school-label" data-label-for="education[0].school">School *</label>
       <div class="combo">
         <input id="f-education-0-school" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="f-education-0-school-list" autocomplete="off">
         <ul class="combo-list" id="f-education-0-school-list" role="listbox" hidden></ul>
       </div>
+      <p class="search-status" id="f-education-0-school-status" aria-live="polite"></p>
     </div>
     <div class="field" data-field-id="education[0].degree" data-control="plain_select" data-required="true">
       <label for="f-education-0-degree" id="f-education-0-degree-label" data-label-for="education[0].degree">Degree *</label>
       <select id="f-education-0-degree">
         <option value="">Select…</option>
-        <option>Associate&#x27;s Degree</option>
-        <option>Bachelor&#x27;s Degree</option>
-        <option>Master&#x27;s Degree</option>
-        <option>Doctorate</option>
+        <option>AA</option>
+        <option>AS</option>
+        <option>BA</option>
+        <option>BS</option>
+        <option>BEng</option>
+        <option>BFA</option>
+        <option>MA</option>
+        <option>MS</option>
+        <option>MPS</option>
+        <option>MBA</option>
+        <option>PhD</option>
         <option>Other</option>
       </select>
     </div>

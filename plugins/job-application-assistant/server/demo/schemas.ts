@@ -95,6 +95,13 @@ const PersonNameSchema = text(1, 100);
 
 // ---------- Form catalog (domain-entities.md section 2) ----------
 
+/** Behaviors of existing controls (change request 3; frontend-components.md section 7). */
+export const BehaviorSchema = z.enum(["list_at_body_end", "delayed_results"]);
+const BEHAVIOR_CONTROL = {
+  list_at_body_end: "custom_dropdown",
+  delayed_results: "searchable_school",
+} as const;
+
 export const FixtureFieldSchema = z
   .strictObject({
     fieldId: FieldIdSchema,
@@ -105,8 +112,14 @@ export const FixtureFieldSchema = z
     wordLimit: z.number().int().min(1).max(1000).optional(),
     sensitive: SensitiveCategorySchema.optional(),
     react: z.boolean().optional(),
+    behavior: BehaviorSchema.optional(),
+    dependsOn: FieldIdSchema.optional(),
   })
   .superRefine((f, ctx) => {
+    if (f.behavior !== undefined && BEHAVIOR_CONTROL[f.behavior] !== f.control)
+      fail(ctx, "behavior_matches_control", ["behavior"]);
+    if (f.dependsOn === f.fieldId)
+      fail(ctx, "depends_on_another_field", ["dependsOn"]);
     if ((f.control === "word_limited_question") !== (f.wordLimit !== undefined))
       fail(ctx, "word_limit_only_on_word_limited_question", ["wordLimit"]);
     if (f.repeat !== undefined && f.section !== f.repeat)
@@ -145,6 +158,21 @@ export const FixtureFormSchema = z
     const ids = form.pages.flatMap((p) => p.fields.map((f) => f.fieldId));
     if (new Set(ids).size !== ids.length)
       fail(ctx, "field_ids_unique_in_form", ["pages"]);
+    // A dependent field names a field of the same page that comes before it (change request 3).
+    form.pages.forEach((page, i) => {
+      page.fields.forEach((f, j) => {
+        if (f.dependsOn === undefined) return;
+        const before = page.fields.slice(0, j).map((x) => x.fieldId);
+        if (!before.includes(f.dependsOn))
+          fail(ctx, "depends_on_earlier_field", [
+            "pages",
+            i,
+            "fields",
+            j,
+            "dependsOn",
+          ]);
+      });
+    });
   });
 
 export const FormCatalogSchema = z

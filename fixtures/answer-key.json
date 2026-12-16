@@ -57,12 +57,23 @@
       "applicantId": "a",
       "formId": "form-1",
       "pageIndex": 0,
-      "fieldId": "contact.state",
+      "fieldId": "contact.country",
       "kind": "value",
-      "expected": "NY",
+      "expected": "United States",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "Country derived from the US state in the address; no profile has a country (BR-KEY-7)."
+    },
+    {
+      "applicantId": "a",
+      "formId": "form-1",
+      "pageIndex": 0,
+      "fieldId": "contact.state",
+      "kind": "value",
+      "expected": "New York",
+      "compare": "choice",
+      "decidedBy": "claude",
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "a",
@@ -111,10 +122,10 @@
       "pageIndex": 0,
       "fieldId": "education[0].degree",
       "kind": "value",
-      "expected": "Bachelor's Degree",
+      "expected": "BA",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "Degree level derived from the profile degree; no option equals the profile text."
+      "note": "Degree abbreviation derived from the profile degree (BR-KEY-7)."
     },
     {
       "applicantId": "a",
@@ -1098,12 +1109,23 @@
       "applicantId": "b",
       "formId": "form-1",
       "pageIndex": 0,
-      "fieldId": "contact.state",
+      "fieldId": "contact.country",
       "kind": "value",
-      "expected": "NY",
+      "expected": "United States",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "Country derived from the US state in the address; no profile has a country (BR-KEY-7)."
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-1",
+      "pageIndex": 0,
+      "fieldId": "contact.state",
+      "kind": "value",
+      "expected": "New York",
+      "compare": "choice",
+      "decidedBy": "claude",
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "b",
@@ -1152,10 +1174,10 @@
       "pageIndex": 0,
       "fieldId": "education[0].degree",
       "kind": "value",
-      "expected": "Master's Degree",
+      "expected": "MS",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "Degree level derived from the profile degree; no option equals the profile text."
+      "note": "Degree abbreviation derived from the profile degree (BR-KEY-7)."
     },
     {
       "applicantId": "b",
@@ -2011,12 +2033,23 @@
       "applicantId": "c",
       "formId": "form-1",
       "pageIndex": 0,
-      "fieldId": "contact.state",
+      "fieldId": "contact.country",
       "kind": "value",
-      "expected": "NY",
+      "expected": "United States",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "Country derived from the US state in the address; no profile has a country (BR-KEY-7)."
+    },
+    {
+      "applicantId": "c",
+      "formId": "form-1",
+      "pageIndex": 0,
+      "fieldId": "contact.state",
+      "kind": "value",
+      "expected": "New York",
+      "compare": "choice",
+      "decidedBy": "claude",
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "c",
@@ -2065,10 +2098,10 @@
       "pageIndex": 0,
       "fieldId": "education[0].degree",
       "kind": "value",
-      "expected": "Master's Degree",
+      "expected": "MPS",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "Degree level derived from the profile degree; no option equals the profile text."
+      "note": "Degree abbreviation derived from the profile degree (BR-KEY-7)."
     },
     {
       "applicantId": "c",

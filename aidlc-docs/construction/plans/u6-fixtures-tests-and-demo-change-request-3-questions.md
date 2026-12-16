@@ -3,7 +3,7 @@
 **Unit**: U6 Fixtures, Tests and Demo
 **Stage**: CONSTRUCTION - Code Generation Part 2, change request 3 (Mikey He, 2026-12-16), after the checkpoint 2 approval and before step 12
 **Already updated**: the code generation plan (checkpoint 3 manual check now includes one of each new dropdown) and `inception/plans/execution-plan.md` (Build and Test: trial on public application pages). Both leave nothing open.
-**Waiting for these answers**: the design documents (`frontend-components.md`, `business-rules.md`, `domain-entities.md`; working agreement 2), then the pages, `forms.json`, `controls.js`, the answer key and the fixture checks. Nothing has been changed on the pages yet.
+**Answered by Mikey He** (2026-12-16, all A). **Then**: the design documents (`frontend-components.md`, `business-rules.md`, `domain-entities.md`; working agreement 2), then the pages, `forms.json`, `controls.js`, the answer key and the fixture checks. Nothing has been changed on the pages yet.
 
 Please answer each question after its `[Answer]:` tag. The Recommendation line is only a suggestion.
 
@@ -43,7 +43,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - when a field is filled wrongly, the report then shows which behavior caused it; in B a wrong State could come from the list placement, the dependency or the wording. Form 3 stays the clean baseline for the SC4 variant.
 
-[Answer]:
+[Answer]: Use the recommendation. Giving each addition its own control means that when a fill goes wrong, we know which behavior caused it. Keeping form 3 unchanged also keeps the changed-control variant clean. (Mikey He)
 
 ## Question 2
 How many of form 2's dropdowns should render their list at the end of the body?
@@ -56,7 +56,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - that is how real sites behave, and it gives the scorer several decisions with this behavior instead of three.
 
-[Answer]:
+[Answer]: Use the recommendation: all of form 2's dropdowns render their list at the end of the page body. A real site uses one component library throughout, so a mix would be less realistic. (Mikey He)
 
 ## Question 3
 How should the catalog (`forms.json`) record the additions?
@@ -69,7 +69,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it matches "at least one form", keeps the approved control list and the plugin-facing names unchanged, and still lets the scorer tell the behaviors apart.
 
-[Answer]:
+[Answer]: Use the recommendation: record them as behaviors of the existing controls, not as new hard-control kinds. The approved control list stays stable and each behavior still appears on at least one form. (Mikey He)
 
 ## Question 4
 No profile has a country, and the résumés show "City, ST" without one, as US résumés usually do. What should the new Country field expect?
@@ -82,4 +82,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it tests an inference real forms need, and it keeps BR-DATA-4 without exceptions.
 
-[Answer]:
+[Answer]: Use the recommendation: "United States" for all three applicants, worked out from the state in their address. No new profile data is needed. (Mikey He)

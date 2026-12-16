@@ -964,10 +964,19 @@ export const fixtureFieldArb = fc
     wordLimit: boundedInt(1, 1000),
     sensitive: fc.option(fc.constantFrom(...SENSITIVE), { nil: undefined }),
     react: fc.option(fc.boolean(), { nil: undefined }),
+    behavior: fc.boolean(),
   })
-  .map((f) =>
+  .map(({ behavior, ...f }) =>
     compact({
       ...f,
+      // Change request 3: a behavior only on the control it belongs to.
+      behavior: !behavior
+        ? undefined
+        : f.control === "custom_dropdown"
+          ? ("list_at_body_end" as const)
+          : f.control === "searchable_school"
+            ? ("delayed_results" as const)
+            : undefined,
       repeat:
         f.repeat && (f.section === "education" || f.section === "experience")
           ? f.section
@@ -989,23 +998,37 @@ export const fixtureFormArb = fc
       selector: (f) => f.fieldId,
       maxLength: 12,
     }),
+    dependents: fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
   })
-  .map(({ formId, employer, role, path, pageCount, titles, fields }) =>
-    compact({
-      formId,
-      employer,
-      role,
-      path,
-      variantOf: formId === "form-3-changed" ? ("form-3" as const) : undefined,
-      pages: Array.from({ length: pageCount }, (_, i) =>
-        compact({
-          pageIndex: i,
-          title: titles[i] ?? "Page",
-          fields: fields.filter((_, j) => j % pageCount === i),
-          stop: i === pageCount - 1 ? ("submit" as const) : undefined,
-        }),
-      ),
-    }),
+  .map(
+    ({ formId, employer, role, path, pageCount, titles, fields, dependents }) =>
+      compact({
+        formId,
+        employer,
+        role,
+        path,
+        variantOf:
+          formId === "form-3-changed" ? ("form-3" as const) : undefined,
+        pages: Array.from({ length: pageCount }, (_, i) =>
+          compact({
+            pageIndex: i,
+            title: titles[i] ?? "Page",
+            // A dependent field depends on the field before it on the same page (change request 3).
+            fields: fields
+              .filter((_, j) => j % pageCount === i)
+              .map((f, j, onPage) =>
+                compact({
+                  ...f,
+                  dependsOn:
+                    dependents[j] === true && j > 0
+                      ? onPage[j - 1]?.fieldId
+                      : undefined,
+                }),
+              ),
+            stop: i === pageCount - 1 ? ("submit" as const) : undefined,
+          }),
+        ),
+      }),
   );
 
 export const formCatalogArb = fc.record({
