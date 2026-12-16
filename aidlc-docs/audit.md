@@ -1226,3 +1226,11 @@ Update the design documents and the answer key derivation first, run the impact 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
 
 ---
+
+## Code Generation (U6) - Third CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:57:58Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49705439964 (7833dea): six of seven jobs pass; macOS with Node 22.13.0 failed property P20 for MessagesFile and PostingsFile with seed 1089567682. The web-link generator from U1 (test/arbitraries.ts) produced the host 'xn--a.a.com', invalid punycode that the URL parser refuses, so the schema rejected a generated value. The seed reproduces the failure locally without the fix and passes with it. Fix: the generator leaves out host labels starting 'xn--'. This is U1 test material changed on the U6 branch, so it is listed in aidlc-state.md for Eesha Kamran's review. No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---

@@ -115,7 +115,11 @@ export const dateArb = fc.date({
 export const timestampArb = dateArb.map(toTimestamp);
 export const calendarDateArb = dateArb.map((d) => d.toISOString().slice(0, 10));
 
-const hostLabel = fc.stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/);
+// A label starting "xn--" is punycode, and the URL parser refuses one that does not decode
+// (seed 1089567682 on macOS, Node 22.13.0: "xn--a"); real links do not contain such labels.
+const hostLabel = fc
+  .stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/)
+  .filter((label) => !label.startsWith("xn--"));
 export const hostArb = fc
   .tuple(
     fc.array(hostLabel, { minLength: 1, maxLength: 3 }),

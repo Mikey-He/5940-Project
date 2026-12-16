@@ -65,6 +65,7 @@ U6 changes some U1 files on branch `u6-fixtures-tests-and-demo`. U1's pull reque
 | `check:deps` fails if a `demo/` file is a bundle input | `server/scripts/check-deps.mjs`, `check-deps.d.mts`, `test/checkDeps.test.ts` | U6 NFR Requirements; done in U6 Code Generation step 4 |
 | Demo build, scripts, `@playwright/test` 1.66.0, `demo/` in type check and coverage, ignore and attribute entries | `server/scripts/build.mjs`, `package.json`, `package-lock.json`, `tsconfig.json`, `vitest.config.ts`, `.gitignore`, `.gitattributes` | U6 Code Generation step 3 |
 | `boundedInt` and `profileFieldsArb` exported; U6 generators added | `server/test/arbitraries.ts` | U6 Code Generation step 5 |
+| The web-link generator no longer makes host labels starting `xn--` (invalid punycode the URL parser refuses; failed P20 on one CI job, seed 1089567682) | `server/test/arbitraries.ts` | U6 Code Generation, CI fix after checkpoint 2 |
 | Fixture files and the scorer's place | `inception/application-design/unit-of-work.md`, `component-methods.md` C18 | U6 Functional Design |
 
 ## Execution Plan Summary
