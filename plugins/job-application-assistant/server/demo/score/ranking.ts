@@ -25,8 +25,9 @@ export type RankingRow = Pick<
 >;
 
 /**
- * The words a deal-breaker must mention for an expected violation to count as flagged. U5 has not
- * fixed the wording of `deal_breakers` yet; it confirms or replaces this matching (open item).
+ * The words a deal-breaker must mention for an expected violation to count as flagged. Confirmed
+ * by U5 Functional Design Q17 A (Mikey He, 2026-12-16): U5's deal-breakers (U5 domain-entities.md
+ * 12) contain these words. Property P-U5-10 and test/u5/fixtures.test.ts check it.
  */
 export function constraintWords(constraint: string): string[] {
   if (constraint === "location") return ["location"];

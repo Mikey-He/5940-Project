@@ -1,5 +1,6 @@
 // Two-process test, U1 part (U1-TEST-5; business-logic-model.md section 8.1; NFR-4.4; BR-DB-6,
-// BR-RUN-9, BR-RUN-12) and U2 part (U2-CONC-1): real server processes on one temporary database file.
+// BR-RUN-9, BR-RUN-12), U2 part (U2-CONC-1), U4 part (U4-CONC-1) and U5 part (U5-TEST-4): real
+// server processes on one temporary database file.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -315,6 +316,139 @@ describe("two servers on one database (U4 part)", () => {
           }),
         ),
       ).toThrow();
+    },
+    TIMEOUT_MS,
+  );
+});
+
+// U5-TEST-4 (U5 nfr-design-patterns.md 8): two sessions doing the same thing at the same moment.
+// Every writing U5 tool reads what it decides on under the write lock, so the unique indexes never
+// fire and each case gives its designed outcome (U5-CONC-1, U5-CONC-2).
+describe("two servers on one database (U5 part)", () => {
+  const N = 25;
+  type Out = { ok: boolean; code?: string; data?: Record<string, unknown> };
+  const both = async (
+    a: Server,
+    b: Server,
+    tool: string,
+    args: (i: number) => unknown,
+  ): Promise<[Out, Out][]> => {
+    const run = async (s: Server) => {
+      const out: Out[] = [];
+      for (let i = 0; i < N; i += 1)
+        out.push((await s.callTool(tool, args(i))) as Out);
+      return out;
+    };
+    const [ra, rb] = await Promise.all([run(a), run(b)]);
+    return ra.map((x, i) => [x, rb[i]!]);
+  };
+
+  it(
+    "6. one message sent by both sessions at once is recorded once",
+    async () => {
+      const a = await start();
+      const b = await start();
+      const ids: string[] = [];
+      for (let i = 0; i < N; i += 1) {
+        const app = (await a.callTool("log_application", {
+          company: `Company ${i}`,
+          role: "Analyst",
+        })) as Out;
+        ids.push(app.data?.applicationId as string);
+        await a.callTool("confirm_submission", {
+          applicationId: app.data?.applicationId,
+          date: "2026-12-01",
+        });
+      }
+      const pairs = await both(a, b, "update_status", (i) => ({
+        applicationId: ids[i],
+        newStatus: "interview_invited",
+        evidence: "We would like to invite you to an interview.",
+        source: { kind: "message", messageId: `<both-${i}@mail.example>` },
+        confidence: "high",
+      }));
+      for (const [x, y] of pairs) {
+        const codes = [x, y].map((r) => (r.ok ? "ok" : r.code)).sort();
+        expect(codes).toEqual(["DUPLICATE_IGNORED", "ok"]);
+      }
+      db = open(dbPath);
+      expect(all(db, "processed_messages")).toHaveLength(N);
+      expect(
+        all(db, "status_changes").filter((c) => c.actor === "auto"),
+      ).toHaveLength(N);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "7. one link logged by both sessions at once makes one application",
+    async () => {
+      const a = await start();
+      const b = await start();
+      const pairs = await both(a, b, "log_application", (i) => ({
+        company: "Acme",
+        role: "Analyst",
+        link: `https://jobs.example.com/acme/${i}`,
+      }));
+      for (const [x, y] of pairs) {
+        expect([x.ok, y.ok]).toEqual([true, true]);
+        expect(x.data?.applicationId).toBe(y.data?.applicationId);
+        expect([x.data?.created, y.data?.created].filter(Boolean)).toHaveLength(
+          1,
+        );
+      }
+      db = open(dbPath);
+      expect(all(db, "applications")).toHaveLength(N);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "8. one job ranked by both sessions at once gets one Ranked entry",
+    async () => {
+      const a = await start();
+      const b = await start();
+      expect(
+        (
+          (await a.callTool("save_questionnaire", {
+            roles: ["Data analyst"],
+            industries: ["Healthcare"],
+            locations: [],
+            arrangements: ["remote"],
+            minPay: null,
+            mustHaves: [],
+            niceToHaves: [],
+          })) as Out
+        ).ok,
+      ).toBe(true);
+      const jobs: string[] = [];
+      for (let i = 0; i < N; i += 1) {
+        const job = (await a.callTool("save_job", {
+          company: `Company ${i}`,
+          role: "Analyst",
+          postingText: "Write SQL every day on healthcare data. Remote.",
+        })) as Out;
+        jobs.push(job.data?.jobId as string);
+      }
+      const pairs = await both(a, b, "score_job", (i) => ({
+        jobId: jobs[i],
+        facts: {
+          location: null,
+          arrangement: "remote",
+          payMax: null,
+          mustHaves: [],
+        },
+        skills: { score: 70, evidence: ["Write SQL every day"] },
+        interest: { score: 60, evidence: ["healthcare data"] },
+        niceToHaves: { score: 0, evidence: [] },
+      }));
+      for (const [x, y] of pairs) expect([x.ok, y.ok]).toEqual([true, true]);
+      db = open(dbPath);
+      expect(all(db, "rankings")).toHaveLength(2 * N);
+      const apps = all(db, "applications");
+      expect(apps).toHaveLength(N);
+      expect(new Set(apps.map((x) => x.job_id)).size).toBe(N);
+      expect(apps.every((x) => x.status === "ranked")).toBe(true);
     },
     TIMEOUT_MS,
   );

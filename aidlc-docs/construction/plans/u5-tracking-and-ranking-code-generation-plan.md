@@ -197,19 +197,22 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 ### Checkpoint 4 - Fixture tests, performance and concurrency
 
-- [ ] Step 12 - `test/u5/fixtureCalls.ts` (NFR Design Q6 A) and `test/u5/fixtures.test.ts` (U5-TEST-5):
+- [x] Step 12 - `test/u5/fixtureCalls.ts` (NFR Design Q6 A) and `test/u5/fixtures.test.ts` (U5-TEST-5):
   - the expected-call table checked against the fixture labels and expected statuses;
   - all 28 messages replayed in date order, each expected status and mode checked with U6's SC6 scorer (with change request 10);
   - all 26 posting and questionnaire pairs scored with the fixture facts and a test table of must-have answers taken from the posting sentences, each expected violation and unknown checked, and every deal-breaker containing the word U6's SC7 scorer matches.
 
   Stories: US-11.3, US-12.3. SC6 and SC7 in CI.
-- [ ] Step 13 - Performance and concurrency:
+  - Done 2026-12-16: the table gives each of the 28 messages a call or "no call" (8 none, as the labels say), with the evidence sentence copied from the body; the test checks it against every label, expected status and mode, then replays the messages in date order on the 14 fixture applications. All 28 outcomes match, SC6 accuracy 100% and no unclear message applied. The must-have answers for q2's "Visa sponsorship" are a table in the same file, each "yes" or "no" with its posting sentence; all 26 pairs give exactly the expected violations and unknowns, and the SC7 scorer reports no unflagged violation and no judgement without evidence. U6's `demo/score/ranking.ts` comment now cites U5 Functional Design Q17 A instead of the open item (comment only).
+- [x] Step 13 - Performance and concurrency:
   - `test/helpers/seed.ts` with 2,000 processed messages, 100 open pending proposals and 20,000-character postings;
   - every U5 tool timed in `test/performance.test.ts`, the export into a temporary folder;
   - the three U5 cases in `test/twoProcess.test.ts` (one message at once, one link logged twice, one job ranked twice).
 
   U5-SCALE-1, U5-PERF-1, U5-PERF-2, U5-TEST-4.
+  - Done 2026-12-16: the season adds 1,999 processed messages and 99 open proposals to step 11's sample ones; the sample job's posting is padded to 20,000 characters with 30 quote sentences. A separate performance case times `score_job` with those 30 quotes (p95 4 ms). The export folder and sample IDs were done in step 11. Two-process cases 6 to 8 (25 pairs each): one message gives one `ok` and one `DUPLICATE_IGNORED`; one link gives one application; one job ranked by both gets two rankings and one Ranked entry.
   - Checkpoint 4: local checks, including 1,000 property runs; commit and push; CI on all jobs.
+  - Local checks 2026-12-16: build, `build:demo`, typecheck, lint, format check, `npm audit` (0 vulnerabilities), `check:deps`, 1,079 tests passed and 14 skipped with coverage, the U5 and demo tests at 1,000 property runs, 37 page tests, 15 replay tests, performance project 32 passed. Checkpoint 3 CI run 49864323345 passed on all jobs.
 
 ### Checkpoint 5 - Skills; Windows walkthrough
 

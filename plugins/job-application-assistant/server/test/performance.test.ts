@@ -4,13 +4,14 @@
 // U2 (nfr-design-patterns.md 7): an entry's `budgetMs` replaces the 200 ms budget, and an entry
 // with `sampleFile` is timed on a generated file of that size (U2-PERF-1: 10 MB in 1 second).
 // U5: the export has 1 second (U5-PERF-2) and writes a new file on every call.
+// U5-PERF-1: score_job is also timed with a 20,000-character posting and 30 quotes.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { close, deleteAll, migrate, open, type Db } from "../src/db.js";
-import { toolRegistry } from "../src/tools/registry.js";
-import { seedSeason } from "./helpers/seed.js";
+import { SAMPLE_IDS, toolRegistry } from "../src/tools/registry.js";
+import { LONG_POSTING_QUOTES, seedSeason } from "./helpers/seed.js";
 import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
 
 const ENFORCE = process.env.PERF_ENFORCE === "1";
@@ -283,6 +284,73 @@ describe("performance (U1-TEST-6)", () => {
         const p95 = percentile(durations, 0.95);
         report(
           `propose_rule (20 steps, 200 rules): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""})`,
+        );
+        if (ENFORCE) expect(p95).toBeLessThan(TOOL_P95_BUDGET_MS);
+      } finally {
+        if (db !== undefined) close(db);
+        server.closeStdin();
+        await stopServer(server);
+      }
+    },
+    TIMEOUT_MS,
+  );
+
+  // U5-PERF-1: score_job on the 20,000-character sample posting with 30 quotes, each found by
+  // the evidence check, on the U5-SCALE-1 season.
+  it(
+    "score_job with a 20,000-character posting and 30 quotes: p95 under 200 ms (U5-PERF-1)",
+    async () => {
+      const path = dbPathFor("score-job-long");
+      const server: Server = startServer(path);
+      let db: Db | undefined;
+      try {
+        await server.initialize();
+        db = open(path);
+        deleteAll(db);
+        seedSeason(db);
+        const judgement = (from: number) => ({
+          score: 60,
+          evidence: LONG_POSTING_QUOTES.slice(from, from + 10),
+        });
+        const args = {
+          jobId: SAMPLE_IDS.job,
+          facts: {
+            location: "Remote",
+            arrangement: "remote",
+            payMax: null,
+            mustHaves: [
+              {
+                item: "Visa sponsorship",
+                answer: "yes",
+                quote: "We sponsor visas.",
+              },
+            ],
+          },
+          skills: judgement(0),
+          interest: judgement(10),
+          niceToHaves: judgement(20),
+        };
+        const durations: number[] = [];
+        for (let i = 0; i < 43; i += 1) {
+          const before = server.logLines().length;
+          const result = await server.callTool("score_job", args);
+          expect(result.ok, JSON.stringify(result)).toBe(true);
+          const find = () =>
+            server
+              .logLines()
+              .slice(before)
+              .find((l) => l.event === "tool_call" && l.tool === "score_job");
+          let line = find();
+          for (let w = 0; line === undefined && w < 200; w += 1) {
+            await new Promise((r) => setTimeout(r, 10));
+            line = find();
+          }
+          expect(line).toBeDefined();
+          if (i >= 3) durations.push(line?.durationMs as number);
+        }
+        const p95 = percentile(durations, 0.95);
+        report(
+          `score_job (20,000 characters, 30 quotes): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""})`,
         );
         if (ENFORCE) expect(p95).toBeLessThan(TOOL_P95_BUDGET_MS);
       } finally {

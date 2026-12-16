@@ -8,8 +8,10 @@
 // registry's sample IDs, so every U5 tool's sample input succeeds on the season. The sample
 // application's changes after its first entry can be undone, and the sample job's posting holds
 // the sample's quotes.
+// U5-SCALE-1 (step 13): 2,000 processed messages, 100 open pending proposals, and a sample posting
+// of 20,000 characters holding the 30 quotes of the heavy score_job call (U5-PERF-1).
 import fc from "fast-check";
-import { insert, withWrite, type Db } from "../../src/db.js";
+import { all, insert, withWrite, type Db } from "../../src/db.js";
 import {
   newId,
   toTimestamp,
@@ -50,6 +52,25 @@ const SAMPLE_POSTING =
   "with mentoring from senior analysts. We sponsor visas. This role is remote.";
 const SAMPLE_MESSAGE_ID = "seed-message@mail.example";
 
+/** U5-PERF-1: 30 quotes, 10 for each judgement, each a sentence of the long posting. */
+export const LONG_POSTING_QUOTES: readonly string[] = Array.from(
+  { length: 30 },
+  (_, i) =>
+    `Requirement ${String(i + 1).padStart(2, "0")}: you will ${["build reports", "clean data", "meet clients", "review code", "plan sprints"][i % 5]} with team ${i + 1}.`,
+);
+
+/** The sample posting padded to exactly 20,000 characters (the schema bound), quotes spread through it. */
+function longPosting(): string {
+  const filler =
+    "The team works across offices and values careful, well documented analysis. ";
+  const parts = [SAMPLE_POSTING];
+  for (const q of LONG_POSTING_QUOTES) parts.push(filler.repeat(8), q);
+  let text = parts.join(" ");
+  while (text.length < 20_000) text += filler;
+  return text.slice(0, 20_000);
+}
+export const LONG_POSTING = longPosting();
+
 /** The U1-PERF-3 volumes: one heavy job-search season. */
 export const SEASON = {
   applications: 500,
@@ -60,6 +81,8 @@ export const SEASON = {
   rules: 200, // U4-PERF-1 (U4 NFR Requirements Q1 A): up to 200 rules, one enabled per control
   runs: 1000,
   fieldsPerRun: 30,
+  processedMessages: 2000, // U5-SCALE-1
+  pendingProposals: 100, // U5-SCALE-1, all open
 } as const;
 
 function template<T extends TableName>(table: T): Row<T> {
@@ -120,7 +143,7 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
         id: i === 0 ? SAMPLE_IDS.job : newId("job"),
         link: null,
         link_key: null,
-        ...(i === 0 ? { posting_text: SAMPLE_POSTING } : {}),
+        ...(i === 0 ? { posting_text: LONG_POSTING } : {}),
         saved_at: ts,
       };
       insert(db, "jobs", job);
@@ -180,6 +203,26 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
       decision: null,
       resolved_at: null,
     });
+    // U5-SCALE-1: the rest of the processed messages and open proposals, on other applications.
+    const appIds = all(db, "applications").map((a) => a.id);
+    for (let i = 1; i < SEASON.processedMessages; i += 1)
+      insert(db, "processed_messages", {
+        message_id: `seed-${i}@mail.example`,
+        processed_at: ts,
+        outcome: i < SEASON.pendingProposals ? "pending" : "applied",
+      });
+    for (let i = 1; i < SEASON.pendingProposals; i += 1)
+      insert(db, "pending_updates", {
+        id: newId("proposal"),
+        application_id: appIds[i] ?? SAMPLE_IDS.application,
+        new_status: "interview_invited",
+        evidence: "We would like to invite you to an interview.",
+        source: { kind: "message", messageId: `seed-${i}@mail.example` },
+        confidence: "low",
+        created_at: ts,
+        decision: null,
+        resolved_at: null,
+      });
     for (let i = 0; i < SEASON.answers; i += 1) {
       const text = ANSWER_TEXTS[i % ANSWER_TEXTS.length] ?? "Yes.";
       const company = COMPANIES[i % COMPANIES.length] ?? "Acme";

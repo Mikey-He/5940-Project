@@ -2610,3 +2610,11 @@ I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, st
 **Context**: CONSTRUCTION - U5 Code Generation, checkpoint 3
 
 ---
+
+## U5 Code Generation - Checkpoint 4
+**Timestamp**: 2026-12-16T17:59:04Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 12 and 13 done. The expected-call table for the 28 fixture messages (NFR Design Q6 A) is checked against the labels, and the replay through the real tools matches every expected status and mode (SC6 accuracy 100%, no unclear message applied). All 26 posting and questionnaire pairs give exactly the expected violations and unknowns, and the SC7 scorer finds no unflagged violation and no judgement without evidence. The season adds U5-SCALE-1's 2,000 processed messages, 100 open proposals and a 20,000-character posting; score_job with 30 quotes has p95 4 ms, and every U5 tool is far under budget. Three two-process cases added (one message, one link, one job ranked by both sessions). U6's ranking.ts comment now cites U5 Functional Design Q17 A (comment only). Local checks passed (1,079 tests, 1,000 property runs on U5 and demo tests, 37 page tests, 15 replay tests, 32 performance cases). Checkpoint 3 CI run 49864323345 passed. Next: checkpoint 5, the skills and Mikey He's Windows walkthrough."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 4
+
+---
