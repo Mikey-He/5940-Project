@@ -47,6 +47,32 @@ jobs:
         run: git diff --exit-code -- dist/index.js
       - name: Unit, property, two-process and performance tests with coverage (seed printed)
         run: npm run test:coverage
+      # U6-PERF-1 and U6-PERF-2 fail the build only where PERF_ENFORCE is 1, like U1-PERF-5.
+      - name: Fixture checks and scorer tests, timed (U6-PERF-1, under 15 s at 100 property runs)
+        run: |
+          start=$SECONDS
+          npx vitest run --project unit test/demo/checks.test.ts test/demo/score.test.ts test/demo/scoreShell.test.ts
+          took=$((SECONDS - start))
+          echo "[performance] fixture checks and scorer tests: ${took} s (budget 15 s)"
+          if [ "$PERF_ENFORCE" = "1" ] && [ "$took" -ge 15 ]; then echo "U6-PERF-1 budget exceeded"; exit 1; fi
+      - name: Chromium and the fixture-page tests, timed (U6-PERF-2, under 2 minutes with the download)
+        run: |
+          start=$SECONDS
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+          npm run test:pages
+          took=$((SECONDS - start))
+          echo "[performance] Chromium download and page tests: ${took} s (budget 120 s)"
+          if [ "$PERF_ENFORCE" = "1" ] && [ "$took" -ge 120 ]; then echo "U6-PERF-2 budget exceeded"; exit 1; fi
+      - name: Upload the Playwright traces after a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces-${{ matrix.os }}-node-${{ matrix.node }}
+          path: |
+            plugins/job-application-assistant/server/test-results
+            plugins/job-application-assistant/server/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
 
   checks:
     runs-on: ubuntu-26.04

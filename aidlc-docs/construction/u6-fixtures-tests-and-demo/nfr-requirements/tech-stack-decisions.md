@@ -40,7 +40,7 @@ No runtime dependency is added. `RUNTIME_ALLOWLIST` stays `@modelcontextprotocol
 
 | Workflow and job | Change |
 | --- | --- |
-| `ci.yml` - `test` (6 jobs) | After the Vitest step: install Chromium for the pinned Playwright (`npx playwright install chromium`, with `--with-deps` on Ubuntu), then `npm run test:pages`; on failure, upload the Playwright traces as an artifact |
+| `ci.yml` - `test` (6 jobs) | After the Vitest step: install Chromium for the pinned Playwright (`npx playwright install chromium`, with `--with-deps` on Ubuntu), then `npm run test:pages`; on failure, upload the Playwright traces as an artifact. **Built in Code Generation step 17 (2026-12-16)**: the download and the page tests run in one step that prints its time and fails above 120 s where `PERF_ENFORCE` is 1 (U6-PERF-2); a step before it runs the fixture checks and the scorer tests on their own (`test/demo/checks.test.ts`, `score.test.ts`, `scoreShell.test.ts`), prints the time and fails at 15 s or more where `PERF_ENFORCE` is 1 (U6-PERF-1); the traces upload names each job |
 | `ci.yml` - `checks` | `check:deps` also fails if any file under `server/demo/` is an input of the plugin bundle (U6-SEC-4) |
 | `nightly.yml` | No change: its property runs include U6's properties automatically |
 
