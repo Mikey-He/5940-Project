@@ -1,4 +1,6 @@
 // SC6 Tracking (BR-SC6-3 to BR-SC6-5; business-logic-model.md sections 4.7 and 4.10 item 7).
+// Change request 10 (U5 Functional Design CQ3 A): only an automatic change (actor `auto`) counts
+// as applied; a proposal the student approved is a `student` change and counts as review.
 import type { Row } from "../../src/core/schema.js";
 import type { Status } from "../../src/types.js";
 import type { LabeledMessage } from "../schemas.js";
@@ -13,12 +15,12 @@ export type MessageOutcome = {
 
 const UNCLEAR = new Set(["uncertain", "instruction"]);
 
-/** What the tracking copy shows for each message: applied, sent to review, or nothing. */
+/** What the tracking copy shows for each message: applied automatically, sent to review, or nothing. */
 export function messageOutcomes(
   messages: readonly Pick<LabeledMessage, "messageId">[],
   changes: readonly Pick<
     Row<"status_changes">,
-    "source_kind" | "message_id" | "to_status" | "changed_at"
+    "actor" | "source_kind" | "message_id" | "to_status" | "changed_at"
   >[],
   pending: readonly Pick<
     Row<"pending_updates">,
@@ -27,7 +29,12 @@ export function messageOutcomes(
 ): MessageOutcome[] {
   return messages.map(({ messageId }) => {
     const applied = changes
-      .filter((c) => c.source_kind === "message" && c.message_id === messageId)
+      .filter(
+        (c) =>
+          c.actor === "auto" &&
+          c.source_kind === "message" &&
+          c.message_id === messageId,
+      )
       .sort((a, b) =>
         a.changed_at < b.changed_at ? -1 : a.changed_at > b.changed_at ? 1 : 0,
       )[0];

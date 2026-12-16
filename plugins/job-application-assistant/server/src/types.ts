@@ -24,6 +24,8 @@ export const ERROR_CODES = [
   "NOT_IMPLEMENTED",
   "INTERNAL_ERROR",
   "DELETE_INCOMPLETE", // U1 change request (WAL privacy fix), BR-DEL-6
+  "FILE_EXISTS", // U5 (export), domain-entities.md 14
+  "PATH_NOT_ALLOWED", // U5 (export), domain-entities.md 14
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -187,14 +189,53 @@ export type Application = {
   status: Status;
   updatedAt: string;
 };
+/** The stored source (pending_updates.source); message text is never stored (U5 DE 4). */
 export type StatusSource =
-  { kind: "student" } | { kind: "message"; messageId: string };
+  { kind: "student" } | { kind: "message"; messageId: string; sentOn?: string };
+/** The source as update_status takes it: exactly one of messageId and messageText (U5 DE 4). */
+export type StatusSourceInput =
+  | { kind: "student" }
+  | {
+      kind: "message";
+      messageId?: string;
+      messageText?: string;
+      sentOn?: string;
+    };
 export type StatusProposal = {
   applicationId: string;
   newStatus: Status;
   evidence: string;
   source: StatusSource;
   confidence: "high" | "low";
+};
+/** update_status input (U5 DE 4): alsoMatches only with a message source. */
+export type StatusProposalInput = Omit<StatusProposal, "source"> & {
+  source: StatusSourceInput;
+  alsoMatches?: string[];
+};
+export type PendingProposal = StatusProposal & { id: string };
+export type UpdateOutcome = "applied" | "pending" | "no_change";
+export type UpdateStatusResult = {
+  outcome: UpdateOutcome;
+  undoId?: string;
+  pendingIds?: string[];
+};
+/** One status change as list_applications shows it (U5 DE 7); message IDs are never returned. */
+export type TimelineEntry = {
+  changeId: string;
+  from: Status | null;
+  to: Status;
+  actor: "student" | "auto";
+  sourceKind: "student" | "message";
+  evidence: string | null;
+  changedAt: string;
+  undoneAt: string | null;
+};
+export type TrackerRow = Application & {
+  displayStatus: DisplayStatus;
+  lastChangeAt: string;
+  changeCount: number;
+  timeline?: TimelineEntry[];
 };
 
 // Ranking types (3.4)
@@ -220,16 +261,39 @@ export type QuestionnaireInput = Omit<
   weights?: Weights;
   noResponseDays?: number;
 };
-export type PostingFacts = {
+/** The facts a posting states, without must-haves (U6 fixture facts use this shape). */
+export type PostingFactsBase = {
   location: string | null;
   arrangement: Arrangement | null;
   payMax: number | null;
 };
+/** What the posting says about one questionnaire must-have (U5 DE 9). */
+export type MustHaveFact =
+  | { item: string; answer: "yes" | "no"; quote: string }
+  | { item: string; answer: "unknown" };
+export type PostingFacts = PostingFactsBase & { mustHaves: MustHaveFact[] };
 export type Judgement = { score: number; evidence: string[] };
 export type FitResult = {
   score: number;
   dealBreakers: string[];
   unknowns: string[];
+};
+export type JudgementReason = { score: number; quote: string | null };
+/** One compare_jobs row (U5 DE 13). */
+export type ComparisonRow = {
+  jobId: string;
+  company: string;
+  role: string;
+  link: string | null;
+  score: number | null;
+  rankedAt: string | null;
+  dealBreakers: string[];
+  unknowns: string[];
+  reasons: {
+    skills: JudgementReason;
+    interest: JudgementReason;
+    niceToHaves: JudgementReason;
+  } | null;
 };
 
 // Run ownership (component-methods.md "Run ownership", BR-RUN-9, BR-RUN-10)

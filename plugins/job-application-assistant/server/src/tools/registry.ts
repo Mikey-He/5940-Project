@@ -368,7 +368,7 @@ const entries: AnyToolEntry[] = [
   stubTool(
     "list_pending_updates",
     "U5",
-    "Lists status changes waiting for the student's approval.",
+    "Lists status changes waiting for the student's approval: the 100 oldest, with the total.",
     {},
   ),
   stubTool(
@@ -386,8 +386,8 @@ const entries: AnyToolEntry[] = [
   stubTool(
     "list_applications",
     "U5",
-    "Lists tracked applications with their status and timeline, optionally filtered by status.",
-    { status: "submitted" },
+    "Lists tracked applications, up to 200 rows from offset with the total, optionally filtered by status; or one application with its latest 100 status changes.",
+    { status: "submitted", offset: 0 },
   ),
   stubTool(
     "export_tracker_csv",
@@ -406,7 +406,18 @@ const entries: AnyToolEntry[] = [
     "Scores a saved job against the student's preferences from facts and judgements with evidence.",
     {
       jobId: JOB,
-      facts: { location: "Remote", arrangement: "remote", payMax: null },
+      facts: {
+        location: "Remote",
+        arrangement: "remote",
+        payMax: null,
+        mustHaves: [
+          {
+            item: "Visa sponsorship",
+            answer: "yes",
+            quote: "We sponsor visas.",
+          },
+        ],
+      },
       skills: { score: 70, evidence: ["SQL"] },
       interest: { score: 60, evidence: ["Healthcare data"] },
       niceToHaves: { score: 0, evidence: [] },
@@ -415,7 +426,7 @@ const entries: AnyToolEntry[] = [
   stubTool(
     "compare_jobs",
     "U5",
-    "Compares saved jobs by score, highest first, with their deal breakers.",
+    "Compares saved jobs by their latest score, highest first, with deal-breakers, unknowns and the reasons behind each judgement.",
     { jobIds: [JOB] },
   ),
   // ----- U1 (flow in U2) -----

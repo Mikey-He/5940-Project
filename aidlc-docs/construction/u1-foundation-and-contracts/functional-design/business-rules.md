@@ -46,6 +46,7 @@ Each rule has an ID so tests and later units can cite it.
 | `DELETE_INCOMPLETE` | `delete_my_data` emptied the tables, but deleted data may still be readable in the database files (BR-DEL-6) | C14 (U1) |
 | `QUESTIONNAIRE_MISSING`, `WEIGHTS_INVALID` | Questionnaire checks | C21 (U2) |
 | `EVIDENCE_MISSING`, `STATUS_TRANSITION_INVALID`, `DUPLICATE_IGNORED` | Ranking and tracking rules | C22, C23 (U5) |
+| `FILE_EXISTS`, `PATH_NOT_ALLOWED` | The tracker export: the file already exists; the path is inside a git working folder, the plugin folder or the data folder (added by U5, `domain-entities.md` 14) | C22 (U5) |
 | `NOT_IMPLEMENTED` | The tool is registered but its unit is not built yet | C4 stub (U1) |
 | `INTERNAL_ERROR` | Anything unexpected (caught by the global handler) | C4 (U1) |
 

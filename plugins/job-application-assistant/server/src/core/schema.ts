@@ -16,9 +16,11 @@ import {
   type IdKind,
   type ImmigrationFacts,
   type Judgement,
+  type MustHaveFact,
   type OriginalValue,
   type PlannedAction,
   type PostingFacts,
+  type PostingFactsBase,
   type ProfileRecord,
   type ProfileRecordEdit,
   type ProfileRecordInput,
@@ -29,7 +31,9 @@ import {
   type Rule,
   type RuleStep,
   type StatusProposal,
+  type StatusProposalInput,
   type StatusSource,
+  type StatusSourceInput,
 } from "../types.js";
 
 // ---------- Value formats (section 1) ----------
@@ -329,14 +333,69 @@ export const MessageIdSchema = z
   .max(256)
   .regex(/^[\x21-\x7E]+$/);
 
+/** The stored source (U5 DE 4): `{ kind: "message", messageId, sentOn? }`; no message text. */
 export const StatusSourceSchema: z.ZodType<StatusSource> = z.discriminatedUnion(
   "kind",
   [
     z.strictObject({ kind: z.literal("student") }),
-    z.strictObject({ kind: z.literal("message"), messageId: MessageIdSchema }),
+    z.strictObject({
+      kind: z.literal("message"),
+      messageId: MessageIdSchema,
+      sentOn: CalendarDateSchema.optional(),
+    }),
   ],
 );
+/** The source update_status takes (U5 DE 4): exactly one of messageId and messageText. */
+export const StatusSourceInputSchema: z.ZodType<StatusSourceInput> =
+  z.discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal("student") }),
+    z
+      .strictObject({
+        kind: z.literal("message"),
+        messageId: MessageIdSchema.optional(),
+        messageText: text(1, 20_000).optional(),
+        sentOn: CalendarDateSchema.optional(),
+      })
+      .refine(
+        (s) => (s.messageId === undefined) !== (s.messageText === undefined),
+        { message: "needs exactly one of messageId and messageText" },
+      ),
+  ]);
 export const StatusProposalSchema: z.ZodType<StatusProposal> = z.strictObject({
+  applicationId: idSchema("application"),
+  newStatus: StatusSchema,
+  evidence: text(1, 500),
+  source: StatusSourceSchema,
+  confidence: ConfidenceSchema,
+});
+/** update_status input (U5 DE 4): alsoMatches is 1-5 distinct other IDs, message source only. */
+export const StatusProposalInputSchema = z
+  .strictObject({
+    applicationId: idSchema("application"),
+    newStatus: StatusSchema,
+    evidence: text(1, 500),
+    source: StatusSourceInputSchema,
+    confidence: ConfidenceSchema,
+    alsoMatches: z.array(idSchema("application")).min(1).max(5).optional(),
+  })
+  .superRefine((p, ctx) => {
+    const also = p.alsoMatches;
+    if (also === undefined) return;
+    if (p.source.kind !== "message")
+      ctx.addIssue({
+        code: "custom",
+        path: ["alsoMatches"],
+        message: "only with a message source",
+      });
+    if (new Set(also).size !== also.length || also.includes(p.applicationId))
+      ctx.addIssue({
+        code: "custom",
+        path: ["alsoMatches"],
+        message: "must be distinct and not include applicationId",
+      });
+  }) satisfies z.ZodType<StatusProposalInput>;
+export const PendingProposalSchema = z.strictObject({
+  id: idSchema("proposal"),
   applicationId: idSchema("application"),
   newStatus: StatusSchema,
   evidence: text(1, 500),
@@ -392,10 +451,40 @@ export const QuestionnaireInputSchema: z.ZodType<QuestionnaireInput> =
     weights: WeightsSchema.optional(),
     noResponseDays: z.number().int().min(1).max(365).optional(),
   });
-export const PostingFactsSchema: z.ZodType<PostingFacts> = z.strictObject({
+const postingFactsShape = {
   location: text(1, 200).nullable(),
   arrangement: ArrangementSchema.nullable(),
   payMax: z.number().int().min(0).max(10_000_000).nullable(),
+};
+/** The stated facts without must-haves; the U6 fixture facts use this shape. */
+export const PostingFactsBaseSchema: z.ZodType<PostingFactsBase> =
+  z.strictObject(postingFactsShape);
+/** What the posting says about one must-have: a quote for yes and no, none for unknown (U5 DE 9). */
+export const MustHaveFactSchema: z.ZodType<MustHaveFact> = z.discriminatedUnion(
+  "answer",
+  [
+    z.strictObject({
+      item: text(1, 200),
+      answer: z.literal("yes"),
+      quote: text(1, 500),
+    }),
+    z.strictObject({
+      item: text(1, 200),
+      answer: z.literal("no"),
+      quote: text(1, 500),
+    }),
+    z.strictObject({ item: text(1, 200), answer: z.literal("unknown") }),
+  ],
+);
+export const PostingFactsSchema: z.ZodType<PostingFacts> = z.strictObject({
+  ...postingFactsShape,
+  mustHaves: z
+    .array(MustHaveFactSchema)
+    .min(0)
+    .max(20)
+    .refine((m) => new Set(m.map((f) => f.item)).size === m.length, {
+      message: "an item is listed twice",
+    }),
 });
 export const JudgementSchema: z.ZodType<Judgement> = z.strictObject({
   score: z.number().int().min(0).max(100),
@@ -403,8 +492,8 @@ export const JudgementSchema: z.ZodType<Judgement> = z.strictObject({
 });
 export const FitResultSchema: z.ZodType<FitResult> = z.strictObject({
   score: z.number().int().min(0).max(100),
-  dealBreakers: listOf(text(0, 200), 20),
-  unknowns: listOf(text(0, 200), 20),
+  dealBreakers: listOf(text(0, 300), 20),
+  unknowns: listOf(text(0, 300), 20),
 });
 
 // ---------- Tool inputs (3.5) ----------
@@ -585,14 +674,25 @@ export const toolInputSchemas = {
     applicationId: idSchema("application"),
     date: CalendarDateSchema,
   }),
-  update_status: StatusProposalSchema,
+  update_status: StatusProposalInputSchema,
   list_pending_updates: empty,
   resolve_pending_update: z.strictObject({
     proposalId: idSchema("proposal"),
     decision: z.enum(["approve", "reject"]),
   }),
   undo_last_change: z.strictObject({ applicationId: idSchema("application") }),
-  list_applications: z.strictObject({ status: DisplayStatusSchema.optional() }),
+  list_applications: z
+    .strictObject({
+      status: DisplayStatusSchema.optional(),
+      offset: z.number().int().min(0).max(100_000).optional(),
+      applicationId: idSchema("application").optional(),
+    })
+    .refine(
+      (i) =>
+        i.applicationId === undefined ||
+        (i.status === undefined && i.offset === undefined),
+      { message: "applicationId cannot be combined with status or offset" },
+    ),
   export_tracker_csv: z.strictObject({
     path: FilePathSchema,
     status: DisplayStatusSchema.optional(),
@@ -739,8 +839,8 @@ export const rowSchemas = {
     id: idSchema("ranking"),
     job_id: idSchema("job"),
     score: z.number().int().min(0).max(100),
-    deal_breakers: listOf(text(1, 200), 20),
-    unknowns: listOf(text(1, 200), 20),
+    deal_breakers: listOf(text(1, 300), 20),
+    unknowns: listOf(text(1, 300), 20),
     facts: PostingFactsSchema,
     judgements: z.strictObject({
       skills: JudgementSchema,
@@ -789,7 +889,7 @@ export const rowSchemas = {
   processed_messages: z.strictObject({
     message_id: MessageIdSchema,
     processed_at: TimestampSchema,
-    outcome: machineCode,
+    outcome: z.enum(["applied", "pending", "no_change"]),
   }),
 };
 export type TableName = keyof typeof rowSchemas;

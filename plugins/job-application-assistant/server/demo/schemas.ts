@@ -12,7 +12,7 @@ import {
   DecidedBySchema,
   ImmigrationFactsSchema,
   MessageIdSchema,
-  PostingFactsSchema,
+  PostingFactsBaseSchema,
   ProfileFieldsSchema,
   QuestionnaireInputSchema,
   SensitiveCategorySchema,
@@ -452,7 +452,7 @@ export const PostingSchema = z.strictObject({
   role: text(1, 200),
   link: WebLinkSchema,
   text: text(1, 20_000),
-  facts: PostingFactsSchema,
+  facts: PostingFactsBaseSchema,
 });
 export const PostingsFileSchema = z.strictObject({
   postings: z.array(PostingSchema).max(100),

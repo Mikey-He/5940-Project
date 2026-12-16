@@ -2586,3 +2586,11 @@ I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, st
 **Context**: CONSTRUCTION - U5 Code Generation Part 1 approved by Mikey He
 
 ---
+
+## U5 Code Generation - Checkpoint 1
+**Timestamp**: 2026-12-16T17:11:36Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 1 to 4 done: the U1 contract changes in types.ts and schema.ts (message source with messageId or messageText and sentOn, alsoMatches, must-haves, 300-character bounds, list_applications input, result types, processed outcome values, FILE_EXISTS and PATH_NOT_ALLOWED; PostingFactsBaseSchema split out for U6's fixture facts), registry samples and descriptions, U3 stubs as the test examples, U6 change request 10 in the SC6 scorer, and *.csv in .gitignore with an exception for the CSV test example folder. U1 BR-ERR table updated. Local checks passed (896 tests, 37 page tests, 15 replay tests)."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 1
+
+---

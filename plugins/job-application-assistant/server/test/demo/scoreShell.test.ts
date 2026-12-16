@@ -217,7 +217,7 @@ function writeCompleteRun(s: Scenario): Run {
       insert(db, "processed_messages", {
         message_id: m.messageId,
         processed_at: TICKED_AT,
-        outcome: m.expectedMode,
+        outcome: m.expectedMode === "applied" ? "applied" : "pending",
       });
       if (m.expectedMode === "applied")
         insert(db, "status_changes", {

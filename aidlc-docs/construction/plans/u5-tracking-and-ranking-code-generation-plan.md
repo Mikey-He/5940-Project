@@ -120,7 +120,7 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 ### Checkpoint 1 - U1 contract changes, U6 change request 10, `.gitignore`
 
-- [ ] Step 1 - `src/types.ts` and `src/core/schema.ts`, the contract changes of U5 `domain-entities.md` 14:
+- [x] Step 1 - `src/types.ts` and `src/core/schema.ts`, the contract changes of U5 `domain-entities.md` 14:
   - the message source with exactly one of `messageId` and `messageText`, and optional `sentOn`;
   - `alsoMatches`;
   - `PostingFacts.mustHaves`;
@@ -130,6 +130,7 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - the error codes `FILE_EXISTS` and `PATH_NOT_ALLOWED` with their plain messages.
 
   Schema tests updated. U1 contract change. Stories: US-11.3, US-11.5, US-11.6, US-12.3.
+  - Done 2026-12-16: `StatusSourceInput` (input) and `StatusSource` (stored, with `sentOn`), `StatusProposalInputSchema` with the `alsoMatches` rules, `PendingProposal`, `UpdateStatusResult`, `TimelineEntry`, `TrackerRow`, `MustHaveFact` and `PostingFacts.mustHaves` (required, each item once), `ComparisonRow`, the 300-character bounds, the `list_applications` input (one object with a refine, so its JSON Schema stays `type: object`), `processed_messages.outcome` as an enum, and the two error codes. Their plain messages come with the export in steps 10 and 11. U6's fixture facts have no must-haves, so `PostingFactsBaseSchema` was split out and `demo/schemas.ts` uses it (recorded in the U1 changes table). Tests: a new `U5 contract changes` block and three new bound cases in `test/schema.test.ts`; generators updated.
 - [ ] Step 2 - `src/tools/registry.ts`: the U5 samples match the new schemas (the stubs stay until step 11). `test/registry.test.ts` and `test/wrapper.test.ts` use U3 stubs as their stub examples (default 3).
 - [ ] Step 3 - U6 change request 10: `server/demo/score/tracking.ts` counts `applied` only for a change with actor `auto`; an approved proposal counts as `review`. `test/demo/score.test.ts` gains both cases. US-10.4.
 - [ ] Step 4 - `.gitignore`: `*.csv` (NFR-2.5; no fixture is a CSV file).

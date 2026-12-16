@@ -30667,8 +30667,12 @@ var ERROR_CODES = [
   "DUPLICATE_IGNORED",
   "NOT_IMPLEMENTED",
   "INTERNAL_ERROR",
-  "DELETE_INCOMPLETE"
+  "DELETE_INCOMPLETE",
   // U1 change request (WAL privacy fix), BR-DEL-6
+  "FILE_EXISTS",
+  // U5 (export), domain-entities.md 14
+  "PATH_NOT_ALLOWED"
+  // U5 (export), domain-entities.md 14
 ];
 var ID_PREFIXES = {
   record: "rec",
@@ -30926,10 +30930,57 @@ var StatusSourceSchema = external_exports.discriminatedUnion(
   "kind",
   [
     external_exports.strictObject({ kind: external_exports.literal("student") }),
-    external_exports.strictObject({ kind: external_exports.literal("message"), messageId: MessageIdSchema })
+    external_exports.strictObject({
+      kind: external_exports.literal("message"),
+      messageId: MessageIdSchema,
+      sentOn: CalendarDateSchema.optional()
+    })
   ]
 );
+var StatusSourceInputSchema = external_exports.discriminatedUnion("kind", [
+  external_exports.strictObject({ kind: external_exports.literal("student") }),
+  external_exports.strictObject({
+    kind: external_exports.literal("message"),
+    messageId: MessageIdSchema.optional(),
+    messageText: text(1, 2e4).optional(),
+    sentOn: CalendarDateSchema.optional()
+  }).refine(
+    (s) => s.messageId === void 0 !== (s.messageText === void 0),
+    { message: "needs exactly one of messageId and messageText" }
+  )
+]);
 var StatusProposalSchema = external_exports.strictObject({
+  applicationId: idSchema("application"),
+  newStatus: StatusSchema,
+  evidence: text(1, 500),
+  source: StatusSourceSchema,
+  confidence: ConfidenceSchema
+});
+var StatusProposalInputSchema = external_exports.strictObject({
+  applicationId: idSchema("application"),
+  newStatus: StatusSchema,
+  evidence: text(1, 500),
+  source: StatusSourceInputSchema,
+  confidence: ConfidenceSchema,
+  alsoMatches: external_exports.array(idSchema("application")).min(1).max(5).optional()
+}).superRefine((p, ctx) => {
+  const also = p.alsoMatches;
+  if (also === void 0) return;
+  if (p.source.kind !== "message")
+    ctx.addIssue({
+      code: "custom",
+      path: ["alsoMatches"],
+      message: "only with a message source"
+    });
+  if (new Set(also).size !== also.length || also.includes(p.applicationId))
+    ctx.addIssue({
+      code: "custom",
+      path: ["alsoMatches"],
+      message: "must be distinct and not include applicationId"
+    });
+});
+var PendingProposalSchema = external_exports.strictObject({
+  id: idSchema("proposal"),
   applicationId: idSchema("application"),
   newStatus: StatusSchema,
   evidence: text(1, 500),
@@ -30974,10 +31025,33 @@ var QuestionnaireInputSchema = external_exports.strictObject({
   weights: WeightsSchema.optional(),
   noResponseDays: external_exports.number().int().min(1).max(365).optional()
 });
-var PostingFactsSchema = external_exports.strictObject({
+var postingFactsShape = {
   location: text(1, 200).nullable(),
   arrangement: ArrangementSchema.nullable(),
   payMax: external_exports.number().int().min(0).max(1e7).nullable()
+};
+var PostingFactsBaseSchema = external_exports.strictObject(postingFactsShape);
+var MustHaveFactSchema = external_exports.discriminatedUnion(
+  "answer",
+  [
+    external_exports.strictObject({
+      item: text(1, 200),
+      answer: external_exports.literal("yes"),
+      quote: text(1, 500)
+    }),
+    external_exports.strictObject({
+      item: text(1, 200),
+      answer: external_exports.literal("no"),
+      quote: text(1, 500)
+    }),
+    external_exports.strictObject({ item: text(1, 200), answer: external_exports.literal("unknown") })
+  ]
+);
+var PostingFactsSchema = external_exports.strictObject({
+  ...postingFactsShape,
+  mustHaves: external_exports.array(MustHaveFactSchema).min(0).max(20).refine((m) => new Set(m.map((f) => f.item)).size === m.length, {
+    message: "an item is listed twice"
+  })
 });
 var JudgementSchema = external_exports.strictObject({
   score: external_exports.number().int().min(0).max(100),
@@ -30985,8 +31059,8 @@ var JudgementSchema = external_exports.strictObject({
 });
 var FitResultSchema = external_exports.strictObject({
   score: external_exports.number().int().min(0).max(100),
-  dealBreakers: listOf(text(0, 200), 20),
-  unknowns: listOf(text(0, 200), 20)
+  dealBreakers: listOf(text(0, 300), 20),
+  unknowns: listOf(text(0, 300), 20)
 });
 var empty = external_exports.strictObject({});
 var ImmigrationFactsSchema = external_exports.strictObject({
@@ -31131,14 +31205,21 @@ var toolInputSchemas = {
     applicationId: idSchema("application"),
     date: CalendarDateSchema
   }),
-  update_status: StatusProposalSchema,
+  update_status: StatusProposalInputSchema,
   list_pending_updates: empty,
   resolve_pending_update: external_exports.strictObject({
     proposalId: idSchema("proposal"),
     decision: external_exports.enum(["approve", "reject"])
   }),
   undo_last_change: external_exports.strictObject({ applicationId: idSchema("application") }),
-  list_applications: external_exports.strictObject({ status: DisplayStatusSchema.optional() }),
+  list_applications: external_exports.strictObject({
+    status: DisplayStatusSchema.optional(),
+    offset: external_exports.number().int().min(0).max(1e5).optional(),
+    applicationId: idSchema("application").optional()
+  }).refine(
+    (i) => i.applicationId === void 0 || i.status === void 0 && i.offset === void 0,
+    { message: "applicationId cannot be combined with status or offset" }
+  ),
   export_tracker_csv: external_exports.strictObject({
     path: FilePathSchema,
     status: DisplayStatusSchema.optional()
@@ -31270,8 +31351,8 @@ var rowSchemas = {
     id: idSchema("ranking"),
     job_id: idSchema("job"),
     score: external_exports.number().int().min(0).max(100),
-    deal_breakers: listOf(text(1, 200), 20),
-    unknowns: listOf(text(1, 200), 20),
+    deal_breakers: listOf(text(1, 300), 20),
+    unknowns: listOf(text(1, 300), 20),
     facts: PostingFactsSchema,
     judgements: external_exports.strictObject({
       skills: JudgementSchema,
@@ -31320,7 +31401,7 @@ var rowSchemas = {
   processed_messages: external_exports.strictObject({
     message_id: MessageIdSchema,
     processed_at: TimestampSchema,
-    outcome: machineCode
+    outcome: external_exports.enum(["applied", "pending", "no_change"])
   })
 };
 var TABLE_NAMES = Object.keys(rowSchemas);
@@ -33508,7 +33589,7 @@ var entries = [
   stubTool(
     "list_pending_updates",
     "U5",
-    "Lists status changes waiting for the student's approval.",
+    "Lists status changes waiting for the student's approval: the 100 oldest, with the total.",
     {}
   ),
   stubTool(
@@ -33526,8 +33607,8 @@ var entries = [
   stubTool(
     "list_applications",
     "U5",
-    "Lists tracked applications with their status and timeline, optionally filtered by status.",
-    { status: "submitted" }
+    "Lists tracked applications, up to 200 rows from offset with the total, optionally filtered by status; or one application with its latest 100 status changes.",
+    { status: "submitted", offset: 0 }
   ),
   stubTool(
     "export_tracker_csv",
@@ -33546,7 +33627,18 @@ var entries = [
     "Scores a saved job against the student's preferences from facts and judgements with evidence.",
     {
       jobId: JOB,
-      facts: { location: "Remote", arrangement: "remote", payMax: null },
+      facts: {
+        location: "Remote",
+        arrangement: "remote",
+        payMax: null,
+        mustHaves: [
+          {
+            item: "Visa sponsorship",
+            answer: "yes",
+            quote: "We sponsor visas."
+          }
+        ]
+      },
       skills: { score: 70, evidence: ["SQL"] },
       interest: { score: 60, evidence: ["Healthcare data"] },
       niceToHaves: { score: 0, evidence: [] }
@@ -33555,7 +33647,7 @@ var entries = [
   stubTool(
     "compare_jobs",
     "U5",
-    "Compares saved jobs by score, highest first, with their deal breakers.",
+    "Compares saved jobs by their latest score, highest first, with deal-breakers, unknowns and the reasons behind each judgement.",
     { jobIds: [JOB] }
   ),
   // ----- U1 (flow in U2) -----

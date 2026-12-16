@@ -39,9 +39,14 @@ describe("standard output (U1-REL-4)", () => {
       expect(init.result).toMatchObject({ serverInfo: { name: "job-apply" } });
       const list = await s.request("tools/list");
       expect((list.result as { tools: unknown[] }).tools).toHaveLength(31);
-      expect((await s.callTool("list_pending_updates", {})).code).toBe(
-        "NOT_IMPLEMENTED",
-      );
+      // A U3 stub (U5 built list_pending_updates, which this test used until then).
+      expect(
+        (
+          await s.callTool("undo_page", {
+            runId: "run_00000000-0000-4000-8000-000000000000",
+          })
+        ).code,
+      ).toBe("NOT_IMPLEMENTED");
       expect((await s.callTool("list_rules", {})).ok).toBe(true);
       expect((await s.callTool("list_rules", { extra: 1 })).code).toBe(
         "INVALID_INPUT",
