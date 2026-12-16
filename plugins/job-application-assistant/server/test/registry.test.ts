@@ -28,8 +28,8 @@ import {
 } from "../src/tools/registry.js";
 import { createToolLayer } from "../src/tools/wrapper.js";
 
-/** BR-ERR-4 owner list (business-rules.md). */
-const OWNERS: Record<Exclude<Unit, "U1">, string[]> = {
+/** BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11). */
+const BUILT: Record<"U2", string[]> = {
   U2: [
     "register_document",
     "get_document",
@@ -43,6 +43,8 @@ const OWNERS: Record<Exclude<Unit, "U1">, string[]> = {
     "check_answer",
     "save_answer",
   ],
+};
+const OWNERS: Record<Exclude<Unit, "U1" | "U2">, string[]> = {
   U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
   U4: ["propose_rule", "list_rules"],
   U5: [
@@ -99,7 +101,7 @@ describe("the 29 tools (BR-TOOL-1)", () => {
     }
   });
 
-  it("assigns each stub to its owning unit; only delete_my_data is real in U1", () => {
+  it("assigns each stub to its owning unit; delete_my_data and U2's tools are real", () => {
     for (const [unit, names] of Object.entries(OWNERS)) {
       for (const name of names) {
         const t = toolRegistry.find((e) => e.name === name);
@@ -108,11 +110,28 @@ describe("the 29 tools (BR-TOOL-1)", () => {
         expect(t?.description, name).toContain(`unit ${unit} builds it`);
       }
     }
+    for (const name of BUILT.U2) {
+      const t = toolRegistry.find((e) => e.name === name);
+      expect(t?.unit, name).toBe("U2");
+      expect(t?.stub, name).toBe(false);
+      expect(t?.description, name).not.toContain("builds it");
+    }
     const real = toolRegistry.filter((t) => !t.stub).map((t) => t.name);
-    expect(real).toEqual(["delete_my_data"]);
+    expect(real).toEqual([...BUILT.U2, "delete_my_data"]);
     expect(toolRegistry.filter((t) => t.reseed).map((t) => t.name)).toEqual([
       "delete_my_data",
     ]);
+  });
+
+  it("gives the two document tools a generated sample file and the U2-PERF-1 budget", () => {
+    const withFile = toolRegistry.filter((t) => t.sampleFile !== undefined);
+    expect(withFile.map((t) => [t.name, t.sampleFile, t.budgetMs])).toEqual([
+      ["register_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
+      ["get_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
+    ]);
+    expect(toolRegistry.filter((t) => t.budgetMs !== undefined)).toHaveLength(
+      2,
+    );
   });
 });
 

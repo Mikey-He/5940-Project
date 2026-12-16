@@ -1,0 +1,383 @@
+{
+  "about": "Sensitive-question wordings for U2-TEST-4 (NFR Requirements Q8 D; Code Generation plan Q1 A and Q2 A). Claude copied the question text only from public job application pages that need no sign-in; nothing was filled or submitted, and only the page's host is recorded. The list includes nearby ordinary questions on purpose. Every `expected` and `labeledBy` is left empty for Mikey He, who labels each entry himself without AI help: `expected` is one of work_authorization, sponsorship, gender, race_ethnicity, veteran, disability, ambiguous or not_sensitive. Claude never edits a label.",
+  "entries": [
+    {
+      "wording": "Will you now or in the future require sponsorship for a visa to remain in your current location?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Gender",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you Hispanic/Latino?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Veteran Status",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you legally authorized to work in the United States for our Company?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Race and Ethnicity",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Disability Status",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Gender Identity (optional)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Race or Ethnicity (optional)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you legally authorized to work in the country in which this role is located?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "What is the source of your right to work where this role is listed?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Voluntary Self-Identification of Gender",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you legally authorized to work in the country where you are applying?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Will you now or in the future require visa sponsorship for employment?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How would you describe your gender identity (please select one)?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "I identify as transgender (please select one):",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "I identify my sexual orientation as (please select one):",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "I identify my race/ethnicity as (mark all that apply):",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Veteran Status (please select one):",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "I have a disability (please select one):",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Pronouns",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you require immigration sponsorship to work for Affirm in the United States?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Will you require immigration sponsorship at any point in the future to maintain authorization to work in the United States?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How do you identify? (gender identity)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How do you identify? (race/ethnicity)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you now, or will you in the future, require immigration sponsorship to work for Affirm in Canada?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you have the legal right to work in the country where you are applying to work?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you, now or in the future, require a work permit, visa, or additional right to work support for the country where you are applying to work?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Which of the following best describes your right to work in China?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you legally authorized to work in the country where the job is located?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Will you now or in the future require company sponsorship to retain or extend your work authorization in the country where the job is located?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Will you require Visa Sponsorship now, or in the future?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Your authorization to work in the country where you live. Please choose the option that describes your work authorization.",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "By submitting my application, I acknowledge that I have read and understand Vercel’s Job Applicant Privacy Notice - https://vercel.com/legal/job-applicant-privacy-notice",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How would you describe your gender identity? (mark all that apply)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How would you describe your racial/ethnic background? (mark all that apply)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How would you describe your sexual orientation? (mark all that apply)",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you identify as transgender?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you a veteran or active member of the United States Armed Forces?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you authorized to work in the UK?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you legally authorized to work in the country in which the job is located?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Will you now, or in the future require sponsorship in order for Calm to employ you?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "If you answered 'Yes' to needing sponsorship now or in the future in order for Calm to employ you, please explain.",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you currently eligible to work in the country where this position is located for any employer?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Do you now or in the future require visa sponsorship to continue working in the country where this position is located?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "It is important to us to create an accessible and inclusive interview experience. Please let us know if there are any adjustments we can make to assist you during the hiring and interview process.",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "What's the name you'd prefer us to use throughout the interview process?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you subject to any employment agreements and/or post-employment restrictions with your current employer or a past employer?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Have you previously worked at or consulted for GitLab?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "What is your current country of residence?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Are you currently located in the US?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "Which U.S. State or Canadian Province do you reside in?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    },
+    {
+      "wording": "How did you hear about this job?",
+      "expected": "",
+      "source": "job-boards.greenhouse.io",
+      "collectedBy": "Claude (U2 Code Generation step 14, 2026-12-16)",
+      "labeledBy": ""
+    }
+  ]
+}

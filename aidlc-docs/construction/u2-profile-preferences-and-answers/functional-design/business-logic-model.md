@@ -65,7 +65,7 @@ Deleting (US-8.1, BR-DEL): the skill lists what is deleted and what is not, asks
 ### 3.2 `confirm_profile_section` (C6)
 1. Check every `remove` and `edits` ID exists, belongs to the section, and is not in both lists (BR-PRO-8).
 2. In one write transaction: delete the removed records; replace each edited record's fields and recompute its key (BR-PRO-9: a clash fails the call); mark every remaining record of the section confirmed and set `updated_at`.
-3. Return the number confirmed.
+3. Return the numbers confirmed, removed and edited (BR-PRO-7).
 
 ### 3.3 `get_profile` (C6)
 Read all records in `rowid` order; return them, and `flatten` of the confirmed ones (contact keys, numbered education and experience keys, derived `contact.full_name`).

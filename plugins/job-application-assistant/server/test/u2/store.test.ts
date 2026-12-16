@@ -273,7 +273,7 @@ describe("profile store (BR-PRO)", () => {
       ).toEqual({
         ok: false,
         code: "INVALID_INPUT",
-        message: "remove[1]: record of another section",
+        message: "Invalid input: remove[1]: record of another section",
       });
       expect(
         confirmProfileSection(
@@ -286,7 +286,7 @@ describe("profile store (BR-PRO)", () => {
       ).toMatchObject({
         ok: false,
         code: "INVALID_INPUT",
-        message: "edits[0]: same entry as another record",
+        message: "Invalid input: edits[0]: same entry as another record",
       });
       expect(
         confirmProfileSection(

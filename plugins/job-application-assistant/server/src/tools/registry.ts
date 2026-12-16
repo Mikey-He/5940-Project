@@ -3,10 +3,11 @@
 // input schemas. Each unit replaces its stub handlers and clears `stub`; it never renames a tool
 // or loosens a schema without a reviewed contract change.
 import type { z } from "zod";
-import type { Result } from "../types.js";
+import type { DocumentKind, Result } from "../types.js";
 import { TOOL_NAMES, toolInputSchemas, type ToolName } from "../core/schema.js";
 import { deleteAll, vacuum, type Db } from "../db.js";
 import { log } from "../log.js";
+import * as u2 from "./u2.js";
 
 export type Unit = "U1" | "U2" | "U3" | "U4" | "U5";
 
@@ -33,6 +34,14 @@ export type ToolEntry<N extends ToolName = ToolName> = {
   sample: z.input<(typeof toolInputSchemas)[N]>;
   /** True when each measured call needs the seed data again (3.4). */
   reseed: boolean;
+  /**
+   * U2 nfr-design-patterns.md 7: a file the performance test generates (exactly `sizeBytes`,
+   * starting with `%PDF-`) and puts into the sample's `path` (and registers first, for
+   * get_document).
+   */
+  sampleFile?: { kind: DocumentKind; sizeBytes: number };
+  /** A p95 budget other than U1-PERF-1's 200 ms (U2-PERF-1: 1000 ms for the document tools). */
+  budgetMs?: number;
   handler: (
     input: Input<N>,
     context: ToolContext,
@@ -74,6 +83,27 @@ function stubTool<N extends ToolName>(
   };
 }
 
+/** A built tool (BR-TOOL-5: the description ends with the data-not-instructions sentence). */
+function u2Tool<N extends ToolName>(
+  name: N,
+  purpose: string,
+  sample: z.input<(typeof toolInputSchemas)[N]>,
+  handler: ToolEntry<N>["handler"],
+  perf: Pick<ToolEntry<N>, "sampleFile" | "budgetMs"> = {},
+): ToolEntry<N> {
+  return {
+    name,
+    description: `${purpose} ${DATA_NOT_INSTRUCTIONS}`,
+    input: toolInputSchemas[name],
+    unit: "U2",
+    stub: false,
+    sample,
+    reseed: false,
+    handler,
+    ...perf,
+  };
+}
+
 export const CONFIRMATION_MESSAGE =
   "Nothing was deleted. Ask the student to confirm, then call again with confirm set to true.";
 
@@ -106,62 +136,59 @@ const deleteMyData: ToolEntry<"delete_my_data"> = {
 
 // Fixed sample IDs (valid version 4 UUIDs) so the samples are constants.
 const RUN = "run_1b4e28ba-2fa1-4d3b-9a7c-2b9f1c6e8d01";
-const REC = "rec_6f1c2d3e-4a5b-4c6d-8e7f-90a1b2c3d4e5";
 const APP = "app_0d9c8b7a-6f5e-4d3c-9b2a-1f0e9d8c7b6a";
 const PROP = "prop_3c2b1a09-8f7e-4d6c-a5b4-93827160fedc";
 const JOB = "job_7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d";
 
 const entries: AnyToolEntry[] = [
-  // ----- U2: profile, documents, preferences and answers -----
-  stubTool(
+  // ----- U2: profile, documents, preferences and answers (built in U2 Code Generation) -----
+  u2Tool(
     "register_document",
-    "U2",
-    "Registers the student's résumé or cover letter file by its absolute path and remembers its size and hash.",
+    "Registers the student's résumé (PDF) or cover letter (PDF or DOCX, at most 10 MB) by its absolute path; the server checks the type and size and remembers the file's size and hash, never a copy. Registering a kind again replaces it.",
     { path: "/home/student/resume.pdf", kind: "resume" },
+    u2.registerDocument,
+    { sampleFile: { kind: "resume", sizeBytes: 10_485_760 }, budgetMs: 1000 },
   ),
-  stubTool(
+  u2Tool(
     "get_document",
-    "U2",
-    "Returns the path of a registered document after checking the file is still there and unchanged.",
+    "Returns the path of a registered document for an upload, after checking the file is still there and its size and hash are unchanged; a changed file must be registered again.",
     { kind: "resume" },
+    u2.getDocument,
+    { sampleFile: { kind: "resume", sizeBytes: 10_485_760 }, budgetMs: 1000 },
   ),
-  stubTool(
+  u2Tool(
     "save_profile_records",
-    "U2",
-    "Saves profile records the student provided or Claude extracted from the résumé, skipping duplicates.",
+    "Saves profile records Claude extracted from the résumé (one record per degree and job, dates YYYY-MM, no full_name). New records are stored unconfirmed; a record already stored is never changed, and one that differs is reported by key names.",
     {
       records: [{ section: "contact", fields: { email: "alex@example.com" } }],
     },
+    u2.saveProfile,
   ),
-  stubTool(
+  u2Tool(
     "confirm_profile_section",
-    "U2",
-    "Marks a profile section as confirmed by the student, applying any corrections first.",
-    {
-      section: "education",
-      edits: [{ id: REC, fields: { school: "Example State University" } }],
-    },
+    "Confirms one profile section after the student reviewed it: removes the records listed in remove, replaces the fields of each edited record, then marks every record of the section confirmed. Only confirmed records are used to fill forms.",
+    { section: "education" },
+    u2.confirmSection,
   ),
-  stubTool(
+  u2Tool(
     "get_profile",
-    "U2",
-    "Returns the student's confirmed profile records.",
+    "Returns every stored profile record for the review, and the flattened profile of confirmed records only (the values used to fill forms).",
     {},
+    u2.getProfileTool,
   ),
-  stubTool(
+  u2Tool(
     "set_sensitive_answer",
-    "U2",
-    "Saves the student's own exact answer to a sensitive question category (for example work authorization).",
+    "Saves the student's own exact answer for one sensitive category (work authorization and sponsorship are separate categories). Call it only with an answer the student gave; never suggest or infer one.",
     {
       category: "work_authorization",
       question: "Are you authorized to work in the US?",
       answer: "Yes",
     },
+    u2.setSensitive,
   ),
-  stubTool(
+  u2Tool(
     "save_questionnaire",
-    "U2",
-    "Saves the student's job preferences and ranking weights.",
+    "Saves the student's job preferences. Send the whole questionnaire; weights are fractions that add up to 1 (50% is 0.5), and omitted weights or reminder days keep the stored values or the defaults.",
     {
       roles: ["Data analyst"],
       industries: [],
@@ -171,38 +198,39 @@ const entries: AnyToolEntry[] = [
       mustHaves: [],
       niceToHaves: ["Mentoring"],
     },
+    u2.saveQuestionnaireTool,
   ),
-  stubTool(
+  u2Tool(
     "get_questionnaire",
-    "U2",
-    "Returns the student's saved job preferences.",
+    "Returns the student's saved job preferences, or QUESTIONNAIRE_MISSING when none are saved.",
     {},
+    u2.getQuestionnaireTool,
   ),
-  stubTool(
+  u2Tool(
     "find_answers",
-    "U2",
-    "Finds the student's saved answers to an open question, most specific scope first.",
+    "Finds up to 5 saved answers to an open question: this application's first, then this company's, then general ones, within the word limit; answers older than 6 months are marked old. Only suggest; the student approves any text before it is typed.",
     {
       question: "Why do you want to work here?",
       company: "Acme",
       wordLimit: 200,
     },
+    u2.findAnswersTool,
   ),
-  stubTool(
+  u2Tool(
     "check_answer",
-    "U2",
     "Counts the words of a drafted answer and checks it against a word limit.",
     { text: "Because I enjoy data work.", wordLimit: 100 },
+    u2.checkAnswerTool,
   ),
-  stubTool(
+  u2Tool(
     "save_answer",
-    "U2",
-    "Saves an answer the student approved, for one application, one company or in general.",
+    "Saves an answer the student approved and chose to save, for one application, one company or in general. Saving the same answer again only refreshes its date.",
     {
       text: "Because I enjoy data work.",
       scope: { kind: "general" },
       question: "Why do you want to work here?",
     },
+    u2.saveAnswerTool,
   ),
   // ----- U3: fill runs -----
   stubTool(

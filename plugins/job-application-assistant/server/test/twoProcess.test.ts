@@ -1,5 +1,5 @@
 // Two-process test, U1 part (U1-TEST-5; business-logic-model.md section 8.1; NFR-4.4; BR-DB-6,
-// BR-RUN-9, BR-RUN-12): real server processes on one temporary database file.
+// BR-RUN-9, BR-RUN-12) and U2 part (U2-CONC-1): real server processes on one temporary database file.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -204,6 +204,43 @@ describe("two servers on one database (U1 part of section 8.1)", () => {
       });
       expect(runById(ofA.id)).toMatchObject({ close_reason: "session_ended" });
       expect(runById(ofA.id)?.closed_at).not.toBeNull();
+    },
+    TIMEOUT_MS,
+  );
+});
+
+// U2 part (U2-CONC-1, nfr-design-patterns.md 1): two sessions saving the same résumé records at
+// the same moment store each record once; the other session sees duplicates, never an error.
+describe("two servers on one database (U2 part)", () => {
+  it(
+    "4. two sessions saving the same profile records store each record once",
+    async () => {
+      const a = await start();
+      const b = await start();
+      const records = Array.from({ length: 30 }, (_, i) => ({
+        section: "experience",
+        fields: {
+          company: `Company ${i}`,
+          title: "Analyst",
+          start_date: "2024-06",
+        },
+      }));
+      const [ra, rb] = await Promise.all([
+        a.callTool("save_profile_records", { records }),
+        b.callTool("save_profile_records", { records }),
+      ]);
+      expect(ra.ok, JSON.stringify(ra)).toBe(true);
+      expect(rb.ok, JSON.stringify(rb)).toBe(true);
+      const added = [ra, rb].map(
+        (r) => (r.data as { added: number; duplicates: number }).added,
+      );
+      const duplicates = [ra, rb].map(
+        (r) => (r.data as { added: number; duplicates: number }).duplicates,
+      );
+      expect(added[0]! + added[1]!).toBe(30);
+      expect(duplicates[0]! + duplicates[1]!).toBe(30);
+      db = open(dbPath);
+      expect(all(db, "profile_records")).toHaveLength(30);
     },
     TIMEOUT_MS,
   );

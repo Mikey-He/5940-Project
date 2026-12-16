@@ -128,7 +128,10 @@ export function confirmProfileSection(
     const planned = planConfirm(rows.map(toStored), section, edits, remove);
     if (!planned.ok) {
       const { code, path, message } = planned.problem;
-      return { ok: false, code, message: `${path}: ${message}` };
+      // The wrapper's format for INVALID_INPUT (BR-VAL-3): the path and the rule, never a value.
+      return code === "INVALID_INPUT"
+        ? { ok: false, code, message: `Invalid input: ${path}: ${message}` }
+        : { ok: false, code, message: `${path}: ${message}` };
     }
     const { plan } = planned;
     for (const id of plan.removeIds) deleteBy(db, "profile_records", "id", id);
