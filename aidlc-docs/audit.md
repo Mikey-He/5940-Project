@@ -3220,3 +3220,17 @@ I will screen record the demo runs so the video group has footage. Then merge pu
 **Context**: CONSTRUCTION - Build and Test, revised plan (Mikey He)
 
 ---
+
+## Build and Test - Revised Plan Approved with Changes
+**Timestamp**: 2026-12-16T23:45:54Z
+**User Input**: "The revised plan is approved with three changes.
+
+1. Drop the interim score after P9. The video group does not depend on it.
+2. Applicant c is required, not optional, because SC1 is marked incomplete without it. Keep it last, after step 9, and run it whatever the time, since the batched steps 8 and 9 now leave room before 10:30.
+3. If SC2 fails because both runs of form 1 need zero corrections, report it honestly with that reason. Do not change any U6 rule tonight to make it pass.
+
+Also remove "screen recorded for the video group" from the script header, since I am not recording. Then wait for me. I am starting P0 now."
+**AI Response**: "Recorded Mikey He's approval with three changes. demo-run-script.md updated: interim score after P9 removed; applicant c (P17) made required, run after step 9 whatever the time, with the final score after it, due by 10:30 PM; the SC2 instruction recorded (a fail because both runs of form 1 needed no corrections is reported honestly with that reason, and no U6 rule is changed tonight); 'screen recorded for the video group' removed from the header. Waiting for Mikey He, who is starting P0."
+**Context**: CONSTRUCTION - Build and Test, plan approved (Mikey He)
+
+---

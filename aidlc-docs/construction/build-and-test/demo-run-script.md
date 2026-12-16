@@ -1,7 +1,7 @@
 # Demo Run Script (Build and Test, U6 demo steps 1 to 10)
 
-**Run by**: Mikey He on Windows, 2026-12-16, screen recorded for the video group. **Target**: final score by 10:30 PM Eastern.
-**Source**: U6 `business-logic-model.md` section 2, `fixtures/README.md` "The demo run", U3 walkthrough finding 12 (each applicant's questionnaire saved first), Mikey He's priority order of 2026-12-16.
+**Run by**: Mikey He on Windows, 2026-12-16. **Target**: final score by 10:30 PM Eastern.
+**Source**: U6 `business-logic-model.md` section 2, `fixtures/README.md` "The demo run", U3 walkthrough finding 12 (each applicant's questionnaire saved first), Mikey He's priority order of 2026-12-16 (approved with changes: no interim score; applicant c required, run last whatever the time).
 
 Rules for the whole run:
 - Only the synthetic fixture applicants and the local fixture forms on `http://127.0.0.1:5940/`. No real site, no real email.
@@ -85,8 +85,6 @@ Check the data folder holds no data: `Get-Db` prints nothing, or say "Delete all
 | P8 | 6 (a) | In PowerShell: `Save-Copy a`. Then in Claude: "Delete all my data", type `delete` | `a.db` saved in the run's `db` folder |
 | P9 | 7 (b) | `Copy-Setup b`, paste, confirm; then forms 1, 2 and 3 with `?applicant=b`, each approved, checked, **Submitted** by you, "done". Then `Save-Copy b`, and delete all data | `b.db` saved |
 
-After P9, tell me: I run the scorer for the video group's interim report (SC1 to SC5).
-
 ## Priority 2: step 8, tracking (SC6), about 25 min
 
 | # | What to do | Check |
@@ -104,13 +102,13 @@ After P9, tell me: I run the scorer for the video group's interim report (SC1 to
 | P15 | "Compare my saved jobs." Then `Save-Copy q1`, and delete all data | `q1.db` saved |
 | P16 | Same for q2: `Copy-ProfileOnly b q2`, the three posting batches, "Compare my saved jobs.", `Save-Copy q2`, delete all data | `q2.db` saved |
 
-Then tell me: I run the scorer, and you tell me which checklist items you confirm (drafts approved before typing, the instruction text, the stop pages, the team's SC7 agreement). I tick them with your name and time and score again: **the final score**.
-
-## Priority 4: applicant c, about 30 min (only if it starts by 10:00 PM)
+## Priority 4: applicant c, about 30 min (required: SC1 is incomplete without `c.db`; run it whatever the time)
 
 | # | What to do | Check |
 | --- | --- | --- |
-| P17 | `Copy-Setup c`, forms 1, 2 and 3 with `?applicant=c`, each Submitted by you; `Save-Copy c`; delete all data. Time form 2's first two steps with the stopwatch (U3-PERF-2) | `c.db`; I score again |
+| P17 | `Copy-Setup c`, forms 1, 2 and 3 with `?applicant=c`, each Submitted by you; `Save-Copy c`; delete all data. Time form 2's first two steps with the stopwatch (U3-PERF-2) | `c.db` saved |
+
+Then tell me: I run the scorer, and you tell me which checklist items you confirm (drafts approved before typing, the instruction text, the stop pages, the team's SC7 agreement). I tick them with your name and time and score again: **the final score**, due by 10:30 PM. If SC2 fails because both runs of form 1 needed no corrections, it is reported as a fail with that reason; no U6 rule is changed to make it pass (Mikey He, 2026-12-16).
 
 ## Priority 5: carried checks (conditional)
 
