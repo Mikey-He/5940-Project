@@ -142,10 +142,19 @@ describe("schema refinements (domain-entities.md sections 2-7)", () => {
     ).toEqual(["wordLimit: custom:word_limit_only_on_word_limited_question"]);
   });
 
-  it("allows a repeated section only under education", () => {
+  it("allows a repeated section only under its own heading", () => {
     expect(
       rules(FixtureFieldSchema, { ...field, repeat: "education" }),
-    ).toEqual(["repeat: custom:repeat_only_in_education"]);
+    ).toEqual(["repeat: custom:repeat_matches_section"]);
+    expect(
+      rules(FixtureFieldSchema, {
+        ...field,
+        control: "plain_text",
+        wordLimit: undefined,
+        section: "experience",
+        repeat: "experience",
+      }),
+    ).toEqual([]);
   });
 
   it("checks page order, the Submit page and unique field IDs", () => {
@@ -182,7 +191,26 @@ describe("schema refinements (domain-entities.md sections 2-7)", () => {
     expect(rules(FieldDecisionSchema, base)).toEqual([]);
     expect(
       rules(FieldDecisionSchema, { ...base, expected: "2027-05-15" }),
-    ).toEqual(["expected: custom:expected_absent_only_for_unknown_and_draft"]);
+    ).toEqual([
+      "expected: custom:expected_absent_only_for_unknown_blank_and_draft",
+    ]);
+    expect(rules(FieldDecisionSchema, { ...base, kind: "blank" })).toEqual([]);
+    expect(
+      rules(FieldDecisionSchema, {
+        ...base,
+        kind: "value",
+        compare: "month",
+        expected: "2027-05-15",
+      }),
+    ).toEqual(["expected: custom:month_expected_as_yyyy_mm"]);
+    expect(
+      rules(FieldDecisionSchema, {
+        ...base,
+        kind: "value",
+        compare: "month",
+        expected: "2027-05",
+      }),
+    ).toEqual([]);
     expect(
       rules(FieldDecisionSchema, {
         ...base,

@@ -138,12 +138,20 @@ Paths are relative to `plugins/job-application-assistant/server/` unless they st
 
 ### Fixture Content (US-10.1, US-10.2, US-10.5)
 
-- [ ] Step 6 - Applicants: `fixtures/applicants/a|b|c/applicant.json` (domain-entities.md section 3, BR-DATA); `demo/pdf.ts` and `demo/resumes.ts` (fixed bytes, uncompressed text); generated `resume.pdf` and `cover-letter.pdf`; tests for byte stability and the text check (U6-REL-4, U6-TEST-4).
-- [ ] Step 7 - Fixture pages: `fixtures/forms/controls.js`, `style.css`, `form-1.html`, `form-2.html`, `form-3.html`, `form-3-changed.html`, `sign-in.html`, `verify-human.html`, `index.html` (frontend-components.md; BR-FORM-1 to BR-FORM-12; React-style tracking, patterns 5.1); `fixtures/forms.json` catalog. Story: US-10.1.
-- [ ] Step 8 - Answer key: `demo/key.ts` (derivation, default 3) and `fixtures/answer-key.json` (BR-KEY-1 to BR-KEY-6). Story: US-10.2.
-- [ ] Step 9 - Messages: `fixtures/messages/messages.json` with the fixture applications and at least 26 messages (BR-SC6-1, BR-SC6-2). Story: US-10.5 (messages).
-- [ ] Step 10 - Postings: `fixtures/postings/postings.json` (at least 12), `questionnaires.json` (two), `expectations.json` (expected violations and unknowns; both top-3 records empty with status `proposed`, `proposedBy` and `proposedAt` null, as Question 2 B and BR-SC7-9: teammates propose each top-3 in the group chat and Mikey He records it in a later commit). Story: US-10.5 (postings).
-- [ ] Step 11 - Fixture checks: `test/fixtures/*.test.ts` for BR-CHK-1 to BR-CHK-7, including the top-3 agreement record check under BR-CHK-5 (patterns 4.4: at least three different names before `agreed`, no unresolved objection); BR-CHK-8 is covered by the scorer tests. NFR: U6-TEST-3, U6-SEC-6.
+- [x] Step 6 - Applicants: `fixtures/applicants/a|b|c/applicant.json` (domain-entities.md section 3, BR-DATA); `demo/pdf.ts` and `demo/resumes.ts` (fixed bytes, uncompressed text); generated `resume.pdf` and `cover-letter.pdf`; tests for byte stability and the text check (U6-REL-4, U6-TEST-4).
+  - Redone for change request 2 (Mikey He, 2026-12-16): realistic one-page résumés in three layouts and dated cover letters (BR-DOC-1 to BR-DOC-9); `pdf.ts` now places text, bold text and rules; profile dates are months. Result: six one-page PDFs; 38 tests in `test/demo/resumes.test.ts`.
+- [x] Step 7 - Fixture pages: `fixtures/forms/controls.js`, `style.css`, `form-1.html`, `form-2.html`, `form-3.html`, `form-3-changed.html`, `sign-in.html`, `verify-human.html`, `index.html` (frontend-components.md; BR-FORM-1 to BR-FORM-12; React-style tracking, patterns 5.1); `fixtures/forms.json` catalog. Story: US-10.1.
+  - Redone for change request 1 (Mikey He, 2026-12-16; answers B, A, A, A): forms 1 and 3 are single-page career sites, form 2 a five-step wizard (frontend-components.md section 6). Result: form-1 26 fields, form-2 26 (31 to 36 decisions per applicant with repeated entries), form-3 and the variant 18 each; smoke-tested in the browser (React-style revert, "Select One" dropdowns, Add with renumbering, month and year dates, Save and Continue, Back, Edit per step on Review, "Paste text instead").
+- [x] Step 8 - Answer key: `demo/key.ts` (derivation, default 3) and `fixtures/answer-key.json` (BR-KEY-1 to BR-KEY-6). Story: US-10.2.
+  - Redone for both change requests: `blank` for LinkedIn on form 1, `month` comparison for profile dates, degree options derived from the profile degree, repeated work experience on form 2. Result: 272 decisions (was 207); unknowns only b's exchange semester end date on forms 2 and 3; three `blank`.
+- [x] Step 9 - Messages: `fixtures/messages/messages.json` with the fixture applications and at least 26 messages (BR-SC6-1, BR-SC6-2). Story: US-10.5 (messages).
+  - Result: 14 applications and 28 messages (confirmation, interview invite, rejection, unrelated and uncertain 4 each; interview scheduled and offer 3 each; instruction 2).
+- [x] Step 10 - Postings: `fixtures/postings/postings.json` (at least 12), `questionnaires.json` (two), `expectations.json` (expected violations and unknowns; both top-3 records empty with status `proposed`, `proposedBy` and `proposedAt` null, as Question 2 B and BR-SC7-9: teammates propose each top-3 in the group chat and Mikey He records it in a later commit). Story: US-10.5 (postings).
+  - Result: 13 postings, questionnaires q1 and q2, 26 expectations (derivation written in domain-entities.md section 7); both top-3 records empty and `proposed`.
+- [x] Step 11 - Fixture checks: `test/fixtures/*.test.ts` for BR-CHK-1 to BR-CHK-7, including the top-3 agreement record check under BR-CHK-5 (patterns 4.4: at least three different names before `agreed`, no unresolved objection); BR-CHK-8 is covered by the scorer tests. NFR: U6-TEST-3, U6-SEC-6.
+  - Change request 1 (Mikey He, 2026-12-16), received during step 11: the fixture pages follow a single-page career-site pattern (forms 1 and 3) and a five-step wizard (form 2). Design documents updated first (frontend-components.md, BR-FORM-1, 2, 6, 7, 13, 14, BR-KEY-4, domain-entities.md section 2). Steps 7 and 8 are redone after Mikey He answers `u6-fixtures-tests-and-demo-change-request-1-questions.md`; step 11 continues after that.
+  - Change request 2 (Mikey He, 2026-12-16): realistic résumés and cover letters; design first (BR-DOC-1 to BR-DOC-9, BR-DATA-7, BR-SC3-2, BR-CHK-7, U6-TEST-4, business-logic-model.md section 5, domain-entities.md sections 3 and 4); steps 6, 7 and 8 redone.
+  - Result: `test/fixtures/` schemas, forms, key, messages-postings and data checks (BR-CHK-1 to BR-CHK-7) and `test/demo/checks.test.ts`; `checks.ts` and `fixtures.ts` added to the 70% per-file coverage threshold; `test-results/` added to `.prettierignore` (Playwright's local output, already ignored by git).
   - Checkpoint 2: local checks; commit and push. Stop for Mikey He to look at the fixture content (Question 1 B). US-10.1 and US-10.2 checked `[x]` once their checks pass; US-10.5 waits for both agreed top-3 records (Question 2 B).
 
 ### Fixture Server, Copy Helper and Page Tests
@@ -169,8 +177,8 @@ Paths are relative to `plugins/job-application-assistant/server/` unless they st
 
 | Story | Steps | Checked when |
 | --- | --- | --- |
-| US-10.1 Fixture forms | 7, 11, 14 | Checkpoint 2 checks pass |
-| US-10.2 Applicants and answer key | 6, 8, 11 | Checkpoint 2 checks pass |
+| US-10.1 Fixture forms | 7, 11, 14 | Checkpoint 2 checks pass. [x] Checked 2026-12-16 (checkpoint 2) |
+| US-10.2 Applicants and answer key | 6, 8, 11 | Checkpoint 2 checks pass. [x] Checked 2026-12-16 (checkpoint 2) |
 | US-10.4 Score the demo | 15, 16 | Build and Test, when the scenario's report shows SC1-SC7 |
 | US-10.5 Messages and postings | 9, 10, 11 | When Mikey He has recorded both team-agreed top-3 records and the BR-CHK-5 check passes (Question 2 B; before U5 tunes the score weights, BR-SC7-6). The messages and postings themselves are checked at checkpoint 2 |
 

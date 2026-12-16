@@ -1,0 +1,65 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2697 >>
+stream
+BT /F2 14 Tf 54 722 Td (Rasmus Adeyemi-Lund) Tj ET
+BT /F1 11 Tf 54 707 Td (27 Thistlebrook Court) Tj ET
+BT /F1 11 Tf 54 692 Td (Quarry Bend, NY 13207) Tj ET
+BT /F1 11 Tf 54 677 Td (rasmus.al@example.org | 315-555-0177) Tj ET
+BT /F1 11 Tf 54 662 Td (rasmusadeyemi.example.org) Tj ET
+BT /F1 11 Tf 54 633 Td (November 24, 2026) Tj ET
+BT /F1 11 Tf 54 604 Td (Bluefin Robotics) Tj ET
+BT /F1 11 Tf 54 589 Td (Boston, MA) Tj ET
+BT /F2 11 Tf 54 564 Td (Re: Software Engineering Intern) Tj ET
+BT /F1 11 Tf 54 539 Td (Dear Bluefin Robotics Hiring Team,) Tj ET
+BT /F1 11 Tf 54 516 Td (I am excited to apply for the Software Engineering Intern position at Bluefin Robotics. I am a first-year) Tj ET
+BT /F1 11 Tf 54 501 Td (Master of Science student in Autonomous Systems at Calloway Institute of Technology, and I have) Tj ET
+BT /F1 11 Tf 54 486 Td (spent the last two years writing software that makes mobile robots move safely and predictably. Your) Tj ET
+BT /F1 11 Tf 54 471 Td (focus on robots that work beside people in real buildings is the reason I am applying, because it is the) Tj ET
+BT /F1 11 Tf 54 456 Td (problem my own research keeps coming back to. I am especially interested in how a planner should) Tj ET
+BT /F1 11 Tf 54 441 Td (behave when sensors disagree, and I would love to learn how your team tests that before robots reach) Tj ET
+BT /F1 11 Tf 54 426 Td (a customer site.) Tj ET
+BT /F1 11 Tf 54 403 Td (As a Graduate Research Assistant at Harlowe Motion Lab, I wrote a ROS 2 path planner in C++ that) Tj ET
+BT /F1 11 Tf 54 388 Td (cut route computation for a warehouse robot from 900 to 120 milliseconds. I ran 150 test drives on) Tj ET
+BT /F1 11 Tf 54 373 Td (three robots and built a small Python tool that turns the logs into a failure summary for our weekly) Tj ET
+BT /F1 11 Tf 54 358 Td (meeting. Before graduate school I studied Mechatronics at Nordhaven Polytechnic, where I designed) Tj ET
+BT /F1 11 Tf 54 343 Td (the motor driver board for a line-following rover that beat the class average by 22 percent. That project) Tj ET
+BT /F1 11 Tf 54 328 Td (taught me to read a data sheet closely and to debug with an oscilloscope rather than guess.) Tj ET
+BT /F1 11 Tf 54 305 Td (I would bring careful testing habits and a steady way of working on real hardware to your team. I can) Tj ET
+BT /F1 11 Tf 54 290 Td (start in early June 2027 and would be glad to work on site in Boston. Thank you for your time and) Tj ET
+BT /F1 11 Tf 54 275 Td (consideration; I would welcome the chance to discuss how my experience fits your plans for the coming) Tj ET
+BT /F1 11 Tf 54 260 Td (year.) Tj ET
+BT /F1 11 Tf 54 235 Td (Best regards,) Tj ET
+BT /F1 11 Tf 54 196 Td (Rasmus Adeyemi-Lund) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3204
+%%EOF

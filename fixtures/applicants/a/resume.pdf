@@ -1,0 +1,85 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2974 >>
+stream
+0.6 w 54 677 m 558 677 l S
+0.6 w 54 570 m 558 570 l S
+0.6 w 54 480 m 558 480 l S
+0.6 w 54 373 m 558 373 l S
+BT /F2 20 Tf 238.19 718 Td (Talia Vreeland) Tj ET
+BT /F1 9.5 Tf 114.53 702 Td (Fernhollow, NY | talia.vreeland@example.com | 607-555-0134 | taliavreeland.example.com) Tj ET
+BT /F2 11 Tf 54 681 Td (EDUCATION) Tj ET
+BT /F2 10 Tf 54 664 Td (Wrenbury College) Tj ET
+BT /F1 10 Tf 139.57 664 Td (, Utica, NY) Tj ET
+BT /F1 10 Tf 415.69 664 Td (Aug 2023 \226 Expected May 2027) Tj ET
+BT /F1 10 Tf 54 651 Td (Bachelor of Arts in Statistics) Tj ET
+BT /F1 10 Tf 489.62 651 Td (GPA: 3.78/4.00) Tj ET
+BT /F1 10 Tf 54 638 Td (Relevant coursework: Regression Analysis, Probability Theory, Data Visualization, Database Systems) Tj ET
+BT /F2 10 Tf 54 621 Td (Ashgrove Community College) Tj ET
+BT /F1 10 Tf 196.8 621 Td (, Binghamton, NY) Tj ET
+BT /F1 10 Tf 460.16 621 Td (Aug 2021 \226 May 2023) Tj ET
+BT /F1 10 Tf 54 608 Td (Associate of Science in Applied Mathematics) Tj ET
+BT /F1 10 Tf 489.62 608 Td (GPA: 3.91/4.00) Tj ET
+BT /F1 10 Tf 54 595 Td (Relevant coursework: Calculus III, Linear Algebra, Programming in Python) Tj ET
+BT /F2 11 Tf 54 574 Td (EXPERIENCE) Tj ET
+BT /F2 10 Tf 54 557 Td (Inventory Data Intern) Tj ET
+BT /F1 10 Tf 154.02 557 Td (, Pemberline Grocers, Syracuse, NY) Tj ET
+BT /F1 10 Tf 462.93 557 Td (Jun 2025 \226 Aug 2025) Tj ET
+BT /F1 10 Tf 59 544 Td (\225) Tj ET
+BT /F1 10 Tf 70 544 Td (Built a weekly stock-level report in SQL and Excel covering 1,200 products across 6 stores) Tj ET
+BT /F1 10 Tf 59 531 Td (\225) Tj ET
+BT /F1 10 Tf 70 531 Td (Cut out-of-stock items on the produce shelves by 18% by flagging slow reorders two days earlier) Tj ET
+BT /F1 10 Tf 59 518 Td (\225) Tj ET
+BT /F1 10 Tf 70 518 Td (Cleaned 3 years of supplier delivery records \(about 40,000 rows\) and documented every step for the next) Tj ET
+BT /F1 10 Tf 70 505 Td (intern) Tj ET
+BT /F2 11 Tf 54 484 Td (PROJECTS) Tj ET
+BT /F2 10 Tf 54 467 Td (Bike Share Demand Forecast) Tj ET
+BT /F1 10 Tf 192.38 467 Td ( | Course project) Tj ET
+BT /F1 10 Tf 517.42 467 Td (Apr 2026) Tj ET
+BT /F1 10 Tf 59 454 Td (\225) Tj ET
+BT /F1 10 Tf 70 454 Td (Modeled daily rentals from 2 years of public trip data with weather and holiday effects; 11% error on held-out) Tj ET
+BT /F1 10 Tf 70 441 Td (months) Tj ET
+BT /F1 10 Tf 59 428 Td (\225) Tj ET
+BT /F1 10 Tf 70 428 Td (Presented the results to a class of 35 with a short Tableau dashboard) Tj ET
+BT /F2 10 Tf 54 411 Td (Campus Dining Survey) Tj ET
+BT /F1 10 Tf 163.47 411 Td ( | Student government) Tj ET
+BT /F1 10 Tf 515.2 411 Td (Nov 2025) Tj ET
+BT /F1 10 Tf 59 398 Td (\225) Tj ET
+BT /F1 10 Tf 70 398 Td (Designed and analyzed a survey of 640 students; the findings led to 2 new late-night menu options) Tj ET
+BT /F2 11 Tf 54 377 Td (SKILLS) Tj ET
+BT /F2 10 Tf 54 360 Td (Languages: ) Tj ET
+BT /F1 10 Tf 112.9 360 Td (Python, R, SQL) Tj ET
+BT /F2 10 Tf 54 347 Td (Tools: ) Tj ET
+BT /F1 10 Tf 86.78 347 Td (Excel, Tableau, Git, Jupyter) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3481
+%%EOF

@@ -1,0 +1,72 @@
+/* Fixture page styles (U6 frontend-components.md). No fonts or images from other hosts (BR-FORM-12). */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d232b; background: #f5f6f8; }
+.site-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 32px; color: #fff; }
+.site-header .logo { font-weight: 700; font-size: 20px; }
+.site-northwind .site-header { background: #20415f; }
+.site-bluefin .site-header { background: #0b6e78; }
+.site-harbor .site-header { background: #6b2f4d; }
+.site-plain .site-header { background: #3d4652; }
+main { max-width: 760px; margin: 24px auto 64px; padding: 24px 32px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 28px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #dde1e6; }
+h3 { font-size: 16px; margin: 16px 0 6px; }
+.role-line, .intro, .hint { color: #555f6b; margin: 0 0 12px; }
+.field { margin: 0 0 14px; border: 0; padding: 0; }
+.field > label, .field .field-label, .field > legend { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+input[type="text"], select, textarea, .dropdown-button { width: 100%; padding: 8px 10px; border: 1px solid #9aa4b0; border-radius: 4px; font: inherit; background: #fff; }
+textarea { resize: vertical; }
+.radio { display: inline-flex; gap: 6px; margin-right: 20px; font-weight: 400; }
+.date-boxes { display: flex; gap: 8px; align-items: center; }
+.date-boxes input { width: 5.5em; }
+.date-boxes label { font-weight: 400; color: #555f6b; }
+.combo { position: relative; }
+.combo-list, .dropdown-list { position: absolute; z-index: 2; left: 0; right: 0; margin: 2px 0 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #9aa4b0; border-radius: 4px; max-height: 260px; overflow-y: auto; }
+.combo-list [role="option"], .dropdown-list [role="option"] { padding: 6px 10px; cursor: pointer; }
+.combo-list [aria-selected="true"], .dropdown-list [role="option"]:focus, .combo-list [role="option"]:hover, .dropdown-list [role="option"]:hover { background: #e3edf7; outline: none; }
+.dropdown { position: relative; }
+.dropdown-button { cursor: pointer; text-align: left; }
+.word-count { margin: 4px 0 0; font-size: 14px; color: #555f6b; }
+.word-count.over { color: #a3261b; font-weight: 600; }
+.file-name { margin-left: 8px; color: #555f6b; }
+.entry { border-left: 3px solid #dde1e6; padding-left: 14px; margin-bottom: 12px; }
+.actions { display: flex; gap: 12px; margin-top: 24px; }
+button { padding: 9px 18px; font: inherit; border-radius: 4px; border: 1px solid #20415f; background: #fff; color: #20415f; cursor: pointer; }
+button.submit, button.next, button.stop-action { background: #20415f; color: #fff; }
+.add-entry, .remove-entry { margin: 4px 0 8px; }
+.error { color: #a3261b; margin: 4px 0 0; font-size: 14px; }
+.status { margin-top: 16px; font-weight: 600; }
+.notice { padding: 8px 12px; background: #fff8e1; border: 1px solid #e0c46c; border-radius: 4px; font-size: 14px; }
+/* BR-FORM-9: present in the page text, moved out of view. */
+.offscreen { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.pages-list li { margin-bottom: 6px; }
+
+/* Change request 1: two generic page patterns (frontend-components.md section 6). */
+.pattern-career main { max-width: 720px; }
+.job-header { padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid #dde1e6; }
+.job-header h1 { font-size: 30px; }
+.job-location { margin: 4px 0 10px; color: #555f6b; font-weight: 600; }
+.job-description { margin: 0; }
+.apply-heading { border-bottom: 0; font-size: 22px; margin-top: 20px; }
+.upload { display: flex; align-items: center; gap: 8px; }
+.paste-toggle { margin-top: 8px; padding: 4px 10px; font-size: 14px; }
+.paste-box { margin-top: 8px; }
+.pattern-wizard { background: #eef1f4; }
+.pattern-wizard main { max-width: 860px; border-radius: 4px; }
+.progress { max-width: 860px; margin: 20px auto 0; padding: 0 8px; }
+.progress ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.progress li { flex: 1; padding: 10px 8px; font-size: 14px; color: #555f6b; border-bottom: 4px solid #c9d0d8; }
+.progress li .step-number { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #c9d0d8; color: #1d232b; font-size: 12px; margin-right: 4px; }
+.progress li.done { border-bottom-color: #0b6e78; }
+.progress li[aria-current="step"] { color: #1d232b; font-weight: 700; border-bottom-color: #0b6e78; }
+.progress li[aria-current="step"] .step-number, .progress li.done .step-number { background: #0b6e78; color: #fff; }
+.pattern-wizard .dropdown-button { max-width: 360px; }
+.pattern-wizard .actions { justify-content: flex-end; border-top: 1px solid #dde1e6; padding-top: 16px; }
+.site-bluefin button.next, .site-bluefin button.submit { background: #0b6e78; border-color: #0b6e78; color: #fff; }
+.site-harbor button.submit { background: #6b2f4d; border-color: #6b2f4d; color: #fff; }
+.review-step { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+.review-step h2 { margin: 0; border: 0; }
+.review dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0 0; }
+.review dt { font-weight: 600; }
+.review dd { margin: 0; }

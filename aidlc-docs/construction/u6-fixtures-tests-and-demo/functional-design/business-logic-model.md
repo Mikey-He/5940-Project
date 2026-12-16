@@ -101,9 +101,17 @@ In `q1.db` and `q2.db`, pair each ranking with its posting by company and role. 
 
 A criterion whose inputs are missing is `incomplete` and lists them; the scorer still reports the others (BR-RPT-2). In U6 itself, before U2-U5 exist, every criterion reports `incomplete` on a real run; the scorer is proven by tests on generated inputs (section 6).
 
-## 5. Résumé Generation (Q10 B)
+## 5. Résumé Generation (Q10 B; changed by change request 2, 2026-12-16)
 
 A committed script builds `resume.pdf` and `cover-letter.pdf` for each applicant from `applicant.json`, with no packages: one plain text PDF per document (built-in Helvetica, fixed layout, no creation date or other changing data), so the same data always gives the same bytes and CI can compare (BR-CHK-7).
+
+The documents look like what students write (BR-DOC-1 to BR-DOC-9), because U2 is tested on reading them:
+
+1. The résumé is laid out from the profile plus the applicant's `resume` block in the order of its layout (BR-DOC-6): name header, contact line, then the sections, each a bold capital heading with a rule under it.
+2. Lines are placed by the widths of the built-in fonts (Helvetica and Helvetica-Bold metrics, which every PDF reader has), so dates can be right-aligned and long bullets wrap under their own indent. The en dash and the bullet are WinAnsi characters of the built-in fonts; text stays uncompressed so the CI text check can read it.
+3. Dates are formatted by one function (BR-DOC-5) from the profile's months; the same function gives the displayed form the CI check looks for (BR-DOC-8).
+4. The cover letter is laid out from the profile, the `coverLetter` block and the catalog entry of its form (employer and role), with the date written out (BR-DOC-7).
+5. Generation refuses a page that would overflow, a character outside the fonts, or a `resume` block whose entries do not match the profile's, naming the applicant and part, never a value.
 
 ## 6. Testable Properties (PBT-02, PBT-03; continuing U1's P1-P14)
 

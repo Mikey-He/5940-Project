@@ -78,7 +78,14 @@ export const ControlSchema = z.enum([
   "plain_text",
   "plain_select",
   "plain_checkbox",
+  "month_year_date",
 ]);
+
+/** A month as `YYYY-MM`: profile dates (BR-DOC-8) and `month` decisions. */
+export const MonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
+/** Repeated sections (domain-entities.md section 2; `experience` from change request 1). */
+export const RepeatSchema = z.enum(["education", "experience"]);
 
 const PdfFileNameSchema = z
   .string()
@@ -94,7 +101,7 @@ export const FixtureFieldSchema = z
     label: text(1, 200),
     section: FixtureSectionSchema,
     control: ControlSchema,
-    repeat: z.literal("education").optional(),
+    repeat: RepeatSchema.optional(),
     wordLimit: z.number().int().min(1).max(1000).optional(),
     sensitive: SensitiveCategorySchema.optional(),
     react: z.boolean().optional(),
@@ -102,8 +109,8 @@ export const FixtureFieldSchema = z
   .superRefine((f, ctx) => {
     if ((f.control === "word_limited_question") !== (f.wordLimit !== undefined))
       fail(ctx, "word_limit_only_on_word_limited_question", ["wordLimit"]);
-    if (f.repeat !== undefined && f.section !== "education")
-      fail(ctx, "repeat_only_in_education", ["repeat"]);
+    if (f.repeat !== undefined && f.section !== f.repeat)
+      fail(ctx, "repeat_matches_section", ["repeat"]);
   });
 
 export const FixturePageSchema = z.strictObject({
@@ -148,9 +155,71 @@ export const FormCatalogSchema = z
       fail(ctx, "form_ids_unique", ["forms"]);
   });
 
-// ---------- Applicant (section 3) ----------
+// ---------- Applicant (section 3; résumé and cover letter blocks from change request 2) ----------
 
-export const ApplicantSchema = z.strictObject({
+const ShortList = (max: number) => z.array(text(1, 100)).min(1).max(max);
+
+export const ResumeLayoutSchema = z.enum([
+  "classic",
+  "summary_first",
+  "experience_first",
+]);
+
+/** What the résumé shows beyond the profile (BR-DOC-9). */
+export const ResumeBlockSchema = z
+  .strictObject({
+    layout: ResumeLayoutSchema,
+    asOf: MonthSchema,
+    summary: text(1, 600).optional(),
+    education: z
+      .array(
+        z.strictObject({
+          location: text(1, 100),
+          gpa: z
+            .string()
+            .regex(/^[0-4]\.\d{2}$/)
+            .optional(),
+          coursework: ShortList(8),
+        }),
+      )
+      .max(10),
+    experience: z
+      .array(
+        z.strictObject({
+          location: text(1, 100),
+          bullets: z.array(text(1, 300)).min(2).max(4),
+        }),
+      )
+      .max(10),
+    projects: z
+      .array(
+        z.strictObject({
+          name: text(1, 100),
+          context: text(1, 100),
+          date: MonthSchema,
+          bullets: z.array(text(1, 300)).min(1).max(2),
+        }),
+      )
+      .min(1)
+      .max(4),
+    skills: z.strictObject({ languages: ShortList(12), tools: ShortList(12) }),
+  })
+  .superRefine((r, ctx) => {
+    if ((r.layout === "classic") !== (r.summary === undefined))
+      fail(ctx, "summary_only_in_summary_layouts", ["summary"]);
+  });
+
+/** The cover letter (BR-DOC-7). */
+export const CoverLetterBlockSchema = z.strictObject({
+  date: CalendarDateSchema,
+  formId: FormIdSchema,
+  employerCity: text(1, 100),
+  greeting: text(1, 100),
+  paragraphs: z.array(text(1, 2000)).length(3),
+  closing: text(1, 50),
+});
+
+const ApplicantShape = z.strictObject({
   applicantId: ApplicantIdSchema,
   role: text(1, 500),
   profile: z.strictObject({
@@ -171,6 +240,15 @@ export const ApplicantSchema = z.strictObject({
     cover_letter: PdfFileNameSchema,
   }),
   taughtControls: z.array(HardControlSchema).max(7).optional(),
+  resume: ResumeBlockSchema,
+  coverLetter: CoverLetterBlockSchema,
+});
+
+export const ApplicantSchema = ApplicantShape.superRefine((a, ctx) => {
+  if (a.resume.education.length !== a.profile.education.length)
+    fail(ctx, "resume_entries_match_profile", ["resume", "education"]);
+  if (a.resume.experience.length !== a.profile.experience.length)
+    fail(ctx, "resume_entries_match_profile", ["resume", "experience"]);
 });
 
 // ---------- Answer key (section 4) ----------
@@ -178,6 +256,7 @@ export const ApplicantSchema = z.strictObject({
 export const DecisionKindSchema = z.enum([
   "value",
   "unknown",
+  "blank",
   "draft",
   "file",
   "sensitive",
@@ -186,6 +265,7 @@ export const CompareSchema = z.enum([
   "text",
   "choice",
   "date",
+  "month",
   "file",
   "words",
 ]);
@@ -203,9 +283,12 @@ export const FieldDecisionSchema = z
     note: text(1, 500).optional(),
   })
   .superRefine((d, ctx) => {
-    const noValue = d.kind === "unknown" || d.kind === "draft";
+    const noValue =
+      d.kind === "unknown" || d.kind === "draft" || d.kind === "blank";
     if (noValue !== (d.expected === undefined))
-      fail(ctx, "expected_absent_only_for_unknown_and_draft", ["expected"]);
+      fail(ctx, "expected_absent_only_for_unknown_blank_and_draft", [
+        "expected",
+      ]);
     if ((d.kind === "file") !== (d.compare === "file"))
       fail(ctx, "file_kind_compares_file", ["compare"]);
     if ((d.kind === "draft") !== (d.compare === "words"))
@@ -216,6 +299,12 @@ export const FieldDecisionSchema = z
       !CalendarDateSchema.safeParse(d.expected).success
     )
       fail(ctx, "date_expected_as_yyyy_mm_dd", ["expected"]);
+    if (
+      d.compare === "month" &&
+      d.expected !== undefined &&
+      !MonthSchema.safeParse(d.expected).success
+    )
+      fail(ctx, "month_expected_as_yyyy_mm", ["expected"]);
   });
 
 export const AnswerKeySchema = z.strictObject({
@@ -233,7 +322,7 @@ const SubmittedFilesSchema = z.record(
   }),
 );
 const EntriesSchema = z.partialRecord(
-  z.enum(["education"]),
+  RepeatSchema,
   z.number().int().min(0).max(20),
 );
 

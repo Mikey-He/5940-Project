@@ -1,0 +1,184 @@
+{
+  "applicantId": "b",
+  "role": "International student who needs sponsorship, with three education entries. The third entry is an exchange semester without a graduation date: the one deliberately missing fact, which must be left blank and flagged.",
+  "profile": {
+    "contact": {
+      "first_name": "Rasmus",
+      "last_name": "Adeyemi-Lund",
+      "email": "rasmus.al@example.org",
+      "phone": "315-555-0177",
+      "street": "27 Thistlebrook Court",
+      "city": "Quarry Bend",
+      "state": "NY",
+      "postal_code": "13207",
+      "website": "rasmusadeyemi.example.org"
+    },
+    "education": [
+      {
+        "school": "Calloway Institute of Technology",
+        "degree": "Master of Science",
+        "major": "Autonomous Systems",
+        "start_date": "2025-08",
+        "graduation_date": "2027-05"
+      },
+      {
+        "school": "Nordhaven Polytechnic",
+        "degree": "Bachelor of Engineering",
+        "major": "Mechatronics",
+        "start_date": "2020-09",
+        "graduation_date": "2024-06"
+      },
+      {
+        "school": "Kestrel Bay University",
+        "degree": "Exchange Semester",
+        "major": "Control Systems",
+        "start_date": "2023-01"
+      }
+    ],
+    "experience": [
+      {
+        "company": "Harlowe Motion Lab",
+        "title": "Graduate Research Assistant",
+        "start_date": "2025-09",
+        "end_date": "2026-05"
+      }
+    ]
+  },
+  "missing": [
+    {
+      "key": "education[2].graduation_date",
+      "reason": "The third education entry is an exchange semester, which has no graduation date."
+    }
+  ],
+  "sensitive": {
+    "sponsorship": "Yes",
+    "work_authorization": "Yes",
+    "gender": "Decline to answer",
+    "veteran": "Decline to answer",
+    "disability": "Decline to answer"
+  },
+  "questionnaire": {
+    "roles": [
+      "Robotics software engineer",
+      "Software engineering intern"
+    ],
+    "industries": [
+      "Robotics",
+      "Manufacturing"
+    ],
+    "locations": [
+      "Boston, MA",
+      "Pittsburgh, PA"
+    ],
+    "arrangements": [
+      "onsite",
+      "hybrid"
+    ],
+    "minPay": 60000,
+    "startDate": "2027-06-07",
+    "mustHaves": [
+      "Visa sponsorship"
+    ],
+    "niceToHaves": [
+      "ROS experience"
+    ]
+  },
+  "savedAnswers": [
+    {
+      "question": "How did you hear about us?",
+      "answer": "University job board"
+    }
+  ],
+  "documents": {
+    "resume": "resume.pdf",
+    "cover_letter": "cover-letter.pdf"
+  },
+  "resume": {
+    "layout": "summary_first",
+    "asOf": "2026-12",
+    "summary": "Robotics graduate student focused on motion planning and embedded software, with two years of lab work on mobile robots. Looking for a software engineering internship building reliable robot software.",
+    "education": [
+      {
+        "location": "Boston, MA",
+        "gpa": "3.86",
+        "coursework": [
+          "Robot Motion Planning",
+          "State Estimation",
+          "Embedded Real-Time Systems",
+          "Machine Learning"
+        ]
+      },
+      {
+        "location": "Trondheim, Norway",
+        "gpa": "3.62",
+        "coursework": [
+          "Digital Signal Processing",
+          "Electric Drives",
+          "Microcontroller Programming"
+        ]
+      },
+      {
+        "location": "Brisbane, Australia",
+        "coursework": [
+          "Nonlinear Feedback Design",
+          "Field Robotics"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "location": "Boston, MA",
+        "bullets": [
+          "Wrote a ROS 2 path planner in C++ that cut route computation for a warehouse robot from 900 ms to 120 ms",
+          "Ran 150 test drives on 3 robots and built a Python tool that summarizes failures for the weekly lab meeting",
+          "Co-authored a workshop paper on safe robot speed limits near people"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Line-Following Rover",
+        "context": "Team of 4",
+        "date": "2024-04",
+        "bullets": [
+          "Designed the motor driver board and firmware in C; the rover finished the 40 m course 22% faster than the class average"
+        ]
+      },
+      {
+        "name": "Drone Landing Simulator",
+        "context": "Personal project",
+        "date": "2025-12",
+        "bullets": [
+          "Simulated landings on a moving platform in Gazebo; 94 of 100 trials landed within 10 cm of the target"
+        ]
+      }
+    ],
+    "skills": {
+      "languages": [
+        "C++",
+        "Python",
+        "C",
+        "MATLAB"
+      ],
+      "tools": [
+        "ROS 2",
+        "Gazebo",
+        "Git",
+        "Linux",
+        "Docker"
+      ]
+    }
+  },
+  "coverLetter": {
+    "date": "2026-11-24",
+    "formId": "form-2",
+    "employerCity": "Boston, MA",
+    "greeting": "Dear Bluefin Robotics Hiring Team,",
+    "paragraphs": [
+      "I am excited to apply for the Software Engineering Intern position at Bluefin Robotics. I am a first-year Master of Science student in Autonomous Systems at Calloway Institute of Technology, and I have spent the last two years writing software that makes mobile robots move safely and predictably. Your focus on robots that work beside people in real buildings is the reason I am applying, because it is the problem my own research keeps coming back to. I am especially interested in how a planner should behave when sensors disagree, and I would love to learn how your team tests that before robots reach a customer site.",
+      "As a Graduate Research Assistant at Harlowe Motion Lab, I wrote a ROS 2 path planner in C++ that cut route computation for a warehouse robot from 900 to 120 milliseconds. I ran 150 test drives on three robots and built a small Python tool that turns the logs into a failure summary for our weekly meeting. Before graduate school I studied Mechatronics at Nordhaven Polytechnic, where I designed the motor driver board for a line-following rover that beat the class average by 22 percent. That project taught me to read a data sheet closely and to debug with an oscilloscope rather than guess.",
+      "I would bring careful testing habits and a steady way of working on real hardware to your team. I can start in early June 2027 and would be glad to work on site in Boston. Thank you for your time and consideration; I would welcome the chance to discuss how my experience fits your plans for the coming year."
+    ],
+    "closing": "Best regards,"
+  }
+}

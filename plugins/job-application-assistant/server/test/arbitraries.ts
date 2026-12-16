@@ -913,6 +913,7 @@ const CONTROLS = [
   "plain_text",
   "plain_select",
   "plain_checkbox",
+  "month_year_date",
 ] as const;
 const FIXTURE_SECTIONS = [
   "contact",
@@ -964,8 +965,8 @@ export const fixtureFieldArb = fc
     compact({
       ...f,
       repeat:
-        f.repeat && f.section === "education"
-          ? ("education" as const)
+        f.repeat && (f.section === "education" || f.section === "experience")
+          ? f.section
           : undefined,
       wordLimit:
         f.control === "word_limited_question" ? f.wordLimit : undefined,
@@ -1018,6 +1019,76 @@ const sensitiveAnswersArb = fc.record(
   { requiredKeys: [] },
 );
 
+export const monthArb = fc
+  .record({ y: boundedInt(1900, 2100), m: boundedInt(1, 12) })
+  .map(({ y, m }) => `${y}-${String(m).padStart(2, "0")}`);
+const shortListArb = (max: number) => listArb(textArb(1, 100), 1, max);
+const resumeEducationArb = fc
+  .record({
+    location: textArb(1, 100),
+    gpa: fc.option(
+      fc
+        .record({ i: boundedInt(0, 4), d: boundedInt(0, 99) })
+        .map(({ i, d }) => `${i}.${String(d).padStart(2, "0")}`),
+      { nil: undefined },
+    ),
+    coursework: shortListArb(8),
+  })
+  .map(compact);
+const resumeExperienceArb = fc.record({
+  location: textArb(1, 100),
+  bullets: listArb(textArb(1, 300), 2, 4),
+});
+const coverLetterArb = fc.record({
+  date: calendarDateArb,
+  formId: formIdArb,
+  employerCity: textArb(1, 100),
+  greeting: textArb(1, 100),
+  paragraphs: fc.array(textArb(1, 2000), { minLength: 3, maxLength: 3 }),
+  closing: textArb(1, 50),
+});
+
+/** A résumé block whose entries match the given profile entry counts (BR-DOC-9). */
+const resumeBlockArb = (education: number, experience: number) =>
+  fc
+    .record({
+      layout: fc.constantFrom(
+        "classic" as const,
+        "summary_first" as const,
+        "experience_first" as const,
+      ),
+      asOf: monthArb,
+      summary: textArb(1, 600),
+      education: fc.array(resumeEducationArb, {
+        minLength: education,
+        maxLength: education,
+      }),
+      experience: fc.array(resumeExperienceArb, {
+        minLength: experience,
+        maxLength: experience,
+      }),
+      projects: listArb(
+        fc.record({
+          name: textArb(1, 100),
+          context: textArb(1, 100),
+          date: monthArb,
+          bullets: listArb(textArb(1, 300), 1, 2),
+        }),
+        1,
+        4,
+      ),
+      skills: fc.record({
+        languages: shortListArb(12),
+        tools: shortListArb(12),
+      }),
+    })
+    .map((r) =>
+      compact({
+        ...r,
+        summary: r.layout === "classic" ? undefined : r.summary,
+      }),
+    );
+
 export const applicantArb = fc
   .record({
     applicantId: applicantIdArb,
@@ -1044,8 +1115,13 @@ export const applicantArb = fc
       fc.uniqueArray(fc.constantFrom(...HARD_CONTROLS), { maxLength: 7 }),
       { nil: undefined },
     ),
+    coverLetter: coverLetterArb,
   })
-  .map(compact);
+  .chain((a) =>
+    resumeBlockArb(a.profile.education.length, a.profile.experience.length).map(
+      (resume) => compact({ ...a, resume }),
+    ),
+  );
 
 export const fieldDecisionArb = fc
   .record({
@@ -1056,6 +1132,7 @@ export const fieldDecisionArb = fc
     kind: fc.constantFrom(
       "value" as const,
       "unknown" as const,
+      "blank" as const,
       "draft" as const,
       "file" as const,
       "sensitive" as const,
@@ -1064,9 +1141,11 @@ export const fieldDecisionArb = fc
       "text" as const,
       "choice" as const,
       "date" as const,
+      "month" as const,
     ),
     text: textArb(1, 5000),
     date: calendarDateArb,
+    month: monthArb,
     file: pdfNameArb,
     decidedBy: decidedByArb,
     note: fc.option(textArb(1, 500), { nil: undefined }),
@@ -1079,13 +1158,15 @@ export const fieldDecisionArb = fc
           ? "words"
           : d.valueCompare;
     const expected =
-      d.kind === "unknown" || d.kind === "draft"
+      d.kind === "unknown" || d.kind === "draft" || d.kind === "blank"
         ? undefined
         : d.kind === "file"
           ? d.file
           : compare === "date"
             ? d.date
-            : d.text;
+            : compare === "month"
+              ? d.month
+              : d.text;
     return compact({
       applicantId: d.applicantId,
       formId: d.formId,
@@ -1112,7 +1193,10 @@ const submissionBodyRecord = {
     fc.record({ name: textArb(1, 255), size: boundedInt(0, 50_000_000) }),
     { maxKeys: 3 },
   ),
-  entries: fc.record({ education: boundedInt(0, 20) }, { requiredKeys: [] }),
+  entries: fc.record(
+    { education: boundedInt(0, 20), experience: boundedInt(0, 20) },
+    { requiredKeys: [] },
+  ),
 };
 export const submissionBodyArb = fc.record(submissionBodyRecord);
 export const capturedSubmissionArb = fc.record({

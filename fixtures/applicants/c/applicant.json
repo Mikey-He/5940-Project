@@ -1,0 +1,170 @@
+{
+  "applicantId": "c",
+  "role": "Career changer with work experience and two education entries, so Start date, End date and Title appear under both Education and Experience headings on form 3.",
+  "profile": {
+    "contact": {
+      "first_name": "Imogen",
+      "last_name": "Fairweather-Diaz",
+      "email": "imogen.fd@example.net",
+      "phone": "518-555-0109",
+      "street": "903 Gullwing Road",
+      "city": "Saltmarsh Point",
+      "state": "NY",
+      "postal_code": "12866",
+      "website": "imogenfairweather.example.net"
+    },
+    "education": [
+      {
+        "school": "Brightwater State University",
+        "degree": "Master of Professional Studies",
+        "major": "Health Informatics",
+        "start_date": "2025-08",
+        "graduation_date": "2026-12"
+      },
+      {
+        "school": "Ormond Valley College",
+        "degree": "Bachelor of Fine Arts",
+        "major": "Theater Design",
+        "start_date": "2012-09",
+        "graduation_date": "2016-05"
+      }
+    ],
+    "experience": [
+      {
+        "company": "Lanternfield Theater Company",
+        "title": "Production Manager",
+        "start_date": "2016-07",
+        "end_date": "2025-07"
+      },
+      {
+        "company": "Copperline Stagecraft",
+        "title": "Assistant Stage Manager",
+        "start_date": "2015-06",
+        "end_date": "2016-06"
+      }
+    ]
+  },
+  "missing": [],
+  "sensitive": {
+    "sponsorship": "No",
+    "work_authorization": "Yes",
+    "gender": "Man",
+    "veteran": "Decline to answer",
+    "disability": "Decline to answer"
+  },
+  "questionnaire": {
+    "roles": [
+      "Product analyst",
+      "Health data analyst"
+    ],
+    "industries": [
+      "Healthcare"
+    ],
+    "locations": [
+      "Albany, NY",
+      "Remote"
+    ],
+    "arrangements": [
+      "remote",
+      "hybrid"
+    ],
+    "minPay": 70000,
+    "startDate": "2027-01-11",
+    "mustHaves": [
+      "Remote or hybrid"
+    ],
+    "niceToHaves": [
+      "Mentorship program"
+    ]
+  },
+  "savedAnswers": [
+    {
+      "question": "How did you hear about us?",
+      "answer": "Referral from a friend"
+    }
+  ],
+  "documents": {
+    "resume": "resume.pdf",
+    "cover_letter": "cover-letter.pdf"
+  },
+  "resume": {
+    "layout": "experience_first",
+    "asOf": "2026-12",
+    "summary": "Production manager with nine years of experience running budgets, schedules and crews for live theater, now finishing a master's degree in health informatics. Looking for an analyst role where planning and data meet patient care.",
+    "education": [
+      {
+        "location": "Albany, NY",
+        "gpa": "3.94",
+        "coursework": [
+          "Clinical Data Management",
+          "Health Information Systems",
+          "SQL for Health Data",
+          "Data Visualization"
+        ]
+      },
+      {
+        "location": "Burlington, VT",
+        "gpa": "3.41",
+        "coursework": [
+          "Stage Management",
+          "Lighting Design",
+          "Arts Administration"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "location": "Portland, ME",
+        "bullets": [
+          "Managed budgets of up to $1.2 million across 6 productions a season, finishing every season within 2% of plan",
+          "Moved scheduling for 45 crew members from paper to a shared spreadsheet system, cutting overtime hours by 25%",
+          "Used ticket and attendance data to set rehearsal calendars, raising matinee attendance by 14% in two seasons",
+          "Led safety reviews for every load-in, with zero lost-time injuries in 9 years"
+        ]
+      },
+      {
+        "location": "Portland, ME",
+        "bullets": [
+          "Coordinated cue sheets and call times for 12 touring shows",
+          "Tracked 3,000 props and costume pieces in an inventory database I built in Access"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Clinic Wait-Time Dashboard",
+        "context": "Capstone with a community clinic",
+        "date": "2026-11",
+        "bullets": [
+          "Built a Tableau dashboard from 18 months of visit records; the clinic used it to add an evening shift on its busiest day",
+          "Wrote SQL checks that found 2,300 duplicate visit records"
+        ]
+      }
+    ],
+    "skills": {
+      "languages": [
+        "SQL",
+        "Python",
+        "R"
+      ],
+      "tools": [
+        "Tableau",
+        "Excel",
+        "REDCap",
+        "Airtable"
+      ]
+    }
+  },
+  "coverLetter": {
+    "date": "2026-12-03",
+    "formId": "form-3",
+    "employerCity": "Albany, NY",
+    "greeting": "Dear Hiring Manager,",
+    "paragraphs": [
+      "I am applying for the Product Analyst position at Harbor Health Labs. After nine years managing productions at Lanternfield Theater Company, I returned to school and will finish my Master of Professional Studies in Health Informatics at Brightwater State University this December. Your products sit exactly where my two careers meet: careful planning, many moving parts, and people who depend on the result. I have spent my career making sure that a complicated plan works on the night it matters, and I want to bring that discipline to software that clinicians rely on every day.",
+      "As Production Manager, I managed budgets of up to 1.2 million dollars across six productions a season and finished every season within two percent of plan. I moved the scheduling of 45 crew members from paper to a shared system and cut overtime by a quarter. In my capstone, I built a dashboard from 18 months of clinic visit records that helped a community clinic add an evening shift on its busiest day, and I wrote SQL checks that found 2,300 duplicate records. Throughout both careers I have learned to listen first to the people who use a system and then to measure whether a change actually helped them.",
+      "I would bring a calm, organized way of working and a habit of turning messy data into decisions a team can act on. I am comfortable presenting findings to people who have never seen the data before. I am available from January 2027 and would be glad to work remotely or in Albany. Thank you for considering my application; I look forward to the chance to talk with you."
+    ],
+    "closing": "Sincerely,"
+  }
+}

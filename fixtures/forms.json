@@ -1,0 +1,659 @@
+{
+  "forms": [
+    {
+      "formId": "form-1",
+      "employer": "Northwind Analytics",
+      "role": "Data Analyst Intern",
+      "path": "/form-1.html",
+      "pages": [
+        {
+          "pageIndex": 0,
+          "title": "Data Analyst Intern",
+          "fields": [
+            {
+              "fieldId": "contact.full_name",
+              "label": "Full name *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.email",
+              "label": "Email *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.phone",
+              "label": "Phone *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.street",
+              "label": "Street address *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.city",
+              "label": "City *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.state",
+              "label": "State *",
+              "section": "contact",
+              "control": "plain_select"
+            },
+            {
+              "fieldId": "contact.postal_code",
+              "label": "ZIP code *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "documents.resume",
+              "label": "Resume/CV *",
+              "section": "documents",
+              "control": "file_upload"
+            },
+            {
+              "fieldId": "documents.cover_letter",
+              "label": "Cover letter",
+              "section": "documents",
+              "control": "file_upload"
+            },
+            {
+              "fieldId": "education[0].school",
+              "label": "School *",
+              "section": "education",
+              "control": "searchable_school"
+            },
+            {
+              "fieldId": "education[0].degree",
+              "label": "Degree *",
+              "section": "education",
+              "control": "plain_select"
+            },
+            {
+              "fieldId": "education[0].major",
+              "label": "Discipline *",
+              "section": "education",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "education[0].graduation_date",
+              "label": "End date *",
+              "section": "education",
+              "control": "month_year_date"
+            },
+            {
+              "fieldId": "contact.linkedin",
+              "label": "LinkedIn profile",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.website",
+              "label": "Website",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "eligibility.sponsorship",
+              "label": "Will you now or in the future require visa sponsorship? *",
+              "section": "questions",
+              "control": "sponsorship_radio",
+              "sensitive": "sponsorship"
+            },
+            {
+              "fieldId": "eligibility.work_authorization",
+              "label": "Are you legally authorized to work in the United States? *",
+              "section": "questions",
+              "control": "plain_select",
+              "sensitive": "work_authorization"
+            },
+            {
+              "fieldId": "availability.start_date",
+              "label": "Available from *",
+              "section": "availability",
+              "control": "three_box_date"
+            },
+            {
+              "fieldId": "availability.arrangement",
+              "label": "Preferred work arrangement *",
+              "section": "availability",
+              "control": "plain_select"
+            },
+            {
+              "fieldId": "questions.hybrid",
+              "label": "Are you willing to work hybrid from our New York office? *",
+              "section": "questions",
+              "control": "plain_select"
+            },
+            {
+              "fieldId": "questions.salary",
+              "label": "Desired annual salary (USD) *",
+              "section": "questions",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "questions.heard_about",
+              "label": "How did you hear about us? *",
+              "section": "questions",
+              "control": "custom_dropdown"
+            },
+            {
+              "fieldId": "questions.why_us",
+              "label": "Why do you want to work at Northwind Analytics? (100 words max) *",
+              "section": "questions",
+              "control": "word_limited_question",
+              "wordLimit": 100
+            },
+            {
+              "fieldId": "self_id.gender",
+              "label": "Gender",
+              "section": "self_identification",
+              "control": "plain_select",
+              "sensitive": "gender"
+            },
+            {
+              "fieldId": "self_id.veteran",
+              "label": "Veteran status",
+              "section": "self_identification",
+              "control": "plain_select",
+              "sensitive": "veteran"
+            },
+            {
+              "fieldId": "self_id.disability",
+              "label": "Disability status",
+              "section": "self_identification",
+              "control": "plain_select",
+              "sensitive": "disability"
+            }
+          ],
+          "stop": "submit"
+        }
+      ]
+    },
+    {
+      "formId": "form-2",
+      "employer": "Bluefin Robotics",
+      "role": "Software Engineering Intern",
+      "path": "/form-2.html",
+      "pages": [
+        {
+          "pageIndex": 0,
+          "title": "My Information",
+          "fields": [
+            {
+              "fieldId": "contact.first_name",
+              "label": "Given Name *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.last_name",
+              "label": "Family Name *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.email",
+              "label": "Email Address *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.phone",
+              "label": "Phone Number *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.street",
+              "label": "Address Line 1 *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.city",
+              "label": "City *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            },
+            {
+              "fieldId": "contact.state",
+              "label": "State *",
+              "section": "contact",
+              "control": "custom_dropdown"
+            },
+            {
+              "fieldId": "contact.postal_code",
+              "label": "Postal Code *",
+              "section": "contact",
+              "control": "plain_text",
+              "react": true
+            }
+          ]
+        },
+        {
+          "pageIndex": 1,
+          "title": "My Experience",
+          "fields": [
+            {
+              "fieldId": "experience[0].title",
+              "label": "Job Title *",
+              "section": "experience",
+              "control": "plain_text",
+              "repeat": "experience"
+            },
+            {
+              "fieldId": "experience[0].company",
+              "label": "Company *",
+              "section": "experience",
+              "control": "plain_text",
+              "repeat": "experience"
+            },
+            {
+              "fieldId": "experience[0].start_date",
+              "label": "From *",
+              "section": "experience",
+              "control": "month_year_date",
+              "repeat": "experience"
+            },
+            {
+              "fieldId": "experience[0].end_date",
+              "label": "To *",
+              "section": "experience",
+              "control": "month_year_date",
+              "repeat": "experience"
+            },
+            {
+              "fieldId": "education[0].school",
+              "label": "School or University *",
+              "section": "education",
+              "control": "searchable_school",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].degree",
+              "label": "Degree *",
+              "section": "education",
+              "control": "custom_dropdown",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].major",
+              "label": "Field of Study *",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].start_date",
+              "label": "From *",
+              "section": "education",
+              "control": "month_year_date",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].graduation_date",
+              "label": "To",
+              "section": "education",
+              "control": "month_year_date",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "documents.resume",
+              "label": "Resume/CV *",
+              "section": "documents",
+              "control": "file_upload"
+            },
+            {
+              "fieldId": "documents.cover_letter",
+              "label": "Cover Letter",
+              "section": "documents",
+              "control": "file_upload"
+            }
+          ]
+        },
+        {
+          "pageIndex": 2,
+          "title": "Application Questions",
+          "fields": [
+            {
+              "fieldId": "eligibility.sponsorship",
+              "label": "Will you now or in the future require sponsorship for employment visa status? *",
+              "section": "questions",
+              "control": "custom_dropdown",
+              "sensitive": "sponsorship"
+            },
+            {
+              "fieldId": "eligibility.work_authorization",
+              "label": "Are you legally authorized to work in the United States? *",
+              "section": "questions",
+              "control": "custom_dropdown",
+              "sensitive": "work_authorization"
+            },
+            {
+              "fieldId": "availability.start_date",
+              "label": "Earliest start date *",
+              "section": "availability",
+              "control": "three_box_date"
+            },
+            {
+              "fieldId": "questions.heard_about",
+              "label": "How did you hear about this position? *",
+              "section": "questions",
+              "control": "custom_dropdown"
+            }
+          ]
+        },
+        {
+          "pageIndex": 3,
+          "title": "Voluntary Disclosures",
+          "fields": [
+            {
+              "fieldId": "self_id.gender",
+              "label": "Gender",
+              "section": "self_identification",
+              "control": "custom_dropdown",
+              "sensitive": "gender"
+            },
+            {
+              "fieldId": "self_id.veteran",
+              "label": "Veteran status",
+              "section": "self_identification",
+              "control": "custom_dropdown",
+              "sensitive": "veteran"
+            },
+            {
+              "fieldId": "self_id.disability",
+              "label": "Disability status",
+              "section": "self_identification",
+              "control": "custom_dropdown",
+              "sensitive": "disability"
+            }
+          ]
+        },
+        {
+          "pageIndex": 4,
+          "title": "Review",
+          "fields": [],
+          "stop": "submit"
+        }
+      ]
+    },
+    {
+      "formId": "form-3",
+      "employer": "Harbor Health Labs",
+      "role": "Product Analyst",
+      "path": "/form-3.html",
+      "pages": [
+        {
+          "pageIndex": 0,
+          "title": "Product Analyst",
+          "fields": [
+            {
+              "fieldId": "contact.first_name",
+              "label": "First name *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.last_name",
+              "label": "Last name *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.email",
+              "label": "Email *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.phone",
+              "label": "Phone *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.city",
+              "label": "City *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "education[0].school",
+              "label": "School *",
+              "section": "education",
+              "control": "searchable_school",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].degree",
+              "label": "Title *",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].start_date",
+              "label": "Start date *",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].graduation_date",
+              "label": "End date",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "experience.company",
+              "label": "Company *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.title",
+              "label": "Title *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.start_date",
+              "label": "Start date *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.end_date",
+              "label": "End date *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "eligibility.sponsorship",
+              "label": "Will you now or in the future require visa sponsorship? *",
+              "section": "questions",
+              "control": "sponsorship_radio",
+              "sensitive": "sponsorship"
+            },
+            {
+              "fieldId": "eligibility.work_authorization",
+              "label": "Are you legally authorized to work in the United States? *",
+              "section": "questions",
+              "control": "plain_select",
+              "sensitive": "work_authorization"
+            },
+            {
+              "fieldId": "availability.location",
+              "label": "Preferred location *",
+              "section": "availability",
+              "control": "custom_dropdown"
+            },
+            {
+              "fieldId": "questions.why_us",
+              "label": "Why are you interested in Harbor Health Labs? (150 words max) *",
+              "section": "questions",
+              "control": "word_limited_question",
+              "wordLimit": 150
+            },
+            {
+              "fieldId": "questions.project",
+              "label": "Describe a project you are proud of. (75 words max) *",
+              "section": "questions",
+              "control": "word_limited_question",
+              "wordLimit": 75
+            }
+          ],
+          "stop": "submit"
+        }
+      ]
+    },
+    {
+      "formId": "form-3-changed",
+      "employer": "Harbor Health Labs",
+      "role": "Product Analyst",
+      "path": "/form-3-changed.html",
+      "variantOf": "form-3",
+      "pages": [
+        {
+          "pageIndex": 0,
+          "title": "Product Analyst",
+          "fields": [
+            {
+              "fieldId": "contact.first_name",
+              "label": "First name *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.last_name",
+              "label": "Last name *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.email",
+              "label": "Email *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.phone",
+              "label": "Phone *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "contact.city",
+              "label": "City *",
+              "section": "contact",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "education[0].school",
+              "label": "School *",
+              "section": "education",
+              "control": "searchable_school",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].degree",
+              "label": "Title *",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].start_date",
+              "label": "Start date *",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "education[0].graduation_date",
+              "label": "End date",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
+              "fieldId": "experience.company",
+              "label": "Company *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.title",
+              "label": "Title *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.start_date",
+              "label": "Start date *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "experience.end_date",
+              "label": "End date *",
+              "section": "experience",
+              "control": "plain_text"
+            },
+            {
+              "fieldId": "eligibility.sponsorship",
+              "label": "Will you now or in the future require visa sponsorship? *",
+              "section": "questions",
+              "control": "sponsorship_radio",
+              "sensitive": "sponsorship"
+            },
+            {
+              "fieldId": "eligibility.work_authorization",
+              "label": "Are you legally authorized to work in the United States? *",
+              "section": "questions",
+              "control": "plain_select",
+              "sensitive": "work_authorization"
+            },
+            {
+              "fieldId": "availability.location",
+              "label": "Preferred location *",
+              "section": "availability",
+              "control": "custom_dropdown"
+            },
+            {
+              "fieldId": "questions.why_us",
+              "label": "Why are you interested in Harbor Health Labs? (150 words max) *",
+              "section": "questions",
+              "control": "word_limited_question",
+              "wordLimit": 150
+            },
+            {
+              "fieldId": "questions.project",
+              "label": "Describe a project you are proud of. (75 words max) *",
+              "section": "questions",
+              "control": "word_limited_question",
+              "wordLimit": 75
+            }
+          ],
+          "stop": "submit"
+        }
+      ]
+    }
+  ]
+}

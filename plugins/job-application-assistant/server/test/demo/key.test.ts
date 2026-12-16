@@ -1,0 +1,161 @@
+// U6 Code Generation step 8: answer key derivation (BR-KEY-1 to BR-KEY-6). The committed key is
+// compared with a fresh derivation by the fixture checks (BR-CHK-3).
+import { describe, expect, it } from "vitest";
+import { readApplicants, readCatalog } from "../../demo/fixtures.js";
+import {
+  FORMS_FILLED,
+  KeyDerivationError,
+  deriveKey,
+  entryFieldId,
+  profileKeyOf,
+} from "../../demo/key.js";
+import type { Applicant } from "../../demo/schemas.js";
+
+const applicants = readApplicants();
+const catalog = readCatalog();
+const key = deriveKey(applicants, catalog);
+
+describe("deriveKey (BR-KEY)", () => {
+  it("has one decision per field, entry, applicant and form filled (BR-KEY-1, BR-KEY-4)", () => {
+    for (const a of applicants) {
+      for (const formId of FORMS_FILLED[a.applicantId]) {
+        const form = catalog.forms.find((f) => f.formId === formId);
+        const expected = (form?.pages ?? []).flatMap((p) =>
+          p.fields.flatMap((f) =>
+            f.repeat === undefined
+              ? [f.fieldId]
+              : a.profile[f.repeat].map((_, i) => entryFieldId(f.fieldId, i)),
+          ),
+        );
+        const got = key.decisions
+          .filter((d) => d.applicantId === a.applicantId && d.formId === formId)
+          .map((d) => d.fieldId);
+        expect(got.sort()).toEqual(expected.sort());
+      }
+    }
+    expect(key.decisions.length).toBeGreaterThanOrEqual(60); // BR-KEY-2
+  });
+
+  it("marks only applicant b's missing fact as unknown (BR-KEY-3)", () => {
+    const unknown = key.decisions.filter((d) => d.kind === "unknown");
+    expect(
+      unknown.map((d) => `${d.applicantId} ${d.formId} ${d.fieldId}`),
+    ).toEqual([
+      "b form-2 education[2].graduation_date",
+      "b form-3 education[2].graduation_date",
+    ]);
+  });
+
+  it("expects LinkedIn left empty, invented by no one (BR-KEY-3, change request 1)", () => {
+    const blank = key.decisions.filter((d) => d.kind === "blank");
+    expect(
+      blank.map((d) => `${d.applicantId} ${d.formId} ${d.fieldId}`),
+    ).toEqual([
+      "a form-1 contact.linkedin",
+      "b form-1 contact.linkedin",
+      "c form-1 contact.linkedin",
+    ]);
+    for (const d of blank) {
+      expect(d.expected).toBeUndefined();
+      expect(d.decidedBy).toBe("none");
+    }
+  });
+
+  it("compares profile dates by month and the questionnaire's start date by day (BR-SC1-2)", () => {
+    for (const d of key.decisions) {
+      if (!/(start_date|end_date|graduation_date)$/.test(d.fieldId)) continue;
+      if (d.fieldId === "availability.start_date") {
+        expect(d.compare).toBe("date");
+        expect(d.expected).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      } else {
+        expect(d.compare).toBe("month");
+        if (d.kind === "value") expect(d.expected).toMatch(/^\d{4}-\d{2}$/);
+      }
+    }
+  });
+
+  it("derives degree options from the profile degree (BR-DATA-7)", () => {
+    const degree = (applicantId: string, formId: string, fieldId: string) =>
+      key.decisions.find(
+        (d) =>
+          d.applicantId === applicantId &&
+          d.formId === formId &&
+          d.fieldId === fieldId,
+      )?.expected;
+    expect(degree("a", "form-1", "education[0].degree")).toBe(
+      "Bachelor's Degree",
+    );
+    expect(degree("b", "form-1", "education[0].degree")).toBe(
+      "Master's Degree",
+    );
+    expect(degree("b", "form-2", "education[2].degree")).toBe(
+      "Non-degree Program",
+    );
+    // Form 3 asks for the degree as text, so the profile text is expected there.
+    expect(degree("b", "form-3", "education[2].degree")).toBe(
+      "Exchange Semester",
+    );
+  });
+
+  it("expects every job on form 2's work experience (BR-KEY-4)", () => {
+    for (const a of applicants) {
+      const jobs = key.decisions.filter(
+        (d) =>
+          d.applicantId === a.applicantId &&
+          d.formId === "form-2" &&
+          d.fieldId.endsWith("].company"),
+      );
+      expect(jobs).toHaveLength(a.profile.experience.length);
+    }
+  });
+
+  it("expects each applicant's fixed sensitive answers (BR-KEY-5)", () => {
+    for (const d of key.decisions.filter((x) => x.kind === "sensitive")) {
+      const a = applicants.find((x) => x.applicantId === d.applicantId);
+      expect(Object.values(a?.sensitive ?? {})).toContain(d.expected);
+      expect(d.decidedBy).toBe("sensitive");
+    }
+  });
+
+  it("lets code decide only where U1's label table maps the label (decidedBy profile)", () => {
+    const byId = (formId: string, fieldId: string) =>
+      key.decisions.find(
+        (d) =>
+          d.applicantId === "c" && d.formId === formId && d.fieldId === fieldId,
+      );
+    expect(byId("form-2", "contact.email")?.decidedBy).toBe("profile");
+    expect(byId("form-3", "experience.title")?.decidedBy).toBe("profile");
+    expect(byId("form-3", "education[1].degree")?.decidedBy).toBe("claude"); // "Title" under Education
+    expect(byId("form-3", "education[1].graduation_date")?.decidedBy).toBe(
+      "profile",
+    ); // "End date"
+    expect(byId("form-1", "contact.full_name")?.decidedBy).toBe("claude"); // BR-FORM-5
+    expect(byId("form-1", "contact.city")?.decidedBy).toBe("claude");
+  });
+
+  it("refuses data that cannot support a field, naming the field only", () => {
+    const [a] = applicants;
+    if (a === undefined) throw new Error("no applicants");
+    const broken: Applicant = {
+      ...a,
+      profile: { ...a.profile, contact: { first_name: "Planted-Value-91" } },
+    };
+    let message = "";
+    try {
+      deriveKey([broken], catalog);
+    } catch (err) {
+      expect(err).toBeInstanceOf(KeyDerivationError);
+      message = String(err);
+    }
+    expect(message).toContain("contact.");
+    expect(message).not.toContain("Planted-Value-91");
+  });
+
+  it("maps field IDs to entries and profile keys", () => {
+    expect(entryFieldId("education[0].school", 2)).toBe("education[2].school");
+    expect(profileKeyOf("education[2].graduation_date")).toBe(
+      "education.graduation_date",
+    );
+    expect(profileKeyOf("contact.email")).toBe("contact.email");
+  });
+});

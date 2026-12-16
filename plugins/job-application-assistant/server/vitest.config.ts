@@ -31,7 +31,10 @@ export default defineConfig({
         ...Object.fromEntries(u1Modules.map((file) => [file, { lines: 70 }])),
         "demo/score/**/*.ts": { lines: 80, perFile: true },
         "demo/{score,report,checklist}.ts": { lines: 80, perFile: true },
-        "demo/{serve,runs,save,pdf,resumes}.ts": { lines: 70, perFile: true },
+        "demo/{serve,runs,save,pdf,resumes,key,checks,fixtures}.ts": {
+          lines: 70,
+          perFile: true,
+        },
       },
     },
   },

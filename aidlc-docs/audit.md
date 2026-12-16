@@ -1149,3 +1149,64 @@ I approve the plan with these answers. Before starting step 1, please check that
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 1.
 
 ---
+
+## Code Generation (U6) - Change Request 1: Fixture Page Structure (Mikey He)
+**Timestamp**: 2026-12-16T02:22:38Z
+**User Input**: "Change request for the U6 fixture pages (Mikey He). I looked at the pages and they do not look or behave like the application sites students actually use. Please model the structure and interaction on the two common patterns below, without copying any real vendor's name, logo, colors, CSS or text. Employers stay fictional.
+
+form-1 (single-page pattern, like many company career sites): a job header with title, location and a short description; sections in this order: personal information, résumé and cover letter (upload buttons, plus a "paste text instead" option), education, links (LinkedIn, website), work eligibility questions, custom questions, voluntary self-identification at the bottom; Submit at the end.
+
+form-2 (multi-step wizard pattern, like large-company application systems): a progress bar with named steps (My Information, My Experience, Application Questions, Voluntary Disclosures, Review); "Save and Continue" and "Back" buttons; work experience and education entries added with an "Add" button, each with month/year dates; a searchable school field; dropdowns that are buttons opening a list ("Select One"); the React-style inputs stay on the first step.
+
+form-3 stays a one-page form but uses the same visual style as form-1, so the variant in form-3-changed still tests a changed control.
+
+Update frontend-components.md and any affected business rules first (working agreement 2), then the pages and forms.json. Keep every hard control, the stop pages, the instruction text and the React-style behavior exactly as approved. Run the impact check, and if the field count or the answer key changes, say so before continuing."
+**AI Response**: "Received during step 11 (fixture checks), after steps 7-10 were written locally and before checkpoint 2; nothing of steps 6-11 is committed yet. Step 11 paused. Updating frontend-components.md and the affected BR-FORM and BR-KEY rules first (working agreement 2), then running the impact check before any page changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 1 to steps 7-8 (fixture pages, catalog, answer key).
+
+---
+
+## Code Generation (U6) - Change Request 1: Design Updated, Questions Asked
+**Timestamp**: 2026-12-16T02:24:20Z
+**User Input**: (none; follows the change request at 2026-12-16T02:22:38Z)
+**AI Response**: "Design documents updated before any page change (working agreement 2): frontend-components.md rewritten for the two patterns (form 1 single-page career site with job header and sections personal information, résumé and cover letter with 'Paste text instead', education, links, work eligibility, custom questions, voluntary self-identification; form 2 five-step wizard with progress bar, Save and Continue and Back, Add for work-experience and education entries, Select One button dropdowns, React-style inputs on step 1; form 3 in form 1's style with unchanged fields); business-rules.md BR-FORM-1 (five-step wizard; about 20 to 40 fields per applicant instead of 15 to 25), BR-FORM-2 (searchable school also on form 1, custom dropdown also on form 2, three-box date kept on form 2 as earliest start date), BR-FORM-6 (self-identification on forms 1 and 2), BR-FORM-7 (Review step), new BR-FORM-13 (generic patterns, no vendor name, logo, colors, CSS or text) and BR-FORM-14 (paste text instead; the key expects the upload), BR-KEY-4 (work-experience entries on form 2; form 1 asks for the most recent school); domain-entities.md section 2 (repeat may be experience). Impact check: the field count changes (form 1 from 16 to 26; form 2 from 21-25 to 31-36; form 3 unchanged) and the answer key grows from 207 to about 272 decisions; requirements.md FR-9.1 and stories.md US-10.1 say 'repeated education sections in a two-page flow', which a five-step wizard contains (Question 3). Hard controls, stop pages, instruction text and React-style behavior unchanged. Four questions for Mikey He in construction/plans/u6-fixtures-tests-and-demo-change-request-1-questions.md (links with no profile value, month and year dates, the FR-9.1 wording, the new size). Stopped before changing the pages, as the change request asked."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 1, waiting for answers.
+
+---
+
+## Code Generation (U6) - Change Request 1 Answers and Change Request 2 (Mikey He)
+**Timestamp**: 2026-12-16T02:28:27Z
+**User Input**: "Change request 1 answers (Mikey He):
+
+Q1: B. Real résumés usually list a personal site, so the plugin should have to find a URL in the résumé and fill it. LinkedIn stays blank because a real linkedin.com address would break our synthetic-data rule, and that still tests that the plugin never invents a link.
+
+Q2: A. Month and year is what these systems actually show for entries, and it keeps the three-box date on two forms.
+
+Q3: A. A five-step wizard still tests values kept across pages, more strongly than two pages, so changing approved requirement text only for wording isn't worth it.
+
+Q4: A. Real application pages are long. A bigger key also makes SC1 more convincing, not less.
+
+Change request 2 (Mikey He), same unit, before checkpoint 2: the generated résumés and cover letters are not realistic. No real student writes a résumé with ISO dates, no bullet points and no skills. U2 will be tested on reading these files, so if they are too clean, the test proves nothing. Please redesign them, design first (working agreement 2):
+
+- Résumé layout like a typical student résumé, one page: name as a large header; one contact line separated by \"|\" (city and state, e-mail, phone, website); section headings in capitals with a horizontal rule under each.
+- Education: school and location on one line with dates right-aligned; degree and major on the next line; GPA; one line of relevant coursework.
+- Experience: title, organization, location and right-aligned dates, then 2 to 4 bullet points with concrete results and numbers.
+- Also Projects and Skills sections (languages, tools).
+- Dates written the way people write them: \"Aug 2025 – May 2027\", \"Sep 2025 – Present\", \"Expected May 2027\". Never ISO dates on the résumé.
+- The three applicants use three different common layouts: a classic one (education first), one with a short summary and skills near the top, and the career changer with experience first and education after it.
+- Cover letters: a dated, real-looking letter of about 250 to 350 words with a greeting, three paragraphs that refer to the fictional employer and role, and a sign-off.
+- Keep everything else as approved: generated by our own script with no new packages, uncompressed text, the same bytes every time, only synthetic data under BR-DATA. The CI text check should now confirm that each profile value appears in the résumé in its displayed form (for example the key's 2027-05 appears as \"May 2027\").
+
+Update the design documents and the answer key derivation first, run the impact check, then rebuild the résumés, cover letters, pages, forms.json and the answer key, finish step 11 and stop at checkpoint 2 as planned. When you stop, give me the paths of the generated PDFs and one fixture page so I can open them myself."
+**AI Response**: "Copied the four answers verbatim after each [Answer]: tag with '(Mikey He)'. No contradictions between the answers. Starting with the design documents for the CR1 answers and CR2, then the impact check, then the rebuild, step 11 and checkpoint 2."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, change requests 1 (answered) and 2.
+
+---
+
+## Code Generation (U6) - Checkpoint 2 Reached (Steps 6-11 with Change Requests 1 and 2)
+**Timestamp**: 2026-12-16T02:50:10Z
+**User Input**: "(none: work on Mikey He's instruction of 2026-12-16T02:28:27Z)"
+**AI Response**: "Change request 2 design: BR-DOC-1 to BR-DOC-9 added; BR-DATA-7, BR-SC3-2 and BR-CHK-7 changed; U6-TEST-4 changed; business-logic-model.md section 5 rewritten; domain-entities.md sections 3 and 4 (profile dates as YYYY-MM, resume and coverLetter blocks). Impact check for both change requests: requirements.md and stories.md unchanged in text. FR-1.8 and US-10.2 (one résumé and one cover letter per applicant, synthetic) still hold; FR-9.1 and US-10.1 ('two-page flow') are met by the five-step wizard as Question 3 A decided; FR-9.2 and FR-9.3 (at least 60 decisions) hold with 272. Field count and answer key changed as announced in the change request 1 questions file: form-1 26 fields, form-2 31 to 36 decisions per applicant, form-3 unchanged; answer key 207 to 272 decisions (3 blank, 2 unknown). Built: demo/resumes.ts and demo/pdf.ts (realistic one-page résumés in three layouts, dated cover letters, same bytes every time, no new packages), the fixture pages in two generic patterns, forms.json, the answer key, messages (28), postings (13) and expectations (26), and the step 11 fixture checks. Browser smoke test of forms 1 and 2 passed. Local checks: bundle unchanged, build:demo, typecheck, lint, format:check, check:deps, npm audit (0 vulnerabilities), test:coverage (23 files, 524 passed, 10 skipped, thresholds met). Decisions for Mikey He: street and ZIP code shown in the cover letter's sender block, not on the résumé (his contact-line layout leaves them out); profile dates stored at month precision; month dates excluded from BR-DATA-4 and the SC3 scan; 'Present' supported but unused (no applicant has a current job); one cover letter per applicant, addressed to the employer that fits that applicant's goal (a to Northwind Analytics, b to Bluefin Robotics, c to Harbor Health Labs; BR-DOC-7). US-10.1 and US-10.2 checked; US-10.5 waits for the two agreed top-3 records. Approval prompt: 'Checkpoint 2 is pushed. Please look at the fixture content and say whether to continue with step 12 or request changes.'"
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 2 (plan Q1 B stop). Eesha Kamran's review of checkpoint 2 added as Pending (working agreement 4).
+
+---
