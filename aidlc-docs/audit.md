@@ -2768,3 +2768,19 @@ Then create the U3 branch from main and start U3 Functional Design. Build on the
 **Context**: CONSTRUCTION - U5 Code Generation approved (Mikey He); next: U5 pull request, then U3 Functional Design
 
 ---
+
+## U5 Pull Request and Merge
+**Timestamp**: 2026-12-16T19:50:42Z
+**User Input**: (none; carries out the approval entry above)
+**AI Response**: "CI for f88d960 passed all 7 jobs (run 49885910852). Approval commit 60b1011 pushed. Pull request #6 (u5-tracking-and-ranking to main) opened; its checks passed (14 of 14: the push run and the pull-request run, 7 jobs each; no second performance measurement in either). Merged with a merge commit at Mikey He's instruction: 20e6600. Eesha Kamran's U5 reviews and macOS walkthrough are pending in aidlc-state.md."
+**Context**: CONSTRUCTION - U5 merged to main (Mikey He merges and self-reviews; Eesha Kamran reviews on main)
+
+---
+
+## U3 Functional Design - Start
+**Timestamp**: 2026-12-16T19:50:42Z
+**User Input**: (none; carries out the approval entry above: "Then create the U3 branch from main and start U3 Functional Design. Build on the existing baselines and ask only about what is new for U3.")
+**AI Response**: "Branch u3-fill-planner-and-skills created from main at 20e6600. Unit context analysed against the U1 to U6 baselines (U1 contracts, U2 answers and sensitive rules, U4 rules at fill time, U5 log_application, U6 fixtures and scoring, the walkthrough lessons). Plan with 16 questions written: aidlc-docs/construction/plans/u3-fill-planner-and-skills-functional-design-plan.md. They cover the walkthrough lessons Mikey He named: own tab and the address (Q3), who moves multi-step forms (Q1, which conflicts with FR-2.6 and US-2.4 as written), permission prompts and auto mode (Q4), and U4 rules with U2 answers in one fill (Q5, Q6, Q7). Planned without a question: the server instance in ToolContext for run ownership, the four tool result shapes, the profile key notation, and the form 2 wording fix. Requirements and stories check (working agreement 1): the plan changes no requirement; Q1 A or Q2 B would change FR-2.6 and US-2.4 (requirements version 2.12)."
+**Context**: CONSTRUCTION - U3 Functional Design, Steps 1 and 2 (questions waiting for Mikey He)
+
+---

@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U5 Tracking and Ranking complete: Functional Design, NFR Requirements, NFR Design and Code Generation approved by Mikey He 2026-12-16; Infrastructure Design skipped. U5 pull request to `main` next, then U3 Fill Planner and Skills, Functional Design. U4 is complete and merged to `main` (pull request #5, merge commit `d957349`); Eesha Kamran reviews U2 and U4 on `main`, with her macOS walkthroughs.
+- **Current Stage**: CONSTRUCTION - U3 Fill Planner and Skills - Functional Design (plan and questions 2026-12-16; waiting for Mikey He's answers). U5 is complete and merged to `main` (pull request #6, merge commit `20e6600`); Eesha Kamran reviews U2, U4 and U5 on `main`, with her macOS walkthroughs. U4 is complete and merged to `main` (pull request #5, merge commit `d957349`); Eesha Kamran reviews U2 and U4 on `main`, with her macOS walkthroughs.
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -155,13 +155,13 @@ Items to report in the Build and Test summary, whatever the outcome.
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Unit**: U5 Tracking and Ranking (owner Mikey He, reviewer Eesha Kamran), on branch `u5-tracking-and-ranking`; U1, U6, U2 and U4 are complete and merged to `main` (U1 reviewed by Eesha Kamran before its merge; U6, U2 and U4 are reviewed by her on `main`)
-- **Current Stage**: U5 Code Generation approved by Mikey He 2026-12-16; U5 pull request to `main` next; see the Current Stage line at the top
+- **Current Unit**: U3 Fill Planner and Skills (owner Mikey He, reviewer Eesha Kamran), on branch `u3-fill-planner-and-skills` from `main` at `20e6600`; U1, U6, U2, U4 and U5 are complete and merged to `main` (U1 reviewed by Eesha Kamran before its merge; U6, U2, U4 and U5 are reviewed by her on `main`)
+- **Current Stage**: U3 Functional Design, Step 2: waiting for Mikey He's answers to Q1-Q16 (`construction/plans/u3-fill-planner-and-skills-functional-design-plan.md`); see the Current Stage line at the top
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15); Code Generation (approved by Mikey He 2026-12-16; checkpoints 1 to 4 approved by Eesha Kamran)
 - **Completed for U6**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-15 and 2026-12-16); merged to `main` 2026-12-16 (pull request #3, merge commit 96e309e)
 - **Completed for U4**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); Infrastructure Design skipped; merged to `main` 2026-12-16 (pull request #5, merge commit `d957349`)
-- **Completed for U5**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); Infrastructure Design skipped
+- **Completed for U5**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); Infrastructure Design skipped; merged to `main` 2026-12-16 (pull request #6, merge commit `20e6600`)
 - **Completed for U2**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); merged to `main` 2026-12-16 (pull request #4, merge commit `6527e75`)
-- **Next Step**: U5 pull request (Mikey He merges and self-reviews), then U3 Functional Design on a new branch from `main`; Eesha Kamran reviews U2, U4 and U5 on `main` with her macOS walkthroughs
+- **Next Step**: Mikey He answers the U3 Functional Design questions; then the U3 design documents; Eesha Kamran reviews U2, U4 and U5 on `main` with her macOS walkthroughs
 - **Roles (plan Q1 A, CQ1 A; review rule changed 2026-12-15, working agreement 4)**: Mikey He builds, answers the questions, approves each stage gate and opens every pull request; Eesha Kamran reviews each finished stage afterwards; she reviewed U1 before its merge, and from U6 on she reviews each merged unit on `main` (working agreement 4, rule change of 2026-12-16); Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
 - **Status**: U1 Code Generation complete; local checks and CI passed; reviewed by Eesha Kamran on macOS (her non-blocking comments 1 and 2 are in "Carried into Build and Test"). Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); U3 must type real keystrokes on React-style inputs (U6 BR-FORM-4; `unit-of-work.md` U3); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours
