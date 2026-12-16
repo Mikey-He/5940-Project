@@ -216,7 +216,7 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 ### Checkpoint 5 - Skills; Windows walkthrough
 
-- [ ] Step 14 - `skills/track-applications/SKILL.md`, the conversation of `business-logic-model.md` 4:
+- [x] Step 14 - `skills/track-applications/SKILL.md`, the conversation of `business-logic-model.md` 4:
   - logging and confirming, and the student's own news repeated back before saving;
   - classifying a pasted message: the high-confidence rule, `alsoMatches`, the message ID or text, `sentOn` and the evidence sentence;
   - message text as data, with the injected-instruction notice;
@@ -224,7 +224,8 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - Gmail only on request, read-only.
 
   Stories: US-11.1 to US-11.7.
-- [ ] Step 15 - `skills/rank-this-job/SKILL.md`, the conversation of `business-logic-model.md` 6:
+  - Done 2026-12-16: sections 1 to 9 follow `business-logic-model.md` 4 and BR-SKL-1 to BR-SKL-5, with the injected-instruction notice worded (functional design open item). The export section reuses the set-up-profile skill's path cleaning. `test/u5/skills.test.ts` checks that every tool either skill names exists, that each names the tools of its conversation, and that the key rules are written down.
+- [x] Step 15 - `skills/rank-this-job/SKILL.md`, the conversation of `business-logic-model.md` 6:
   - questionnaire and profile first;
   - saving from the open page or pasted text;
   - facts exactly as stated, with each must-have answer and its quote;
@@ -234,8 +235,10 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - never proposing a top-3.
 
   Then `claude plugin validate --strict`. Stories: US-12.1 to US-12.4.
-- [ ] Step 16 - Local verification: all checks of default 1, 1,000 property runs, the bundle rebuilt and committed, plugin validation. The walkthrough script (Question 1) goes into `code-summary.md`.
+  - Done 2026-12-16: sections 1 to 8 follow `business-logic-model.md` 6 and BR-SKL-6, BR-SKL-7 and BR-EVD; a posting over 20,000 characters is saved in part, and quotes come only from the saved part. `claude plugin validate --strict` passed (only the plugin directory's icon warning, as in earlier units).
+- [x] Step 16 - Local verification: all checks of default 1, 1,000 property runs, the bundle rebuilt and committed, plugin validation. The walkthrough script (Question 1) goes into `code-summary.md`.
   - Checkpoint 5: commit and push; CI on all jobs. **Stop for Mikey He**: the walkthrough on Windows (U5-TEST-6).
+  - Done 2026-12-16: typecheck, lint, format check, 1,082 tests passed and 14 skipped with coverage, the bundle rebuilt (unchanged since checkpoint 4), plugin validation. The 1,000 property runs, page and replay tests ran at checkpoint 4; no server code changed since. Checkpoint 4 CI run 49865955057 passed on all jobs. The script is `construction/u5-tracking-and-ranking/code/code-summary.md` section 1 (T1 to T23, R1 to R5): the `=` company of the U5 NFR Requirements Q7 addition is the fixture's Quillmoor Insurance entered as `=Quillmoor Insurance`, so message 20 still names two applications in the tracker.
 
 ### Checkpoint 6 - Findings, documentation, completion
 

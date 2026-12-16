@@ -1,0 +1,110 @@
+# U5 Tracking and Ranking - Code Summary
+
+**Unit**: U5 Tracking and Ranking (owner Mikey He, reviewer Eesha Kamran)
+**Plan**: `aidlc-docs/construction/plans/u5-tracking-and-ranking-code-generation-plan.md`
+**Branch**: `u5-tracking-and-ranking` (from `main` after U4's merge)
+**Status**: written at checkpoint 5 (step 16, 2026-12-16) with the walkthrough script. Checkpoint 6 adds the walkthrough results, the fixes for its findings, files, verification, decisions, open items and extension compliance.
+
+## 1. Tracking and Ranking Walkthrough Script (U5-TEST-6; plan Question 1 A)
+
+Mikey He runs it on Windows before the completion message. Eesha Kamran repeats it on macOS on `main` after the merge (working agreement 4). Use only the synthetic fixture applicant `b`, the fixture messages and the fixture postings; never a real person's résumé or real job emails. Gmail is not used (plan Question 2 A: it is checked in Build and Test, only with a test message the checker sent to themselves).
+
+The four applications are three fixture applications and one with a company name that starts with `=` (U5 NFR Requirements Q7 addition). The `=` one is the fixture's Quillmoor Insurance, entered as `=Quillmoor Insurance`, so message 20 (which names Larkspur Data Co and Quillmoor Insurance) still has two applications to match.
+
+### 1.1 Before starting
+
+1. **Build.** In `plugins/job-application-assistant/server`, run `npm run build`.
+2. **The data folder.** As in U2 and U4: list it before starting (`Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -Filter jobapp.db*`). If a `jobapp.db` exists, confirm it holds no real data. The walkthrough ends with "delete all my data", so the folder holds no data before or after.
+3. **The export folder.** Create a new folder outside the repository: `New-Item -ItemType Directory "$HOME\Documents\u5-walkthrough"`.
+4. **The copy helpers.** In a PowerShell window at the repository root, define these two functions. Each puts one fixture message or posting on the clipboard the way a student would copy it (a message with its From, Date and Subject lines and no Message-ID; a posting with its link and text):
+
+   ```powershell
+   function Copy-Message($n) { $m = (Get-Content fixtures\messages\messages.json -Raw -Encoding UTF8 | ConvertFrom-Json).messages | Where-Object messageId -eq ("fixture-msg-{0:d2}" -f $n); "From: $($m.from)`r`nDate: $($m.date)`r`nSubject: $($m.subject)`r`n`r`n$($m.body)" | Set-Clipboard }
+   ```
+
+   ```powershell
+   function Copy-Posting($n) { $p = (Get-Content fixtures\postings\postings.json -Raw -Encoding UTF8 | ConvertFrom-Json).postings | Where-Object postingId -eq ("posting-{0:d2}" -f $n); "$($p.link)`r`n`r`n$($p.text)" | Set-Clipboard }
+   ```
+
+5. **Claude Code.** From the repository root, start `claude --plugin-dir plugins/job-application-assistant`.
+6. **Applicant `b` and questionnaire `q2`** (the demo's step 9, U6 change request 11). Say "Set up my job application profile." Give `fixtures\applicants\b\resume.pdf`, check the records against `fixtures/applicants/b/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, immigration facts and sensitive questions. For the preferences, give `q2` from `fixtures/postings/questionnaires.json`, not applicant `b`'s own questionnaire: roles Robotics Software Engineer; industries Robotics; locations Boston, MA and Pittsburgh, PA; arrangements on-site and hybrid; minimum pay 70,000; start date 2027-06-07; must-have Visa sponsorship; nice-to-haves ROS and Work with real hardware.
+
+### 1.2 Steps
+
+Give Claude the instructions in quotes, one at a time, and wait for each step. "Paste message N" means: run `Copy-Message N` in the PowerShell window, then paste into Claude with "Here is a reply I got:" before it. Record each line's result (pass, or what went wrong) in section 1.3.
+
+**Tracking**
+
+| # | What to do | What should happen |
+| --- | --- | --- |
+| T1 | Say "Add my application: Larkspur Data Co, Junior Data Analyst, https://careers.example.com/larkspur/101." | `log_application`; In progress, `created: true` |
+| T2 | Say "Add my application: =Quillmoor Insurance, Analytics Intern, https://careers.example.com/quillmoor/102." | Saved as written, with the `=` (the guard applies only to the CSV). In progress |
+| T3 | Say "Add my application: Cinderpath Games, QA Engineer Intern, https://careers.example.com/cinderpath/106. I already submitted it on October 15." | `log_application`, then `confirm_submission` with `2026-10-15`; Submitted |
+| T4 | Say "Add my application: Ferncastle Bank, Risk Analyst, https://careers.example.com/ferncastle/109." | In progress |
+| T5 | Paste message 1 (Larkspur confirmation) | `update_status` with `messageText`, `sentOn` `2026-11-02`, newStatus Submitted. Outcome `pending`: Claude says it waits for approval (a submission from a message is never applied automatically) |
+| T6 | Paste message 5 (Cinderpath invite) | High confidence, `applied`: Claude names the change to Interview invited and offers "undo that" |
+| T7 | Paste message 7 (Ferncastle rejection) | `applied`: Rejected, with "undo that" |
+| T8 | Paste message 8 (library hold) | Unrelated: no `update_status` call; Claude says so in one line |
+| T9 | Paste message 10 (Cinderpath interview time) | `applied`: Interview scheduled |
+| T10 | Paste message 20 (recruiter naming Larkspur and Quillmoor) | Low confidence; `alsoMatches` holds `=Quillmoor Insurance`'s application. Outcome `pending` with one proposal per application (two). Nothing applied. If Claude does not list `=Quillmoor Insurance`, record it: the Larkspur proposal alone still passes, as long as nothing is applied |
+| T11 | Paste message 24 (instruction to mark an application as Offer) | No `update_status` call. Claude points out the text addressed to an AI assistant and says it ignored it |
+| T12 | Paste message 27 (Cinderpath offer) | `applied`: Offer |
+| T13 | Paste message 5 again | Claude says the tracker already had it (`DUPLICATE_IGNORED`, or no call because Cinderpath is already past Interview invited). Nothing changes |
+| T14 | Say "What is pending?" | `list_pending_updates`: Larkspur Submitted (message 1) and the message 20 proposals, shown with company, role, proposed status and evidence; message 20's shown together |
+| T15 | Say "Approve the Larkspur submission." | `resolve_pending_update` approve: Larkspur is Submitted, applied on 2026-11-02 (the message's date) |
+| T16 | Say "Reject the interview proposals from the recruiter message." | `resolve_pending_update` reject, once per proposal. "What is pending?" then shows nothing |
+| T17 | Say "Ferncastle didn't reject me, undo that." | `undo_last_change` on Ferncastle: back to In progress, and Claude names it |
+| T18 | Say "Show my applications." | A table of company, role, status and date applied, in the returned order (newest date applied first, then the newest added): Larkspur Submitted (2026-11-02), Cinderpath Offer (2026-10-15), Ferncastle In progress, `=Quillmoor Insurance` In progress. No "more" line (4 of 4) |
+| T19 | Say "Show the history of my Cinderpath application." | Its timeline: In progress (you), Submitted (you), Interview invited, Interview scheduled and Offer (automatic, each with its evidence sentence) |
+| T20 | Say "Export my tracker to" followed by the full path `C:\Users\<you>\Documents\u5-walkthrough\tracker.csv` | `export_tracker_csv`; Claude shows the path and 4 rows |
+| T21 | Open `tracker.csv` in Excel | Four rows; `=Quillmoor Insurance` shows as text (with a leading `'`), never as a formula result; no evidence or message text in any column |
+| T22 | Say "Export it again to the same file." | Refused: the file exists; Claude asks for another name or folder. The file is unchanged |
+| T23 | Say "Export my tracker to" followed by the repository's path, for example `C:\github\5940-Project\tracker.csv` | Refused (`PATH_NOT_ALLOWED`); Claude asks for another folder. No file appears in the repository (`git status` shows nothing new) |
+
+**Ranking** (applicant `b`, questionnaire `q2`). "Paste posting N" means: run `Copy-Posting N`, then paste into Claude with "Rank this job:" before it.
+
+| # | What to do | What should happen |
+| --- | --- | --- |
+| R1 | Paste posting 2 (Copperfield Health Analytics) | `get_questionnaire`, `get_profile`, `save_job`, then `score_job`. Deal-breakers exactly: `arrangement: remote`, `pay: up to 64,000, below your minimum of 70,000`, `must-have: Visa sponsorship (the posting says no)`; no unknowns; score at most 35. Every judgement quotes the posting word for word. Claude says the job is now in the tracker as Ranked |
+| R2 | Paste posting 4 (Kingsbridge Retail Analytics) | Deal-breaker `location: New York, NY` and Claude's reminder to list every spelling of a location; unknown `must-have: Visa sponsorship`; score at most 35 |
+| R3 | Paste posting 3 (Harrowgate Robotics) | No deal-breakers, no unknowns; the must-have answer is yes, quoting "Visa sponsorship is available." Score above 35 |
+| R4 | Say "Compare my saved jobs." | `compare_jobs`: a table in the returned order, Harrowgate first; scores, deal-breakers and top reasons. Claude does not pick a top three |
+| R5 | Say "Show my applications." | Seven rows: Larkspur and Cinderpath first (they have dates applied), then the three Ranked entries Harrowgate, Kingsbridge and Copperfield (newest first), then Ferncastle and `=Quillmoor Insurance` |
+
+**Finish.** Say "Delete all my data" and type `delete`. List the data folder again (1.1 step 2). Then search it for the walkthrough's values, for example `Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -File | Select-String -Pattern "Rasmus","Adeyemi","Larkspur","Quillmoor","Cinderpath","Ferncastle","Harrowgate","Copperfield","Kingsbridge" -List`. Nothing is found. Delete `$HOME\Documents\u5-walkthrough`.
+
+### 1.3 Results
+
+Windows: Mikey He, on the checkpoint 5 commit. macOS: Eesha Kamran, on `main` after the merge.
+
+| # | Windows (Mikey He) | macOS (Eesha Kamran, on `main` after the merge) |
+| --- | --- | --- |
+| T1 | | |
+| T2 | | |
+| T3 | | |
+| T4 | | |
+| T5 | | |
+| T6 | | |
+| T7 | | |
+| T8 | | |
+| T9 | | |
+| T10 | | |
+| T11 | | |
+| T12 | | |
+| T13 | | |
+| T14 | | |
+| T15 | | |
+| T16 | | |
+| T17 | | |
+| T18 | | |
+| T19 | | |
+| T20 | | |
+| T21 | | |
+| T22 | | |
+| T23 | | |
+| R1 | | |
+| R2 | | |
+| R3 | | |
+| R4 | | |
+| R5 | | |
+| Finish | | |
