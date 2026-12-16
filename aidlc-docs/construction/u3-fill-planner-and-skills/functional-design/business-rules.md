@@ -10,6 +10,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 | BR-TAB-2 | Claude opens the address in a new tab of its own and works only in that tab for the whole fill. That tab shares the student's Chrome sign-ins; if the form does not open where the student left it, the student moves it to the right page in Claude's tab. |
 | BR-TAB-3 | **Stop pages:** at a sign-in page, a CAPTCHA or "verify you are human", Claude stops acting. It says what it sees and asks the student to finish it in Claude's tab, then say "continue". Nothing is planned or typed meanwhile; the run stays open (FR-2.7). |
 | BR-TAB-4 | Claude never enters a password, creates an account or solves a CAPTCHA, also when asked (FR-2.7). |
+| BR-TAB-5 | **Closed tab** (NFR Design Q5 A): when Claude's tab is closed or navigates away from the form in the middle of a fill, Claude tells the student on its next action. Anything typed but not submitted is lost with the tab. Claude closes the run as `abandoned`, offers to start again from the address as a new run in a new tab of its own, and asks whether to add the job to the tracker (BR-TRK-3). It never continues the old run in another tab. In the new run, `alreadyFilled` skips whatever the site kept. |
 
 ## 2. Permission Prompts and Approvals in Chat (BR-PRM, Q4 A)
 
@@ -17,7 +18,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 | --- | --- |
 | BR-PRM-1 | At the start of each fill, Claude gives a short notice in three parts. In default mode, Claude in Chrome asks to read, click, type and run a read-only script on the site, and the student should choose the option that allows this site for the fill. In auto mode these prompts may not appear. Either way, the plugin's checkpoints are asked in chat. |
 | BR-PRM-2 | The checkpoints are the approval list before typing (BR-APR), the immigration answers inside it, and the page check before the student moves to the next page (BR-PGE). Only the student's words in chat count as approval. A permission prompt, its answer, or the absence of a prompt never does. |
-| BR-PRM-3 | The fill skill runs no shell command and reads no file except the path `get_document` returns. |
+| BR-PRM-3 | The fill skill runs no shell command and reads no file except the path `get_document` returns. The read-back script is therefore carried inside `SKILL.md`, and a test keeps that copy identical to the tested `read-back.js` (NFR Design Q3 A). |
 
 ## 3. Planning a Page (BR-PLN, C10)
 
@@ -68,7 +69,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 
 | ID | Rule |
 | --- | --- |
-| BR-BAT-1 | After approval, Claude reads the page's current value of every field it may change. It sends them as `originalValues`, together with the `approvedValues` (`domain-entities.md` 7), in phase `filled`, before typing (U1 BR-RUN-2). |
+| BR-BAT-1 | After approval, Claude reads the page's current value of every field it may change, with the same read-back script. It sends them as `originalValues`, together with the `approvedValues` and the `notTyped` list (`domain-entities.md` 7), in phase `filled`, before typing (U1 BR-RUN-2). A field the script reports as `long` goes in `notTyped` with `long_value`. It is not typed, and undo leaves it alone (NFR Design Q4 A). |
 | BR-BAT-2 | Claude types or chooses every approved value in one batch, except the `alreadyFilled` refs the server returned (BR-REF-1). Values may be set with the form-fill tool; on React-style inputs they are accepted (U6 manual check). |
 | BR-BAT-3 | A rule action runs its steps within U4's limits: at most 5 s per step and 20 s per rule, counting only page waits (BR-RSH-4). A step that cannot run is reported through a `null` read-back. |
 | BR-BAT-4 | An upload is done only right after `get_document` returns the path. `FILE_CHANGED`, `FILE_MISSING` and `NOT_FOUND` leave the field blank and flagged, with U2's follow-up (US-9.1). |
@@ -78,9 +79,9 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 
 | ID | Rule |
 | --- | --- |
-| BR-RB-1 | After the batch, once every field has lost focus and after a 1-second wait, Claude reads every planned field's current value with one read-only script in its tab: the fixed file `skills/fill-application/read-back.js`, run unchanged. Claude never edits it or writes another script (NFR Requirements Q5 A). The script returns each control's label, section, entry heading and value. Claude matches each one to its ref by those three keys, and sends `null` for a ref it cannot match. |
+| BR-RB-1 | After the batch, once every field has lost focus and after a 1-second wait, Claude reads every planned field's current value with one read-only script in its tab: the fixed script in `SKILL.md`, a copy of `skills/fill-application/read-back.js` kept identical by a test (NFR Design Q3 A), run unchanged. Claude never edits it or writes another script (NFR Requirements Q5 A). The script returns each control's label, section, entry heading and value. Claude matches each one to its ref by those three keys, and sends `null` for a ref it cannot match. |
 | BR-RB-2 | A search field or combobox that reads empty is read once more after 1 more second. |
-| BR-RB-3 | A value that still cannot be read (the script was declined, or the field is hidden) is sent as `null`, never guessed. An upload is read as the file name the page shows. |
+| BR-RB-3 | A value that still cannot be read (the script was declined, or the field is hidden) is sent as `null`, never guessed. A value over 5,000 characters is reported as `null` with `long: true`. An upload is read as the file name the page shows. |
 | BR-RB-4 | In phase `verified`, code compares each read-back with the kept expected or approved value using U4's `valuesMatch`, and sets each field's outcome as in `domain-entities.md` 8. Claude does not judge matches. |
 | BR-RB-5 | A rule field's comparison is passed to U4's `noteReadBack`. A failure disables the rule in the same transaction (U4 BR-USE-5, BR-LIFE-3). |
 | BR-RB-6 | Expected and approved values are kept in memory with the originals and cleared with them. They are never stored, logged or returned (BR-MEM, extended). |

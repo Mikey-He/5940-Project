@@ -95,7 +95,14 @@ All of it lives in memory, keyed by run and page, in the owning process only. It
 | `decidedBy` | `claude` (an `ask_claude` field, or a rule's `{{field.value}}` that Claude decided), `answer` (a saved or drafted answer), `student` (an immigration answer the student approved, or any value the student changed in the approval list), `upload` |
 | `changedByStudent` | Optional `true` for an immigration field whose proposal the student changed (for U2's count `immigration_changed_by_student`) |
 
-A field that is planned `skip`, or that the student skipped in the approval list, gets no approved value and no original value; it is not typed. Its outcome is set as in section 8.
+A field that is planned `skip` gets no approved value and no original value; it is not typed. Its outcome is set as in section 8.
+
+**Fields left untyped (`notTyped`, new in phase `filled`)** *(NFR Design, Mikey He, 2026-12-16)*: phase `filled` also gains an optional `notTyped` list. It has one entry `{ ref, reason }` for every planned field, other than a `skip`, that Claude deliberately leaves alone. Without it, the server could not tell a deliberate blank from a missing approved value. The reasons are:
+- `student_skipped`: the student skipped it in the approval list.
+- `claude_undecided`: an `ask_claude` field, or a rule's `{{field.value}}`, that Claude could not decide under FR-2.3.
+- `long_value`: the field already holds a value over 5,000 characters, the bound for every value (NFR Design Q4 A).
+
+A ref in `notTyped` has no original and no approved value, is not typed, and keeps nothing in memory. A ref may be in only one of `approvedValues` and `notTyped`.
 
 ## 8. Field Outcomes (`run_fields.outcome`, Q10 A)
 
@@ -106,7 +113,9 @@ A field that is planned `skip`, or that the student skipped in the approval list
 | `readback_mismatch` | Read back, and differs from what was expected | "the page shows a different value" |
 | `not_checked` | The read-back was `null`: the value could not be read | "could not be checked" |
 | `failed` | Claude could not perform the action: no matching option, a rule step timed out, the control did not respond. Claude reports it with `value: null` and `failed: true` (section 12) | "could not be filled" |
-| `skipped` | The student skipped it in the approval list | "skipped by you" |
+| `skipped` | In `notTyped` with `student_skipped` | "skipped by you" |
+
+Fields in `notTyped` with `claude_undecided` or `long_value` get `flagged`, with the planned reason or `long_value`, whatever their read-back says.
 
 - **Already filled (Q13 A):** a field whose original value already matched its expected value was not typed. It is read back like the others and gets `ok`. The review list counts it as "already filled".
 - **Fill sheet:** fields get `not_checked` (a filled value) or `flagged` (blank) when the run closes, because nothing is read back (US-9.4).
@@ -151,6 +160,7 @@ Short fixed texts, at most 200 characters (U1), used in `ask_claude` and `skip` 
 | `ambiguous` | "this question touches more than one sensitive topic" |
 | `sensitive_unknown` | "sensitive question: answer it yourself" |
 | `not_fillable` | "this control cannot be filled by the plugin" |
+| `long_value` | "this field already holds a long text: check it yourself" (NFR Design Q4 A) |
 
 ## 11. Tool Results
 
@@ -176,6 +186,8 @@ Short fixed texts, at most 200 characters (U1), used in `ask_claude` and `skip` 
 | `ToolContext` gains the server's instance ID, its PID and the process check, so C5 can run U1's ownership check from a handler | `tools/registry.ts`, `lifecycle.ts` | Planned without a question, accepted |
 | BR-MEM extended to the expected and approved values (section 6) | U1 `business-rules.md` | Q9 A |
 | `ReadBack.failed` (optional `true`, only with `value: null`): Claude could not fill the field, as opposed to could not read it | `types.ts`, `schema.ts`, U1 `domain-entities.md` | Q8 A, Q10 A |
+| `ReadBack.long` (optional `true`, only with `value: null`): the page holds a value over 5,000 characters | `types.ts`, `schema.ts`, U1 `domain-entities.md` | NFR Design Q4 A |
+| `record_fill_result` phase `filled`: optional `notTyped` `{ ref, reason: "student_skipped" \| "claude_undecided" \| "long_value" }[]` (section 7) | `schema.ts`, U1 `component-methods.md` | NFR Design Q4 A; closes a gap in the approved contract |
 | Profile keys written in the bracket form in U1's documents | U1 `component-methods.md` and others | Accepted |
 | `run_fields.outcome` values: the six codes of section 8 | U1 `domain-entities.md` (the "defined by U3" note) | Q10 A |
 

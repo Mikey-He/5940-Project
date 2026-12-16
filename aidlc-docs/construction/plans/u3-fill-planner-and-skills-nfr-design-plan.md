@@ -39,9 +39,10 @@
 ## Plan
 
 - [x] Step 1 - Analyze the U3 NFR requirements and the U1, U2, U4 and U5 patterns (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
-- [ ] Step 3 - Update the functional design and the requirements first if an answer changes them (working agreement 2)
-- [ ] Step 4 - `nfr-design-patterns.md`:
+- [x] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
+  - 2026-12-16: all 5 answered A by Mikey He. No vague answer or contradiction; no clarification questions.
+- [x] Step 3 - Update the functional design and the requirements first if an answer changes them (working agreement 2)
+- [x] Step 4 - `nfr-design-patterns.md`:
   - the reused patterns;
   - each tool's transaction;
   - the kept-page store;
@@ -51,12 +52,13 @@
   - result bounds;
   - tests and CI (performance setup, scripted fill test, two-process parts 4 and 5, static check, sizes);
   - traceability and extension compliance.
-- [ ] Step 5 - `logical-components.md`:
+- [x] Step 5 - `logical-components.md`:
   - server modules (`core/plan.ts`, `core/usStates.ts`, `core/review.ts`, `store/runs.ts`, `tools/u3.ts`, the `ToolContext` and `lifecycle.ts` changes);
   - the fill skill and `read-back.js`;
   - test components;
   - shared resources.
-- [ ] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: design first: Q3 A in BR-PRM-3 and BR-RB-1; Q4 A as `ReadBack.long`, the `long_value` reason, BR-BAT-1 and BR-RB-3, and the `notTyped` list in phase `filled`, which also closes a gap in the approved contract (deliberately untyped fields could not be reported); Q5 A as BR-TAB-5 and the conversation flow; Q1 A's `setup` recorded in the U1 changes table; U3 `tech-stack-decisions.md` aligned with Q3. `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md` (US-2.5 and FR-2.7 hold: a closed tab submits nothing; NFR-2.6 holds). Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -76,7 +78,7 @@ B) Time only `plan_fill`; the other three tools are timed in a unit test without
 
 C) A single timed sequence (plan, filled, verified, close), with its total held to 4 × 200 ms
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: a filled page only exists in the server's memory, so untimed setup calls to the same server are the honest way to time these tools. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - every U3 tool is timed the same way as all other tools, through the real server and its log, and the setup calls stay out of the measurement. B would miss the server's own overhead, and C hides which tool is slow.
 
@@ -97,7 +99,7 @@ B) As A, but the profile and rules are read before the transaction, and only the
 
 C) Cache the profile and rules in memory, and reload them when SQLite's `PRAGMA data_version` changes
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: I may have two sessions open, so planning must see a change the other session just made. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - the plan always matches what was stored when the page row was written. Planning 200 fields is a few milliseconds of plain code, so holding the lock that long does not slow another session (U1-CONC-1's 2-second busy timeout). B can plan with a rule that another session just disabled, and C adds cache bugs for no measured need.
 
@@ -116,7 +118,7 @@ B) Claude reads `read-back.js` from the plugin folder (`${CLAUDE_PLUGIN_ROOT}/sk
 
 C) A new MCP tool, `get_read_back_script`, returns the script text
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: good catch. The fill skill must not read files, so the script belongs in SKILL.md, and the test keeps it identical to the tested file. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - Claude needs no file access and no new tool, and the test makes sure the script Claude runs is exactly the one that was checked. B opens a file-reading exception in the skill, and C changes the tool contract only to hand over fixed text.
 
@@ -136,7 +138,7 @@ B) Raise the value bound for originals and read-backs to 50,000 characters
 
 C) Cut the value at 5,000 characters, and compare only the first 5,000
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: one long value the site filled in should not block the whole page. Flagging it for me to check is enough. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - the plugin never needs to type a value that long (a written answer has its own word limit), so leaving the field alone keeps undo exact and the input bounds unchanged. C would make undo write back a cut text.
 
@@ -155,7 +157,7 @@ B) Claude opens the address again in a new tab and continues the same run on the
 
 C) Claude switches to the fill sheet for the rest of the form
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: the form may reopen at a different step, so a fresh run is safer than trying to continue the old one. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - a new tab may open the form at a different step, with or without the typed values, so continuing the old run would compare against the wrong page. A new run reads the page fresh, and `alreadyFilled` skips whatever the site kept, so nothing is duplicated.
 

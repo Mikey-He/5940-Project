@@ -2900,3 +2900,29 @@ Q9: A. Reason: everything I must decide or fix is always shown in full, and only
 **Context**: CONSTRUCTION - U3 NFR Design, Step 1 done; questions for Mikey He
 
 ---
+
+## U3 NFR Design - Answers
+**Timestamp**: 2026-12-16T20:14:00Z
+**User Input**: "My answers to the U3 NFR Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word. I chose the recommended option for all five.
+
+Q1: A. Reason: a filled page only exists in the server's memory, so untimed setup calls to the same server are the honest way to time these tools.
+
+Q2: A. Reason: I may have two sessions open, so planning must see a change the other session just made.
+
+Q3: A. Reason: good catch. The fill skill must not read files, so the script belongs in SKILL.md, and the test keeps it identical to the tested file.
+
+Q4: A. Reason: one long value the site filled in should not block the whole page. Flagging it for me to check is enough.
+
+Q5: A. Reason: the form may reopen at a different step, so a fresh run is safer than trying to continue the old one."
+**AI Response**: "Answers copied word for word into the plan after each [Answer]: tag with (Mikey He, 2026-12-16). No vague answer or contradiction; no clarification questions. While applying Q4 A to the functional design, found a gap in the approved contract: record_fill_result phase filled has no way to report fields that are deliberately not typed (skipped by the student, left blank because Claude could not decide, or a long value), yet an approved value is required for them. Closed design first with an optional notTyped list in phase filled (within Q4 A and the approved skip and flag rules), recorded with the U1 contract changes and reported to Mikey He. Next: the functional design updates for Q3, Q4 and Q5, then the NFR Design documents."
+**Context**: CONSTRUCTION - U3 NFR Design, Step 2
+
+---
+
+## U3 NFR Design - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T20:16:26Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Functional design updated first: Q3 A (BR-PRM-3, BR-RB-1: the script is carried in SKILL.md, kept identical to read-back.js by a test); Q4 A (ReadBack.long, the long_value reason, BR-BAT-1, BR-RB-3, and the notTyped list in phase filled, which also closes a gap in the approved contract: fields deliberately left untyped, such as student skips or fields Claude could not decide, could not be reported although an approved value was required); Q5 A (BR-TAB-5, conversation flow). Q1 A's registry setup recorded in the U1 changes table. Wrote construction/u3-fill-planner-and-skills/nfr-design/nfr-design-patterns.md (reused patterns; one transaction per call with fresh reads and a json_each rule lookup; ownership context and kept-page store, memory changed only after commit; read-back script with identity, static and page tests; resilience table; performance setup calls; tests; logging; traceability; extension compliance) and logical-components.md. U3 tech-stack-decisions.md aligned with Q3. Impact check: no change to requirements.md or stories.md. Approval prompt to Mikey He: NFR Design Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 Code Generation)."
+**Context**: CONSTRUCTION - U3 NFR Design, Steps 3 to 6; waiting for Mikey He's approval
+
+---

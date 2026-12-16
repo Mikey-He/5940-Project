@@ -25,6 +25,8 @@ U3 has three parts:
    - Open the address in Claude's own tab.
    - At a sign-in page, CAPTCHA or "verify you are human": stop, say what is
      shown, wait for the student's "continue".
+   - If Claude's tab is closed or leaves the form mid-fill (BR-TAB-5):
+     close_run abandoned, offer a new run in a new tab, ask about the tracker.
 
 2. For each page:
    a. Read the page once, by teach-a-fix's rules: every field with ref, label,
@@ -45,12 +47,13 @@ U3 has three parts:
       (BR-ENT-4), read the page again, plan_fill with the same runId (the plan
       is replaced), and show a short list for any new field that needs
       approval (BR-APR-4).
-   f. Read the current values; record_fill_result phase "filled"
-      { originalValues, approvedValues } -> alreadyFilled.
+   f. Read the current values with the same script; record_fill_result phase
+      "filled" { originalValues, approvedValues, notTyped } -> alreadyFilled.
+      A long value goes in notTyped and is left alone.
    g. Fill the batch, skipping alreadyFilled; uploads right after
       get_document; rule steps within U4's limits. No navigation click.
    h. Wait 1 s after the last field loses focus; read every planned field with
-      the fixed read-back.js, run unchanged; re-read empty search fields once after 1 s;
+      the read-back script carried in SKILL.md, run unchanged; re-read empty search fields once after 1 s;
       unreadable -> null.
    i. record_fill_result phase "verified" { readBacks } -> review list.
    j. Show the review list in plain words: groups, flagged reasons, disabled
@@ -102,10 +105,10 @@ U3 has three parts:
 ### 3.2 `record_fill_result` phase `filled` (C5)
 
 1. Ownership; the page must be `planned`; `browser` mode (U1 BR-RUN-6).
-2. Every ref in `originalValues` and `approvedValues` is in the plan, each at most once (BR-RUN-3).
-3. An approved value is required for every planned `ask_claude`, `answer`, `immigration` and `upload` field the student did not skip, and for a rule whose steps contain `{{field.value}}`. A missing one is `INVALID_INPUT`, naming the ref.
+2. Every ref in `originalValues`, `approvedValues` and `notTyped` is in the plan, each at most once per list. A ref is never in both `approvedValues` and `notTyped`, and a ref in `notTyped` has no original (BR-RUN-3).
+3. Every planned `ask_claude`, `answer`, `immigration` and `upload` field, and every rule whose steps contain `{{field.value}}`, must be in `approvedValues` or `notTyped`. A missing one is `INVALID_INPUT`, naming the ref.
 4. For a rule with `{{field.value}}`: put the approved value into the steps and compute the expected read-back (U4 `expectedReadBack`). On a choice field the value must be one of the options (BR-OPT).
-5. Keep the originals and the approved values in memory.
+5. Keep the originals, the approved values and the `notTyped` refs with their reasons in memory.
 6. Compute `alreadyFilled` (BR-REF-1).
 7. In one transaction: the page becomes `filled`, `filled_at` is set, and the run's activity is updated. The run log gets the page's counts `immigration_proposed` and `immigration_changed_by_student`.
 8. Return `{ state: "filled", alreadyFilled }`.
@@ -114,7 +117,7 @@ U3 has three parts:
 
 1. Ownership; the page must be `filled`; refs as in 3.2.
 2. For each planned field, set the outcome (`domain-entities.md` 8):
-   - a field skipped by the student or planned blank gets `skipped` or `flagged`;
+   - a `notTyped` field gets `skipped` (`student_skipped`) or `flagged` (`claude_undecided`, `long_value`); a field planned `skip` gets `flagged`;
    - a read-back marked `failed: true` gets `failed`; a `null` read-back gets `not_checked`;
    - otherwise `valuesMatch` with the kept value gives `ok` or `readback_mismatch`.
 3. In one transaction:
