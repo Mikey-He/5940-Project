@@ -2472,3 +2472,11 @@ With that change, U5 Functional Design is approved. Approve & Continue to NFR Re
 **Context**: CONSTRUCTION - U5 Functional Design approved by Mikey He
 
 ---
+
+## U5 NFR Requirements - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:51:11Z
+**User Input**: (Mikey He's instruction logged in "U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He": "Approve & Continue to NFR Requirements.")
+**AI Response**: "Step 1 done from the approved U5 functional design and the U1, U2 and U4 NFR baselines. The plan lists what is inherited unchanged (U1-PERF-3's season already has 500 applications and 300 ranked jobs; the needed indexes exist in migration 1; no migration) and asks 7 questions only about what is new for U5: data volume and the export's time budget, the size of tracker results (list_applications as designed returns every timeline, over 1 MB on the test season), two sessions writing at once, the export file's permissions and unwritable folders, the CSV round-trip test without a new runtime package, coverage targets, and the manual walkthrough of both skills. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 NFR Requirements, plan and questions
+
+---
