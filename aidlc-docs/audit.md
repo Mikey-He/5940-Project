@@ -1858,3 +1858,11 @@ Next I'll run the Windows walkthrough. Scope: applicant a runs all steps W1 to W
 **Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 miss fixed in the phrase list; walkthrough scope set by Mikey He
 
 ---
+
+## U2 Code Generation - Wording Labels CI Result
+**Timestamp**: 2026-12-17T01:40:00Z
+**User Input**: (none)
+**AI Response**: "Commit 4774a86 (Mikey He's 54 labels copied as given; `country of residence` added to the immigration list, design first in U2 domain-entities.md 5.2; about text and code-summary.md result and Windows walkthrough scope) pushed. Locally 816 tests passed and 13 skipped; the phrase makes no wording or fixture question (143 checked) ambiguous. CI run 49810366424 passed all 7 jobs. Commits of this step: 4774a86 and this record. Waiting for Mikey He's Windows walkthrough (a: W1-W12; b and c: W1, W2, W3, W8, W12)."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 labels done; Windows walkthrough next
+
+---
