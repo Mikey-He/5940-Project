@@ -2756,3 +2756,15 @@ Then finish checkpoint 6 and send the completion message with every checkpoint c
 **Context**: CONSTRUCTION - U5 Code Generation, step 19 complete; waiting for Mikey He's approval
 
 ---
+
+## U5 Code Generation - Approval
+**Timestamp**: 2026-12-16T19:36:17Z
+**User Input**: "I reviewed the U5 completion. The timebox was kept, the fallback is recorded with its evidence, and the product and budget are unchanged. U5 Code Generation is approved. Approve & Continue.
+
+Once CI for f88d960 passes, open a pull request from u5-tracking-and-ranking to main, wait for its CI, then merge it. As before, I merge and self-review, and Eesha reviews after the merge. Add her U5 stage reviews and her macOS U5 walkthrough to her pending list in aidlc-state.md.
+
+Then create the U3 branch from main and start U3 Functional Design. Build on the existing baselines and ask only about what is new for U3. Make sure the questions cover what we learned in the U4 and U5 walkthroughs: Claude in Chrome can only act in tabs it opened itself, so the student gives the URL and moves multi-step forms forward in Claude's tab; auto mode hides permission prompts; and the U4 rules and U2 answers must work together when U3 fills a form."
+**AI Response**: "U5 Code Generation approved by Mikey He. Recording the approval and Eesha Kamran's pending U5 reviews (the three U5 design stages, Code Generation and her macOS U5 walkthrough) in aidlc-state.md; after CI for f88d960 passes, opening the pull request to main, waiting for its CI and merging it with a merge commit at Mikey He's instruction; then the U3 branch from main and U3 Functional Design, asking only what is new for U3, including the U4 and U5 walkthrough lessons."
+**Context**: CONSTRUCTION - U5 Code Generation approved (Mikey He); next: U5 pull request, then U3 Functional Design
+
+---
