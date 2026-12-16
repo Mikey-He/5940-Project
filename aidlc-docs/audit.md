@@ -1376,8 +1376,8 @@ Then rerun the page tests, push, and continue to step 15 without stopping until 
 Also record for Build and Test: delete_my_data measured about 1.1 s at p95 on the Windows runners against the 200 ms budget. It is only enforced on Ubuntu with Node 26, but the Build and Test summary should report it honestly.
 
 Then commit, push and stop before starting U2. Eesha is awake now and may continue the workflow while I sleep; I will tell you who is answering next."
-**AI Response**: "Recorded the approval of U6 Code Generation by Mikey He. The message does not state the writer's name; it is attributed to Mikey He because it refers to Eesha Kamran in the third person and says the writer is going to sleep while she continues. Next: limit the 20 s time limit to `test/demo/save.test.ts`, `test/demo/readOnly.test.ts` and `test/db.test.ts`, restore Vitest's 5 s default elsewhere, record it as a U1 change, record the Windows `delete_my_data` p95 for the Build and Test summary, commit, push and stop before U2."
-**Context**: CONSTRUCTION - U6 Code Generation approved (Mikey He, inferred as above); Eesha Kamran's review of U6 is still required before any merge to `main`. The next answerer will be named by the user.
+**AI Response**: "Recorded the approval of U6 Code Generation, stated by Mikey He (he confirmed in his next message, 2026-12-16T06:30:00Z, that this approval was his). Next: limit the 20 s time limit to `test/demo/save.test.ts`, `test/demo/readOnly.test.ts` and `test/db.test.ts`, restore Vitest's 5 s default elsewhere, record it as a U1 change, record the Windows `delete_my_data` p95 for the Build and Test summary, commit, push and stop before U2."
+**Context**: CONSTRUCTION - U6 Code Generation approved (stated by Mikey He); Eesha Kamran's review of U6 is still required before any merge to `main`. The next answerer will be named by the user.
 
 ---
 
@@ -1386,5 +1386,13 @@ Then commit, push and stop before starting U2. Eesha is awake now and may contin
 **User Input**: (none new; carrying out the follow-up in the entry above)
 **AI Response**: "Removed the project-wide 20 s time limit from `vitest.config.ts`; `test/db.test.ts`, `test/demo/save.test.ts` and `test/demo/readOnly.test.ts` set 20 s for themselves with `vi.setConfig`, and every other file keeps Vitest's 5 s default. Checked with two throwaway probe files (deleted): a 6 s test passed with the setting and failed at 5 s without it. 634 tests pass locally. Recorded as a U1 change in `aidlc-state.md`, in the plan and in the code summary. Added a 'Carried into Build and Test' section to `aidlc-state.md`: `delete_my_data` p95 1152 ms (Node 22.13.0) and 1139 ms (Node 26.15.0) on windows-2025 against the 200 ms budget, enforced only on Ubuntu with Node 26.15.0 (146 ms there), to be reported in the Build and Test summary. Impact check: `requirements.md` and `stories.md` unchanged. Committed and pushed; stopping before U2 until told who answers next."
 **Context**: CONSTRUCTION - U6 Code Generation complete and approved (Mikey He); U2 not started
+
+---
+
+## U6 Approval Attribution and U2 Start
+**Timestamp**: 2026-12-16T06:30:00Z
+**User Input**: "This is Mikey He. The U6 approval in my last message was mine, so please change the audit note from "inferred" to stated by Mikey He. I am answering U2 myself. Create branch u2-profile-preferences-and-answers from u6-fixtures-tests-and-demo and start U2 Functional Design."
+**AI Response**: "Changed the U6 approval entry (2026-12-16T06:00:00Z) from an inferred attribution to 'stated by Mikey He', as he asked; no other part of that entry changed. Mikey He answers the U2 questions. Creating branch `u2-profile-preferences-and-answers` from `u6-fixtures-tests-and-demo` and starting U2 Functional Design (plan and questions file)."
+**Context**: CONSTRUCTION - U6 Code Generation approved by Mikey He; U2 Functional Design starting
 
 ---
