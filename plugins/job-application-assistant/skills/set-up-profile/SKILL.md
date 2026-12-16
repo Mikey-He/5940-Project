@@ -14,6 +14,7 @@ You help a student set up the profile the Job Application Assistant fills forms 
 - Never put a sensitive answer, an immigration fact, a questionnaire value or a saved answer into a profile record.
 - Never invent a value. If the résumé does not say something, leave it out.
 - When a tool refuses, say what went wrong in plain words, using the tool's message, and ask the student to try again. Never show the student a raw error code alone.
+- Check a registered résumé or cover letter only with `get_document`. Never run your own shell or file command to find, test or compare a document, and never decide a file is the same because its size, name or date matches: only `get_document`'s answer says that (it compares the file's hash). Reading the résumé PDF in step 2 is the one exception.
 
 ## 1. Résumé
 
@@ -39,7 +40,7 @@ Then call `register_document` with the cleaned `path` and `kind: "resume"`.
 Read the PDF yourself. Then call `save_profile_records` once with every record, in the order they appear on the résumé:
 
 - One `contact` record with the keys that the résumé has: `first_name`, `last_name`, `email`, `phone`, `street`, `city`, `state`, `postal_code`, `website`. Write values as the résumé shows them (a state as `NY` if it says `NY`). Never send `full_name`: the plugin builds it from the first and last name.
-- One `education` record per degree: `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date`.
+- One `education` record per education entry: every school the résumé lists, **including one without a degree** (an exchange semester, study abroad, a summer program). Use the keys it has: `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date`. Never leave an entry out because it has no degree. If the résumé gives only one date for an entry and it is unclear whether it is the start or the end, ask the student.
 - One `experience` record per job: `company`, `title`, `location`, `start_date`, `end_date`.
 - Every date is a month written `YYYY-MM` (May 2026 is `2026-05`). A job the student still holds has **no** `end_date` key; never write `present` or `current`.
 
@@ -103,6 +104,8 @@ The same steps work for an update. Records that did not change are duplicates. A
 
 ## A changed or moved document
 
+If the student asks whether their résumé or cover letter is still registered, call `get_document` with its `kind` and report the answer: the file name if it is unchanged, or what `FILE_MISSING` or `FILE_CHANGED` says.
+
 If the student says their résumé or cover letter changed or moved, or another step reports that it changed since it was registered (`FILE_CHANGED`) or cannot be found (`FILE_MISSING`), ask for the file's current path and register it again as in step 1. There is no other way to accept a changed file.
 
 ## Deleting all data
@@ -112,3 +115,5 @@ If the student asks to delete their data:
 1. Tell them what is deleted: their profile, the records of their registered documents, saved answers, sensitive answers, immigration facts, job preferences, personal fixes, fill history, saved jobs, rankings and the application tracker. Tell them their résumé and cover letter files on disk are **not** touched.
 2. Ask them to type the word `delete` to confirm.
 3. Only if their reply is `delete` (any capitalization, spaces around it ignored), call `delete_my_data` with `confirm: true`. Any other reply cancels: say nothing was deleted, and call nothing.
+4. On success, say their data is deleted. From then on, reuse nothing from earlier in this conversation: no file path, file name, profile value or answer. If they set up again, start from step 1 and ask for the résumé.
+5. On `DELETE_INCOMPLETE`, do **not** say their data is deleted. Tell them the deletion is not complete because another Claude Code session is using the plugin's data, and ask them to close every other Claude Code session and then ask you again to delete their data.

@@ -5,7 +5,7 @@
 import type { z } from "zod";
 import type { DocumentKind, Result } from "../types.js";
 import { TOOL_NAMES, toolInputSchemas, type ToolName } from "../core/schema.js";
-import { deleteAll, vacuum, type Db } from "../db.js";
+import { checkpointTruncate, deleteAll, vacuum, type Db } from "../db.js";
 import { log } from "../log.js";
 import * as u2 from "./u2.js";
 
@@ -104,6 +104,11 @@ function u2Tool<N extends ToolName>(
   };
 }
 
+export const DELETE_INCOMPLETE_MESSAGE =
+  "Your data was removed from the plugin's tables, but a copy may still be on disk because " +
+  "another Claude Code session is using the plugin's data. Close every other Claude Code " +
+  "session, then ask again to delete your data.";
+
 export const CONFIRMATION_MESSAGE =
   "Nothing was deleted. Ask the student to confirm, then call again with confirm set to true.";
 
@@ -128,9 +133,20 @@ const deleteMyData: ToolEntry<"delete_my_data"> = {
     }
     const deleted = deleteAll(context.db); // BR-DEL-1: one transaction, child tables first.
     context.clearKeptOriginals(); // BR-DEL-3, BR-MEM-2.
-    const vacuumed = vacuum(context.db); // BR-DEL-2: after the commit.
-    if (!vacuumed) log("warn", "vacuum_failed");
-    return { ok: true, data: { deleted, vacuumed } };
+    // BR-DEL-2, BR-DEL-6: VACUUM after the commit, then empty the write-ahead log; success only
+    // when both finished, so deleted values are not left readable in -wal (WAL privacy fix).
+    const incomplete = (event: string) => {
+      log("warn", event);
+      return {
+        ok: false as const,
+        code: "DELETE_INCOMPLETE" as const,
+        message: DELETE_INCOMPLETE_MESSAGE,
+      };
+    };
+    if (!vacuum(context.db)) return incomplete("vacuum_failed");
+    if (!checkpointTruncate(context.db))
+      return incomplete("wal_checkpoint_incomplete");
+    return { ok: true, data: { deleted } };
   },
 };
 

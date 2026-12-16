@@ -1866,3 +1866,48 @@ Next I'll run the Windows walkthrough. Scope: applicant a runs all steps W1 to W
 **Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 labels done; Windows walkthrough next
 
 ---
+
+## U2 Code Generation - Windows Walkthrough Results, WAL Privacy Bug and Findings
+**Timestamp**: 2026-12-17T02:30:00Z
+**User Input**: "Windows walkthrough results (Mikey He, 2026-12-16), scope as recorded: a ran W1 to W12; b and c ran W1, W2, W3, W8 and W12.
+
+Correction on the data folder: jobapp.db already existed before the walkthrough. It was created on 2026-12-15 at 7:35 PM by my U1 step 18 check, when only stub tools existed, so it held no personal data. My earlier "no jobapp.db found" was wrong; the command's output was lost when I pasted several commands at once.
+
+Privacy bug found, highest priority: after W12 ("delete all my data") for the last applicant, with Claude Code still open, I searched the data folder:
+Select-String -Path "$HOME\.claude\plugins\data\job-application-assistant-inline\jobapp.db*" -Pattern "Cobbleford","Vreeland","Gullwing","Adeyemi" -SimpleMatch
+All four values from applicants a, b and c were found in jobapp.db-wal (1,161,872 bytes, last written 9:07 AM, right after the delete). jobapp.db itself had none. So delete_my_data clears the tables and runs VACUUM, but deleted personal data stays readable in the write-ahead log. This breaks BR-DEL and US-8.1. The tests missed it because they check the tables, not the files on disk.
+
+Please fix first, design first, as a U1 change recorded in the U1 changes table:
+- After VACUUM, delete_my_data runs a truncating WAL checkpoint so the -wal file is emptied, and confirms the WAL size is zero.
+- If the checkpoint cannot complete, for example because another Claude Code session holds the database open, the tool must not report a complete deletion; it tells the student to close other sessions and run it again.
+- Add a test that saves distinctive values, runs delete_my_data, then reads the raw bytes of jobapp.db, jobapp.db-wal and jobapp.db-shm and fails if any value is found, while a connection is still open.
+- Record the limitation that the operating system or an SSD may still hold old disk blocks, which is outside the plugin's control.
+
+Other results:
+a: all other steps passed. Contact, education and experience were extracted correctly (16 values), the major correction survived W8, wrong weights were refused, the four immigration questions were asked one at a time, skipped categories stayed unset, the summary showed no sensitive values, notes.txt was refused, the moved file was re-registered, "yes" cancelled the delete and "delete" deleted.
+b: W1, W3, W8 passed. W2 found one omission: the Kestrel Bay University exchange semester was not saved, with the reason "the profile keeps one record per degree", a rule that is not in the design. Claude said so and added it when I asked. The résumé shows only "Jan 2023" for it, and Claude correctly asked whether that is the start or the end; I answered start. W8 kept the record I added without creating a duplicate.
+c: all steps passed, including the summary-first, experience-first layout.
+Wrong values in W2: none. One omission (b's exchange semester).
+
+Also fix in checkpoint 4, design first:
+1. Extraction keeps every education entry, including ones without a degree (exchange semester, study abroad), because forms ask for all schools attended.
+2. The fixture's "Jan 2023" for b's exchange semester is ambiguous on a real résumé. Propose whether to change the résumé text or the answer key, and tell me before changing it.
+3. The skill checks files only through get_document. In W10 Claude ran its own PowerShell Test-Path command, which a student in default mode would see as a shell permission prompt. It also said "same size, looks like the same résumé" where the plugin compares the hash.
+4. After delete_my_data, the skill must not reuse details from earlier in the conversation. Starting setup for c, it offered "The last résumé you used was ...Resume b.pdf", a path that had just been deleted.
+5. GPA is on every fixture résumé and asked on many real forms, but the profile does not store it. Raise this as a question with your recommendation.
+6. Record for the README: in default permission mode, reading a résumé outside the project folder asks for permission (auto mode allowed it in my run).
+7. Non-blocking: on first setup get_questionnaire shows as a red "failed" call because no questionnaire exists yet. Consider returning an empty result.
+
+Then continue with checkpoint 4."
+**AI Response**: "Recorded the results and the data-folder correction in U2 code-summary.md section 1.3. Fixing the WAL bug first as a U1 change, design first (U1 business-rules BR-DEL, business-logic-model, nfr-design-patterns; requirements and stories impact checked), then code and a raw-bytes test; then findings 1, 3, 4 and 6 design first; findings 2, 5 and 7 change a fixture, the profile model or a tool contract, so they go to a questions file with recommendations before anything changes; then checkpoint 4."
+**Context**: CONSTRUCTION - U2 Code Generation, Windows walkthrough (U2-TEST-5, U6-TEST-4) done by Mikey He; checkpoint 4 starts
+
+---
+
+## U2 Code Generation - Checkpoint 4: WAL Privacy Fix and Findings; Questions for Findings 2, 5, 7
+**Timestamp**: 2026-12-17T04:00:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-17T02:30:00Z)
+**AI Response**: "WAL privacy bug fixed as a U1 change, design first: U1 BR-ERR (new code DELETE_INCOMPLETE), BR-DEL-2, new BR-DEL-6 (truncating checkpoint after VACUUM, -wal confirmed 0 bytes, otherwise DELETE_INCOMPLETE with the close-other-sessions message) and BR-DEL-7 (disk blocks kept by the operating system or an SSD are outside the plugin's control), domain-entities ErrorCode, business-logic-model 7, nfr-design-patterns (success result { deleted }, Db.path), U1-REL-3. Requirements version 2.7 (FR-8.1 and FR-1.4 clarified) and stories (construction note; US-8.1 two new criteria; US-1.2 first criterion). Code: db.ts checkpointTruncate and Db.path, registry.ts delete_my_data, types.ts. New test test/deleteFiles.test.ts saves distinctive values, deletes, and searches the raw bytes of jobapp.db, -wal and -shm with the connection still open; with the checkpoint switched off for one run it found all seven values in -wal, the bug Mikey He saw, and with the fix it finds none; a second test holds a read open in another connection, gets DELETE_INCOMPLETE, and a second run then succeeds. test/twoProcess.test.ts now accepts DELETE_INCOMPLETE as a fail-closed result (the 1,000-run pass hit it with seed 1110482650). Findings fixed design first: 1 (every education entry, BR-PRO-1, business-logic-model step 2, skill step 2; the skill asks when a single date is unclear), 3 (BR-SKL-8: documents checked only with get_document, sameness only by its hash check), 4 (BR-SKL-9: nothing reused after a deletion; DELETE_INCOMPLETE handled), 6 (README: what setup stores, the permission prompt in default mode, deleting and its limitation). Strict wording test on (at least 40 labeled, none unlabeled). unit-of-work.md file tree updated to the U2 files as built. Findings 2, 5 and 7 change a fixture, the profile model or a tool contract: questions with recommendations in u2-profile-preferences-and-answers-checkpoint-4-questions.md. Checks: build, typecheck, lint, format, dependency check, 836 tests passed and 13 skipped with coverage, 1,000 property runs (819 passed, 13 skipped), 34 page tests, plugin validate --strict. Impact on requirements.md and stories.md: version 2.7 (FR-1.4, FR-8.1) and the US-1.2 and US-8.1 changes above. Stop for Mikey He's answers to the checkpoint 4 questions."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4 in progress
+
+---

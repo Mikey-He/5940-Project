@@ -23,6 +23,7 @@ export const ERROR_CODES = [
   "DUPLICATE_IGNORED",
   "NOT_IMPLEMENTED",
   "INTERNAL_ERROR",
+  "DELETE_INCOMPLETE", // U1 change request (WAL privacy fix), BR-DEL-6
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

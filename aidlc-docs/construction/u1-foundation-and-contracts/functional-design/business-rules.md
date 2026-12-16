@@ -43,6 +43,7 @@ Each rule has an ID so tests and later units can cite it.
 | `FILE_MISSING`, `FILE_CHANGED`, `FILE_TYPE_REJECTED`, `FILE_TOO_LARGE` | Document registry checks | C7 (U2) |
 | `RULE_SCHEMA_INVALID`, `PERSONAL_DATA_FOUND` | Rule validation and personal-data scan | C11, C12 (U4) |
 | `CONFIRMATION_REQUIRED` | A destructive call lacks its explicit confirmation | C14 (U1), U2 |
+| `DELETE_INCOMPLETE` | `delete_my_data` emptied the tables, but deleted data may still be readable in the database files (BR-DEL-6) | C14 (U1) |
 | `QUESTIONNAIRE_MISSING`, `WEIGHTS_INVALID` | Questionnaire checks | C21 (U2) |
 | `EVIDENCE_MISSING`, `STATUS_TRANSITION_INVALID`, `DUPLICATE_IGNORED` | Ranking and tracking rules | C22, C23 (U5) |
 | `NOT_IMPLEMENTED` | The tool is registered but its unit is not built yet | C4 stub (U1) |
@@ -183,10 +184,12 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | ID | Rule |
 | --- | --- |
 | BR-DEL-1 | `deleteAll` deletes every row of every table in one transaction, child tables first; if any delete fails, nothing is deleted. |
-| BR-DEL-2 | After the transaction commits, `VACUUM` runs so deleted data does not remain in free database pages. If `VACUUM` fails, the rows are still deleted; the result says so and the failure is logged. |
+| BR-DEL-2 | After the transaction commits, `VACUUM` runs so deleted data does not remain in free database pages. If `VACUUM` fails, the rows are still deleted; the result is `DELETE_INCOMPLETE` (BR-DEL-6; before the WAL privacy fix the result said `vacuumed: false`) and the failure is logged. |
 | BR-DEL-3 | Kept originals in this process's memory are cleared too (BR-MEM-2). `deleteAll` also deletes runs owned by another open session; that session discards its own kept originals at its next call on the run (BR-RUN-14). |
 | BR-DEL-4 | The schema, `user_version` and the log file stay; the log never holds personal values (NFR-2.4). |
 | BR-DEL-5 | The result lists the number of rows deleted per table. |
+| BR-DEL-6 | After `VACUUM`, a truncating write-ahead-log checkpoint (`PRAGMA wal_checkpoint(TRUNCATE)`) copies the vacuumed pages into the database file and empties the `-wal` file; the tool then confirms the `-wal` file is 0 bytes (or absent). Only when `VACUUM` succeeded, the checkpoint was not busy and the `-wal` file is empty does the tool report success. Otherwise (for example another Claude Code session holds a read open, so the checkpoint cannot complete) it returns `DELETE_INCOMPLETE` with the message "Your data was removed from the plugin's tables, but a copy may still be on disk because another Claude Code session is using the plugin's data. Close every other Claude Code session, then ask again to delete your data." and logs `vacuum_failed` or `wal_checkpoint_incomplete` with no values. Running it again finishes the job: the tables are already empty, and `VACUUM` and the checkpoint run again. Supersedes BR-DEL-2's "the result says so": a failed `VACUUM` is now `DELETE_INCOMPLETE` too. (U1 change request, WAL privacy fix: Mikey He's Windows walkthrough found deleted values in `jobapp.db-wal` after `delete_my_data`, 2026-12-16) |
+| BR-DEL-7 | Limitation, outside the plugin's control: the operating system, its file-system journal or an SSD's wear leveling may keep old disk blocks that once held the deleted data, until the device reuses them. The plugin removes the data from every file it owns (`jobapp.db`, `jobapp.db-wal`, `jobapp.db-shm`); it cannot erase physical blocks. The README says so. (U1 change request, WAL privacy fix: Mikey He's Windows walkthrough found deleted values in `jobapp.db-wal` after `delete_my_data`, 2026-12-16) |
 
 ## BR-LOG - Logging (Q14 A, Inception Q10 B; SECURITY-03 adapted, NFR-2.4)
 

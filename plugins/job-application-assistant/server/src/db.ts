@@ -2,6 +2,7 @@
 // nfr-design-patterns.md 1.1 to 1.3, 3.1 and 3.2). The only module that imports node:sqlite.
 // Every statement is a constant string with ? parameters; table and column names come from the
 // row schemas in core/schema.ts, never from input. Rows are validated on write and on read.
+import { statSync } from "node:fs";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import {
   TABLE_NAMES,
@@ -13,6 +14,8 @@ import {
 /** One connection with its statement cache and its own "transaction open" flag (C3). */
 export type Db = {
   readonly raw: DatabaseSync;
+  /** The database file's path; null in memory (BR-DEL-6 checks its -wal file). */
+  readonly path: string | null;
   readonly statements: Map<string, StatementSync>;
   inTransaction: boolean;
 };
@@ -72,6 +75,9 @@ export function isBusy(err: unknown): boolean {
 
 // ---------- Connection ----------
 
+const fileOf = (dbPath: string): string | null =>
+  dbPath === "" || dbPath === ":memory:" ? null : dbPath;
+
 /** Opens the database with the BR-DB-5 pragmas. `:memory:` is allowed here for tests only. */
 export function open(dbPath: string, options: OpenOptions = {}): Db {
   const raw = new DatabaseSync(dbPath);
@@ -88,7 +94,12 @@ export function open(dbPath: string, options: OpenOptions = {}): Db {
     raw.close();
     throw err;
   }
-  return { raw, statements: new Map(), inTransaction: false };
+  return {
+    raw,
+    path: fileOf(dbPath),
+    statements: new Map(),
+    inTransaction: false,
+  };
 }
 
 /** Ends the connection and empties its statement cache. */
@@ -409,7 +420,12 @@ export function openReadOnly(dbPath: string, options: OpenOptions = {}): Db {
     throw new RangeError("busyTimeoutMs must be a whole number of 0 or more.");
   }
   const raw = new DatabaseSync(dbPath, { readOnly: true });
-  const db: Db = { raw, statements: new Map(), inTransaction: false };
+  const db: Db = {
+    raw,
+    path: fileOf(dbPath),
+    statements: new Map(),
+    inTransaction: false,
+  };
   try {
     raw.exec("PRAGMA foreign_keys = ON");
     raw.exec(`PRAGMA busy_timeout = ${timeout}`);
@@ -650,6 +666,28 @@ export function deleteAll(db: Db): Record<TableName, number> {
     }
     return counts;
   });
+}
+
+/**
+ * BR-DEL-6: a truncating write-ahead-log checkpoint, so deleted data does not stay readable in the
+ * -wal file. True only when the checkpoint was not busy and the -wal file is 0 bytes or absent
+ * (always true in memory). Never throws.
+ */
+export function checkpointTruncate(db: Db): boolean {
+  if (db.inTransaction) return false;
+  try {
+    const row = db.raw.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get() as
+      { busy: number } | undefined;
+    if (row === undefined || row.busy !== 0) return false;
+    if (db.path === null) return true;
+    try {
+      return statSync(`${db.path}-wal`).size === 0;
+    } catch (err) {
+      return (err as { code?: unknown }).code === "ENOENT";
+    }
+  } catch {
+    return false;
+  }
 }
 
 /** BR-DEL-2: VACUUM outside any transaction. Returns false (never throws) if it fails. */

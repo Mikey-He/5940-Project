@@ -113,10 +113,13 @@ describe("two servers on one database (U1 part of section 8.1)", () => {
         await new Promise((r) => setImmediate(r));
       }
       const results = await Promise.all(calls);
+      // DELETE_INCOMPLETE (BR-DEL-6) is the designed fail-closed answer while another session
+      // is writing: the rows are gone but the write-ahead log could not be emptied yet.
       for (const r of results) {
-        expect(r.ok || r.code === "INTERNAL_ERROR", JSON.stringify(r)).toBe(
-          true,
-        );
+        expect(
+          r.ok || r.code === "INTERNAL_ERROR" || r.code === "DELETE_INCOMPLETE",
+          JSON.stringify(r),
+        ).toBe(true);
       }
       expect(results.filter((r) => r.ok).length).toBeGreaterThan(0);
       expect(inserted + insertFailed).toBe(CALLS);

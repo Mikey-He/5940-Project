@@ -43,7 +43,7 @@ Text alternative: the student gives the résumé (dragged or typed path); the sk
 Steps in detail:
 
 1. **Résumé** (US-1.1, BR-SKL-1, BR-SKL-2). The skill asks for the résumé and says the path can be typed if dragging fails. It cleans the path (quotes, Windows backslashes and spaces such as OneDrive folders, `~` and `\ ` on macOS and Linux) and calls `register_document` with `kind: resume`. A refusal (`FILE_TYPE_REJECTED`, `FILE_TOO_LARGE`, `FILE_MISSING`, `INVALID_INPUT` for a relative path) is explained in plain words and the student tries again.
-2. **Extraction** (US-1.2, BR-PRO-1). Claude reads the PDF and sends one record per degree and per job, and one contact record, in résumé order, with dates as `YYYY-MM` and no `end_date` for a current job.
+2. **Extraction** (US-1.2, BR-PRO-1). Claude reads the PDF and sends one record per education entry (every school attended, with or without a degree) and per job, and one contact record, in résumé order, with dates as `YYYY-MM` and no `end_date` for a current job.
 3. **Differences** (US-1.3, BR-SKL-5). For each record in `differing`, the skill reads the stored record with `get_profile` and shows both versions; taking the résumé's version is an edit in the section's confirmation.
 4. **Section review** (US-1.2, BR-SKL-3, BR-SKL-4). For each section in order, the skill shows the records, takes corrections (whole records, so a wrong key can be dropped), removals, and, for contact, the missing address values, then calls `confirm_profile_section` with `edits` and `remove`. The student can stop and leave a section unconfirmed; its fields are then never filled.
 5. **Cover letter** (US-1.4). Optional; same path handling; PDF or DOCX; replaces an earlier one.
@@ -53,7 +53,9 @@ Steps in detail:
 
 Re-running setup (US-1.3) follows the same steps: unchanged records are duplicates, a new job is a new unconfirmed record in an already confirmed section (it is used only after that section is confirmed again), and a corrected record is never overwritten.
 
-Deleting (US-8.1, BR-DEL): the skill lists what is deleted and what is not, asks the student to type `delete`, and only then calls `delete_my_data` with `confirm: true`.
+Deleting (US-8.1, BR-DEL): the skill lists what is deleted and what is not, asks the student to type `delete`, and only then calls `delete_my_data` with `confirm: true`. On success it says the data is deleted and, from then on, reuses nothing from earlier in the conversation (BR-SKL-9). On `DELETE_INCOMPLETE` it says the deletion is not complete and asks the student to close every other Claude Code session and ask again (U1 BR-DEL-6).
+
+Checking a document (US-1.1, BR-SKL-8): when the student asks whether a document is still registered, or a step needs it, the skill calls `get_document` and reports its answer; `FILE_MISSING` and `FILE_CHANGED` lead to registering the file again. It never runs its own command to look at the file.
 
 ## 3. Tool Logic
 

@@ -51,6 +51,12 @@ describe("the labeled wording list (U2-TEST-4)", () => {
     }
   });
 
+  // Checkpoint 4 (plan Question 2 A): the labels are in, so the list must stay labeled.
+  it("has at least 40 labeled entries and no unlabeled one (U2-TEST-4)", () => {
+    expect(labeled.length).toBeGreaterThanOrEqual(40);
+    expect(labeled).toHaveLength(entries.length);
+  });
+
   it.each(labeled.map((e) => [e.wording, e.expected] as const))(
     "classifies %j as %s",
     (wording, expected) => {

@@ -48,12 +48,18 @@ After the last applicant, list the data folder again (step 1.1.3) and confirm it
 
 | Applicant | Platform | Run by | Date | W1-W12 result | Wrong values found (W2) |
 | --- | --- | --- | --- | --- | --- |
-| a | Windows | Mikey He | pending | pending (all steps W1-W12) | pending |
-| b | Windows | Mikey He | pending | pending (W1, W2, W3, W8, W12 only) | pending |
-| c | Windows | Mikey He | pending | pending (W1, W2, W3, W8, W12 only) | pending |
+| a | Windows | Mikey He | 2026-12-16 | W1-W12 all passed: contact, education and experience extracted correctly (16 values); the major correction survived W8; wrong weights refused; the four immigration questions asked one at a time; skipped categories stayed unset; the summary showed no sensitive value; `notes.txt` refused; the moved file re-registered; "yes" cancelled the delete and `delete` deleted. Findings 3, 4 and the WAL bug below | None |
+| b | Windows | Mikey He | 2026-12-16 | W1, W3, W8 passed; W2 found one omission (below); W12 deleted (WAL bug below) | None wrong; one omission: the Kestrel Bay University exchange semester was not saved ("the profile keeps one record per degree", a rule not in the design); Claude said so and added it when asked, asking whether "Jan 2023" is the start or the end (start); W8 kept it without a duplicate |
+| c | Windows | Mikey He | 2026-12-16 | W1, W2, W3, W8, W12 passed, including the summary-first and experience-first layouts; finding 4 at the start of setup | None |
 | a, b, c | macOS | Eesha Kamran | pending (before U2's merge) | pending | pending |
 
 Windows scope (Mikey He, 2026-12-16): applicant `a` runs every step W1 to W12; applicants `b` and `c` run W1, W2, W3, W8 and W12 only, because W4 to W11 follow the same skill flow for every applicant, while extraction differs by résumé layout.
+
+Data folder (correction by Mikey He, 2026-12-16): `jobapp.db` already existed before the walkthrough. Mikey He's U1 step 18 check created it on 2026-12-15 at 7:35 PM, when only stub tools existed, so it held no personal data; the earlier "no jobapp.db found" was wrong because the command's output was lost.
+
+**Privacy bug found after W12 (highest priority)**: with Claude Code still open, a byte search of `jobapp.db*` in the data folder found values from applicants a, b and c in `jobapp.db-wal` (1,161,872 bytes, written right after the delete); `jobapp.db` held none. `delete_my_data` emptied the tables and ran VACUUM, but the deleted values stayed readable in the write-ahead log. The tests checked tables, not files. Fixed first as a U1 change (checkpoint 4).
+
+**Findings for checkpoint 4** (Mikey He, 2026-12-16): (1) extraction keeps every education entry, including ones without a degree; (2) "Jan 2023" for b's exchange semester is ambiguous (question); (3) the skill checks files only through `get_document`, never with its own shell command, and never judges sameness by size; (4) after `delete_my_data` the skill reuses nothing from earlier in the conversation; (5) GPA is not stored (question); (6) README: in default permission mode, reading a résumé outside the project folder asks for permission; (7) `get_questionnaire` reports a failure on first setup (question).
 
 A wrong value or a skill step that fails is fixed design first in checkpoint 4 (step 16) and checked again.
 

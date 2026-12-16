@@ -79,8 +79,16 @@ npm run check:deps      # pins, runtime allowlist, prohibited packages, workflow
 
 - Rebuild and commit `dist/index.js` whenever `src/` or the lock file changes: CI rebuilds it on every job and fails if the committed file differs.
 - Property tests print their seed. Replay a failure with `PBT_SEED=<seed> npm test`; `PBT_RUNS=1000` runs the nightly depth.
-- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). In U1 only `delete_my_data` works; the other tools answer that they are not built yet.
+- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). The profile, document, preference and answer tools (U2) and `delete_my_data` work; the other tools answer that they are not built yet.
 - Check the plugin manifest with `npx claude plugin validate --strict ..` from `server/`.
+
+### Setting up a profile (U2)
+
+In Claude Code, say "Set up my job application profile." The `set-up-profile` skill registers the résumé (drag the PDF in, or type its full path), reads it and saves one record per contact block, education entry (including one without a degree) and job, reviews each section with you, then registers an optional cover letter and asks the preference questionnaire, the four immigration facts and the demographic questions you choose to answer.
+
+- **What is stored**, only in the plugin's data folder on this computer: the profile records, the path, size and SHA-256 hash of the résumé and cover letter (never a copy), the questionnaire, the immigration facts, demographic answers and saved answers. Logs never hold these values.
+- **Permission prompt**: in Claude Code's default permission mode, reading a résumé stored outside the project folder (for example in OneDrive or Documents) asks you for permission first; allow it to let Claude read the file. Auto mode allowed it without asking in the Windows walkthrough (Mikey He, 2026-12-16).
+- **Deleting your data**: say "Delete all my data" and type `delete` to confirm. The plugin empties every table, rewrites the database file and empties its write-ahead log, so no deleted value stays readable in `jobapp.db`, `jobapp.db-wal` or `jobapp.db-shm`. If another Claude Code session is using the plugin's data, the plugin says the deletion is not complete; close the other sessions and ask again. Your résumé and cover letter files are not touched. The operating system or an SSD may keep old disk blocks that once held the data until the device reuses them; that is outside the plugin's control.
 
 ### Fixture pages and the demo scorer (U6)
 

@@ -125,11 +125,18 @@ plugins/job-application-assistant/
     src/core/sanitize.ts              U4
     src/db.ts                         U1
     src/log.ts                        U1
-    src/profile.ts                    U2
-    src/documents.ts                  U2
-    src/answers.ts                    U2
-    src/sensitive.ts                  U2
-    src/questionnaire.ts              U2
+    src/core/words.ts                 U2 (countWords, shared with the U6 scorer)
+    src/core/profile.ts               U2 (C6 pure core)
+    src/core/answers.ts               U2 (C8 pure core)
+    src/core/sensitive.ts             U2 (C9 phrase lists, classify, answerFor)
+    src/core/questionnaire.ts         U2 (C21 pure core)
+    src/files.ts                      U2 (C7 document reads)
+    src/store/profile.ts              U2 (as built in U2 Code Generation: one store per
+    src/store/documents.ts            U2  table group, through db.ts helpers)
+    src/store/answers.ts              U2
+    src/store/sensitive.ts            U2 (sensitive answers and immigration facts)
+    src/store/questionnaire.ts        U2
+    src/tools/u2.ts                   U2 (the 13 U2 handlers)
     src/plan.ts                       U3
     src/run.ts                        U3
     src/rules.ts                      U4

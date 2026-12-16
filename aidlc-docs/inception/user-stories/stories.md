@@ -9,6 +9,7 @@
 **Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`. The U1 run-ownership change request (2026-12-15) added two more US-7.2 criteria for two open sessions (NFR-4.4); see `aidlc-docs/construction/plans/u1-foundation-and-contracts-nfr-requirements-clarification-questions.md`.
 **Construction note (2026-12-16)**: U2 Functional Design clarified US-3.2's first criterion together with FR-3.3 (requirements version 2.5): a sponsorship question is recognized by its category's fixed phrase list, not by matching the saved question text (Q12 A, CQ3 A, Mikey He). See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md`.
 **Construction note (2026-12-16, change request 1)**: U2 Code Generation change request 1 (Mikey He) rewrote US-3.1 and US-3.2 together with FR-3 (requirements version 2.6): immigration questions are no longer sorted into work authorization or sponsorship; the student saves four immigration facts, Claude proposes an option from them, and the student approves or changes it before anything is typed. Demographic categories keep the fixed answer and gain sexual orientation, transgender identity and pronouns. US-2.2's last criterion, US-2.1's batch criterion, US-7.1's groups, US-8.1's list and US-9.4's fill-sheet criterion changed to match. Reason: the real wordings mix work authorization and sponsorship in one sentence. See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`.
+**Construction note (2026-12-16, U2 Windows walkthrough)**: Mikey He's walkthrough found that `delete_my_data` left deleted values readable in the database's write-ahead log, and that extraction dropped an education entry without a degree. US-8.1 gained a criterion for the files on disk and for an incomplete deletion, and US-1.2's first criterion now says every education entry, together with FR-1.4 and FR-8.1 (requirements version 2.7).
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -32,7 +33,7 @@ As a student, I want to give the plugin my résumé by dragging the PDF into Cla
 As a student, I want to review my extracted contact details, degrees and jobs section by section and fix mistakes before confirming, so that forms are filled only with facts I have checked.
 
 **Acceptance criteria**
-- Given a registered résumé, When Claude extracts it, Then each degree and each job is shown as a separate record, grouped into contact, education and experience sections, all marked unconfirmed.
+- Given a registered résumé, When Claude extracts it, Then each education entry (including one without a degree, such as an exchange semester) and each job is shown as a separate record, grouped into contact, education and experience sections, all marked unconfirmed.
 - Given the parser placed her Economics minor in the major field, When Maya edits that record and confirms the education section, Then every record in that section is stored as confirmed with her correction.
 - Given the experience section is still unconfirmed, When she fills an application, Then no experience field is filled from it and those fields are flagged.
 - Then the plugin does not use any unconfirmed record to fill a form.
@@ -263,6 +264,8 @@ As a student, I want one command that deletes everything the plugin stores about
 - Given Daniel asks to delete his data, When he confirms, Then the profile, saved answers, sensitive answers, immigration facts, questionnaire, personal rules, run history, saved jobs, rankings and the tracker are deleted.
 - Given he does not confirm, Then nothing is deleted.
 - Then his registered files on disk are not deleted; only the plugin's records of them are.
+- Given he confirmed and the deletion finished, Then none of the deleted values can be read in the plugin's database files, its write-ahead log included, even while Claude Code is still open.
+- Given another Claude Code session keeps the deletion from finishing, Then the plugin tells him the deletion is incomplete and to close other sessions and ask again, and does not say his data is deleted.
 
 **Traceability**: FR-8.1, FR-8.2, NFR-2.1
 

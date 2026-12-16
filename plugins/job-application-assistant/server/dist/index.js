@@ -7260,7 +7260,7 @@ import {
   closeSync,
   mkdirSync,
   openSync,
-  statSync as statSync2
+  statSync as statSync3
 } from "node:fs";
 import { basename as basename2, dirname, isAbsolute as isAbsolute2, join } from "node:path";
 
@@ -30610,7 +30610,9 @@ var ERROR_CODES = [
   "STATUS_TRANSITION_INVALID",
   "DUPLICATE_IGNORED",
   "NOT_IMPLEMENTED",
-  "INTERNAL_ERROR"
+  "INTERNAL_ERROR",
+  "DELETE_INCOMPLETE"
+  // U1 change request (WAL privacy fix), BR-DEL-6
 ];
 var ID_PREFIXES = {
   record: "rec",
@@ -31263,6 +31265,7 @@ var rowSchemas = {
 var TABLE_NAMES = Object.keys(rowSchemas);
 
 // src/db.ts
+import { statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 var BUSY_TIMEOUT_MS = 2e3;
 var SchemaTooNewError = class extends Error {
@@ -31295,6 +31298,7 @@ function isBusy(err) {
   const code = err.errcode;
   return typeof code === "number" && (code & 255) === 5;
 }
+var fileOf = (dbPath) => dbPath === "" || dbPath === ":memory:" ? null : dbPath;
 function open2(dbPath, options = {}) {
   const raw = new DatabaseSync(dbPath);
   const timeout = options.busyTimeoutMs ?? BUSY_TIMEOUT_MS;
@@ -31310,7 +31314,12 @@ function open2(dbPath, options = {}) {
     raw.close();
     throw err;
   }
-  return { raw, statements: /* @__PURE__ */ new Map(), inTransaction: false };
+  return {
+    raw,
+    path: fileOf(dbPath),
+    statements: /* @__PURE__ */ new Map(),
+    inTransaction: false
+  };
 }
 function close(db) {
   db.statements.clear();
@@ -31706,6 +31715,21 @@ function deleteAll(db) {
     return counts;
   });
 }
+function checkpointTruncate(db) {
+  if (db.inTransaction) return false;
+  try {
+    const row = db.raw.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get();
+    if (row === void 0 || row.busy !== 0) return false;
+    if (db.path === null) return true;
+    try {
+      return statSync(`${db.path}-wal`).size === 0;
+    } catch (err) {
+      return err.code === "ENOENT";
+    }
+  } catch {
+    return false;
+  }
+}
 function vacuum(db) {
   if (db.inTransaction) return false;
   try {
@@ -31717,7 +31741,7 @@ function vacuum(db) {
 }
 
 // src/log.ts
-import { appendFileSync, chmodSync, renameSync, statSync } from "node:fs";
+import { appendFileSync, chmodSync, renameSync, statSync as statSync2 } from "node:fs";
 var MAX_LOG_BYTES = 5 * 1024 * 1024;
 var NAME = /^[a-z_]{1,64}$/;
 var ERROR_NAME = /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/;
@@ -31753,7 +31777,7 @@ function tightenLogFiles(paths) {
   for (const file2 of paths) {
     let stats;
     try {
-      stats = statSync(file2);
+      stats = statSync2(file2);
     } catch (err) {
       if (err.code === "ENOENT") continue;
       throw err;
@@ -31829,7 +31853,7 @@ function log(level, event, meta3 = {}) {
 function rotateIfFull(path, maxBytes) {
   let size;
   try {
-    size = statSync(path).size;
+    size = statSync2(path).size;
   } catch {
     return;
   }
@@ -32830,6 +32854,7 @@ function u2Tool(name, purpose, sample, handler, perf = {}) {
     ...perf
   };
 }
+var DELETE_INCOMPLETE_MESSAGE = "Your data was removed from the plugin's tables, but a copy may still be on disk because another Claude Code session is using the plugin's data. Close every other Claude Code session, then ask again to delete your data.";
 var CONFIRMATION_MESSAGE = "Nothing was deleted. Ask the student to confirm, then call again with confirm set to true.";
 var deleteMyData = {
   name: "delete_my_data",
@@ -32849,9 +32874,18 @@ var deleteMyData = {
     }
     const deleted = deleteAll(context.db);
     context.clearKeptOriginals();
-    const vacuumed = vacuum(context.db);
-    if (!vacuumed) log("warn", "vacuum_failed");
-    return { ok: true, data: { deleted, vacuumed } };
+    const incomplete = (event) => {
+      log("warn", event);
+      return {
+        ok: false,
+        code: "DELETE_INCOMPLETE",
+        message: DELETE_INCOMPLETE_MESSAGE
+      };
+    };
+    if (!vacuum(context.db)) return incomplete("vacuum_failed");
+    if (!checkpointTruncate(context.db))
+      return incomplete("wal_checkpoint_incomplete");
+    return { ok: true, data: { deleted } };
   }
 };
 var RUN = "run_1b4e28ba-2fa1-4d3b-9a7c-2b9f1c6e8d01";
@@ -33316,7 +33350,7 @@ var STARTUP_SENTENCES = {
   other: "The plugin could not start. Restart Claude Code; if it keeps happening, reinstall the plugin."
 };
 var SHUTDOWN_TIMEOUT_MS = 3e3;
-var statOrUndefined = (path) => statSync2(path, { throwIfNoEntry: false });
+var statOrUndefined = (path) => statSync3(path, { throwIfNoEntry: false });
 function checkDbPath(value) {
   if (value === void 0 || value === "") {
     return {

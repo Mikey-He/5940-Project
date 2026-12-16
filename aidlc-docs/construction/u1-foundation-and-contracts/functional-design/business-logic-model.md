@@ -247,8 +247,9 @@ Migration 1 (U1) creates all 15 tables and their indexes (`domain-entities.md` s
 1. The tool receives `{ confirm: true }` (otherwise `CONFIRMATION_REQUIRED`, BR-TOOL-6).
 2. One transaction deletes every row, child tables first (`run_fields`, `run_pages`, `runs`, `rankings`, `status_changes`, `pending_updates`, `applications`, `jobs`, `processed_messages`, `rules`, `answers`, `sensitive_answers`, `documents`, `profile_records`, `questionnaire`), counting rows per table. On any error, roll back: nothing is deleted.
 3. Clear the kept originals in memory.
-4. Run `VACUUM`. If it fails, the rows are still gone; log it and report it.
-5. Return the counts per table. The log file and schema stay (BR-DEL-4).
+4. Run `VACUUM`. If it fails, the rows are still gone; log `vacuum_failed` and return `DELETE_INCOMPLETE` (BR-DEL-6).
+5. Run `PRAGMA wal_checkpoint(TRUNCATE)` and confirm the `-wal` file is 0 bytes or absent. If the checkpoint is busy or the file is not empty (another session holds a read open), log `wal_checkpoint_incomplete` and return `DELETE_INCOMPLETE`: the student closes other sessions and asks again (BR-DEL-6; U1 change request, WAL privacy fix, 2026-12-16).
+6. Return the counts per table. The log file and schema stay (BR-DEL-4). Old physical disk blocks are outside the plugin's control (BR-DEL-7).
 
 The conversational confirmation with the student is U2's skill flow (US-8.1); U1 provides the guarded tool and `deleteAll`.
 

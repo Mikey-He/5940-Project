@@ -21,6 +21,7 @@ import {
 import { closeLog, openLog } from "../src/log.js";
 import {
   CONFIRMATION_MESSAGE,
+  DELETE_INCOMPLETE_MESSAGE,
   DATA_NOT_INSTRUCTIONS,
   notImplementedMessage,
   toolRegistry,
@@ -209,18 +210,19 @@ describe("delete_my_data (BR-TOOL-6, BR-DEL)", () => {
     expect(out.isError).toBeUndefined();
     const data = out.structuredContent.data as {
       deleted: Record<string, number>;
-      vacuumed: boolean;
     };
+    expect(Object.keys(out.structuredContent.data as object)).toEqual([
+      "deleted",
+    ]);
     expect(Object.keys(data.deleted).sort()).toEqual([...TABLE_NAMES].sort());
     expect(data.deleted.runs).toBe(1);
     expect(data.deleted.processed_messages).toBe(1);
     expect(data.deleted.profile_records).toBe(0);
-    expect(data.vacuumed).toBe(true);
     expect(clear).toHaveBeenCalledTimes(1);
     for (const t of TABLE_NAMES) expect(count(db, t)).toBe(0);
   });
 
-  it("still reports the deletion when VACUUM fails (BR-DEL-2)", async () => {
+  it("deletes the rows but reports DELETE_INCOMPLETE when VACUUM fails (BR-DEL-2, BR-DEL-6)", async () => {
     seed();
     // A statement still stepping makes SQLite refuse VACUUM.
     const pending = db.raw.prepare("SELECT name FROM sqlite_master").iterate();
@@ -228,10 +230,11 @@ describe("delete_my_data (BR-TOOL-6, BR-DEL)", () => {
     try {
       const layer = createToolLayer({ db, clearKeptOriginals: vi.fn() });
       const out = await layer.callTool("delete_my_data", { confirm: true });
-      expect(out.structuredContent.ok).toBe(true);
-      expect(
-        (out.structuredContent.data as { vacuumed: boolean }).vacuumed,
-      ).toBe(false);
+      expect(out.structuredContent).toEqual({
+        ok: false,
+        code: "DELETE_INCOMPLETE",
+        message: DELETE_INCOMPLETE_MESSAGE,
+      });
       expect(count(db, "runs")).toBe(0);
       expect(lines.some((l) => l.includes('"event":"vacuum_failed"'))).toBe(
         true,
