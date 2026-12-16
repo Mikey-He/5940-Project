@@ -39,7 +39,7 @@ A step's `target` is one fixed word naming a part of the control, independent of
 | Target | Part of the control | How it is found |
 | --- | --- | --- |
 | `control` | The field's own input, select, or button | The element the field's `ref` names |
-| `list` | The open option list | The element the control names with `aria-controls` or `aria-owns`; otherwise the one visible element with role `listbox` that appeared after the previous step. It may be anywhere in the page, including at the end of the page body (U6 change request 3) |
+| `list` | The open option list | The element the control names with `aria-controls` or `aria-owns`. If the control has neither attribute, the one visible element with role `listbox` that appeared after the control was opened; if there is not exactly one, the step fails rather than guessing (BR-RSH-6) (added at Functional Design approval, Mikey He, 2026-12-16). It may be anywhere in the page, including at the end of the page body (U6 change request 3) |
 | `option` | One option in the open list | The option in `list` whose text matches the step's value (section 7) |
 
 U1's `RuleStep.target` (text 1-300) narrows to these three words (U1 contract change, section 9).

@@ -2011,3 +2011,21 @@ Q12: Safety actions first, then a matching enabled rule when every reference res
 **Context**: CONSTRUCTION - U4 Functional Design complete, waiting for approval
 
 ---
+
+## U4 Functional Design - Approval by Mikey He, with One Addition
+**Timestamp**: 2026-12-17T09:30:00Z
+**User Input**: "I reviewed the U4 functional design and approve it, with one small addition before NFR Requirements: the list target is found through aria-controls or aria-owns, but many real sites' end-of-body dropdowns set neither. Add a fallback: when the control has neither attribute, the list is the one visible element with role listbox that appeared after the control was opened; if there is not exactly one, the step fails and the read-back reports it, rather than guessing. Update the design first and add a fixture case or test for it.
+
+Then continue to NFR Requirements. As with U2, build on the U1 and U2 baselines and ask only about what is new for U4."
+**AI Response**: "U4 Functional Design approved by Mikey He with one addition: the list target's fallback. Updating domain-entities.md section 3 and business-rules.md first, with a test case, then starting U4 NFR Requirements."
+**Context**: CONSTRUCTION - U4 Functional Design approved (with an addition)
+
+---
+
+## U4 Functional Design - Addition Made; NFR Requirements Plan and Questions
+**Timestamp**: 2026-12-17T10:00:00Z
+**User Input**: (Mikey He's message of 2026-12-17T09:30:00Z)
+**AI Response**: "The list fallback added design first: U4 domain-entities.md section 3 and new BR-RSH-6 (with neither aria-controls nor aria-owns, the list is the one visible listbox that was not there before the step that opened the control; none or more than one fails the step, skips the rest and reads back null, a failed read-back); BR-RPL-7 and business-logic-model.md section 6. Every fixture list sets aria-controls today, so a fixture case was added as U6 change request 8: form 2's degree dropdown gets behavior list_at_body_end_unlinked (U6 frontend-components.md section 7, domain-entities.md, BR-CHK-2; no expected value changes), and the degree example rule passes for a, b and c only through the fallback; plus an executor test on a test-only page for no new list, two new lists, and one new list beside an old one. Impact on requirements.md and stories.md: none. U4 Functional Design marked complete (approved by Mikey He). NFR Requirements: rule details loaded; U1 and U2 NFR baselines listed as inherited in the plan; 6 questions on what is new for U4 (rule volume and budget, one enabled rule under two sessions, a whole-rule time limit, where the replay runs with a change to U1-COMP-4 in option A, coverage, the manual teaching walkthrough). Stop for Mikey He's answers."
+**Context**: CONSTRUCTION - U4 Functional Design complete; U4 NFR Requirements plan, waiting for answers
+
+---

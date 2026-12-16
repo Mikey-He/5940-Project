@@ -34,7 +34,7 @@ School combobox (form-3, education[0].school):
   click         option   {{profile.education.school}}
   read_back     control
 
-Degree dropdown, list at the end of the page body (form-2, education[0].degree):
+Degree dropdown, list at the end of the page body with no aria-controls (form-2, education[0].degree):
   click         control
   wait_for      list
   select_option list     {{field.value}}
@@ -92,7 +92,7 @@ U1's `record_fill_result` result already has `disabledRules`; U3 fills it from `
 2. Start U6's page server. For each applicant and each form except `form-3-changed`, open each page, read each catalog field as a `Field`, compute its fingerprint and find the example rule with that fingerprint (BR-RPL-2).
 3. Resolve the steps with the applicant's profile and the field's entry index; use the answer key's expected value for `{{field.value}}`. Skip fields that would not get a rule (BR-RPL-3).
 4. Run the steps with Playwright, each waiting at most 5 seconds (BR-RSH-4), read the value back, and compare with the answer key's expected value (`valuesMatch`).
-5. Check that every example rule was used on at least one field for each applicant (BR-RPL-4).
+5. Check that every example rule was used on at least one field for each applicant (BR-RPL-4). Form 2's degree dropdown has no `aria-controls` or `aria-owns` (U6 change request 8), so the degree rule passes only through the list fallback (BR-RSH-6); the executor test covers no new list and two new lists (BR-RPL-7).
 6. For applicant `a` on `form-3-changed`, run the school rule: the read-back must fail; pass the result to C11 on a test database and check the rule is disabled (BR-RPL-5).
 7. Never submit a form. Write a report naming rule, applicant, form and field, with pass or fail (BR-RPL-6).
 

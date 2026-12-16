@@ -155,7 +155,7 @@ U2 is tested on reading these files, so they look like what students actually wr
 | ID | Rule |
 | --- | --- |
 | BR-CHK-1 | Every fixture JSON file parses against its schema. |
-| BR-CHK-2 | Every field in each HTML form appears in `forms.json` with the same field ID, label and control, and the other way round. Each field's behavior (`list_at_body_end`, `delayed_results`, `dependsOn`) is the same on the page as in the catalog (change request 3). |
+| BR-CHK-2 | Every field in each HTML form appears in `forms.json` with the same field ID, label and control, and the other way round. Each field's behavior (`list_at_body_end`, `list_at_body_end_unlinked`, `delayed_results`, `dependsOn`) is the same on the page as in the catalog (change request 3). |
 | BR-CHK-3 | The answer key follows BR-KEY-1 to BR-KEY-7, and its value decisions equal the ones derived again from `applicant.json`. |
 | BR-CHK-4 | BR-FORM-2 holds (every hard control on at least two forms) and the variant differs from `form-3` only in the school control. |
 | BR-CHK-5 | The message and posting counts of BR-SC6-1 and BR-SC7-1 hold, every `applicationRef` and `postingId` exists, and each top-3 record has either no postings (status `proposed`, not yet proposed by a teammate) or three distinct existing postings; a record with status `agreed` or `reopened` always has three, and `agreed` also needs the agreement record of BR-SC7-5 (NFR design patterns 4.4). (Changed in U6 Code Generation plan Q2 B, 2026-12-15: an empty top-3 is allowed only while `proposed`.) |

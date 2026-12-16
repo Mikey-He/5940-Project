@@ -14,6 +14,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-RSH-3 | A rule has exactly one `read_back` step; it is the last step and its target is `control`. |
 | BR-RSH-4 | A step waits at most 5 seconds for its target (`wait_for` included); after that the step fails, and the rule's read-back counts as failed (BR-LIFE-4). |
 | BR-RSH-5 | The control fingerprint is computed by the server from the proposed field (U1 BR-FP-7); the proposal never carries one. |
+| BR-RSH-6 | Finding the `list` target (added at Functional Design approval, Mikey He, 2026-12-16): (a) if the control has `aria-controls` or `aria-owns`, the list is the element it names; (b) if it has neither, the visible elements with role `listbox` are noted just before the most recent step that acts on `control` (the step that opens it, a `click` or a `type`), and the list is the one visible `listbox` that was not there then; (c) if there is no such element or more than one, the step fails: the remaining steps are skipped and the read-back reports `null`, which counts as a failed read-back (BR-LIFE-4). Claude in the browser and the replay find the list the same way. Many real sites' end-of-body dropdowns set neither attribute. |
 
 ## 2. Step Values (C12, Q1 A, Q2 A, Q4 A)
 
@@ -92,6 +93,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-RPL-3 | A rule-filled field passes when its read-back matches the answer key's expected value (`domain-entities.md` section 7). A field whose reference does not resolve, or whose answer key decision is `unknown` or `blank`, is skipped as planning would skip it (BR-USE-3). |
 | BR-RPL-4 | Each example rule must be used on at least one field per applicant; a rule that matches nothing fails the replay (it would mean its fingerprint matches no fixture control). |
 | BR-RPL-5 | On `form-3-changed`, applicant `a`'s school rule must fail its read-back, and passing that result to C11 on a test database must disable the rule (SC4 in CI). |
+| BR-RPL-7 | The list fallback (BR-RSH-6) is covered twice (added at Functional Design approval, Mikey He, 2026-12-16): (a) a fixture case, U6 change request 8 (from U4 Functional Design approval, Mikey He, 2026-12-16): form 2's degree dropdown (`education[*].degree`) opens its list at the end of the page body with neither `aria-controls` nor `aria-owns` (behavior `list_at_body_end_unlinked`), so the degree example rule passes for applicants `a`, `b` and `c` only through the fallback; (b) an executor test on a test-only page (loaded with Playwright's `setContent`, not a fixture form, so SC1 is unaffected): a control whose opening adds no listbox, and one whose opening adds two visible listboxes, each make the `list` step fail, skip the rest and read back `null`; a third case with one new listbox and one listbox that was already visible finds the new one. |
 | BR-RPL-6 | The replay uses U6's page server on 127.0.0.1:5940, fills but never submits, runs on Ubuntu only (U1-COMP-4), and its report names rule, applicant, form and field, never a value. |
 
 ## 10. Privacy and Errors
