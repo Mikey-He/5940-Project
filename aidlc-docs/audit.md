@@ -1404,3 +1404,59 @@ Then commit, push and stop before starting U2. Eesha is awake now and may contin
 **Context**: CONSTRUCTION - U2 Functional Design, steps 1 done, step 2 waiting for answers
 
 ---
+
+## U2 Functional Design - Answers
+**Timestamp**: 2026-12-16T07:00:00Z
+**User Input**: "U2 Functional Design answers (Mikey He):
+
+Q1: A. Almost every real form asks for a full name. Deriving it from the confirmed first and last name means it can never disagree with them, and it no longer needs a Claude decision. Please raise the U6 change request for the answer key.
+
+Q2: A. Real student résumés show city and state only, so asking for street and postal code during the contact review is normal and works for any file type.
+
+Q3: A. The start date separates two jobs with the same title at the same company, and correcting a major or an end date shouldn't create a duplicate.
+
+Q4: A. Re-running setup must never undo a correction the student made. Showing both versions still lets them take the new résumé's value.
+
+Q5: A. Removing a wrong record happens in the same review step as confirming, so one optional field is enough.
+
+Q6: A. It's the only way to delete a wrongly extracted key, and the skill always has the full record in front of it.
+
+Q7: A. Résumé order is what the student sees, and it matches what the U6 answer key already assumes.
+
+Q8: A. One date format that U3 can turn into any date control, and no special word like "present" that could end up typed into a form.
+
+Q9: A. A renamed text file or image gets a clear refusal, and checking the first bytes needs no library.
+
+Q10: A. Please make sure the skill handles Windows paths too: on Windows, dragging a file into the terminal gives a quoted path with backslashes, and many students' files sit under OneDrive folders with spaces in the name.
+
+Q11: A. One path through the same checks, and no extra tool.
+
+Q12: A, with one change: work authorization and sponsorship must be separate categories, never one. They are different questions and can have opposite answers. An F-1 student on OPT is authorized to work now but will need sponsorship later, so filling both from one answer would put a wrong answer on a real application. The impact check should also say whether FR-3.3 needs clarifying.
+
+Q13: A. It covers the common "Yes, ..." and "No, ..." options without letting Claude interpret a sensitive answer.
+
+Q14: A. It's deterministic and testable, and the student approves before anything is typed, which covers a weak match.
+
+Q15: A. "Acme" and "Acme, Inc." are the same employer to a student, and unrelated companies never match.
+
+Q16: A. Six calendar months is how students think about a season, and it's simple to test.
+
+Q17: A. One shared function means the plugin and the scorer can never disagree on a word count.
+
+Q18: A. Reusing an answer shouldn't pile up copies, and two different answers to the same question can still both be kept.
+
+Q19: A. Changing the minimum pay must never reset weights the student chose, and the U1 contract stays the same.
+
+Q20: A. Deleting can't be undone, so typing a word prevents an accidental "yes" meant for another question."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags. Checking for gaps and contradictions, then writing the U2 functional design."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 (answers received from Mikey He)
+
+---
+
+## U2 Functional Design - Clarification Questions
+**Timestamp**: 2026-12-16T07:10:00Z
+**User Input**: (none new)
+**AI Response**: "Copied the 20 answers verbatim into the plan (a first copy put them into each question's 'Other' option text by mistake; it was restored from git and redone before anything was committed). Checked the answers: no contradictions. Three points follow from them but are not settled, so they are asked in `construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md` before the design is written: (1) label table entries for the other contact keys the profile now holds (street, city, state, postal code, website), which also sets the scope of Q1's U6 change request; (2) a question that names both work authorization and sponsorship; (3) the impact check Mikey He asked for in Q12: FR-3.3 ('only by exact question match') and US-3.2's first criterion describe Q12 B, not the chosen A, so a wording change is proposed. No change made to requirements.md or stories.md yet; it waits for his answer."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 (clarification questions written; waiting for Mikey He's answers)
+
+---

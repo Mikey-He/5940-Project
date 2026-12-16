@@ -31,6 +31,7 @@
 
 - [x] Step 1 - Analyze unit context (done above, 2026-12-16)
 - [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed
+  - 2026-12-16: all 20 answered by Mikey He (Q10 and Q12 with additions: Windows paths in the skill; work authorization and sponsorship always separate categories); no contradictions. Three open points asked in `u2-profile-preferences-and-answers-functional-design-clarification-questions.md`: label entries for the other contact keys, a question naming both work authorization and sponsorship, and the FR-3.3 and US-3.2 wording (the impact check Mikey He asked for). Q1's U6 change request (the answer key's "Full name" field) is raised with the design, once Clarification Question 1 decides its full scope.
 - [ ] Step 3 - `domain-entities.md`: profile record and its deduplication key, flattened profile keys, registered document and its checks, saved answer and scope, sensitive answer and category patterns, questionnaire with defaults; any U1 contract change the answers need (recorded in the U1 changes table of `aidlc-state.md`)
 - [ ] Step 4 - `business-rules.md`: extraction intake and validation, deduplication and re-run, section confirmation and edits, confirmed-only use, document format, size, path and hash rules, sensitive classification and exact match, answer scope, word limit and age, questionnaire validation and defaults, delete confirmation, privacy rules (nothing personal in logs or errors)
 - [ ] Step 5 - `business-logic-model.md`: the set-up-profile skill conversation step by step (résumé, extraction, section review, cover letter, questionnaire, sensitive answers, delete), each tool's logic, the file-changed and file-missing flows, testable properties (PBT-02, PBT-03)
@@ -54,7 +55,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - "Full name" is on almost every real form; a derived key fills it from confirmed facts without a Claude decision, and keeping it derived means it can never disagree with the first and last name.
 
-[Answer]:
+[Answer]: A. Almost every real form asks for a full name. Deriving it from the confirmed first and last name means it can never disagree with them, and it no longer needs a Claude decision. Please raise the U6 change request for the answer key.
 
 ## Question 2
 Where do the contact values that a résumé usually leaves out come from? (A student résumé shows city and state only; the fixture applicants' street and postal code are only in the cover letter, U6 BR-DOC-8. Extraction accepts PDF only, FR-1.2, and a cover letter may be DOCX.)
@@ -69,7 +70,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one simple rule that works for every file type; the student confirms the contact section anyway, so typing two more values there costs one question.
 
-[Answer]:
+[Answer]: A. Real student résumés show city and state only, so asking for street and postal code during the contact review is normal and works for any file type.
 
 ## Question 3
 What makes two extracted records "the same" (the `dedupe_key` that FR-1.7 relies on)?
@@ -84,7 +85,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the start date tells apart two jobs with the same title at the same company, while a corrected major or end date does not make a new record.
 
-[Answer]:
+[Answer]: A. The start date separates two jobs with the same title at the same company, and correcting a major or an end date shouldn't create a duplicate.
 
 ## Question 4
 On a re-run, an extracted record has the same key as a stored one but some values differ (for example the student corrected the major, US-1.2, or the new résumé has a new end date). What happens?
@@ -99,7 +100,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - re-running setup never undoes a correction the student made, which is what US-1.3 ("nothing changes") needs, and the student still sees what the new résumé says.
 
-[Answer]:
+[Answer]: A. Re-running setup must never undo a correction the student made. Showing both versions still lets them take the new résumé's value.
 
 ## Question 5
 How does the student get rid of a record the extraction got wrong (for example a club role read as a job)? U1's `confirm_profile_section` has only `section` and `edits`, and confirming a section confirms every record in it.
@@ -114,7 +115,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - removing and confirming happen in the same review step, so one optional field is enough and the tool count stays the same.
 
-[Answer]:
+[Answer]: A. Removing a wrong record happens in the same review step as confirming, so one optional field is enough.
 
 ## Question 6
 When the student edits a record, what does an edit's `fields` mean?
@@ -127,7 +128,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is the only way to remove a wrong key, and the skill has the full record in front of it anyway.
 
-[Answer]:
+[Answer]: A. It's the only way to delete a wrongly extracted key, and the skill always has the full record in front of it.
 
 ## Question 7
 In what order are repeated records numbered in the flattened profile (`education[0].school`, `education[1].school`, and the same for experience)?
@@ -140,7 +141,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is what the student sees on their own résumé and what U6's answer key already assumes; sorting would need a rule for missing dates (applicant `b`'s exchange semester has no graduation date).
 
-[Answer]:
+[Answer]: A. Résumé order is what the student sees, and it matches what the U6 answer key already assumes.
 
 ## Question 8
 How are profile dates and a current job stored?
@@ -155,7 +156,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one date format that U3 can turn into any control (three boxes, month picker, text), and no special word that a form could receive literally.
 
-[Answer]:
+[Answer]: A. One date format that U3 can turn into any date control, and no special word like "present" that could end up typed into a form.
 
 ## Question 9
 Which files are accepted, and how is the type checked? (FR-1.2: extraction is PDF only; uploads are PDF or DOCX up to 10 MB.)
@@ -170,7 +171,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a renamed `.txt` or image is refused with a plain message (US-1.1), and checking the first bytes needs no library.
 
-[Answer]:
+[Answer]: A. A renamed text file or image gets a clear refusal, and checking the first bytes needs no library.
 
 ## Question 10
 What paths does `register_document` accept?
@@ -183,7 +184,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the server's working folder is not the student's, so a relative path could silently point at the wrong file.
 
-[Answer]:
+[Answer]: A. Please make sure the skill handles Windows paths too: on Windows, dragging a file into the terminal gives a quoted path with backslashes, and many students' files sit under OneDrive folders with spaces in the name.
 
 ## Question 11
 When `get_document` finds that a registered file changed (US-9.1: "Claude asks her to confirm or register the file again"), what does "confirm" do?
@@ -196,7 +197,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one path through the same checks (type, size), and no new tool.
 
-[Answer]:
+[Answer]: A. One path through the same checks, and no extra tool.
 
 ## Question 12
 What does "exact question match" (FR-3.3) mean for a sensitive question? Every employer words it differently: the fixture forms alone ask about sponsorship as "Will you now or in the future require visa sponsorship?" and "...require sponsorship for employment visa status?".
@@ -211,7 +212,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - B would leave nearly every sensitive question blank on a new employer's form, and C adds a learned memory of wordings, close to the learning FR-3.4 keeps away from sensitive fields; A keeps the decision fixed, and the next question keeps the answer exact.
 
-[Answer]:
+[Answer]: A, with one change: work authorization and sponsorship must be separate categories, never one. They are different questions and can have opposite answers. An F-1 student on OPT is authorized to work now but will need sponsorship later, so filling both from one answer would put a wrong answer on a real application. The impact check should also say whether FR-3.3 needs clarifying.
 
 ## Question 13
 How must the saved sensitive answer meet the field's options? (Fixture options include "Yes", "No", "Decline to answer", "Yes, I have a disability" and "No, I do not have a disability".)
@@ -226,7 +227,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it covers the common "Yes, ..." and "No, ..." wording without letting Claude interpret a sensitive answer (FR-3.4).
 
-[Answer]:
+[Answer]: A. It covers the common "Yes, ..." and "No, ..." options without letting Claude interpret a sensitive answer.
 
 ## Question 14
 How does `find_answers` decide that a saved answer fits the question asked (FR-4.1)?
@@ -241,7 +242,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - deterministic and testable (PBT), it finds "How did you hear about us?" for "How did you hear about this position?", and the student's approval covers a weak match.
 
-[Answer]:
+[Answer]: A. It's deterministic and testable, and the student approves before anything is typed, which covers a weak match.
 
 ## Question 15
 How is scope matched and ordered (US-4.1)?
@@ -254,7 +255,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - "Acme" and "Acme, Inc." are the same employer to a student, while unrelated companies never match.
 
-[Answer]:
+[Answer]: A. "Acme" and "Acme, Inc." are the same employer to a student, and unrelated companies never match.
 
 ## Question 16
 How old is "older than one application season" (FR-4.2; requirements Q5 B says about six months)?
@@ -269,7 +270,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it matches "about six months" as students say it and is simple to test at month ends.
 
-[Answer]:
+[Answer]: A. Six calendar months is how students think about a season, and it's simple to test.
 
 ## Question 17
 How are words counted (C8 `countWords`, the word limit, and SC5)?
@@ -282,7 +283,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is how most online forms count, and one function used by both sides makes SC5 measure exactly what the plugin checked.
 
-[Answer]:
+[Answer]: A. One shared function means the plugin and the scorer can never disagree on a word count.
 
 ## Question 18
 What does `save_answer` do when the same answer is saved again?
@@ -297,7 +298,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - reusing an answer does not pile up copies, and the student can still keep two different answers to one question.
 
-[Answer]:
+[Answer]: A. Reusing an answer shouldn't pile up copies, and two different answers to the same question can still both be kept.
 
 ## Question 19
 When the student edits the questionnaire later (US-1.5: "she edits her minimum pay"), what happens to values not sent again? And in what form are weights given?
@@ -312,7 +313,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - changing the minimum pay never resets weights the student chose, and the U1 contract stays as it is.
 
-[Answer]:
+[Answer]: A. Changing the minimum pay must never reset weights the student chose, and the U1 contract stays the same.
 
 ## Question 20
 How does the skill confirm "delete all my data" (US-8.1) before calling `delete_my_data` with `confirm: true`?
@@ -325,4 +326,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - deleting cannot be undone, and typing a word makes an accidental "yes" to another question impossible.
 
-[Answer]:
+[Answer]: A. Deleting can't be undone, so typing a word prevents an accidental "yes" meant for another question.
