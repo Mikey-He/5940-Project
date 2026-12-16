@@ -3088,3 +3088,11 @@ I accept your checks on findings 4 and 5. Please make the change design first, t
 **Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 A applied
 
 ---
+
+## U3 Code Generation - Clarification Question 2 Fallback Confirmed
+**Timestamp**: 2026-12-16T22:59:34Z
+**User Input**: "Your fallback is right: draft from the confirmed profile when it covers the question, otherwise leave it blank and flagged. Keep it as you wrote it."
+**AI Response**: "Recorded in the question file. No change: FR-4.3, BR-APR-12 and the fill skill already say a draft is made from the confirmed profile when it shows every claim the answer needs, and otherwise the question stays blank and flagged."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 follow-up (Mikey He)
+
+---
