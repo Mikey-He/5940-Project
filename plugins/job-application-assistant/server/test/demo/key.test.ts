@@ -7,6 +7,7 @@ import {
   KeyDerivationError,
   deriveKey,
   entryFieldId,
+  immigrationOption,
   profileKeyOf,
 } from "../../demo/key.js";
 import type { Applicant } from "../../demo/schemas.js";
@@ -148,6 +149,41 @@ describe("deriveKey (BR-KEY)", () => {
       expect(Object.values(a?.sensitive ?? {})).toContain(d.expected);
       expect(d.decidedBy).toBe("sensitive");
     }
+  });
+
+  it("expects the option proposed from each applicant's immigration facts, approved by the student (BR-KEY-5, U6 change request 5)", () => {
+    const imm = key.decisions.filter((x) => x.kind === "immigration");
+    expect(imm).toHaveLength(20);
+    for (const d of imm) {
+      expect(d.decidedBy).toBe("student");
+      expect(d.compare).toBe("choice");
+      // The expected values did not change: b needs sponsorship, everyone may work now.
+      const expected =
+        d.fieldId === "eligibility.sponsorship"
+          ? d.applicantId === "b"
+            ? "Yes"
+            : "No"
+          : "Yes";
+      expect(d.expected, `${d.applicantId} ${d.formId} ${d.fieldId}`).toBe(
+        expected,
+      );
+    }
+    const facts = {
+      status: "x",
+      authorizedNow: "no",
+      sponsorshipNow: "yes",
+      sponsorshipFuture: "no",
+    } as const;
+    expect(immigrationOption(facts, "authorized_now")).toBe("No");
+    expect(immigrationOption(facts, "sponsorship_now")).toBe("Yes");
+    expect(immigrationOption(facts, "sponsorship_future")).toBe("No");
+    expect(immigrationOption(facts, "sponsorship_now_or_future")).toBe("Yes");
+    expect(
+      immigrationOption(
+        { ...facts, sponsorshipNow: "no" },
+        "sponsorship_now_or_future",
+      ),
+    ).toBe("No");
   });
 
   it("lets code decide only where U1's label table maps the label (decidedBy profile)", () => {

@@ -51,11 +51,15 @@
     }
   ],
   "sensitive": {
-    "sponsorship": "Yes",
-    "work_authorization": "Yes",
     "gender": "Decline to answer",
     "veteran": "Decline to answer",
     "disability": "Decline to answer"
+  },
+  "immigration": {
+    "status": "F-1 student",
+    "authorizedNow": "yes",
+    "sponsorshipNow": "no",
+    "sponsorshipFuture": "yes"
   },
   "questionnaire": {
     "roles": [

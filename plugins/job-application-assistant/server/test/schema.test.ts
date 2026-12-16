@@ -1,4 +1,4 @@
-// Contracts (U1 plan step 6): P1, P3 and P4 (business-logic-model.md section 8), the 29 tool
+// Contracts (U1 plan step 6): P1, P3 and P4 (business-logic-model.md section 8), the 31 tool
 // input schemas (domain-entities.md 3.5) and the stored-row schemas (5.2).
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -81,6 +81,13 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
     question: "Are you a veteran?",
     answer: "No",
   },
+  set_immigration_facts: {
+    status: "F-1 student on OPT",
+    authorizedNow: "yes",
+    sponsorshipNow: "no",
+    sponsorshipFuture: "yes",
+  },
+  get_immigration_facts: {},
   save_questionnaire: {
     roles: ["Data analyst"],
     industries: [],
@@ -146,9 +153,9 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
 };
 
 describe("tool input schemas", () => {
-  it("defines exactly the 29 tools", () => {
-    expect(TOOL_NAMES).toHaveLength(29);
-    expect(new Set(TOOL_NAMES).size).toBe(29);
+  it("defines exactly the 31 tools (two added by U2 change request 1)", () => {
+    expect(TOOL_NAMES).toHaveLength(31);
+    expect(new Set(TOOL_NAMES).size).toBe(31);
     expect(Object.keys(toolInputSchemas).sort()).toEqual(
       [...TOOL_NAMES].sort(),
     );
@@ -428,6 +435,14 @@ describe("P4: values just over a bound are rejected without echoing the value", 
       }),
     },
     {
+      name: "status 201",
+      tool: "set_immigration_facts",
+      build: (m) => ({
+        ...SAMPLES.set_immigration_facts,
+        status: sized(m, 201),
+      }),
+    },
+    {
       name: "text 5001",
       tool: "check_answer",
       build: (m) => ({ text: sized(m, 5001) }),
@@ -590,8 +605,8 @@ describe("P4: values just over a bound are rejected without echoing the value", 
 });
 
 describe("stored rows", () => {
-  it("has a strict schema for each of the 15 tables", () => {
-    expect(TABLE_NAMES).toHaveLength(15);
+  it("has a strict schema for each of the 16 tables", () => {
+    expect(TABLE_NAMES).toHaveLength(16);
   });
 
   it("validates a run row with its owner and rejects an unknown column", () => {

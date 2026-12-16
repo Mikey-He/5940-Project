@@ -40,11 +40,15 @@
   },
   "missing": [],
   "sensitive": {
-    "sponsorship": "No",
-    "work_authorization": "Yes",
     "gender": "Woman",
     "veteran": "I am not a protected veteran",
     "disability": "No, I do not have a disability"
+  },
+  "immigration": {
+    "status": "U.S. citizen",
+    "authorizedNow": "yes",
+    "sponsorshipNow": "no",
+    "sponsorshipFuture": "no"
   },
   "questionnaire": {
     "roles": [

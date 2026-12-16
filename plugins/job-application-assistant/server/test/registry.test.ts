@@ -1,4 +1,4 @@
-// Tool registry (U1 plan step 11): 29 unique tools, samples valid, stubs name their unit,
+// Tool registry (U1 plan step 11): 31 unique tools, samples valid, stubs name their unit,
 // delete_my_data guarded and complete (BR-TOOL-1, BR-TOOL-5, BR-TOOL-6, BR-ERR-4, BR-DEL).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -37,6 +37,8 @@ const BUILT: Record<"U2", string[]> = {
     "confirm_profile_section",
     "get_profile",
     "set_sensitive_answer",
+    "set_immigration_facts",
+    "get_immigration_facts",
     "save_questionnaire",
     "get_questionnaire",
     "find_answers",
@@ -78,7 +80,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("the 29 tools (BR-TOOL-1)", () => {
+describe("the 31 tools (BR-TOOL-1)", () => {
   it("lists every tool once, in TOOL_NAMES order, with its final schema", () => {
     expect(toolRegistry.map((t) => t.name)).toEqual([...TOOL_NAMES]);
     for (const t of toolRegistry)

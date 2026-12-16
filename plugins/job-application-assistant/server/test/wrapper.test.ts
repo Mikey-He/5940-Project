@@ -283,7 +283,7 @@ describe("the wrapper pipeline (BR-TOOL-2, BR-TOOL-3)", () => {
 });
 
 describe("tools/list and tools/call over MCP (C1, 5.1)", () => {
-  it("lists 29 strict JSON Schemas and calls through the low-level handlers", async () => {
+  it("lists 31 strict JSON Schemas and calls through the low-level handlers", async () => {
     const server = new Server(
       { name: "job-apply", version: "0.1.0" },
       { capabilities: { tools: {} } },

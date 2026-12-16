@@ -38,7 +38,7 @@ describe("standard output (U1-REL-4)", () => {
       const init = await s.initialize();
       expect(init.result).toMatchObject({ serverInfo: { name: "job-apply" } });
       const list = await s.request("tools/list");
-      expect((list.result as { tools: unknown[] }).tools).toHaveLength(29);
+      expect((list.result as { tools: unknown[] }).tools).toHaveLength(31);
       expect((await s.callTool("list_rules", {})).code).toBe("NOT_IMPLEMENTED");
       expect((await s.callTool("list_rules", { extra: 1 })).code).toBe(
         "INVALID_INPUT",

@@ -254,16 +254,58 @@ describe("profile (BR-PRO, US-1.2, US-1.3)", () => {
 describe("sensitive answers, questionnaire and saved answers", () => {
   it("stores a sensitive answer without echoing or logging it (BR-SEN-1, BR-SEN-6)", async () => {
     const out = await call("set_sensitive_answer", {
-      category: "sponsorship",
-      question: "Will you require visa sponsorship?",
+      category: "sexual_orientation",
+      question: "Sexual orientation",
       answer: "Planted-Answer-31",
     });
-    expect(out).toEqual({ ok: true, data: { category: "sponsorship" } });
+    expect(out).toEqual({ ok: true, data: { category: "sexual_orientation" } });
     expect(JSON.stringify(out)).not.toContain("Planted-Answer-31");
     expect(lines.join("\n")).not.toContain("Planted-Answer-31");
     expect(JSON.stringify((await call("get_profile", {})).data)).not.toContain(
       "Planted-Answer-31",
     );
+  });
+
+  it("refuses the removed immigration categories as sensitive answers (U2 change request 1)", async () => {
+    for (const category of ["sponsorship", "work_authorization"])
+      expect(
+        await call("set_sensitive_answer", {
+          category,
+          question: "Q?",
+          answer: "No",
+        }),
+      ).toMatchObject({ ok: false, code: "INVALID_INPUT" });
+  });
+
+  it("saves the four immigration facts together, reads them back, and logs no value (BR-IMM-1, BR-IMM-6)", async () => {
+    expect(await call("get_immigration_facts", {})).toEqual({
+      ok: true,
+      data: { facts: null },
+    });
+    const facts = {
+      status: "Planted-Status-47 on OPT",
+      authorizedNow: "yes",
+      sponsorshipNow: "no",
+      sponsorshipFuture: "yes",
+    };
+    expect(await call("set_immigration_facts", facts)).toEqual({
+      ok: true,
+      data: { saved: true },
+    });
+    expect(await call("get_immigration_facts", {})).toEqual({
+      ok: true,
+      data: { facts: { ...facts, savedAt: "2026-12-16T12:00:00Z" } },
+    });
+    expect(lines.join("\n")).not.toContain("Planted-Status-47");
+    expect(
+      await call("set_immigration_facts", { ...facts, authorizedNow: "maybe" }),
+    ).toMatchObject({ ok: false, code: "INVALID_INPUT" });
+    expect(
+      await call("set_immigration_facts", {
+        status: facts.status,
+        authorizedNow: "yes",
+      }),
+    ).toMatchObject({ ok: false, code: "INVALID_INPUT" });
   });
 
   it("saves the questionnaire with defaults and refuses bad weights (BR-QST, US-1.5)", async () => {
@@ -382,6 +424,16 @@ describe("P-U2-11: no log line holds an input value (BR-PRIV-1)", () => {
               { category: "gender", question: b, answer: c },
             ],
             [
+              "set_immigration_facts",
+              {
+                status: a,
+                authorizedNow: "yes",
+                sponsorshipNow: "no",
+                sponsorshipFuture: "yes",
+              },
+            ],
+            ["get_immigration_facts", {}],
+            [
               "save_questionnaire",
               {
                 roles: [a],
@@ -412,7 +464,7 @@ describe("P-U2-11: no log line holds an input value (BR-PRIV-1)", () => {
             true,
           );
         }),
-        // Each run makes 13 tool calls with real files, so 20 runs; the shared seed replays a failure.
+        // Each run makes 15 tool calls with real files, so 20 runs; the shared seed replays a failure.
         { seed: PBT_SEED, numRuns: 20 },
       );
     },

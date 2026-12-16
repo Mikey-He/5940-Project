@@ -12,6 +12,7 @@ import type {
   FixtureField,
   FormCatalog,
   FormId,
+  ImmigrationQuestion,
 } from "./schemas.js";
 
 /** The forms each applicant fills (domain-entities.md section 4). */
@@ -223,6 +224,25 @@ function degreeOption(
   };
 }
 
+/**
+ * The option U2's proposal rule gives for an immigration question (U2 domain-entities.md 5.6;
+ * U6 change request 5): the student approves it, so the key expects it.
+ */
+export function immigrationOption(
+  facts: Applicant["immigration"],
+  question: ImmigrationQuestion,
+): "Yes" | "No" {
+  const yes =
+    question === "authorized_now"
+      ? facts.authorizedNow === "yes"
+      : question === "sponsorship_now"
+        ? facts.sponsorshipNow === "yes"
+        : question === "sponsorship_future"
+          ? facts.sponsorshipFuture === "yes"
+          : facts.sponsorshipNow === "yes" || facts.sponsorshipFuture === "yes";
+  return yes ? "Yes" : "No";
+}
+
 function deriveOne(
   a: Applicant,
   formId: FormId,
@@ -241,6 +261,14 @@ function deriveOne(
       expected: answer,
       compare: "choice",
       decidedBy: "sensitive",
+    };
+  }
+  if (field.immigration !== undefined) {
+    return {
+      kind: "immigration",
+      expected: immigrationOption(a.immigration, field.immigration),
+      compare: "choice",
+      decidedBy: "student",
     };
   }
   if (field.control === "word_limited_question") {

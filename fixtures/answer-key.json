@@ -168,20 +168,20 @@
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -533,20 +533,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -777,20 +777,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -998,20 +998,20 @@
       "formId": "form-3-changed",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-3-changed",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -1210,20 +1210,20 @@
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -1628,20 +1628,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -1913,20 +1913,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -2125,20 +2125,20 @@
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
@@ -2532,20 +2532,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
@@ -2776,20 +2776,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",

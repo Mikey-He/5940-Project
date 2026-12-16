@@ -18,7 +18,9 @@ const { entries } = JSON.parse(
     "utf8",
   ),
 ) as { entries: Entry[] };
+// U2 change request 1: one immigration label for the whole family, then the demographic categories.
 const LABELS: ReadonlySet<string> = new Set([
+  "immigration",
   ...SENSITIVE_CATEGORIES,
   "ambiguous",
   "not_sensitive",

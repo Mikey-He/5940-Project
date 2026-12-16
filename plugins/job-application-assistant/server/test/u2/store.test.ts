@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import {
   RowInvalidError,
   all,
   close,
+  count,
   deleteBy,
   getBy,
   insert,
@@ -10,6 +12,7 @@ import {
   migrate,
   open,
   updateBy,
+  withRead,
   withWrite,
   type Db,
 } from "../../src/db.js";
@@ -26,7 +29,9 @@ import {
   saveAnswer,
 } from "../../src/store/answers.js";
 import {
+  immigrationFacts,
   sensitiveAnswers,
+  setImmigrationFacts,
   setSensitiveAnswer,
 } from "../../src/store/sensitive.js";
 import {
@@ -36,6 +41,8 @@ import {
 } from "../../src/store/questionnaire.js";
 import { WEIGHTS_INVALID_MESSAGE } from "../../src/core/questionnaire.js";
 import type { QuestionnaireInput } from "../../src/types.js";
+import { textArb, yesNoArb } from "../arbitraries.js";
+import { check } from "../pbt.js";
 
 const NOW = new Date("2026-12-16T12:00:00Z");
 const LATER = new Date("2026-12-17T09:30:00Z");
@@ -446,36 +453,87 @@ describe("sensitive store (BR-SEN-1, BR-SEN-2)", () => {
       const first = setSensitiveAnswer(
         db,
         {
-          category: "sponsorship",
-          question: "Need sponsorship?",
-          answer: "No",
+          category: "sexual_orientation",
+          question: "Sexual orientation",
+          answer: "Decline to answer",
         },
         NOW,
       );
       setSensitiveAnswer(
         db,
         {
-          category: "work_authorization",
-          question: "Authorized to work?",
-          answer: "Yes",
+          category: "transgender",
+          question: "Do you identify as transgender?",
+          answer: "No",
         },
         NOW,
       );
       const second = setSensitiveAnswer(
         db,
         {
-          category: "sponsorship",
-          question: "Visa sponsorship?",
-          answer: "Yes",
+          category: "sexual_orientation",
+          question: "How would you describe your sexual orientation?",
+          answer: "Bisexual",
         },
         LATER,
       );
       expect(second.id).toBe(first.id);
       expect(sensitiveAnswers(db)).toEqual({
-        sponsorship: "Yes",
-        work_authorization: "Yes",
+        sexual_orientation: "Bisexual",
+        transgender: "No",
       });
     }));
+});
+
+describe("immigration facts store (BR-IMM-1, P-U2-12; U2 change request 1)", () => {
+  const facts = {
+    status: "F-1 student on OPT",
+    authorizedNow: "yes",
+    sponsorshipNow: "no",
+    sponsorshipFuture: "yes",
+  } as const;
+
+  it("has no facts by default, saves all four together and replaces them", () =>
+    using((db) => {
+      expect(immigrationFacts(db)).toBeNull();
+      setImmigrationFacts(db, facts, NOW);
+      expect(immigrationFacts(db)).toEqual({
+        ...facts,
+        savedAt: toTimestamp(NOW),
+      });
+      const changed = {
+        ...facts,
+        status: "H-1B",
+        sponsorshipNow: "yes",
+      } as const;
+      setImmigrationFacts(db, changed, LATER);
+      expect(immigrationFacts(db)).toEqual({
+        ...changed,
+        savedAt: toTimestamp(LATER),
+      });
+      expect(withRead(db, () => count(db, "immigration_facts"))).toBe(1);
+    }));
+
+  it("P-U2-12: any saved facts read back unchanged", () =>
+    using((db) =>
+      check(
+        fc.property(
+          fc.record({
+            status: textArb(1, 200),
+            authorizedNow: yesNoArb,
+            sponsorshipNow: yesNoArb,
+            sponsorshipFuture: yesNoArb,
+          }),
+          (f) => {
+            setImmigrationFacts(db, f, NOW);
+            expect(immigrationFacts(db)).toEqual({
+              ...f,
+              savedAt: toTimestamp(NOW),
+            });
+          },
+        ),
+      ),
+    ));
 });
 
 describe("questionnaire store (BR-QST-1 to BR-QST-4)", () => {

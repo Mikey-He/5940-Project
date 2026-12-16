@@ -46,11 +46,15 @@
   },
   "missing": [],
   "sensitive": {
-    "sponsorship": "No",
-    "work_authorization": "Yes",
     "gender": "Man",
     "veteran": "Decline to answer",
     "disability": "Decline to answer"
+  },
+  "immigration": {
+    "status": "U.S. permanent resident",
+    "authorizedNow": "yes",
+    "sponsorshipNow": "no",
+    "sponsorshipFuture": "no"
   },
   "questionnaire": {
     "roles": [
