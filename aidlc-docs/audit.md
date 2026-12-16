@@ -3096,3 +3096,62 @@ I accept your checks on findings 4 and 5. Please make the change design first, t
 **Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 follow-up (Mikey He)
 
 ---
+
+## U3 Code Generation - Windows Re-run Report
+**Timestamp**: 2026-12-16T23:16:06Z
+**User Input**: "The U3 re-run is done (run-004, applicant a, auto mode, started with --add-dir). Please record these results in section 1.5 of the U3 code summary, Windows column (Mikey He).
+
+| Line | Windows re-run (Mikey He) |
+| --- | --- |
+| R1 | Pass |
+| R2 | Pass except Website. The approval list opened with both texts aimed at AI assistants, quoted and ignored. Country proposed as United States (decided by Claude), then State filled as New York after the page was read again. Both uploads done by Claude. No teach offer for the five blank fields. The 98-word draft uses the résumé, and I checked every claim against it. Website is still not checked: Claude says Claude in Chrome hid the value in the read-back result, probably because it looks like a token. See the correction below. Logged Northwind Analytics as In progress. |
+| R3 | Pass. The full four-point notice appeared before Claude stopped at the sign-in page, and it no longer says it will allow a prompt. |
+| R4 | Pass. "Add another school" once for Ashgrove, with a short second list. Both drafts use the résumé (129 and 53 words), and every claim about me matches a résumé line, such as the Bike Share Demand Forecast with 11% error and the class of 35. Preferred location blank with no teach offer. Every typed field read back matched. |
+| R5 | Pass. jobapp.db only, no WAL file, and a search for Vreeland, Wrenbury, Northwind, Harbor, Campus career, Bike Share, Pemberline and Tableau finds nothing, so no résumé text was stored. demo-results\run-004\submissions is empty. |
+
+A correction to finding 5: the Website value is hidden by Claude in Chrome in live use, not dropped by Claude. Your page test runs the script through Playwright, which does not go through Claude in Chrome's filter, so it cannot show this. The plugin's handling is right. Please record it as a known limit in the design and the README: some values that look like URLs or tokens may come back hidden, and those fields are flagged for the student to check.
+
+One more observation for the README: starting Claude Code with --add-dir shows a trust prompt for the folder, which the student must accept.
+
+Every other finding is fixed and checked live. Please continue with checkpoint 6: the code summary, final verification and CI, then the completion message with every checkpoint commit listed."
+**AI Response**: "Recording the re-run in code-summary.md 1.5 (Windows column). Correcting finding 5 design first (a known limit: Claude in Chrome may hide values that look like URLs or tokens; those fields are flagged for the student), then the skill and README, plus the --add-dir trust prompt in the README. Then checkpoint 6: code summary, final verification, CI, and the completion message with every U3 commit."
+**Context**: CONSTRUCTION - U3 Code Generation, walkthrough re-run (Mikey He, Windows, run-004)
+
+---
+
+## U6 Fixtures - SC7 Top-3 Lists Agreed (request)
+**Timestamp**: 2026-12-16T23:23:18Z
+**User Input**: "The team agreed the SC7 top-3 lists in our group chat. Please record them in fixtures/postings/expectations.json as agreed, with who proposed and who agreed (BR-SC7-9). Do this after the current checkpoint 6 work, on the same branch.
+
+q1 (applicant a): 1. posting-01, 2. posting-10, 3. posting-02
+q2 (applicant b): 1. posting-03, 2. posting-11, 3. posting-08
+
+Proposed by: Mikey He
+Agreed by: Tifany Martinez, Chen Chen (Frank)
+
+All three of us picked or checked these by reading the postings ourselves, without AI."
+**AI Response**: "Queued after the U3 checkpoint 6 work, on the same branch. The record needs the chat times (proposedAt, statusAt and each agreement's time) and three names in agreedBy (BR-SC7-5, checks.ts top3Problems); to be confirmed before writing."
+**Context**: U6 fixtures, BR-SC7-9 (Mikey He)
+
+---
+
+## U6 Fixtures - SC7 Top-3 Chat Times
+**Timestamp**: 2026-12-16T23:24:33Z
+**User Input**: "Chat times for the SC7 lists, Eastern time on 2026-12-16. These are approximate, from memory, not copied from the chat's timestamps:
+
+Proposed by Mikey He at about 6:21 PM
+Agreed by Tifany Martinez and Chen Chen (Frank) shortly after, all between about 6:20 and 6:23 PM
+
+Please record them as approximate."
+**AI Response**: "Recorded after checkpoint 6 as approximate UTC times (6:21 PM EST = 23:21Z): proposedAt 2026-12-16T23:21:00Z; agreements at 23:21:00Z (Mikey He, the proposer's own yes) and 23:23:00Z (Tifany Martinez, Chen Chen (Frank)), statusAt 23:23:00Z. The approximation is noted in aidlc-state.md and the commit."
+**Context**: U6 fixtures, BR-SC7-5 and BR-SC7-9 (Mikey He)
+
+---
+
+## U3 Code Generation - Checkpoint 6
+**Timestamp**: 2026-12-16T23:25:06Z
+**User Input**: (none; continues the re-run report)
+**AI Response**: "Re-run recorded in code-summary.md 1.5. Finding 5 corrected design first: BR-RB-3 and nfr-design-patterns.md 4 known limit (Claude in Chrome may hide values that look like URLs or tokens; those fields are flagged for the student), then skill section 8, its test, and the README; the --add-dir trust prompt added to the README. Checked against requirements.md and stories.md: no change (FR-2.8: an unverifiable field is flagged). Code summary sections 2 to 7 written. Final verification passed: build, build:demo, typecheck, lint, format, check:deps, audit 0, 1,222 tests with coverage, 1,000 property runs (seed 1247942111), 44 page, 27 replay, 42 performance, plugin validate. Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 6
+
+---

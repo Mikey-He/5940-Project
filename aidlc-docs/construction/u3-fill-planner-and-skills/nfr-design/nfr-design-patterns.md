@@ -99,6 +99,8 @@ kept: Map<runId, {
   - **Page test (Playwright):** on every fixture form, values are typed or chosen with Playwright, the script runs through `page.evaluate`, and every returned value is compared. The forms include custom dropdowns, the 500 ms school search, React-style inputs, dates, and a text area with 5,001 characters, which must come back `long` (U3-TEST-4).
 - **Matching to refs:** Claude matches each returned control to a planned ref by label, section and entry heading (BR-RB-1). An unmatched ref is sent as `null`, which gives `not_checked`.
 
+**Known limit (walkthrough finding 5, re-run 2026-12-16):** the script's result passes through Claude in Chrome, which may hide a value that looks like a URL or a token (form 1's Website). Claude sends such a field as `null`; it is flagged "could not be checked" for the student to check on the page. The page tests run the script through Playwright and cannot show this filter.
+
 ## 5. Resilience in the Fill
 
 | Situation | Pattern | Source |

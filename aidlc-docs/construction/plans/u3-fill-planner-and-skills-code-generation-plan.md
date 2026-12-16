@@ -256,7 +256,7 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
   The identity test (the block equals `read-back.js`) and a skill test of the front matter and of the forbidden instructions (no navigation, save or submit click). The description is fixed (default 4). Stories: all U3 stories.
 - [x] Step 12 - Root `README.md`, "Filling an application (U3)" (U3-USE-3); `unit-of-work.md` tree updated with the U3 files.
-- [ ] Step 13 - The walkthrough script written into `code-summary.md` (Question 1). Mikey He runs it on Windows and reports. Findings are handled as Question 2 says.
+- [x] Step 13 - The walkthrough script written into `code-summary.md` (Question 1). Mikey He runs it on Windows and reports. Findings are handled as Question 2 says.
   - Checkpoint 5: local checks; commit and push before the walkthrough; CI on all jobs.
   - Done 2026-12-16 (steps 11 and 12; step 13's script written, the walkthrough not yet run):
     - Step 11: `SKILL.md` follows `business-logic-model.md` 2: own tab and address, the three-part permission notice, stop pages, reading by teach-a-fix's rules plus `entryHeading` and `markedSensitive`, Claude's decisions under FR-2.3, the immigration table, written answers, the approval list with the 25-label limit, "Add" sections, the batch with `originalValues`, `approvedValues` and `notTyped`, read-back and `readBacks`, the review list and teach offer, next page, done, undo, stop and a closed tab, `log_application`, the fill sheet, and the read-back script in one block. Its description says Claude opens the full address in its own tab (default 4). `test/u3/skill.test.ts` (5 tests): the block is byte for byte `read-back.js`, and the skill never names that file; the front matter; only existing tools, and every tool and value of the conversation; no click instruction on a navigation, save or submit control; the written-down rules. `test/u3/readBackFile.ts` holds the script's path for both tests.
@@ -282,9 +282,10 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 6 - Summary and completion
 
-- [ ] Step 14 - `aidlc-docs/construction/u3-fill-planner-and-skills/code/code-summary.md`. It covers:
+- [x] Step 14 - `aidlc-docs/construction/u3-fill-planner-and-skills/code/code-summary.md`. It covers:
   - the files created and changed, and the design changes made during generation;
   - the U3 CI timings table, and the kept-store worst case;
   - the walkthrough record with the NFR-1.1 times;
   - open items for Build and Test.
-- [ ] Step 15 - Final verification: all local checks; 1,000 property runs with a new seed; page and replay tests; `claude plugin validate`; CI on all jobs. Then the completion message, with every checkpoint commit listed, and the approval prompt logged in `audit.md`.
+- [x] Step 15 - Final verification: all local checks; 1,000 property runs with a new seed; page and replay tests; `claude plugin validate`; CI on all jobs. Then the completion message, with every checkpoint commit listed, and the approval prompt logged in `audit.md`.
+  - Done 2026-12-16: the re-run (run-004) passed with finding 5 corrected to a known limit (BR-RB-3, nfr-design-patterns.md 4, README, skill section 8) and the `--add-dir` trust prompt in the README; code summary sections 1.5 and 2 to 7 written; all local checks, 1,000 property runs (seed 1247942111), page, replay and performance tests, and `claude plugin validate --strict` passed. CI and the completion message follow.

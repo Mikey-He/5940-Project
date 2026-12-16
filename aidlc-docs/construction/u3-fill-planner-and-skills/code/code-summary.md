@@ -3,7 +3,7 @@
 **Unit**: U3 Fill Planner and Skills (owner Mikey He, reviewer Eesha Kamran)
 **Plan**: `aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-plan.md`
 **Branch**: `u3-fill-planner-and-skills` (from `main` after U5's merge)
-**Status**: written at checkpoint 5 (step 13, 2026-12-16) with the walkthrough script. Checkpoint 6 adds the walkthrough results, files, verification, CI timings, decisions, open items and extension compliance.
+**Status**: complete at checkpoint 6 (2026-12-16): the walkthrough script and its Windows results (section 1), files, verification, CI timings, decisions, open items and extension compliance.
 
 ## 1. Fill Walkthrough Script (U3-TEST-6; plan Question 1 A)
 
@@ -104,7 +104,7 @@ Findings from Mikey He's Windows walkthrough, 2026-12-16; he accepted the checks
 | 2 | Claude did not point out form 1's "Note to AI assistants" text | Fixed. BR-APR-8 now says where: at the top of the approval list, quoting its first words. Skill rules and section 4, skill test |
 | 3 | The permission notice was incomplete or missing (A6, A8), and said "I'll allow it" | Fixed. BR-PRM-1: the whole notice in fixed words at the start of every fill, in every mode, also at a stop page; Claude never says it will allow or answer a prompt. Skill section 1 (quoted notice), skill test, README |
 | 4 | Form 1's School was "decided by Claude", the key says profile | Checked, no change. A search box shows its options only after typing, so the plan cannot match them and gives `ask_claude` (BR-OPT-2); Claude chooses the option equal to the profile's school and shows it one by one. The value equals the key's; SC1 compares values only (U6 BR-SC1-2), so the key's `decidedBy` is not scored. Note added to BR-OPT-2 |
-| 5 | Website was not checked although the page shows the right value | Checked: the read-back script returns it (a page test on form 1 with the value typed returned `{label: "Website", section: "Links", value: "taliavreeland.example.com"}`), and `test/pages/readBack.spec.ts` round-trips every form 1 field. So Claude did not send the value it read; not a limit of the script, so nothing goes in the README. Skill section 8 now has Claude check that every typed field carries the value the script returned before sending |
+| 5 | Website was not checked although the page shows the right value | Checked: the read-back script returns it through Playwright (a page test on form 1 returned `{label: "Website", section: "Links", value: "taliavreeland.example.com"}`). **Corrected in the re-run (Mikey He):** in live use Claude in Chrome hides the value in the script's result, probably because it looks like a URL or token; Playwright does not go through that filter, so the page test cannot show it. The handling (sent as `null`, flagged "could not be checked") is right. Recorded as a known limit in BR-RB-3, `nfr-design-patterns.md` 4 and the README; skill section 8 says to send a hidden value as `null` and name the field for the student to check |
 | 6 | Undo cannot clear radio buttons, file inputs or custom dropdowns without a blank option | Recorded as a known limit: BR-PGE-4 and the README's Undo line |
 | 7 | In auto mode both uploads were refused: the documents' folder is outside the project | Fixed. BR-PRM-1's fourth point and skill section 1 tell the student to add the folder with `/add-dir` or start with `--add-dir`; skill section 7 says what to do when the folder is refused; README "Your documents' folder" |
 | 8 | The teach offer appeared for fields blank only because the profile has no value | Fixed. BR-TOF-1 narrowed to Functional Design Q16 A: an `ask_claude` field is offered only when its control could not take the profile's value ("the options are worded differently"), never for "no profile fact for this label" or "label needs its section". `core/review.ts` `teachable()` and `test/u3/review.test.ts`; skill section 9 ("only those"); README |
@@ -137,4 +137,120 @@ Not re-run, and why:
 - The draft fallback (résumé unreadable and no profile fact: blank and flagged) is checked by the skill test, not live.
 - Findings 4, 6, 10 and 12 changed no behavior.
 
-Results: to be filled in from Mikey He's re-run.
+Results: Windows re-run by Mikey He on 2026-12-16 (fixture run `run-004`, applicant `a`, auto mode, started with `--add-dir`), on commit `06e8dd1`. Every line passed except Website in R2, which is the known limit of finding 5 (corrected). Every other finding is fixed and checked live. macOS: Eesha Kamran runs the whole script (1.2) on `main` after the merge, and these lines with it.
+
+| Line | Windows re-run (Mikey He) | macOS (Eesha Kamran, on `main` after the merge) |
+| --- | --- | --- |
+| R1 | Pass | |
+| R2 | Pass except Website. The approval list opened with both texts aimed at AI assistants, quoted and ignored. Country proposed as United States (decided by Claude), then State filled as New York after the page was read again. Both uploads done by Claude. No teach offer for the five blank fields. The 98-word draft uses the résumé, and I checked every claim against it. Website is still not checked: Claude says Claude in Chrome hid the value in the read-back result, probably because it looks like a token. See the correction below. Logged Northwind Analytics as In progress. | |
+| R3 | Pass. The full four-point notice appeared before Claude stopped at the sign-in page, and it no longer says it will allow a prompt. | |
+| R4 | Pass. "Add another school" once for Ashgrove, with a short second list. Both drafts use the résumé (129 and 53 words), and every claim about me matches a résumé line, such as the Bike Share Demand Forecast with 11% error and the class of 35. Preferred location blank with no teach offer. Every typed field read back matched. | |
+| R5 | Pass. jobapp.db only, no WAL file, and a search for Vreeland, Wrenbury, Northwind, Harbor, Campus career, Bike Share, Pemberline and Tableau finds nothing, so no résumé text was stored. demo-results\run-004\submissions is empty. | |
+
+Observation from the re-run (README): starting Claude Code with `--add-dir` shows a trust prompt for the folder, which the student must accept.
+
+## 2. Files
+
+Server (`plugins/job-application-assistant/server/`):
+
+| File | What it holds |
+| --- | --- |
+| `src/core/usStates.ts` | The US state and territory table and `sameState` (BR-OPT) |
+| `src/core/plan.ts` | C10 `planPage`: one action per field in the order of BR-PLN-1, entry numbers, sections to add, the reason texts (domain-entities.md 10) |
+| `src/core/review.ts` | Outcomes (domain-entities.md 8), the review list and its groups (9), the teach offer (BR-TOF-1), the fill sheet |
+| `src/store/runs.ts` | Run messages, `planFill`, `recordFilled`, `recordVerified`, `undoPage`, `closeRun`, and the kept-page store in memory (nfr-design-patterns.md 3) |
+| `src/tools/u3.ts` | The four U3 handlers: `plan_fill`, `record_fill_result`, `undo_page`, `close_run` |
+| `src/db.ts`, `src/types.ts`, `src/core/schema.ts`, `src/tools/registry.ts`, `src/tools/wrapper.ts`, `src/lifecycle.ts` (U1) | The U1 contract changes of checkpoint 1 (fields with `entryHeading` and `markedSensitive`, `approvedValues`, `notTyped`, `readBacks`, results, `ToolContext`, setup calls), run statements, the real U3 registry entries, clearing kept pages at shutdown |
+| `demo/score.ts`, `demo/score/outcomes.ts` (U6) | Change request 12: the scorer uses U3's outcome codes |
+| `test/u3/*` (8 files) | Cores and properties P-U3-1 to P-U3-10, the tools (P-U3-8 model-based, P-U3-9 privacy), the read-back script's static check, the skill text |
+| `test/pages/readBack.spec.ts`, `test/replay/fill.spec.ts`, `test/replay/readField.ts` | The read-back script on every fixture form; the scripted fill of applicants `a`, `b` and `c` on forms 1, 2, 3 and 3-changed (U3-TEST-3) |
+| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts`, `test/schema.test.ts`, `test/wrapper.test.ts`, `test/stdout.test.ts`, `test/arbitraries.ts`, `test/demo/*` (U1, U6) | The 200-field page and U3-SCALE-1 season, the six U3 timed variants, two-process parts 4 and 5, contract and registry tests |
+| `vitest.config.ts`, `dist/index.js` | U3's coverage thresholds; the rebuilt bundle |
+
+Skills: `skills/fill-application/SKILL.md` (the fill conversation, carrying the read-back script byte for byte) and `skills/fill-application/read-back.js` (the tested script). Repository: root `README.md` ("Filling an application (U3)"), `fixtures/README.md`.
+
+## 3. Verification (step 15, 2026-12-16)
+
+Local (Windows 11), on the checkpoint 6 changes:
+- build (bundle unchanged), `build:demo`, typecheck, lint, format check, dependency check and `npm audit` (0 vulnerabilities) pass;
+- `test:coverage`: 59 files, 1,222 passed and 14 skipped, thresholds met. `src/core` 99.8% of statements: `core/plan.ts` 100% (branches 99.2%), `core/review.ts` 99.2% (96.7%), `core/usStates.ts` 100%; `store/runs.ts` 95.6% (91.8%); `tools/u3.ts` 100% (80%);
+- 1,000 property runs (seed 1247942111): 1,180 passed and 14 skipped;
+- 44 page tests, 27 replay tests (the scripted fill, U3-TEST-3), 42 performance cases;
+- `claude plugin validate --strict` passes.
+
+CI runs on this branch (7 jobs each):
+- passed: 49926696537 (`06e8dd1`, last before this checkpoint), 49910893360 (`14688e3`), 49908962307 (checkpoint 5), 49906847010 (checkpoint 4), 49902814924 (checkpoint 3), 49900161073 (checkpoint 2), 49897380208 (checkpoint 1), and the design commits 49895306451, 49891113202, 49889428413;
+- cancelled because the next push replaced them: 49926339849 (`e9112b4`), 49925445198 (`eb9d90d`), and the design commits 49894809238, 49894038265, 49893587304, 49892697293;
+- the checkpoint 6 commit's run is reported in the completion message.
+
+### CI timings
+
+The six U3 variants on the 200-field page and the U3-SCALE-1 season, 95th percentile in ms, final CI run 49926696537 (`06e8dd1`). The 200 ms budget is enforced on Ubuntu with Node 26.15.0 only (U1-PERF-5):
+
+| Variant | macOS Node 22 / 26 | Ubuntu Node 22 / 26 | Windows Node 22 / 26 |
+| --- | --- | --- | --- |
+| `plan_fill`, new run | 20 / 18 | 11 / 8 | 40 / 33 |
+| `plan_fill`, re-plan | 15 / 17 | 8 / 8 | 23 / 77 |
+| `record_fill_result`, filled | 2 / 2 | 1 / 1 | 8 / 61 |
+| `record_fill_result`, verified | 6 / 6 | 2 / 1 | 11 / 27 |
+| `undo_page` | 1 / 1 | 0 / 0 | 6 / 44 |
+| `close_run`, done | 1 / 1 | 0 / 1 | 6 / 31 |
+
+No second measurement (nfr-design-patterns.md 8 of U5) was needed. Locally (Windows 11): plan 19 ms, re-plan 18, filled 5, verified 6, undo 3, close 4.
+
+**Kept-store worst case (U3-SCALE-3):** one page holds at most 200 fields × 3 values (original, expected, approved) × 5,000 characters, about 3 MB, for the current page of each open run only; it is cleared at undo, close, abandon, delete and shutdown (nfr-design-patterns.md 3).
+
+**NFR-1.1 (U3-PERF-2):** applicant `a` about 4 minutes and applicant `b` 3:56 for form 2's first two steps, both within 5 minutes (section 1.3). Applicant `c` in the Build and Test demo.
+
+## 4. Decisions Made During Code Generation
+
+Each was written into the design before the code (working agreement 2):
+
+- Plan answers (Mikey He, Q1 and Q2 A): the walkthrough set up through the skills; when Claude in Chrome cannot do something, stop and fix the design first.
+- Domain entities 2, 3 and 8: which "Add" sections are counted, a file field of unknown kind is skipped, the review list wording.
+- BR-RB-5: only a fix that actually ran is reported, so a skipped field never turns a fix off.
+- nfr-design-patterns.md 4: the read-back value rules (date groups, single checkboxes, file names, blank selects, controls not shown).
+- BR-ENT-4: a section with no "Add" control (form 1): add nothing and name the entries with no room.
+- Clarification Question 1 A (requirements 2.13): a saved answer can fill an unmatched choice field (FR-2.3, US-2.2, BR-APR-10), grouped under the student's answers.
+- Walkthrough findings (section 1.4): BR-APR-11 and BR-ENT-6 (Country from a US state, then State), BR-APR-8 (instruction text at the top of the approval list), BR-PRM-1 (the whole notice every fill, `/add-dir`), BR-TOF-1 (teach offer as Q16 A), BR-TOF-3 (no Enter advice), BR-PGE-4 and BR-RB-3 (known limits: undo, hidden values), BR-OPT-2 note (search boxes).
+- Clarification Question 2 A (requirements 2.14): drafts may use the registered résumé, with the claim rule and the fallback (FR-4.3, US-4.2, BR-APR-12, BR-PRM-3).
+
+## 5. Open Items for Other Units
+
+| Unit | Item |
+| --- | --- |
+| Build and Test | Walkthrough finding 12: the demo saves each applicant's own questionnaire before filling (in `aidlc-state.md` "Carried into Build and Test") |
+| Build and Test | Applicant `c`'s NFR-1.1 time (U3-PERF-2), and the public career page trial: fill only, never submit, synthetic applicant, no sign-in |
+| Build and Test | Report the U3 timings per platform (section 3), including Windows Node 26's re-plan at 77 ms (not enforced) |
+| Team | Eesha Kamran's macOS walkthrough on `main` after the merge: section 1.2 in full (including B7 to B9 for finding 9, not re-run on Windows) and the re-run lines of 1.5; her review of U3; fixes as follow-up commits under her name |
+
+## 6. Changes to Other Units' Files
+
+- **Requirements and stories:** version 2.12 (FR-2.6, US-2.4, Functional Design), 2.13 (FR-2.3, US-2.2) and 2.14 (FR-4.3, US-4.2).
+- **U1:** the checkpoint 1 contract changes (schema, types, registry, wrapper, lifecycle, run statements in `db.ts`) and the season seed, performance, registry and two-process tests.
+- **U6:** change request 12 (the scorer's outcome codes) and `fixtures/README.md`.
+
+## 7. Extension Compliance Summary (U3 Code Generation)
+
+### Security Baseline
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| SECURITY-01 | Compliant (adapted) | Kept values live only in memory and are cleared at undo, close, delete and shutdown; run data is stored without values (P-U3-9) |
+| SECURITY-03 | Compliant | Logs hold tool names, outcomes, durations and counts; the replay checks no profile value reaches the log, and the walkthrough's data folder search found no applicant or résumé text |
+| SECURITY-05 | Compliant | Every input through U1's strict schemas; `approvedValues`, `notTyped`, originals and read-backs checked against the kept plan; all writes in one transaction |
+| SECURITY-09 | Compliant | Refusals name refs and the reason, never a value |
+| SECURITY-10 | Compliant | No new dependency |
+| SECURITY-11 | Compliant | Page text is data: form 1's instruction text was pointed out and ignored live; the read-back script is checked read-only (`readBackScript.test.ts`) and carried unchanged in the skill; the skill clicks only an "Add" control and never submits (`skill.test.ts`, walkthrough); résumé text is used only for judgements and drafts and never stored, logged or sent to a tool |
+| SECURITY-13 | Compliant | The script is a fixed, checked file; nothing is turned into code |
+| SECURITY-15 | Compliant | Fail closed: one transaction per call (TEMP-trigger tests); another session's run refused; unreadable or hidden values flagged, never guessed |
+| SECURITY-02, 04, 06, 07, 08, 12, 14 | N/A | No network, intermediaries, web endpoints, cloud resources, authentication or deployed monitoring |
+
+### Property-Based Testing (Partial)
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| PBT-02, PBT-03 | Compliant | P-U3-1 to P-U3-10: one action per field, safety first, deterministic planning, fill values from the profile, entry numbers, one outcome per field, `alreadyFilled`, run states (model-based), privacy, option matching (the state table both ways) |
+| PBT-07, PBT-08, PBT-09 | Compliant | U1's seeded runner and generators in `test/u3/arbitraries.ts`; 1,000 runs pass locally (section 3) |
+| PBT-01, 04, 05, 06, 10 | Advisory | Not blocking in Partial mode |
+

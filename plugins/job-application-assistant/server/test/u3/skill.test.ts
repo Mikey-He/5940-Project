@@ -131,6 +131,7 @@ describe("the fill-application skill", () => {
     expect(SKILL).toContain(
       "a field the script returned is never sent as `null`",
     );
+    expect(SKILL).toContain("If the browser tool hid a value in the result"); // BR-RB-3 known limit
     expect(SKILL).toContain("never suggest pressing Enter or another key"); // BR-TOF-3
     // FR-4.3 version 2.14, BR-APR-12: drafts from the profile and the registered résumé.
     expect(SKILL).toContain(
