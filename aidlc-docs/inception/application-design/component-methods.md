@@ -89,10 +89,10 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] }; 
 | `log_application` | `{ company(≤200), role(≤200), link?: url, jobId? }` | `{ applicationId, created: boolean }` | C22 |
 | `confirm_submission` | `{ applicationId, date }` | `{ status: "submitted" }` | C22 |
 | `update_status` | `StatusProposal` | `{ outcome: "applied" \| "pending" \| "no_change", undoId?, pendingIds? }` or `DUPLICATE_IGNORED` (U5 Functional Design, Mikey He, 2026-12-16) | C22 |
-| `list_pending_updates` | `{}` | `{ proposals: (StatusProposal & { id })[] }` | C22 |
+| `list_pending_updates` | `{}` | `{ proposals: (StatusProposal & { id })[], total }` (at most 100, oldest first; U5 NFR Requirements Q2 A) | C22 |
 | `resolve_pending_update` | `{ proposalId, decision: "approve" \| "reject" }` | `{ status }` | C22 |
 | `undo_last_change` | `{ applicationId }` | `{ status }` | C22 |
-| `list_applications` | `{ status?: DisplayStatus }` | `{ applications: (Application & { displayStatus, timeline })[] }` | C22, C21 |
+| `list_applications` | `{ status?: DisplayStatus, offset? }` or `{ applicationId }` | `{ applications: (Application & { displayStatus, lastChangeAt, changeCount, timeline? })[], total }` (at most 200 rows; `timeline` only for one application; U5 NFR Requirements Q2 A, Mikey He, 2026-12-16) | C22, C21 |
 | `export_tracker_csv` | `{ path, status? }` | `{ path, rows }` | C22 |
 | `save_job` | `{ company, role, link?, postingText(≤20000) }` | `{ jobId, created }` | C23 |
 | `score_job` | `{ jobId, facts: PostingFacts, skills, interest, niceToHaves: Judgement }` | `FitResult` or `EVIDENCE_MISSING` / `QUESTIONNAIRE_MISSING` | C23, C21, C22 |

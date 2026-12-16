@@ -79,6 +79,7 @@ Entities are in `domain-entities.md` (DE sections); flows are in `business-logic
 | BR-NR-1 | No response is computed when the tracker is read (DE 7) and is never stored. A later status change ends it, and so does an undo back to an earlier status. |
 | BR-NR-2 | The cutoff is the questionnaire's `noResponseDays`, or 21 when no questionnaire is saved. |
 | BR-NR-3 | The filter and order of `list_applications` and the export follow DE 7. |
+| BR-NR-4 | A tracker result is bounded (U5 NFR Requirements Q2 A): the table returns at most 200 rows per call without timelines, one application's result has at most its latest 100 changes, and `list_pending_updates` at most 100 proposals, each with `total`. The export is not bounded: it writes every matching application. |
 
 ## 8. CSV Export (FR-11.6, US-11.6, NFR-2.5, Q12 A)
 
@@ -90,6 +91,8 @@ Entities are in `domain-entities.md` (DE sections); flows are in `business-logic
 | BR-CSV-4 | The file must not exist (`FILE_EXISTS`). It is created with an exclusive create, so a file that appears after the check is not overwritten either. On a write error the partial file is removed and the error is returned (fail closed). |
 | BR-CSV-5 | The `status` filter is applied as in DE 7. An export with no matching application writes the header row only, with `rows: 0`. |
 | BR-CSV-6 | Error messages never contain the path (BR-TPV-3); the skill shows the student the path they chose. |
+| BR-CSV-7 | The file is created owner-only (`0600`) on macOS and Linux; on Windows it takes the chosen folder's permissions (U5 NFR Requirements Q4 A). |
+| BR-CSV-8 | A write that has not finished within 10 seconds stops: the partial file is removed and the result is `FILE_MISSING` with a plain message that the folder could not be written (for example an online-only cloud folder). Any other write error also removes the partial file (BR-CSV-4) (U5 NFR Requirements Q4 A, as U2-AVAIL-1). |
 
 ## 9. Hard Constraints (FR-13.3, US-12.3, Q13 A, Q14 A; DE 9, 12)
 

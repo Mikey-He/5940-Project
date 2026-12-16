@@ -156,7 +156,7 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `update_status` | `StatusProposal` | - |
 | `resolve_pending_update` | `{ proposalId, decision }` | decision `approve` or `reject` |
 | `undo_last_change` | `{ applicationId }` | - |
-| `list_applications` | `{ status? }` | status is a `DisplayStatus` |
+| `list_applications` | `{ status?, offset? }` or `{ applicationId }` | status is a `DisplayStatus`; offset integer 0-100,000; `applicationId` alone (changed in U5 NFR Requirements Q2 A, 2026-12-16) |
 | `export_tracker_csv` | `{ path, status? }` | `path` is a file path (section 1) |
 | `save_job` | `{ company, role, link?, postingText }` | postingText text 1-20,000 |
 | `score_job` | `{ jobId, facts, skills, interest, niceToHaves }` | each of `skills`, `interest`, `niceToHaves` is a `Judgement` |

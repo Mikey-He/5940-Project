@@ -46,10 +46,12 @@
 ## Plan
 
 - [x] Step 1 - Analyze the functional design and the U1, U2 and U4 baselines (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
-- [ ] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U5 performance, scale, concurrency, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
-- [ ] Step 4 - `tech-stack-decisions.md`: no new runtime package; where the tracker and fit cores and services live; the CSV writer and the round-trip test; any CI change
+- [x] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
+  - 2026-12-16: all 7 answered A by Mikey He; Q7 adds an application whose company name starts with `=` because no fixture company does (checked). No vague answer or contradiction; no clarification questions.
+- [x] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U5 performance, scale, concurrency, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
+- [x] Step 4 - `tech-stack-decisions.md`: no new runtime package; where the tracker and fit cores and services live; the CSV writer and the round-trip test; any CI change
 - [ ] Step 5 - Design changes the answers need, made design first (for example Q2's result shape), each recorded as usual; requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: design changes made first: Q2 A in U5 `domain-entities.md` 5, 7, 14, `business-rules.md` BR-NR-4, `business-logic-model.md` 3 and 4, U1 `domain-entities.md` 3.5, `component-methods.md` and the U1 changes table; Q4 A as BR-CSV-7 and BR-CSV-8. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -71,7 +73,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - 500 applications is already a very heavy season for one student. A file write on a laptop, or into a synced folder, can take longer than a database read, so the export gets the budget U2 gave its file tools.
 
-[Answer]:
+[Answer]: A. Reason: 500 applications is already more than any student will have, and writing a file can be slower than a database read, so the export gets the same 1 second U2 gave its file tools. (Mikey He, 2026-12-16)
 
 ## Question 2
 As designed (U1's contract, U5 DE 7), `list_applications` returns every application with its whole timeline and evidence quotes. On the test season that is about 500 × 5 changes with quotes of up to 500 characters, over 1 MB in one tool result, far more than Claude should read at once. How large may a tracker result be?
@@ -90,7 +92,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-11.5 shows the table and one application's timeline as separate requests, so the table needs no timelines. 200 rows covers almost every student in one call, and the cap keeps a large season from flooding the conversation.
 
-[Answer]:
+[Answer]: A. Reason: dumping every timeline at once would flood the conversation. US-11.5 already treats the table and one application's history as separate requests, so the table does not need timelines. (Mikey He, 2026-12-16)
 
 ## Question 3
 How do U5's writes stay correct when two Claude Code sessions use one database at the same time (U1-CONC-1)?
@@ -106,7 +108,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - FR-12.3 and US-11.1's "no duplicate" must hold across sessions, which only the lock and the indexes guarantee; U2-CONC-1 and U4-CONC-1 set the same pattern.
 
-[Answer]:
+[Answer]: A. Reason: "no duplicate" has to hold even with two sessions open, and U2 and U4 already test this with two real processes. (Mikey He, 2026-12-16)
 
 ## Question 4
 How is the exported CSV file protected, and what happens when its folder cannot be written?
@@ -124,7 +126,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the file lists every company the student applied to, so it starts private like the rest of their data, and the student can still share it. A stuck write must not hold the server, and U2 already chose 10 seconds for file reads.
 
-[Answer]:
+[Answer]: A. Reason: the file lists every company I applied to, so it should start private like the rest of my data, and a stuck cloud folder must not hang the server. (Mikey He, 2026-12-16)
 
 ## Question 5
 NFR-5.3 asks for a property test of "CSV export and re-import". U1-SEC-10 allows only the MCP SDK and Zod at run time, so the writer is written by hand. What reads the file back in the test?
@@ -137,7 +139,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the format is small and fixed, the byte-for-byte examples are the independent check, and opening the file in a real spreadsheet is part of Q7's walkthrough, so no package is needed.
 
-[Answer]:
+[Answer]: A. Reason: the format is small and fixed, and the byte-for-byte example files give an independent check without adding a package. (Mikey He, 2026-12-16)
 
 ## Question 6
 What test coverage do U5's files need?
@@ -155,7 +157,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - these are the parts SC6 and SC7 depend on, and where a missed branch would apply a wrong status or miss a deal-breaker.
 
-[Answer]:
+[Answer]: A. Reason: SC6 and SC7 depend on these decision parts, and a missed branch there would apply a wrong status or miss a deal-breaker. (Mikey He, 2026-12-16)
 
 ## Question 7
 How are the track-applications and rank-this-job skills checked by hand before U5 Code Generation's completion message?
@@ -190,4 +192,4 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one message of each kind and three postings reach every rule a student meets, in under an hour. The full fixture run belongs to the demo, and the U5 tests already cover the fixtures.
 
-[Answer]:
+[Answer]: A, with one addition. If none of the fixture applications has a company name starting with "=", add one of the four applications by hand with such a name, so the Excel check actually tests the formula guard. Reason: one message of each kind and three postings reach every rule a student meets, and the full fixture run belongs to the demo in Build and Test. (Mikey He, 2026-12-16)

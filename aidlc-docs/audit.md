@@ -2480,3 +2480,35 @@ With that change, U5 Functional Design is approved. Approve & Continue to NFR Re
 **Context**: CONSTRUCTION - U5 NFR Requirements, plan and questions
 
 ---
+
+## U5 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T16:52:11Z
+**User Input**: "FR-13.6 wording checked and fine. Keep it.
+
+My answers to the U5 NFR Requirements questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: 500 applications is already more than any student will have, and writing a file can be slower than a database read, so the export gets the same 1 second U2 gave its file tools.
+
+Q2: A. Reason: dumping every timeline at once would flood the conversation. US-11.5 already treats the table and one application's history as separate requests, so the table does not need timelines.
+
+Q3: A. Reason: "no duplicate" has to hold even with two sessions open, and U2 and U4 already test this with two real processes.
+
+Q4: A. Reason: the file lists every company I applied to, so it should start private like the rest of my data, and a stuck cloud folder must not hang the server.
+
+Q5: A. Reason: the format is small and fixed, and the byte-for-byte example files give an independent check without adding a package.
+
+Q6: A. Reason: SC6 and SC7 depend on these decision parts, and a missed branch there would apply a wrong status or miss a deal-breaker.
+
+Q7: A, with one addition. If none of the fixture applications has a company name starting with "=", add one of the four applications by hand with such a name, so the Excel check actually tests the formula guard. Reason: one message of each kind and three postings reach every rule a student meets, and the full fixture run belongs to the demo in Build and Test."
+**AI Response**: "FR-13.6 kept. Answers Q1-Q7 copied into the plan word for word with Mikey He's name. Checking them, making the Q2 design change first (bounded list_applications and list_pending_updates), then writing nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U5 NFR Requirements, answers received
+
+---
+
+## U5 NFR Requirements - Documents Written
+**Timestamp**: 2026-12-16T16:54:28Z
+**User Input**: (Mikey He's answers logged in "U5 NFR Requirements - Answers".)
+**AI Response**: "Answers checked: no vague answer or contradiction. No fixture company starts with '=', so Q7's addition applies (one walkthrough application added by hand with such a name). Design changes made first: Q2 A (list_applications table at most 200 rows without timelines, with offset and total; one application with its latest 100 changes; list_pending_updates at most 100 with total) in U5 domain-entities.md 5, 7, 14, business-rules.md BR-NR-4, business-logic-model.md 3 and 4, U1 domain-entities.md 3.5, component-methods.md and the U1 changes table; Q4 A as BR-CSV-7 (0600 on macOS and Linux) and BR-CSV-8 (10-second write limit, FILE_MISSING). Wrote nfr-requirements.md (U5-SCALE-1, 2; U5-PERF-1, 2; U5-CONC-1, 2; U5-REL-1, 2; U5-SEC-1 to 6; U5-COMP-1, 2; U5-TEST-1 to 6; U5-USE-1 to 3) and tech-stack-decisions.md (no new package). Impact check: no change to requirements.md or stories.md. Waiting for Mikey He's approval."
+**Context**: CONSTRUCTION - U5 NFR Requirements, documents written
+
+---

@@ -93,7 +93,7 @@ Every status change is one `status_changes` row (U1). The kinds of change:
 
 - **Pending proposal**: a `pending_updates` row (U1). It has one row per candidate application, all with the same stored source (Q5 A). Only message proposals are ever pending: the student's own statements are applied (Q4 A).
 - **Candidate group**: the open rows with the same `source.messageId`. Approving one rejects the others in the group.
-- **`list_pending_updates`**: unchanged from U1. It returns the open rows, oldest first; each row is a `StatusProposal` with its `id`, and its source as stored.
+- **`list_pending_updates`**: returns `{ proposals, total }`: at most 100 open rows, oldest first, each a `StatusProposal` with its `id` and its source as stored; `total` counts every open row (U5 NFR Requirements Q2 A; U1 returned every row without `total`).
 - **`processed_messages.outcome`** (U1 left the values to U5): `applied`, `pending` or `no_change`. It is written once per message ID, in the same transaction as the change or the pending rows. It is never changed afterwards, not even by an approval or an undo.
 
 ## 6. Undo (Q10 A)
@@ -117,7 +117,10 @@ There is no undo when no such change exists, and no redo. Details updated by `lo
 - `noResponseDays` comes from the saved questionnaire, or is 21 when none is saved.
 - Its display status is `no_response`. Otherwise the display status is the status.
 
-**`list_applications { status? }`** returns `{ applications: (Application & { displayStatus, timeline })[] }` (U1). The timeline is every status change, oldest first: `{ changeId, from, to, actor, sourceKind, evidence, changedAt, undoneAt }`. Message IDs are not returned.
+**`list_applications { status?, offset? }` or `{ applicationId }`** (changed by U5 NFR Requirements Q2 A, Mikey He, 2026-12-16, so a result never floods the conversation):
+- **The table** (no `applicationId`): returns `{ applications: TrackerRow[], total }`. A `TrackerRow` is the U1 `Application` fields with `displayStatus`, `lastChangeAt` and `changeCount` (status changes not undone), without a timeline. At most 200 rows per call, starting at `offset` (integer 0-100,000, default 0) in the order below; `total` counts every matching application.
+- **One application** (`applicationId`, with no `status` or `offset`, else `INVALID_INPUT`; unknown ID `NOT_FOUND`): returns the same shape with one row that also has `timeline`: its latest 100 status changes, oldest first, each `{ changeId, from, to, actor, sourceKind, evidence, changedAt, undoneAt }` (`changeCount` gives the full number). `total` is 1.
+- Message IDs are never returned.
 
 **Filter**: `no_response` selects the No response applications only. `submitted` selects every application whose status is Submitted, No response included. Any other status selects that status.
 
@@ -249,6 +252,7 @@ Order:
 | `PostingFacts.mustHaves` (section 9) | `domain-entities.md` 3.4, `src/types.ts`, `src/core/schema.ts` |
 | `FitResult.dealBreakers` and `unknowns` items at most 300 characters (was 200); also `rankings.deal_breakers` and `unknowns` | `domain-entities.md` 3.4, 5.2, `src/core/schema.ts` |
 | `compare_jobs` result rows as section 13 (was `{ jobId, company, role, score, dealBreakers }`) | `component-methods.md` |
+| `list_applications` input `{ status?, offset? }` or `{ applicationId }`; result `{ applications, total }` with timelines only for one application (section 7); `list_pending_updates` result `{ proposals, total }`, at most 100 (U5 NFR Requirements Q2 A) | `domain-entities.md` 3.5, `component-methods.md`, `src/core/schema.ts` |
 | `processed_messages.outcome` values `applied`, `pending`, `no_change` | `domain-entities.md` 5.2 |
 | New error codes `FILE_EXISTS` (the export file already exists) and `PATH_NOT_ALLOWED` (the export path is inside a git working folder, the plugin folder or the data folder), owned by U5 | `business-rules.md` BR-ERR table, `src/types.ts` `ERROR_CODES` |
 | `link_key` derivation (section 1), which U1 left to U5 | `domain-entities.md` 5 note |
