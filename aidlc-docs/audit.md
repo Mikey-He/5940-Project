@@ -1955,3 +1955,19 @@ Open the pull request from u2-profile-preferences-and-answers into main, wait fo
 **Context**: CONSTRUCTION - U2 Code Generation approved; plan Question 4 changed
 
 ---
+
+## U2 Merged to main
+**Timestamp**: 2026-12-17T07:00:00Z
+**User Input**: (Mikey He's instruction of 2026-12-17T06:30:00Z)
+**AI Response**: "Pull request #4 (u2-profile-preferences-and-answers into main) opened; CI passed on all 7 jobs; merged with a merge commit, 6527e75, as Mikey He instructed. Eesha Kamran reviews U2 on main afterwards, including her macOS walkthrough."
+**Context**: CONSTRUCTION - U2 complete and merged
+
+---
+
+## U4 Functional Design - Start, Plan and Questions
+**Timestamp**: 2026-12-17T07:30:00Z
+**User Input**: (Mikey He's instruction of 2026-12-17T06:30:00Z: "Then create branch u4-rule-learning from main and start U4 Functional Design. As with U2, build on the U1 and U2 baselines and ask only about what is new for U4.")
+**AI Response**: "Branch u4-rule-learning created from main at 6527e75. Step 1 (unit context) done from unit-of-work.md, the story map, components.md, component-methods.md, services.md, requirements FR-5, NFR-2.7, NFR-5.3, NFR-5.4, stories US-5.1, US-5.2, US-9.2, US-10.3, the U1 contracts (RuleStep, Rule, rules table, BR-FP, BR-LBL-7, the propose_rule and list_rules stubs), U2's confirmed-only profile and sensitive classifier, and U6's taughtControls, BR-FORM-10 and BR-SC2 to BR-SC4. What U1, U2 and U6 already decide is listed in the plan and not asked again. 12 questions in u4-rule-learning-functional-design-plan.md, each with a recommendation and a blank answer: reference format (three different spellings in US-5.1, U1 and the U1 sample), step value kinds (including {{field.value}}, which would change FR-5.3), target vocabulary, partial typing (US-5.1 wording), sanitizer and scan, eligible fields, rule shape and read-back judgment, re-teaching and disabling, list_rules contents (a U1 contract change in option A), capturing the demonstration, the example rules for the CI replay (U6 change request 7 in option A), and rule choice in plan_fill (the U3 contract). Possible impact on requirements.md and stories.md, decided by the answers: FR-5.3 (Question 2), US-5.1 criteria 1 and 2 (Questions 1 and 4). Stop for Mikey He's answers."
+**Context**: CONSTRUCTION - U4 Functional Design, step 1 done, waiting for answers
+
+---
