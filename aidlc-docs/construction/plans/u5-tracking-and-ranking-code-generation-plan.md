@@ -131,10 +131,14 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
   Schema tests updated. U1 contract change. Stories: US-11.3, US-11.5, US-11.6, US-12.3.
   - Done 2026-12-16: `StatusSourceInput` (input) and `StatusSource` (stored, with `sentOn`), `StatusProposalInputSchema` with the `alsoMatches` rules, `PendingProposal`, `UpdateStatusResult`, `TimelineEntry`, `TrackerRow`, `MustHaveFact` and `PostingFacts.mustHaves` (required, each item once), `ComparisonRow`, the 300-character bounds, the `list_applications` input (one object with a refine, so its JSON Schema stays `type: object`), `processed_messages.outcome` as an enum, and the two error codes. Their plain messages come with the export in steps 10 and 11. U6's fixture facts have no must-haves, so `PostingFactsBaseSchema` was split out and `demo/schemas.ts` uses it (recorded in the U1 changes table). Tests: a new `U5 contract changes` block and three new bound cases in `test/schema.test.ts`; generators updated.
-- [ ] Step 2 - `src/tools/registry.ts`: the U5 samples match the new schemas (the stubs stay until step 11). `test/registry.test.ts` and `test/wrapper.test.ts` use U3 stubs as their stub examples (default 3).
-- [ ] Step 3 - U6 change request 10: `server/demo/score/tracking.ts` counts `applied` only for a change with actor `auto`; an approved proposal counts as `review`. `test/demo/score.test.ts` gains both cases. US-10.4.
-- [ ] Step 4 - `.gitignore`: `*.csv` (NFR-2.5; no fixture is a CSV file).
+- [x] Step 2 - `src/tools/registry.ts`: the U5 samples match the new schemas (the stubs stay until step 11). `test/registry.test.ts` and `test/wrapper.test.ts` use U3 stubs as their stub examples (default 3).
+  - Done 2026-12-16: the `score_job` sample has a must-have, the `list_applications` sample an offset, and three U5 descriptions follow the new results. `test/stdout.test.ts` calls the U3 stub `undo_page`. `test/wrapper.test.ts`'s "missing arguments are {}" case now uses a test tool with `list_rules`'s empty schema, because no U3 tool takes no arguments.
+- [x] Step 3 - U6 change request 10: `server/demo/score/tracking.ts` counts `applied` only for a change with actor `auto`; an approved proposal counts as `review`. `test/demo/score.test.ts` gains both cases. US-10.4.
+  - Done 2026-12-16: `messageOutcomes` counts a message change as applied only when its actor is `auto`; a test shows an approved proposal (a `student` change with the message's ID, the pending row kept) as review, and the same change made automatically as applied.
+- [x] Step 4 - `.gitignore`: `*.csv` (NFR-2.5; no fixture is a CSV file).
+  - Done 2026-12-16: `*.csv`, with one exception for `server/test/u5/csv/*.csv`, the example files of step 7 (checked with a probe file). Without it the example files could not be committed.
   - Checkpoint 1: local checks; U1 and U6 changes tables updated; commit and push; CI on all jobs.
+  - Local checks 2026-12-16: `npm ci`, build, `build:demo`, typecheck, lint, format check, `npm audit` (0 vulnerabilities), `check:deps`, 896 tests passed and 13 skipped with coverage, 37 page tests, 15 replay tests. Commit `146ad9f`; this plan and the state file followed in the next commit.
 
 ### Checkpoint 2 - Pure cores
 
