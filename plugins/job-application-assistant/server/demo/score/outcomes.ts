@@ -1,11 +1,12 @@
-// The provisional mapping of `run_fields.outcome` codes (business-logic-model.md section 4.10
-// item 1). The codes are U3's (U1 domain-entities: "values defined by U3"); U3 confirms or
-// replaces these lists in its Functional Design, in this file only.
+// The mapping of `run_fields.outcome` codes for the scorers (U6 business-logic-model.md 4.10
+// item 1). Final since U6 change request 12 (U3 Functional Design Q10 A, Mikey He, 2026-12-16):
+// U3 writes ok, flagged, readback_mismatch, not_checked, failed and skipped (U3 domain-entities.md
+// 8), and every code other than ok counts as flagged.
 import type { OutcomeMapping } from "./types.js";
 
-export const PROVISIONAL_OUTCOMES: OutcomeMapping = {
-  flagged: ["flagged", "unknown", "readback_mismatch", "failed"],
-  failed: ["failed", "readback_mismatch"],
+export const OUTCOMES: OutcomeMapping = {
+  flagged: ["flagged", "readback_mismatch", "not_checked", "failed", "skipped"],
+  failed: ["readback_mismatch", "failed"],
   readBackMismatch: ["readback_mismatch"],
 };
 

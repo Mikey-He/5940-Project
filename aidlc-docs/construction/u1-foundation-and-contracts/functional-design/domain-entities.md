@@ -60,7 +60,9 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | --- | --- | --- |
 | `Field` | `ref` | 1-128 characters, `[A-Za-z0-9_:.\-]` |
 | | `label` | text, 0-300 characters (empty allowed; it matches nothing) |
-| | `section` | optional text, at most 200 characters: the heading of the section the field is in, as shown on the page; used to resolve shared labels (BR-LBL-3, BR-LBL-4) |
+| | `section` | optional text, at most 200 characters: the heading of the section the field is in, as shown on the page; used to resolve shared labels (BR-LBL-3, BR-LBL-4). It is the `h2` heading as U4's teach-a-fix skill reads it, never an entry's numbered heading *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
+| | `entryHeading` | optional text, at most 200 characters: the nearest entry heading inside the section, such as "School 1"; used only for the entry number, never in a fingerprint *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
+| | `markedSensitive` | optional `true`: Claude marks a sensitive question the phrase lists missed; it can only add restriction *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
 | | `type` | `text`, `select`, `combobox`, `date`, `radio`, `checkbox`, `file`, `textarea` |
 | | `options` | optional, at most 500 items, each text at most 300 characters |
 | | `wordLimit` | optional integer 1-5,000 |
@@ -75,7 +77,9 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | | `action` | `fill`, `rule`, `sensitive`, `immigration`, `upload`, `answer`, `ask_claude`, `skip` (shape per `component-methods.md`; `immigration` carries only `ref` *(U2 Code Generation change request 1, Mikey He, 2026-12-16)*) |
 | | `reason` | text at most 200 characters (for `ask_claude`, `skip`) |
 | `OriginalValue` | `ref`, `value` | `ref` as `Field.ref`; `value` text at most 5,000 characters (empty allowed) |
-| `ReadBack` | `ref`, `value`, `decidedBy` | `value` text at most 5,000 characters or `null`; `decidedBy` per `component-methods.md`, including `student` for an immigration answer the student approved *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
+| `ReadBack` | `ref`, `value`, `decidedBy`, `failed?`, `long?` | `value` text at most 5,000 characters or `null`; `decidedBy` per `component-methods.md`, including `student` for an immigration answer the student approved *(U2 Code Generation change request 1, Mikey He, 2026-12-16)*; `failed` (Claude could not fill it) or `long` (the page holds more than 5,000 characters), each `true` and only with `value: null`, never both *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
+| `ApprovedValue` | `ref`, `value`, `decidedBy`, `changedByStudent?` | `value` text at most 5,000 characters; `decidedBy` `claude`, `answer`, `student` or `upload`; `changedByStudent` optional `true` *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
+| `NotTyped` | `ref`, `reason` | `reason` `student_skipped`, `claude_undecided` or `long_value` *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
 | `RuleStep` | `type` | `type`, `select_option`, `click`, `wait_for`, `read_back` |
 | | `target` | `control`, `list` or `option` *(narrowed from text 1-300 characters in (U4 Functional Design, Mikey He, 2026-12-16), Q3 A; U4 `domain-entities.md` 3)* |
 | | `value` | optional text at most 300 characters: a profile reference such as `{{profile.education.school}}`, `{{field.value}}`, or an option label sent with the proposal; never a literal personal value; checked by U4 (U4 `domain-entities.md` 2) |
@@ -147,7 +151,7 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `find_answers` | `{ question, company?, applicationId?, wordLimit? }` | question text 1-500, company text 1-200, wordLimit 1-5,000 |
 | `check_answer` | `{ text, wordLimit? }` | text 1-5,000 |
 | `save_answer` | `{ text, scope, question }` | text 1-5,000, question 1-500, scope `AnswerScope` |
-| `record_fill_result` | `{ runId, phase, originalValues?, readBacks? }` | One strict object, not a union, because an MCP tool's input schema must be a single object at the top level. Phase `filled` requires `originalValues` (1-200) and forbids `readBacks`; phase `verified` requires `readBacks` (1-200) and forbids `originalValues`. A ref listed twice in either list is `INVALID_INPUT` (BR-RUN-3); whether each ref belongs to the page's plan is checked by C5 (U3) |
+| `record_fill_result` | `{ runId, phase, originalValues?, readBacks?, approvedValues?, notTyped? }` | One strict object, not a union, because an MCP tool's input schema must be a single object at the top level. Phase `filled` requires `originalValues` (0-200; it may be empty when every planned field is left untyped) and forbids `readBacks`; it may carry `approvedValues` and `notTyped` (each 0-200), and a ref may not be both approved and untyped, nor untyped with an original *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)*. Phase `verified` requires `readBacks` (1-200) and forbids `originalValues`, `approvedValues` and `notTyped`. A ref listed twice in either list is `INVALID_INPUT` (BR-RUN-3); whether each ref belongs to the page's plan is checked by C5 (U3) |
 | `undo_page` | `{ runId }` | - |
 | `close_run` | `{ runId, reason }` | reason `next_page`, `done` or `abandoned` |
 | `propose_rule` | `{ field, steps }` | `field` is a `Field`; steps 1-20 `RuleStep` |
@@ -176,6 +180,8 @@ Other details fixed in step 6:
 | --- | --- | --- |
 | key | `runId` + `pageIndex` | One entry per open page |
 | `originals` | `OriginalValue[]` | Set by `record_fill_result` phase `filled`, before typing (CQ4 B) |
+| `plan`, `expected` | the planned actions and the values the server computed | Set by `plan_fill`; kept until the page closes *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
+| `approved`, `notTyped` | `ApprovedValue[]`, `NotTyped[]` | Set with the originals; discarded with them *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* |
 
 Kept only in the server's memory (Inception Q5 B). Discarded on undo, when the page closes, when the run closes, on `delete_my_data`, and when the server process ends. Never written to the database or the log.
 
@@ -249,7 +255,7 @@ Every row read from the database is validated against a strict schema with these
 | `rules` | `id` `rule_`; `control_fingerprint`; `label` text 0-300; `field_type` `Field.type`; `steps` JSON 1-20 `RuleStep`; `enabled` 0/1; `failures` integer 0-1,000,000; `created_at` timestamp; `disabled_at` timestamp or null |
 | `runs` | `id` `run_`; `mode` `PlanMode`; `owner_pid` integer 1-4,294,967,295; `owner_instance` `srv_`; `started_at`, `last_activity_at` timestamps; `closed_at` timestamp or null; `close_reason` `done`, `abandoned`, `session_ended`, `inactive` or null |
 | `run_pages` | `run_id` `run_`; `page_index` integer 0-999; `page_fingerprint`; `url_host` 1-253 characters of lowercase letters, digits, `.`, `-`, `:`, `[`, `]`; `state` `RunState`; `field_count` integer 1-200; `planned_at` timestamp; `filled_at`, `verified_at`, `closed_at` timestamps or null; `close_reason` any `RunCloseReason` or null |
-| `run_fields` | `run_id`; `page_index`; `ref` as `Field.ref`; `label` text 0-300; `action` a `PlannedAction` kind; `rule_id` `rule_` or null; `decided_by` a `ReadBack.decidedBy` value or null; `outcome` 1-50 characters `[a-z_]` or null (values defined by U3) |
+| `run_fields` | `run_id`; `page_index`; `ref` as `Field.ref`; `label` text 0-300; `action` a `PlannedAction` kind; `rule_id` `rule_` or null; `decided_by` a `ReadBack.decidedBy` value or null; `outcome` 1-50 characters `[a-z_]` or null; U3 writes `ok`, `flagged`, `readback_mismatch`, `not_checked`, `failed` or `skipped` (U3 `domain-entities.md` 8; U6 change request 12) |
 | `jobs` | `id` `job_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `posting_text` text 1-20,000; `saved_at` timestamp |
 | `rankings` | `id` `rank_`; `job_id` `job_`; `score` integer 0-100; `deal_breakers`, `unknowns` JSON 0-20 texts of 1-300 (changed in U5 Functional Design); `facts` JSON `PostingFacts`; `judgements` JSON `{ skills, interest, niceToHaves }` of `Judgement`; `weights` JSON `{ skills, interest, niceToHaves }` each 0-1; `ranked_at` timestamp |
 | `applications` | `id` `app_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `job_id` `job_` or null; `applied_at` date or null; `status` `Status`; `student_edited_at` timestamp or null; `created_at`, `updated_at` timestamps |
@@ -267,7 +273,7 @@ Every row read from the database is validated against a strict schema with these
 | Normalized section heading | The field's `section` text normalized the same way, with a trailing number removed (`Work Experience 2` becomes `work experience`) (BR-LBL-3) |
 | Profile section | `contact`, `education` or `experience`, resolved from the section heading through the section table, or unclear (missing, empty or not in the table) |
 | Profile key (index-free) | `section.field`, for example `experience.end_date` (CQ9 A) |
-| Indexed profile key | `section.index.field`, for example `experience.1.end_date`; produced by the C10 planner (U3) from the field's section, never by the fingerprint |
+| Indexed profile key | `section[index].field`, for example `experience[1].end_date` (U2's bracket form; corrected by the U3 contract changes, 2026-12-16); produced by the C10 planner (U3) from the field's section, never by the fingerprint |
 | Synonym table | Rows of (profile key, normalized labels, section needed); the key's first part is its profile section |
 | Shared label | A normalized label listed under keys of two or more profile sections (for example `end date`) |
 | Label key | The profile key when `matchProfileKey` resolves one; otherwise `label:` + normalized label, plus `@` + normalized section heading when the label is in the synonym table (BR-LBL-6) |

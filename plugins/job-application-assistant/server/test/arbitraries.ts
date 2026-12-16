@@ -260,10 +260,12 @@ export const fieldArb: fc.Arbitrary<Field> = fc.record(
     ref: refArb,
     label: fc.oneof(tableLabelArb, textArb(0, 300)),
     section: fc.oneof(knownHeadingArb, textArb(0, 200)),
+    entryHeading: fc.oneof(knownHeadingArb, textArb(0, 200)),
     type: fieldTypeArb,
     options: listArb(textArb(0, 300), 0, 500),
     wordLimit: boundedInt(1, 5000),
     structure: controlStructureArb,
+    markedSensitive: fc.constant(true as const),
   },
   { requiredKeys: ["ref", "label", "type"] },
 );
@@ -354,20 +356,36 @@ export const originalValueArb: fc.Arbitrary<OriginalValue> = fc.record({
   ref: refArb,
   value: textArb(0, 5000),
 });
-export const readBackArb: fc.Arbitrary<ReadBack> = fc.record({
-  ref: refArb,
-  value: fc.option(textArb(0, 5000), { nil: null }),
-  decidedBy: fc.constantFrom(
-    "profile",
-    "rule",
-    "sensitive",
-    "student",
-    "claude",
-    "answer",
-    "upload",
-    "none",
-  ),
-});
+const decidedByArb = fc.constantFrom(
+  "profile",
+  "rule",
+  "sensitive",
+  "student",
+  "claude",
+  "answer",
+  "upload",
+  "none",
+) as fc.Arbitrary<ReadBack["decidedBy"]>;
+// U3: `failed` or `long` explain a null value (at most one of them).
+export const readBackArb: fc.Arbitrary<ReadBack> = fc.oneof(
+  fc.record({
+    ref: refArb,
+    value: fc.option(textArb(0, 5000), { nil: null }),
+    decidedBy: decidedByArb,
+  }),
+  fc.record({
+    ref: refArb,
+    value: fc.constant(null),
+    decidedBy: decidedByArb,
+    failed: fc.constant(true as const),
+  }),
+  fc.record({
+    ref: refArb,
+    value: fc.constant(null),
+    decidedBy: decidedByArb,
+    long: fc.constant(true as const),
+  }),
+);
 
 // ---------- Profile, documents and answers (3.2) ----------
 
@@ -566,16 +584,6 @@ const actionKindArb = fc.constantFrom(
   "answer" as const,
   "ask_claude" as const,
   "skip" as const,
-);
-const decidedByArb = fc.constantFrom(
-  "profile" as const,
-  "rule" as const,
-  "sensitive" as const,
-  "student" as const,
-  "claude" as const,
-  "answer" as const,
-  "upload" as const,
-  "none" as const,
 );
 const textListArb = listArb(textArb(1, 200), 0, 20);
 

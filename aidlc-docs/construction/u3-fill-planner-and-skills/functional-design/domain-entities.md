@@ -102,7 +102,7 @@ A field that is planned `skip` gets no approved value and no original value; it 
 - `claude_undecided`: an `ask_claude` field, or a rule's `{{field.value}}`, that Claude could not decide under FR-2.3.
 - `long_value`: the field already holds a value over 5,000 characters, the bound for every value (NFR Design Q4 A).
 
-A ref in `notTyped` has no original and no approved value, is not typed, and keeps nothing in memory. A ref may be in only one of `approvedValues` and `notTyped`.
+A ref in `notTyped` has no original and no approved value, is not typed, and keeps nothing in memory. A ref may be in only one of `approvedValues` and `notTyped`. `originalValues` may be empty, for a page where every planned field is left untyped (Code Generation step 1).
 
 ## 8. Field Outcomes (`run_fields.outcome`, Q10 A)
 

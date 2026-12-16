@@ -30849,10 +30849,14 @@ var FieldSchema = external_exports.strictObject({
   ref: RefSchema,
   label: text(0, 300),
   section: text(0, 200).optional(),
+  // U3 NFR Requirements Q1 A: the entry heading ("School 1"); never part of the fingerprint.
+  entryHeading: text(0, 200).optional(),
   type: FieldTypeSchema,
   options: external_exports.array(text(0, 300)).max(500).optional(),
   wordLimit: external_exports.number().int().min(1).max(5e3).optional(),
-  structure: ControlStructureSchema.optional()
+  structure: ControlStructureSchema.optional(),
+  // U3 Functional Design Q12 A: it can only add restriction.
+  markedSensitive: external_exports.literal(true).optional()
 });
 var RuleStepSchema = external_exports.strictObject({
   type: StepTypeSchema,
@@ -30923,7 +30927,39 @@ var OriginalValueSchema = external_exports.strictObject({
 var ReadBackSchema = external_exports.strictObject({
   ref: RefSchema,
   value: text(0, 5e3).nullable(),
-  decidedBy: DecidedBySchema
+  decidedBy: DecidedBySchema,
+  failed: external_exports.literal(true).optional(),
+  long: external_exports.literal(true).optional()
+}).refine(
+  (r) => r.failed === void 0 && r.long === void 0 || r.value === null,
+  {
+    message: "failed and long need a null value"
+  }
+).refine((r) => r.failed === void 0 || r.long === void 0, {
+  message: "failed and long cannot both be set"
+});
+var FieldOutcomeSchema = external_exports.enum([
+  "ok",
+  "flagged",
+  "readback_mismatch",
+  "not_checked",
+  "failed",
+  "skipped"
+]);
+var NotTypedReasonSchema = external_exports.enum([
+  "student_skipped",
+  "claude_undecided",
+  "long_value"
+]);
+var ApprovedValueSchema = external_exports.strictObject({
+  ref: RefSchema,
+  value: text(0, 5e3),
+  decidedBy: external_exports.enum(["claude", "answer", "student", "upload"]),
+  changedByStudent: external_exports.literal(true).optional()
+});
+var NotTypedSchema = external_exports.strictObject({
+  ref: RefSchema,
+  reason: NotTypedReasonSchema
 });
 var MessageIdSchema = external_exports.string().min(1).max(256).regex(/^[\x21-\x7E]+$/);
 var StatusSourceSchema = external_exports.discriminatedUnion(
@@ -31073,9 +31109,44 @@ var uniqueRefs = (items) => new Set(items.map((i) => i.ref)).size === items.leng
 var RecordFillResultInputSchema = external_exports.strictObject({
   runId: idSchema("run"),
   phase: external_exports.enum(["filled", "verified"]),
-  originalValues: external_exports.array(OriginalValueSchema).min(1).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional(),
-  readBacks: external_exports.array(ReadBackSchema).min(1).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional()
+  // U3: may be empty when every planned field is left untyped (DE 7).
+  originalValues: external_exports.array(OriginalValueSchema).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional(),
+  readBacks: external_exports.array(ReadBackSchema).min(1).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional(),
+  // U3 DE 7: phase filled only.
+  approvedValues: external_exports.array(ApprovedValueSchema).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional(),
+  notTyped: external_exports.array(NotTypedSchema).max(200).refine(uniqueRefs, { message: "a ref is listed twice" }).optional()
 }).superRefine((v, ctx) => {
+  if (v.phase === "verified") {
+    for (const key of ["approvedValues", "notTyped"]) {
+      if (v[key] !== void 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: "not allowed in phase verified"
+        });
+      }
+    }
+  }
+  if (v.approvedValues !== void 0 && v.notTyped !== void 0) {
+    const untyped = new Set(v.notTyped.map((n) => n.ref));
+    if (v.approvedValues.some((a) => untyped.has(a.ref))) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["notTyped"],
+        message: "a ref is both approved and not typed"
+      });
+    }
+  }
+  if (v.originalValues !== void 0 && v.notTyped !== void 0) {
+    const untyped = new Set(v.notTyped.map((n) => n.ref));
+    if (v.originalValues.some((o) => untyped.has(o.ref))) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["notTyped"],
+        message: "a ref that is not typed has no original"
+      });
+    }
+  }
   const [needed, forbidden] = v.phase === "filled" ? ["originalValues", "readBacks"] : ["readBacks", "originalValues"];
   if (v[needed] === void 0) {
     ctx.addIssue({
@@ -35064,6 +35135,11 @@ var INTERNAL = {
 function createToolLayer(deps) {
   const tools = deps.tools ?? toolRegistry;
   const now = deps.now ?? (() => /* @__PURE__ */ new Date());
+  const self = deps.self ?? {
+    instance: newId("server"),
+    pid: process.pid
+  };
+  const processExists2 = deps.processExists ?? (() => true);
   const byName = new Map(tools.map((t) => [t.name, t]));
   const listed = tools.map((t) => ({
     name: t.name,
@@ -35096,7 +35172,9 @@ function createToolLayer(deps) {
     const context = {
       now: now(),
       db: deps.db,
-      clearKeptOriginals: deps.clearKeptOriginals
+      clearKeptOriginals: deps.clearKeptOriginals,
+      self,
+      processExists: processExists2
     };
     try {
       const handler = entry.handler;
@@ -35353,7 +35431,13 @@ async function main(options = {}) {
     if (checkSensitiveTable().length > 0) {
       return fail3(STARTUP_SENTENCES.sensitive, new Error("sensitive table"));
     }
-    const layer = createToolLayer({ db, clearKeptOriginals, now });
+    const layer = createToolLayer({
+      db,
+      clearKeptOriginals,
+      now,
+      self,
+      processExists: exists2
+    });
     const server = new Server(
       { name: SERVER_NAME, version: SERVER_VERSION },
       { capabilities: { tools: {} } }

@@ -10,7 +10,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { Result } from "../types.js";
-import { idOf } from "../core/schema.js";
+import { idOf, newId } from "../core/schema.js";
+import type { ServerSelf } from "../core/runOwner.js";
 import { errorMeta, log } from "../log.js";
 import type { Db } from "../db.js";
 import {
@@ -181,6 +182,13 @@ export function invalidInputMessage(
 export type ToolLayerDeps = {
   db: Db;
   clearKeptOriginals: () => void;
+  /** This server (U3 BR-OWN-1); tests get a fresh instance when they leave it out. */
+  self?: ServerSelf;
+  /**
+   * U1's process check; lifecycle passes the real one. When left out (tests), every process is
+   * taken to exist, the same "when unsure, it exists" rule (U1 nfr-design-patterns.md 1.4).
+   */
+  processExists?: (pid: number) => boolean;
   /** Clock; replaced only by tests. */
   now?: () => Date;
   /** Tool list; replaced only by tests. */
@@ -216,6 +224,11 @@ const INTERNAL: Result<never> = {
 export function createToolLayer(deps: ToolLayerDeps): ToolLayer {
   const tools = deps.tools ?? toolRegistry;
   const now = deps.now ?? (() => new Date());
+  const self: ServerSelf = deps.self ?? {
+    instance: newId("server"),
+    pid: process.pid,
+  };
+  const processExists = deps.processExists ?? (() => true);
   const byName = new Map<string, AnyToolEntry>(tools.map((t) => [t.name, t]));
   // JSON Schemas are built once, from the same Zod schemas the wrapper validates with (5.1, C7).
   const listed: ListedTool[] = tools.map((t) => ({
@@ -254,6 +267,8 @@ export function createToolLayer(deps: ToolLayerDeps): ToolLayer {
       now: now(),
       db: deps.db,
       clearKeptOriginals: deps.clearKeptOriginals,
+      self,
+      processExists,
     };
     try {
       const handler = entry.handler as (

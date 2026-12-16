@@ -372,7 +372,13 @@ export async function main(options: MainOptions = {}): Promise<void> {
     }
 
     // 8. Tool list through the wrapper.
-    const layer = createToolLayer({ db, clearKeptOriginals, now });
+    const layer = createToolLayer({
+      db,
+      clearKeptOriginals,
+      now,
+      self,
+      processExists: exists,
+    });
     const server = new Server(
       { name: SERVER_NAME, version: SERVER_VERSION },
       { capabilities: { tools: {} } },

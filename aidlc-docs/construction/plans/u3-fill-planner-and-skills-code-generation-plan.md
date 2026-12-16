@@ -22,9 +22,10 @@
 
 - [x] P1. Analyze the unit context. Design artifacts, story map, dependencies, interfaces and the code on `main` read. The unit is ready: Functional Design, NFR Requirements and NFR Design approved by Mikey He 2026-12-16.
 - [x] P2. Create this plan with numbered steps, exact paths, story traceability and questions.
-- [ ] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
-- [ ] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
-- [ ] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
+- [x] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
+- [x] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
+- [x] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
+  - 2026-12-16: Q1 and Q2 answered A by Mikey He; no gap or contradiction. Plan and step sequence approved by Mikey He.
 
 ## Unit Context
 
@@ -110,7 +111,7 @@ A) The same safety rules as the U2, U4 and U5 walkthroughs:
 
 B) As A, but a script loads each applicant's profile and `fixtures/rules.json` into the database, to save setup time
 
-C) Other (please describe after [Answer]: tag below)
+C) Other (please describe after [Answer]: A. Reason: setting up through the skills and teaching fixes live tests the real student flow, and nothing writes the database outside the tools. The data folder must be empty before and after, as in U2, U4 and U5. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - it adds no code that writes the database outside the tools, and it rehearses the demo's order: set up, fill, teach, fill again. The scripted fill test (U3-TEST-3) already checks the planner with `rules.json` loaded.
 
@@ -127,7 +128,7 @@ A) Stop and ask, then fix design first:
 
 B) Switch the affected step to the fill sheet in code without asking, and record it
 
-C) Other (please describe after [Answer]: tag below)
+C) Other (please describe after [Answer]: A. Reason: the fill depends on those three abilities, so if one fails the design has to change first, as with U5's finding 1. Stop and ask me, and I will answer quickly. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - these are the parts of U3 that only a real browser can prove, and each workaround changes what the student sees. Your decision should come before any code changes.
 
@@ -137,7 +138,7 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 1 - U1 contract changes, U6 change request 12
 
-- [ ] Step 1 - `src/types.ts` and `src/core/schema.ts`, the contract changes of U3 `domain-entities.md` 12:
+- [x] Step 1 - `src/types.ts` and `src/core/schema.ts`, the contract changes of U3 `domain-entities.md` 12:
   - `Field.markedSensitive` and `Field.entryHeading`;
   - phase `filled`: `approvedValues` and `notTyped`;
   - `ReadBack.failed` and `ReadBack.long` (each only with `value: null`);
@@ -145,14 +146,18 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
   - the outcome and reason codes.
 
   Schema tests updated. Stories: US-2.1, US-2.2, US-7.1.
-- [ ] Step 2 - `src/tools/registry.ts`, `src/tools/wrapper.ts` and `src/lifecycle.ts`:
+  - Done 2026-12-16: `Field.entryHeading` and `markedSensitive`; `ReadBack.failed` and `long` (only with `value: null`, never both); `ApprovedValue`, `NotTyped`, `FieldOutcome`, `ReasonCode`, `SectionToAdd`, `LabelGroup`, `ReviewList` and the four result types; phase `filled` takes `approvedValues` and `notTyped` (refused in `verified`; a ref may not be both approved and untyped, and an untyped ref has no original). `originalValues` may now be empty, because every planned field can be left untyped (DE 7 updated). The stored `run_fields.outcome` keeps its machine-code format, because U6's tests and saved demo databases read it; U3 writes only the six codes. Generators and schema tests extended (140 pass).
+- [x] Step 2 - `src/tools/registry.ts`, `src/tools/wrapper.ts` and `src/lifecycle.ts`:
   - `ToolContext` gains `self` and `processExists`;
   - registry entries may declare `setup` (NFR Design Q1 A);
   - the U3 samples match the new schemas (the stubs stay until step 7).
 
   Tests updated. U1 design documents updated: `domain-entities.md`, `component-methods.md`, `business-rules.md` (the re-plan transition, BR-MEM extended, the bracket key notation, the outcome codes) and `nfr-design-patterns.md` 3.4 (`setup`).
-- [ ] Step 3 - U6 change request 12: `server/demo/score/outcomes.ts` takes the final lists; `test/demo/score.test.ts` covers each code. Story: US-10.4.
+  - Done 2026-12-16: `ToolContext.self` and `processExists`; `ToolLayerDeps` takes both (lifecycle passes its server and `processExists`; a test that leaves them out gets a fresh `srv_` instance and "every process exists", U1's when-unsure rule); `ToolEntry.setup` (`SetupCall[]`). Two wrapper tests. Documents: U1 `domain-entities.md` (`Field`, `ReadBack`, `ApprovedValue`, `NotTyped`, `record_fill_result`, kept entity, `run_fields.outcome`, key notation), `business-rules.md` (re-plan row, BR-MEM-1), `nfr-design-patterns.md` 3.4 and 5.7; `component-methods.md` (types, results, key notation). Samples unchanged: they already match the new schemas.
+- [x] Step 3 - U6 change request 12: `server/demo/score/outcomes.ts` takes the final lists; `test/demo/score.test.ts` covers each code. Story: US-10.4.
+  - Done 2026-12-16: `PROVISIONAL_OUTCOMES` renamed `OUTCOMES` with change request 12's lists (`demo/score.ts` and the tests follow); the demo scenario helper writes `flagged` instead of the provisional `unknown`; the score property generates U3's six codes; a new test pins each code to its lists, and that `unknown` is no longer flagged.
   - Checkpoint 1: local checks; the U1 and U6 changes tables ticked; commit and push; CI on all jobs.
+  - Local checks 2026-12-16: `npm ci`, build, `build:demo`, typecheck, lint, format check, `npm audit` (0 vulnerabilities), `check:deps`, 1,096 tests passed and 14 skipped with coverage, 37 page tests, 15 replay tests.
 
 ### Checkpoint 2 - Pure cores
 

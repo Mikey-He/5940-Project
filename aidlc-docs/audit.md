@@ -2942,3 +2942,25 @@ Q5: A. Reason: the form may reopen at a different step, so a fresh run is safer 
 **Context**: CONSTRUCTION - U3 Code Generation, Part 1 (P1, P2 done); waiting for Mikey He's answers and plan approval
 
 ---
+
+## U3 Code Generation - Answers and Plan Approval
+**Timestamp**: 2026-12-16T20:19:38Z
+**User Input**: "My answers to the U3 Code Generation questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: setting up through the skills and teaching fixes live tests the real student flow, and nothing writes the database outside the tools. The data folder must be empty before and after, as in U2, U4 and U5.
+
+Q2: A. Reason: the fill depends on those three abilities, so if one fails the design has to change first, as with U5's finding 1. Stop and ask me, and I will answer quickly.
+
+I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and changing the fill skill's description to Claude's own tab is right. The plan and its step sequence are approved. Please start Part 2 at step 1."
+**AI Response**: "Answers copied word for word into the plan with (Mikey He, 2026-12-16). No gap or contradiction. Plan and step sequence approved by Mikey He; Part 1 complete. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U3 Code Generation, Part 1 complete (approved by Mikey He); Part 2 starts
+
+---
+
+## U3 Code Generation - Checkpoint 1
+**Timestamp**: 2026-12-16T20:28:56Z
+**User Input**: (none; continues the plan approval above)
+**AI Response**: "Steps 1-3 done. Step 1: Field.entryHeading and markedSensitive, ReadBack.failed and long, ApprovedValue, NotTyped, FieldOutcome, ReasonCode, ReviewList and the four result types; phase filled takes approvedValues and notTyped; originalValues may be empty (U3 DE 7 updated); stored run_fields.outcome format kept for U6's readers. Step 2: ToolContext.self and processExists, ToolEntry.setup; U1 domain-entities, business-rules (re-plan row, BR-MEM-1), nfr-design-patterns 3.4 and 5.7, and component-methods updated. Step 3: U6 change request 12 in demo/score/outcomes.ts (OUTCOMES) with tests. Local checks passed (1,096 tests, 37 page, 15 replay). Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 1
+
+---

@@ -22,12 +22,12 @@ type ErrorCode =
 type DocumentKind = "resume" | "cover_letter";
 type Section = "contact" | "education" | "experience";
 type ProfileRecord = { id: string; section: Section; fields: Record<string, string>; confirmed: boolean };
-type Profile = Record<string, string>;          // flattened confirmed facts, e.g. "education.0.school"
+type Profile = Record<string, string>;          // flattened confirmed facts, e.g. "education[0].school" (bracket form, U2; corrected by the U3 contract changes)
 type AnswerScope = { kind: "application"; applicationId: string } | { kind: "company"; company: string } | { kind: "general" };
 type SensitiveCategory = "gender" | "race_ethnicity" | "veteran" | "disability" | "sexual_orientation" | "transgender" | "pronouns";   // changed by U2 Code Generation change request 1
 type ImmigrationFacts = { status: string; authorizedNow: "yes" | "no"; sponsorshipNow: "yes" | "no"; sponsorshipFuture: "yes" | "no" };   // change request 1
 
-type Field = { ref: string; label: string; section?: string; type: "text" | "select" | "combobox" | "date" | "radio" | "checkbox" | "file" | "textarea"; options?: string[]; wordLimit?: number; structure?: ControlStructure };
+type Field = { ref: string; label: string; section?: string; entryHeading?: string; markedSensitive?: true; type: "text" | "select" | "combobox" | "date" | "radio" | "checkbox" | "file" | "textarea"; options?: string[]; wordLimit?: number; structure?: ControlStructure };
 type ControlStructure = { role: string; tag: string; optionCount?: number; pattern?: string; parts?: number };
 type PlannedAction =
   | { ref: string; action: "fill"; value: string; source: "profile" }
@@ -41,7 +41,9 @@ type PlannedAction =
 type StepType = "type" | "select_option" | "click" | "wait_for" | "read_back";
 type RuleStep = { type: StepType; target: string; value?: string };
 type Rule = { id: string; controlFingerprint: string; steps: RuleStep[]; enabled: boolean };
-type ReadBack = { ref: string; value: string | null; decidedBy: "profile" | "rule" | "sensitive" | "student" | "claude" | "answer" | "upload" | "none" };   // student: change request 1
+type ReadBack = { ref: string; value: string | null; decidedBy: "profile" | "rule" | "sensitive" | "student" | "claude" | "answer" | "upload" | "none"; failed?: true; long?: true };   // failed, long: U3 (only with value null)
+type ApprovedValue = { ref: string; value: string; decidedBy: "claude" | "answer" | "student" | "upload"; changedByStudent?: true };   // U3
+type NotTyped = { ref: string; reason: "student_skipped" | "claude_undecided" | "long_value" };   // U3   // student: change request 1
 type RunState = "planned" | "filled" | "verified" | "closed";   // filled = originals kept, typing may have started
 type PlanMode = "browser" | "fill_sheet";
 
@@ -77,13 +79,13 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] }; 
 | `get_immigration_facts` | `{}` | `{ facts: ImmigrationFacts & { savedAt } \| null }` | C9 |
 | `save_questionnaire` | `Questionnaire` | `{ saved: true }` or `WEIGHTS_INVALID` | C21 |
 | `get_questionnaire` | `{}` | `{ questionnaire: Questionnaire \| null }` (`null` when none is saved; U2 checkpoint 4 Question 3 A) | C21 |
-| `plan_fill` | `{ runId?, pageUrl, fields (1..200), mode?: PlanMode }` | `{ runId, pageIndex, pageFingerprint, plan }` | C5, C10 |
+| `plan_fill` | `{ runId?, pageUrl, fields (1..200), mode?: PlanMode }` | `{ runId, pageIndex, pageFingerprint, plan, sectionsToAdd }` (U3) | C5, C10 |
 | `find_answers` | `{ question(≤500), company?, applicationId?, wordLimit? }` | `{ answers: { id, text, scope, old }[] }` | C8 |
 | `check_answer` | `{ text(≤5000), wordLimit? }` | `{ words, withinLimit }` | C8 |
 | `save_answer` | `{ text, scope, question }` | `{ id }` | C8 |
-| `record_fill_result` | `{ runId, phase: "filled", originalValues (1..200) }` or `{ runId, phase: "verified", readBacks (1..200) }` | `{ state: "filled" }` or `{ review, disabledRules }` | C5, C11 |
+| `record_fill_result` | `{ runId, phase: "filled", originalValues (0..200), approvedValues?, notTyped? }` or `{ runId, phase: "verified", readBacks (1..200) }` | `{ state: "filled", alreadyFilled }` or `{ state: "verified", review }`, where `review` is U3's `ReviewList` with `disabledRules` inside (U3) | C5, C11 |
 | `undo_page` | `{ runId }` | `{ restore: { ref, value }[], state: "planned" }` | C5 |
-| `close_run` | `{ runId, reason }` | `{ closed: true }` | C5 |
+| `close_run` | `{ runId, reason }` | `{ closed: true, runClosed }` (U3) | C5 |
 | `propose_rule` | `{ field, steps (1..20) }` | `{ ruleId, created, replaced, disabledRuleId? }` or `RULE_SCHEMA_INVALID` / `PERSONAL_DATA_FOUND` (U4 Functional Design, Mikey He, 2026-12-16) | C11, C12 |
 | `list_rules` | `{}` | `{ rules: { id, label, fieldType, stepCount, enabled, createdAt, disabledAt, failures }[] }` (U4 Functional Design, Mikey He, 2026-12-16) | C11 |
 | `log_application` | `{ company(≤200), role(≤200), link?: url, jobId? }` | `{ applicationId, created: boolean }` | C22 |
@@ -176,7 +178,7 @@ normalizeLabel(label: string): string;
 resolveSection(sectionText: string | undefined): Section | null;          // exact match on the section table; null = unclear
 matchProfileKey(label: string, sectionText: string | undefined): string | null;
   // index-free key, e.g. "experience.end_date"; a shared or generic label needs a resolved section, else null (ask_claude);
-  // C10 adds the section index ("experience.1.end_date")
+  // C10 adds the section index ("experience[1].end_date")
 labelKey(field: Field): string;                  // matchProfileKey(label, section), else "label:" + normalized label (+ "@" + heading for table labels); used in control fingerprints
 ```
 

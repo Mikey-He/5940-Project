@@ -6,6 +6,7 @@ import type { z } from "zod";
 import type { DocumentKind, Result } from "../types.js";
 import { TOOL_NAMES, toolInputSchemas, type ToolName } from "../core/schema.js";
 import { checkpointTruncate, deleteAll, vacuum, type Db } from "../db.js";
+import type { ServerSelf } from "../core/runOwner.js";
 import { log } from "../log.js";
 import * as u2 from "./u2.js";
 import * as u4 from "./u4.js";
@@ -20,7 +21,17 @@ export type ToolContext = {
   db: Db;
   /** Discards this process's kept originals (BR-MEM-2); U3 provides the real store. */
   clearKeptOriginals: () => void;
+  /** U3 contract change: this server, for the run ownership check (BR-OWN-1). */
+  self: ServerSelf;
+  /** U3 contract change: U1's process check (nfr-design-patterns.md 1.4). */
+  processExists: (pid: number) => boolean;
 };
+
+/**
+ * U3 NFR Design Q1 A: an earlier call the performance test sends, untimed, to the same server
+ * before each call; the `runId` it returns goes into the next call's input.
+ */
+export type SetupCall = { tool: ToolName; input: unknown };
 
 type Input<N extends ToolName> = z.output<(typeof toolInputSchemas)[N]>;
 
@@ -44,6 +55,8 @@ export type ToolEntry<N extends ToolName = ToolName> = {
   sampleFile?: { kind: DocumentKind; sizeBytes: number };
   /** A p95 budget other than U1-PERF-1's 200 ms (U2-PERF-1: 1000 ms for the document tools). */
   budgetMs?: number;
+  /** Calls that must run first in the same server (U3 NFR Design Q1 A). */
+  setup?: readonly SetupCall[];
   handler: (
     input: Input<N>,
     context: ToolContext,

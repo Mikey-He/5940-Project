@@ -126,6 +126,7 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | --- | --- | --- | --- |
 | (none) | `plan_fill` without `runId` | - | new run, page 0 `planned` |
 | last page closed with `next_page` | `plan_fill` with `runId` | run open | new page (index + 1) `planned` |
+| `planned` | `plan_fill` with `runId` | current page; plans the same page again and replaces its plan and field rows (after Claude adds a section) *(U3 contract change, Mikey He, 2026-12-16; U3 `domain-entities.md` 12)* | same page `planned` |
 | `planned` | `record_fill_result` phase `filled` with `originalValues` | `browser` mode | `filled` |
 | `filled` | `record_fill_result` phase `verified` with `readBacks` | `browser` mode | `verified` |
 | `filled` or `verified` | `undo_page` | current page, `browser` mode | `planned` |
@@ -154,7 +155,7 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 
 | ID | Rule |
 | --- | --- |
-| BR-MEM-1 | Kept originals live in a map keyed by run ID and page index, inside the server process only, and only for runs that process owns (BR-RUN-10). |
+| BR-MEM-1 | Kept originals (and, since the U3 contract changes, the page's plan, expected values, approved values and untyped refs) live in a map keyed by run ID and page index, inside the server process only, and only for runs that process owns (BR-RUN-10). |
 | BR-MEM-2 | They are removed on undo, when the page or run closes (including a close found later, BR-RUN-14), on `delete_my_data`, on clean shutdown (BR-RUN-12), and when the process ends. |
 | BR-MEM-3 | They are never logged, persisted or returned except by `undo_page`. |
 
