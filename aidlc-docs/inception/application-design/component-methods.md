@@ -82,8 +82,8 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `record_fill_result` | `{ runId, phase: "filled", originalValues (1..200) }` or `{ runId, phase: "verified", readBacks (1..200) }` | `{ state: "filled" }` or `{ review, disabledRules }` | C5, C11 |
 | `undo_page` | `{ runId }` | `{ restore: { ref, value }[], state: "planned" }` | C5 |
 | `close_run` | `{ runId, reason }` | `{ closed: true }` | C5 |
-| `propose_rule` | `{ field, steps (1..20) }` | `{ ruleId }` or `RULE_SCHEMA_INVALID` / `PERSONAL_DATA_FOUND` | C11, C12 |
-| `list_rules` | `{}` | `{ rules: { id, enabled, controlFingerprint }[] }` | C11 |
+| `propose_rule` | `{ field, steps (1..20) }` | `{ ruleId, created, replaced, disabledRuleId? }` or `RULE_SCHEMA_INVALID` / `PERSONAL_DATA_FOUND` (U4 Functional Design, Mikey He, 2026-12-16) | C11, C12 |
+| `list_rules` | `{}` | `{ rules: { id, label, fieldType, stepCount, enabled, createdAt, disabledAt, failures }[] }` (U4 Functional Design, Mikey He, 2026-12-16) | C11 |
 | `log_application` | `{ company(≤200), role(≤200), link?: url, jobId? }` | `{ applicationId, created: boolean }` | C22 |
 | `confirm_submission` | `{ applicationId, date }` | `{ status: "submitted" }` | C22 |
 | `update_status` | `StatusProposal` | `{ applied: boolean, pendingId?, undoId? }` or `DUPLICATE_IGNORED` | C22 |
@@ -150,10 +150,10 @@ planFill(fields: Field[], profile: Profile, rules: Rule[], guard: SensitiveGuard
 
 ## C11 - Rule Service
 ```ts
-propose(field: Field, steps: RuleStepInput[], profile: Profile): Result<{ ruleId: string }>;
-activeRules(): Rule[];
+propose(field: Field, steps: RuleStepInput[], profile: Profile): Result<{ ruleId: string; created: boolean; replaced: number; disabledRuleId?: string }>;
+ruleFor(controlFingerprint: string): Rule | null;          // the one enabled rule (U4 BR-LIFE-1)
 noteReadBack(ruleId: string, success: boolean): { disabled: boolean };
-list(): { id: string; enabled: boolean; controlFingerprint: string }[];
+list(): RuleView[];                                        // U4 domain-entities.md 8
 ```
 
 ## C12 - Rule Core
@@ -161,9 +161,11 @@ list(): { id: string; enabled: boolean; controlFingerprint: string }[];
 RuleSchema: z.ZodType<Rule>;
 controlFingerprint(field: Field): string;               // in core/fingerprint.ts (U1); "cf_" + 16 hex
 pageFingerprint(pageUrl: string, fields: Field[]): string;  // in core/fingerprint.ts (U1); "pf_" + 16 hex; query and fragment dropped
-resolveSteps(rule: Rule, profile: Profile): ResolvedStep[];
-sanitize(steps: RuleStepInput[], profile: Profile): RuleStep[];
-scanPersonalData(rule: Rule, profileValues: string[]): { ok: boolean; findings: string[] };
+resolveSteps(rule: Rule, profile: Profile, entryIndex: number): ResolvedStep[] | "unresolved";
+sanitize(steps: RuleStepInput[], profile: Profile): { steps: RuleStep[]; replaced: number };
+scanPersonalData(rule: Rule, label: string, terms: string[]): { ok: boolean; findings: string[] };  // findings are places, never values
+valuesMatch(expected: string, shown: string | null): boolean;      // shared with U3 (U4 domain-entities.md 7)
+checkEligible(field: Field): Result<void>;                          // U4 BR-ELG
 ```
 
 ## Labels (`core/labels.ts`, U1, shared by C10, C12 and C17)

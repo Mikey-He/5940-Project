@@ -90,11 +90,21 @@ In Claude Code, say "Set up my job application profile." The `set-up-profile` sk
 - **Permission prompt**: in Claude Code's default permission mode, reading a résumé stored outside the project folder (for example in OneDrive or Documents) asks you for permission first; allow it to let Claude read the file. Auto mode allowed it without asking in the Windows walkthrough (Mikey He, 2026-12-16).
 - **Deleting your data**: say "Delete all my data" and type `delete` to confirm. The plugin empties every table, rewrites the database file and empties its write-ahead log, so no deleted value stays readable in `jobapp.db`, `jobapp.db-wal` or `jobapp.db-shm`. If another Claude Code session is using the plugin's data, the plugin says the deletion is not complete; close the other sessions and ask again. Your résumé and cover letter files are not touched. The operating system or an SSD may keep old disk blocks that once held the data until the device reuses them; that is outside the plugin's control.
 
+### Teaching a fix (U4)
+
+When the plugin gets a hard control wrong, such as a school search box or a dropdown whose list opens elsewhere on the page, you can show Claude how to fill it once. Say, for example, "Teach a fix for the School field on https://...", **with the page's full address**: Claude in Chrome acts only in tabs Claude opens, so Claude opens the page in its own tab. If the field is on a later step of the form, move Claude's tab to that step yourself when asked; Claude never clicks Next, Submit or any button outside the field. Then tell Claude one step at a time what to do ("Type my school", "Wait for the list", "Click the matching option"). Claude does each step, leaves the field, reads the value back, shows the steps in plain words and saves them only when you say yes. Next time the plugin meets the same control, it fills it with your fix and checks the result.
+
+- **What a fix stores**: the field's label, section and kind, and the steps, with values written as references (`{{profile.education.school}}`), the answer the plugin decides for the field (`{{field.value}}`) or one of the field's option texts. Never your own values: the plugin turns an exact profile value into its reference and refuses any other text from your profile or saved answers.
+- **What cannot have a fix**: uploads, written answers, and sensitive or immigration questions.
+- **Listing fixes**: say "What fixes have I saved?". A fix that fails its check during a fill is turned off at once and never turned on again; a fix you teach again for the same field replaces the earlier one. Teach a new one whenever a form changes.
+- **Testing**: `npm run test:replay` runs the example fixes in `fixtures/rules.json` for applicants a, b and c on the fixture forms with the same step rules (Chromium; CI runs it on every change, timed against 90 s).
+
 ### Fixture pages and the demo scorer (U6)
 
 ```bash
 npx playwright install chromium     # once; add --with-deps on Linux
 npm run test:pages                  # Playwright tests of the fixture pages in Chromium (no build needed)
+npm run test:replay                 # U4's rule replay and step executor tests (Chromium)
 npm run demo:serve -- --new-run     # fixture pages on http://127.0.0.1:5940/, submissions recorded in demo-results/run-NNN/
 npm run demo:save -- a <path to jobapp.db>   # copy a plugin data folder into the run (a, b, c, tracking, q1, q2)
 npm run demo:score                  # reports per run and a summary across runs

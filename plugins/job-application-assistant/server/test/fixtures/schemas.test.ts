@@ -11,6 +11,7 @@ import {
   QuestionnairesFileSchema,
   parseJsonWith,
 } from "../../demo/schemas.js";
+import { ExampleRulesSchema } from "../replay/exampleRules.js";
 import { fixtureFiles, readText } from "./files.js";
 
 // Widened to one schema type so each entry can go through parseJsonWith's generic parameter.
@@ -24,6 +25,8 @@ const SCHEMAS: Record<string, z.ZodType<unknown>> = {
   "postings/postings.json": PostingsFileSchema,
   "postings/questionnaires.json": QuestionnairesFileSchema,
   "postings/expectations.json": ExpectationsFileSchema,
+  // U6 change request 7: U4's example rules, also checked by test/u4/exampleRules.test.ts.
+  "rules.json": ExampleRulesSchema,
 };
 
 describe("BR-CHK-1: fixture files parse against their schemas", () => {

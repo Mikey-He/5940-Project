@@ -77,8 +77,8 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `OriginalValue` | `ref`, `value` | `ref` as `Field.ref`; `value` text at most 5,000 characters (empty allowed) |
 | `ReadBack` | `ref`, `value`, `decidedBy` | `value` text at most 5,000 characters or `null`; `decidedBy` per `component-methods.md`, including `student` for an immigration answer the student approved *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
 | `RuleStep` | `type` | `type`, `select_option`, `click`, `wait_for`, `read_back` |
-| | `target` | text 1-300 characters |
-| | `value` | optional text at most 300 characters (a profile reference such as `{{profile.education.school}}`, never a literal personal value; checked by U4) |
+| | `target` | `control`, `list` or `option` *(narrowed from text 1-300 characters in (U4 Functional Design, Mikey He, 2026-12-16), Q3 A; U4 `domain-entities.md` 3)* |
+| | `value` | optional text at most 300 characters: a profile reference such as `{{profile.education.school}}`, `{{field.value}}`, or an option label sent with the proposal; never a literal personal value; checked by U4 (U4 `domain-entities.md` 2) |
 | `Rule` | `id`, `controlFingerprint`, `steps`, `enabled` | `rule_` ID; control fingerprint format; 1-20 steps; boolean |
 | `RunState` | - | `planned`, `filled`, `verified`, `closed` (Q8 C; meaning in BR-RUN) |
 | `RunCloseReason` | - | Stored on `runs` and `run_pages`: `next_page` (page only), `done`, `abandoned` (from `close_run`), `session_ended` (the owner process ended, BR-RUN-9, BR-RUN-12), `inactive` (no activity for 24 hours, BR-RUN-9) |
@@ -165,7 +165,7 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 Other details fixed in step 6:
 - "Text" allows line feed, carriage return and tab; every other control character (U+0000-U+001F, U+007F-U+009F) is rejected (BR-VAL-4; a Windows line break is CR LF).
 - `FitResult.dealBreakers` and `FitResult.unknowns` hold 0-20 items each (BR-VAL-5 needs a maximum).
-- `PlannedAction` of kind `rule` carries `ResolvedStep` = `{ type, target, value? }`, where `value` is the resolved text (at most 1,000 characters, the longest profile value); it is output only and built by U4.
+- `PlannedAction` of kind `rule` carries `ResolvedStep` = `{ type, target, value? }`, where `value` is the resolved text (at most 1,000 characters, the longest profile value) or `{{field.value}}`, which Claude puts in at fill time; it is output only and built by U4. `propose_rule` returns `{ ruleId, created, replaced, disabledRuleId? }` and `list_rules` returns `{ rules: RuleView[] }` ((U4 Functional Design, Mikey He, 2026-12-16); U4 `domain-entities.md` 8).
 - Timestamps and calendar dates are checked with Zod 4's `z.iso.datetime` (seconds, `Z`) and `z.iso.date`, which also reject impossible dates such as 2026-02-30 (BR-TIME-1, BR-TIME-2).
 - A file path must be absolute for the operating system the server runs on (`path.isAbsolute`).
 
@@ -192,7 +192,7 @@ U1 migration 1 creates every table below except `immigration_facts` (Q12 A). Lat
 | `sensitive_answers` | `category` (primary key) | `id` (`sen_`), `question`, `answer`, `saved_at` | Yes |
 | `immigration_facts` (migration 2) | `id` (always 1) | `status`, `authorized_now`, `sponsorship_now`, `sponsorship_future`, `saved_at` | Yes |
 | `questionnaire` | `id` (always 1) | `data` (JSON `Questionnaire`), `saved_at` | Yes |
-| `rules` | `id` (`rule_`) | `control_fingerprint` (indexed), `steps` (JSON), `enabled` (0/1), `failures`, `created_at`, `disabled_at` | No (references only) |
+| `rules` | `id` (`rule_`) | `control_fingerprint` (indexed), `label`, `field_type`, `steps` (JSON), `enabled` (0/1), `failures`, `created_at`, `disabled_at` (`label` and `field_type` added by migration 3, (U4 Functional Design, Mikey He, 2026-12-16), Q9 A) | No (references only; the label is scanned) |
 | `runs` | `id` (`run_`) | `mode`, `owner_pid`, `owner_instance` (`srv_`), `started_at`, `last_activity_at`, `closed_at`, `close_reason` | No |
 | `run_pages` | `run_id`, `page_index` | `page_fingerprint`, `url_host`, `state`, `field_count`, `planned_at`, `filled_at`, `verified_at`, `closed_at`, `close_reason` | No |
 | `run_fields` | `run_id`, `page_index`, `ref` | `label`, `action`, `rule_id`, `decided_by`, `outcome` | No (labels and outcomes, never values) |
@@ -245,7 +245,7 @@ Every row read from the database is validated against a strict schema with these
 | `sensitive_answers` | `category` `SensitiveCategory`; `id` `sen_`; `question` text 1-300; `answer` text 1-200; `saved_at` timestamp |
 | `immigration_facts` | `id` always 1; `status` text 1-200; `authorized_now`, `sponsorship_now`, `sponsorship_future` each `yes` or `no`; `saved_at` timestamp |
 | `questionnaire` | `id` always 1; `data` JSON `Questionnaire`; `saved_at` timestamp |
-| `rules` | `id` `rule_`; `control_fingerprint`; `steps` JSON 1-20 `RuleStep`; `enabled` 0/1; `failures` integer 0-1,000,000; `created_at` timestamp; `disabled_at` timestamp or null |
+| `rules` | `id` `rule_`; `control_fingerprint`; `label` text 0-300; `field_type` `Field.type`; `steps` JSON 1-20 `RuleStep`; `enabled` 0/1; `failures` integer 0-1,000,000; `created_at` timestamp; `disabled_at` timestamp or null |
 | `runs` | `id` `run_`; `mode` `PlanMode`; `owner_pid` integer 1-4,294,967,295; `owner_instance` `srv_`; `started_at`, `last_activity_at` timestamps; `closed_at` timestamp or null; `close_reason` `done`, `abandoned`, `session_ended`, `inactive` or null |
 | `run_pages` | `run_id` `run_`; `page_index` integer 0-999; `page_fingerprint`; `url_host` 1-253 characters of lowercase letters, digits, `.`, `-`, `:`, `[`, `]`; `state` `RunState`; `field_count` integer 1-200; `planned_at` timestamp; `filled_at`, `verified_at`, `closed_at` timestamps or null; `close_reason` any `RunCloseReason` or null |
 | `run_fields` | `run_id`; `page_index`; `ref` as `Field.ref`; `label` text 0-300; `action` a `PlannedAction` kind; `rule_id` `rule_` or null; `decided_by` a `ReadBack.decidedBy` value or null; `outcome` 1-50 characters `[a-z_]` or null (values defined by U3) |

@@ -24,9 +24,13 @@ import {
   closeRuns,
   count,
   deleteAll,
+  disableRule,
+  enabledRule,
+  failRule,
   insert,
   isBusy,
   migrate,
+  newestRules,
   open,
   openReadOnly,
   openRuns,
@@ -208,8 +212,8 @@ describe("P11: deleteAll empties every table and reports the counts (BR-DEL)", (
   });
 });
 
-describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
-  it("creates the 16 tables as STRICT tables and sets user_version to 2", () => {
+describe("migrations 1 to 3 (BR-MIG, U1-PERF-4)", () => {
+  it("creates the 16 tables as STRICT tables and sets user_version to 3", () => {
     const tables = db.raw
       .prepare(
         "SELECT name, sql FROM sqlite_master WHERE type = 'table' ORDER BY name",
@@ -218,8 +222,8 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
     expect(tables.map((t) => t.name)).toEqual([...TABLE_NAMES].sort());
     for (const t of tables) expect(t.sql).toMatch(/\)\s*STRICT$/);
     expect(tables).toHaveLength(16);
-    expect(MIGRATIONS).toHaveLength(2);
-    expect(schemaVersion(db)).toBe(2);
+    expect(MIGRATIONS).toHaveLength(3);
+    expect(schemaVersion(db)).toBe(3);
   });
 
   it("migration 2 adds immigration_facts and drops the removed categories' answers (U2 change request 1)", () => {
@@ -231,7 +235,7 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
       );
       for (const category of ["sponsorship", "work_authorization", "veteran"])
         add.run(category, newId("sensitive"));
-      expect(migrate(fresh)).toBe(2);
+      expect(migrate(fresh)).toBe(3);
       expect(
         fresh.raw.prepare("SELECT category FROM sensitive_answers").all(),
       ).toEqual([{ category: "veteran" }]);
@@ -254,6 +258,7 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
       "profile_records.idx_profile_records_section",
       "rankings.idx_rankings_job_id",
       "rules.idx_rules_control_fingerprint",
+      "rules.idx_rules_one_enabled",
       "run_fields.idx_run_fields_rule_id",
       "runs.idx_runs_open",
       "status_changes.idx_status_changes_application_id",
@@ -261,6 +266,9 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
     ]);
     expect(named.find((i) => i.name === "idx_runs_open")?.sql).toContain(
       "WHERE closed_at IS NULL",
+    );
+    expect(named.find((i) => i.name === "idx_rules_one_enabled")?.sql).toMatch(
+      /^CREATE UNIQUE INDEX .* WHERE enabled = 1$/,
     );
 
     // Automatic indexes from primary keys and unique columns, by table and columns.
@@ -313,14 +321,14 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
   });
 
   it("applies nothing on a second run", () => {
-    expect(migrate(db)).toBe(2);
-    expect(schemaVersion(db)).toBe(2);
+    expect(migrate(db)).toBe(3);
+    expect(schemaVersion(db)).toBe(3);
   });
 
   it("refuses data from a newer plugin (BR-MIG-4)", () => {
-    db.raw.exec("PRAGMA user_version = 3");
+    db.raw.exec("PRAGMA user_version = 4");
     expect(() => migrate(db)).toThrow(SchemaTooNewError);
-    expect(schemaVersion(db)).toBe(3);
+    expect(schemaVersion(db)).toBe(4);
   });
 
   it("rolls back a failing migration and keeps earlier ones (BR-MIG-3)", () => {
@@ -330,11 +338,11 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
         ...MIGRATIONS,
         (d: Db) => {
           d.raw.exec("CREATE TABLE half_done (x INTEGER) STRICT");
-          throw new Error("migration 3 failed");
+          throw new Error("migration 4 failed");
         },
       ];
-      expect(() => migrate(fresh, failing)).toThrow("migration 3 failed");
-      expect(schemaVersion(fresh)).toBe(2);
+      expect(() => migrate(fresh, failing)).toThrow("migration 4 failed");
+      expect(schemaVersion(fresh)).toBe(3);
       const half = fresh.raw
         .prepare("SELECT name FROM sqlite_master WHERE name = 'half_done'")
         .all();
@@ -342,6 +350,110 @@ describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
     } finally {
       close(fresh);
     }
+  });
+});
+
+const rule = (over: Partial<Row<"rules">> = {}): Row<"rules"> => ({
+  id: newId("rule"),
+  control_fingerprint: "cf_0123456789abcdef",
+  label: "School *",
+  field_type: "combobox",
+  steps: [
+    { type: "type", target: "control", value: "{{profile.education.school}}" },
+    { type: "read_back", target: "control" },
+  ],
+  enabled: 1,
+  failures: 0,
+  created_at: TS,
+  disabled_at: null,
+  ...over,
+});
+
+describe("migration 3 and the rule helpers (U4 nfr-design-patterns.md 2.1 to 2.3)", () => {
+  it("upgrades a version-2 database: new columns with defaults, one enabled rule per control", () => {
+    const fresh = open(":memory:");
+    try {
+      expect(migrate(fresh, MIGRATIONS.slice(0, 2))).toBe(2);
+      const add = fresh.raw.prepare(
+        'INSERT INTO rules (id, control_fingerprint, steps, enabled, failures, created_at, disabled_at) VALUES (?, ?, \'[{"type":"read_back","target":"control"}]\', ?, 0, ?, NULL)',
+      );
+      const older = newId("rule");
+      const newer = newId("rule");
+      const other = newId("rule");
+      const off = newId("rule");
+      add.run(older, "cf_aaaaaaaaaaaaaaaa", 1, TS);
+      add.run(newer, "cf_aaaaaaaaaaaaaaaa", 1, TS);
+      add.run(other, "cf_bbbbbbbbbbbbbbbb", 1, TS);
+      add.run(off, "cf_aaaaaaaaaaaaaaaa", 0, TS);
+      expect(migrate(fresh)).toBe(3);
+      const rows = all(fresh, "rules");
+      const byId = new Map(rows.map((r) => [r.id, r]));
+      expect(rows.every((r) => r.label === "" && r.field_type === "text")).toBe(
+        true,
+      );
+      expect(byId.get(newer)?.enabled).toBe(1);
+      expect(byId.get(other)?.enabled).toBe(1);
+      expect(byId.get(older)?.enabled).toBe(0);
+      expect(byId.get(older)?.disabled_at).toMatch(
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/,
+      );
+      expect(byId.get(off)?.disabled_at).toBeNull();
+    } finally {
+      close(fresh);
+    }
+  });
+
+  it("refuses a second enabled rule for a control and allows any number of disabled ones", () => {
+    withWrite(db, () => insert(db, "rules", rule()));
+    expect(() => withWrite(db, () => insert(db, "rules", rule()))).toThrow();
+    withWrite(db, () => {
+      insert(db, "rules", rule({ enabled: 0, disabled_at: TS }));
+      insert(db, "rules", rule({ enabled: 0, disabled_at: TS }));
+      insert(db, "rules", rule({ control_fingerprint: "cf_fedcba9876543210" }));
+    });
+    expect(count(db, "rules")).toBe(4);
+  });
+
+  it("finds the enabled rule, disables it once, and counts failed read-backs", () => {
+    const r = rule();
+    withWrite(db, () => insert(db, "rules", r));
+    expect(withRead(db, () => enabledRule(db, r.control_fingerprint))?.id).toBe(
+      r.id,
+    );
+    expect(withRead(db, () => enabledRule(db, "cf_ffffffffffffffff"))).toBe(
+      undefined,
+    );
+    expect(withWrite(db, () => disableRule(db, r.id, LATER))).toBe(true);
+    expect(withWrite(db, () => disableRule(db, r.id, TS))).toBe(false);
+    expect(withRead(db, () => enabledRule(db, r.control_fingerprint))).toBe(
+      undefined,
+    );
+    expect(withWrite(db, () => failRule(db, r.id, TS))).toBe(1);
+    expect(withWrite(db, () => failRule(db, newId("rule"), TS))).toBe(0);
+    const [stored] = all(db, "rules");
+    expect(stored).toMatchObject({
+      enabled: 0,
+      failures: 1,
+      disabled_at: LATER,
+    });
+  });
+
+  it("lists the newest rules first, up to the limit", () => {
+    const first = rule({ created_at: TS, enabled: 0, disabled_at: TS });
+    const second = rule({ created_at: LATER });
+    const third = rule({
+      created_at: LATER,
+      control_fingerprint: "cf_fedcba9876543210",
+    });
+    withWrite(db, () => {
+      for (const r of [first, second, third]) insert(db, "rules", r);
+    });
+    expect(withRead(db, () => newestRules(db, 10)).map((r) => r.id)).toEqual([
+      third.id,
+      second.id,
+      first.id,
+    ]);
+    expect(withRead(db, () => newestRules(db, 1))).toHaveLength(1);
   });
 });
 

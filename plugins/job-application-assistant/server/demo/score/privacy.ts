@@ -1,5 +1,6 @@
 // SC3 Privacy (BR-SC3-1 to BR-SC3-4, BR-DATA-7; business-logic-model.md section 4.4). Matches are
 // reported by location and source field only, never by value (BR-SC3-3, BR-RPT-3).
+import { MIN_TERM_LENGTH, termsFor } from "../../src/core/ruleSafety.js";
 import type { Applicant, ApplicantId } from "../schemas.js";
 import type { Result } from "./types.js";
 
@@ -15,8 +16,9 @@ export const SCANNED_TABLES = [
 ] as const;
 export type ScannedTable = (typeof SCANNED_TABLES)[number];
 
-export const MIN_TERM_LENGTH = 4;
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+// The terms come from U4's termsFor, which `propose_rule`'s scan uses too (U4 BR-SCN-1), so SC3
+// and the scan can never search for different things.
+export { MIN_TERM_LENGTH };
 
 /** One saved database copy as SC3 reads it: the scanned tables' rows and the log lines. */
 export type DataFolderCopy = {
@@ -39,15 +41,8 @@ function addTerms(
   source: string,
   value: string,
 ): void {
-  const v = value.trim();
-  if (MONTH.test(v)) return;
-  if (v.length >= MIN_TERM_LENGTH)
-    out.push({ term: v.toLowerCase(), applicantId, source });
-  if (/phone/i.test(source)) {
-    const digits = v.replace(/\D/g, "");
-    if (digits.length >= MIN_TERM_LENGTH && digits !== v)
-      out.push({ term: digits, applicantId, source });
-  }
+  for (const term of termsFor(source, value))
+    out.push({ term, applicantId, source });
 }
 
 /** Every applicant value of at least four characters, lower case; phones also as digits (BR-SC3-2). */

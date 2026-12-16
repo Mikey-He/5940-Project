@@ -10,6 +10,7 @@
 **Construction note (2026-12-16)**: U2 Functional Design clarified US-3.2's first criterion together with FR-3.3 (requirements version 2.5): a sponsorship question is recognized by its category's fixed phrase list, not by matching the saved question text (Q12 A, CQ3 A, Mikey He). See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md`.
 **Construction note (2026-12-16, change request 1)**: U2 Code Generation change request 1 (Mikey He) rewrote US-3.1 and US-3.2 together with FR-3 (requirements version 2.6): immigration questions are no longer sorted into work authorization or sponsorship; the student saves four immigration facts, Claude proposes an option from them, and the student approves or changes it before anything is typed. Demographic categories keep the fixed answer and gain sexual orientation, transgender identity and pronouns. US-2.2's last criterion, US-2.1's batch criterion, US-7.1's groups, US-8.1's list and US-9.4's fill-sheet criterion changed to match. Reason: the real wordings mix work authorization and sponsorship in one sentence. See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`.
 **Construction note (2026-12-16, U2 Windows walkthrough)**: Mikey He's walkthrough found that `delete_my_data` left deleted values readable in the database's write-ahead log, and that extraction dropped an education entry without a degree. US-8.1 gained a criterion for the files on disk and for an incomplete deletion, and US-1.2's first criterion now says every education entry, together with FR-1.4 and FR-8.1 (requirements version 2.7).
+**Construction note (2026-12-16, U4 Functional Design)**: US-5.1's first two criteria are reworded together with FR-5.2 and FR-5.3 (requirements version 2.8): Maya types the whole name (no partial typing, Q4 A), and the reference has no entry index (`{{profile.education.school}}`, Q1 A), so one rule serves every education entry.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -208,8 +209,8 @@ As a student, I want to save an approved answer as general, for one company, or 
 As a student, I want to show Claude once how to operate a control that failed, so that the plugin can do it for me next time.
 
 **Acceptance criteria**
-- Given the searchable school field failed, When Maya demonstrates typing part of the name and choosing the option, Then `propose_rule` saves a personal rule with the field's fingerprint and steps of the five allowed types only.
-- Given her school name appears in a step, Then it is stored as `{{profile.education[0].school}}`, not as text.
+- Given the searchable school field failed, When Maya guides Claude through typing the name and choosing the option, Then `propose_rule` saves a personal rule with the field's fingerprint and steps of the five allowed types only. *(reworded in U4 Functional Design)*
+- Given her school name appears in a step, Then it is stored as `{{profile.education.school}}`, not as text. *(reworded in U4 Functional Design: no entry index)*
 - Given a demonstrated step cannot be expressed with the five step types, Then the rule is rejected with a plain explanation.
 
 **Traceability**: FR-5.1, FR-5.2, FR-5.3, SC2

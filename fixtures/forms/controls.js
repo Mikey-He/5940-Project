@@ -170,7 +170,8 @@
       cancelPending();
       close();
       if (input.value !== selected) {
-        if (SCHOOLS.includes(input.value)) selected = input.value;
+        // Change request 9: on the changed form only Enter chooses, so typed text alone never counts.
+        if (!enterOnly && SCHOOLS.includes(input.value)) selected = input.value;
         else {
           selected = "";
           nativeValue.set.call(input, "");
@@ -219,7 +220,10 @@
     const shown = field.querySelector(".dropdown-value");
     // Change request 3: with list_at_body_end the options wait in a <template>, and opening the
     // dropdown adds the list as the last child of <body>, placed under the button.
-    const atBodyEnd = field.dataset.behavior === "list_at_body_end";
+    // Change request 8 (U4's list fallback): list_at_body_end_unlinked does the same, but the
+    // button never names the list with aria-controls or aria-owns, as on many real sites.
+    const unlinked = field.dataset.behavior === "list_at_body_end_unlinked";
+    const atBodyEnd = field.dataset.behavior === "list_at_body_end" || unlinked;
     const template = field.querySelector("template.dropdown-options");
     let list = atBodyEnd ? null : field.querySelector(".dropdown-list");
     field.dropdownValue = "";
@@ -284,7 +288,7 @@
       list.style.top = `${box.bottom + window.scrollY}px`;
       list.style.width = `${box.width}px`;
       document.body.append(list);
-      button.setAttribute("aria-controls", list.id);
+      if (!unlinked) button.setAttribute("aria-controls", list.id);
       wireOptions();
     };
     const openList = () => {

@@ -273,8 +273,15 @@ const stepTypeArb = fc.constantFrom(
   "wait_for",
   "read_back",
 );
+export const stepTargetArb = fc.constantFrom(
+  "control" as const,
+  "list" as const,
+  "option" as const,
+);
+// The U1 contract shape only (any type, target and value); U4's allowed shapes and value kinds
+// have their own generators in test/u4/arbitraries.ts.
 export const ruleStepArb: fc.Arbitrary<RuleStep> = fc.record(
-  { type: stepTypeArb, target: textArb(1, 300), value: textArb(0, 300) },
+  { type: stepTypeArb, target: stepTargetArb, value: textArb(0, 300) },
   { requiredKeys: ["type", "target"] },
 );
 export const controlFingerprintArb = fc
@@ -283,6 +290,8 @@ export const controlFingerprintArb = fc
 export const ruleArb: fc.Arbitrary<Rule> = fc.record({
   id: idArb("rule"),
   controlFingerprint: controlFingerprintArb,
+  label: textArb(0, 300),
+  fieldType: fieldTypeArb,
   steps: listArb(ruleStepArb, 1, 20),
   enabled: fc.boolean(),
 });
@@ -300,7 +309,7 @@ export const plannedActionArb: fc.Arbitrary<PlannedAction> = fc.oneof(
     ruleId: idArb("rule"),
     steps: listArb(
       fc.record(
-        { type: stepTypeArb, target: textArb(1, 300), value: textArb(0, 1000) },
+        { type: stepTypeArb, target: stepTargetArb, value: textArb(0, 1000) },
         { requiredKeys: ["type", "target"] },
       ),
       1,
@@ -616,6 +625,8 @@ export const rowArbs = {
   rules: fc.record({
     id: idArb("rule"),
     control_fingerprint: controlFingerprintArb,
+    label: textArb(0, 300),
+    field_type: fieldTypeArb,
     steps: listArb(ruleStepArb, 1, 20),
     enabled: bitArb,
     failures: boundedInt(0, 1_000_000),
@@ -779,7 +790,11 @@ export function datasetArb(max = 4): fc.Arbitrary<Dataset> {
       immigration_facts: uniqueRows(rowArbs.immigration_facts, 1, [
         (r) => r.id,
       ]),
-      rules: uniqueRows(rowArbs.rules, max, [(r) => r.id]),
+      // Migration 3's partial unique index: at most one enabled rule per control.
+      rules: uniqueRows(rowArbs.rules, max, [
+        (r) => r.id,
+        (r) => (r.enabled === 1 ? r.control_fingerprint : r.id),
+      ]),
       runs: uniqueRows(rowArbs.runs, max, [(r) => r.id]),
       run_pages: n(fc.tuple(rowArbs.run_pages, choice)),
       run_fields: n(fc.tuple(rowArbs.run_fields, choice, choice)),

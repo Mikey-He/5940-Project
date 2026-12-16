@@ -356,6 +356,22 @@ CREATE TABLE immigration_facts (
 DELETE FROM sensitive_answers WHERE category IN ('sponsorship', 'work_authorization');
 `;
 
+/**
+ * Migration 3 (U4; U4 domain-entities.md 6, nfr-design-patterns.md 2.1): the rule's label and field
+ * type, and at most one enabled rule per control (U4-CONC-1). No tool wrote rules before U4, so the
+ * UPDATE changes nothing on a real database; it keeps the unique index from ever failing the
+ * migration (U1-AVAIL-1). The newest enabled rule of a control (by rowid) stays enabled.
+ */
+const MIGRATION_3 = `
+ALTER TABLE rules ADD COLUMN label TEXT NOT NULL DEFAULT '';
+ALTER TABLE rules ADD COLUMN field_type TEXT NOT NULL DEFAULT 'text';
+UPDATE rules SET enabled = 0, disabled_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+  WHERE enabled = 1 AND rowid NOT IN (
+    SELECT MAX(rowid) FROM rules WHERE enabled = 1 GROUP BY control_fingerprint
+  );
+CREATE UNIQUE INDEX idx_rules_one_enabled ON rules (control_fingerprint) WHERE enabled = 1;
+`;
+
 /** BR-MIG-1: ordered and forward-only. Migration n moves user_version from n - 1 to n. */
 export const MIGRATIONS: readonly Migration[] = [
   (db) => {
@@ -363,6 +379,9 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   (db) => {
     db.raw.exec(MIGRATION_2);
+  },
+  (db) => {
+    db.raw.exec(MIGRATION_3);
   },
 ];
 
@@ -595,6 +614,47 @@ export function isUniqueViolation(err: unknown): boolean {
   if (err === null || typeof err !== "object") return false;
   const code = (err as { errcode?: unknown }).errcode;
   return code === 2067 || code === 1555;
+}
+
+// ---------- Rules (U4 nfr-design-patterns.md 2.2, 2.3; BR-LIFE-1, BR-LIFE-3) ----------
+// Called inside the caller's withWrite or withRead (1.1).
+
+const RULE_COLUMNS = columnsOf("rules").map(quote).join(", ");
+const ENABLED_RULE = `SELECT ${RULE_COLUMNS} FROM "rules" WHERE "control_fingerprint" = ? AND "enabled" = 1`;
+const DISABLE_RULE = `UPDATE "rules" SET "enabled" = 0, "disabled_at" = ? WHERE "id" = ? AND "enabled" = 1`;
+const FAIL_RULE = `UPDATE "rules" SET "failures" = "failures" + 1, "enabled" = 0, "disabled_at" = COALESCE("disabled_at", ?) WHERE "id" = ?`;
+const NEWEST_RULES = `SELECT ${RULE_COLUMNS} FROM "rules" ORDER BY "created_at" DESC, rowid DESC LIMIT ?`;
+
+/** The one enabled rule of a control, if any (the partial unique index allows only one). */
+export function enabledRule(
+  db: Db,
+  controlFingerprint: string,
+): Row<"rules"> | undefined {
+  const row = statement(db, ENABLED_RULE).get(controlFingerprint) as
+    Record<string, unknown> | undefined;
+  return row === undefined ? undefined : decode("rules", row);
+}
+
+/** Disables a rule only if it is still enabled; true when this call disabled it. */
+export function disableRule(db: Db, id: string, at: string): boolean {
+  return Number(statement(db, DISABLE_RULE).run(at, id).changes) > 0;
+}
+
+/**
+ * A failed read-back (BR-LIFE-3): counts the failure and disables the rule in one statement;
+ * `disabled_at` keeps the first time. Returns the number of rows changed (0 for an unknown ID).
+ */
+export function failRule(db: Db, id: string, at: string): number {
+  return Number(statement(db, FAIL_RULE).run(at, id).changes);
+}
+
+/** The newest rules first (BR-LIFE history; `list_rules`), at most `limit`. */
+export function newestRules(db: Db, limit: number): Row<"rules">[] {
+  const rows = statement(db, NEWEST_RULES).all(limit) as Record<
+    string,
+    unknown
+  >[];
+  return rows.map((r) => decode("rules", r));
 }
 
 // ---------- Runs (BR-RUN-9, BR-RUN-12) ----------

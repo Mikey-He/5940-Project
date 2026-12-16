@@ -96,10 +96,18 @@ const PersonNameSchema = text(1, 100);
 
 // ---------- Form catalog (domain-entities.md section 2) ----------
 
-/** Behaviors of existing controls (change request 3; frontend-components.md section 7). */
-export const BehaviorSchema = z.enum(["list_at_body_end", "delayed_results"]);
+/**
+ * Behaviors of existing controls (change request 3; frontend-components.md section 7);
+ * `list_at_body_end_unlinked` is change request 8 (U4's list fallback, BR-RSH-6).
+ */
+export const BehaviorSchema = z.enum([
+  "list_at_body_end",
+  "list_at_body_end_unlinked",
+  "delayed_results",
+]);
 const BEHAVIOR_CONTROL = {
   list_at_body_end: "custom_dropdown",
+  list_at_body_end_unlinked: "custom_dropdown",
   delayed_results: "searchable_school",
 } as const;
 

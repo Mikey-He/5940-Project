@@ -109,13 +109,34 @@ export type Field = {
 };
 export type StepType =
   "type" | "select_option" | "click" | "wait_for" | "read_back";
-export type RuleStep = { type: StepType; target: string; value?: string };
-export type ResolvedStep = { type: StepType; target: string; value?: string };
+/** U4 domain-entities.md 3: a part of the control, never a selector (U4 Functional Design Q3 A). */
+export type StepTarget = "control" | "list" | "option";
+/** `value` is a profile reference, `{{field.value}}` or an option label (U4 domain-entities.md 2). */
+export type RuleStep = { type: StepType; target: StepTarget; value?: string };
+export type ResolvedStep = {
+  type: StepType;
+  target: StepTarget;
+  value?: string;
+};
 export type Rule = {
   id: string;
   controlFingerprint: string;
+  /** The field's label as the page showed it (U4 migration 3). */
+  label: string;
+  fieldType: FieldType;
   steps: RuleStep[];
   enabled: boolean;
+};
+/** `list_rules` (U4 domain-entities.md 8): no steps, no fingerprint. */
+export type RuleView = {
+  id: string;
+  label: string;
+  fieldType: FieldType;
+  stepCount: number;
+  enabled: boolean;
+  createdAt: string;
+  disabledAt: string | null;
+  failures: number;
 };
 export type PlannedAction =
   | { ref: string; action: "fill"; value: string; source: "profile" }

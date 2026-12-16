@@ -29,8 +29,8 @@ import {
 } from "../src/tools/registry.js";
 import { createToolLayer } from "../src/tools/wrapper.js";
 
-/** BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11). */
-const BUILT: Record<"U2", string[]> = {
+/** BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11), U4's in U4 step 8. */
+const BUILT: Record<"U2" | "U4", string[]> = {
   U2: [
     "register_document",
     "get_document",
@@ -46,10 +46,10 @@ const BUILT: Record<"U2", string[]> = {
     "check_answer",
     "save_answer",
   ],
-};
-const OWNERS: Record<Exclude<Unit, "U1" | "U2">, string[]> = {
-  U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
   U4: ["propose_rule", "list_rules"],
+};
+const OWNERS: Record<Exclude<Unit, "U1" | "U2" | "U4">, string[]> = {
+  U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
   U5: [
     "log_application",
     "confirm_submission",
@@ -104,7 +104,7 @@ describe("the 31 tools (BR-TOOL-1)", () => {
     }
   });
 
-  it("assigns each stub to its owning unit; delete_my_data and U2's tools are real", () => {
+  it("assigns each stub to its owning unit; delete_my_data and U2's and U4's tools are real", () => {
     for (const [unit, names] of Object.entries(OWNERS)) {
       for (const name of names) {
         const t = toolRegistry.find((e) => e.name === name);
@@ -113,14 +113,15 @@ describe("the 31 tools (BR-TOOL-1)", () => {
         expect(t?.description, name).toContain(`unit ${unit} builds it`);
       }
     }
-    for (const name of BUILT.U2) {
-      const t = toolRegistry.find((e) => e.name === name);
-      expect(t?.unit, name).toBe("U2");
-      expect(t?.stub, name).toBe(false);
-      expect(t?.description, name).not.toContain("builds it");
-    }
+    for (const [unit, names] of Object.entries(BUILT))
+      for (const name of names) {
+        const t = toolRegistry.find((e) => e.name === name);
+        expect(t?.unit, name).toBe(unit);
+        expect(t?.stub, name).toBe(false);
+        expect(t?.description, name).not.toContain("builds it");
+      }
     const real = toolRegistry.filter((t) => !t.stub).map((t) => t.name);
-    expect(real).toEqual([...BUILT.U2, "delete_my_data"]);
+    expect(real).toEqual([...BUILT.U2, ...BUILT.U4, "delete_my_data"]);
     expect(toolRegistry.filter((t) => t.reseed).map((t) => t.name)).toEqual([
       "delete_my_data",
     ]);

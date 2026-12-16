@@ -117,6 +117,7 @@ export const StepTypeSchema = z.enum([
   "wait_for",
   "read_back",
 ]);
+export const StepTargetSchema = z.enum(["control", "list", "option"]);
 export const PlannedActionKindSchema = z.enum([
   "fill",
   "rule",
@@ -243,19 +244,23 @@ export const FieldSchema: z.ZodType<Field> = z.strictObject({
   structure: ControlStructureSchema.optional(),
 });
 
+// U4 contract change (U4 Functional Design Q2 A, Q3 A): the target is one of three fixed words;
+// the value's kinds and the allowed step shapes are checked by C12 (core/rules.ts).
 export const RuleStepSchema: z.ZodType<RuleStep> = z.strictObject({
   type: StepTypeSchema,
-  target: text(1, 300),
+  target: StepTargetSchema,
   value: text(0, 300).optional(),
 });
 export const ResolvedStepSchema: z.ZodType<ResolvedStep> = z.strictObject({
   type: StepTypeSchema,
-  target: text(1, 300),
+  target: StepTargetSchema,
   value: text(0, 1000).optional(),
 });
 export const RuleSchema: z.ZodType<Rule> = z.strictObject({
   id: idSchema("rule"),
   controlFingerprint: ControlFingerprintSchema,
+  label: text(0, 300),
+  fieldType: FieldTypeSchema,
   steps: z.array(RuleStepSchema).min(1).max(20),
   enabled: z.boolean(),
 });
@@ -674,6 +679,8 @@ export const rowSchemas = {
   rules: z.strictObject({
     id: idSchema("rule"),
     control_fingerprint: ControlFingerprintSchema,
+    label: text(0, 300),
+    field_type: FieldTypeSchema,
     steps: z.array(RuleStepSchema).min(1).max(20),
     enabled: bit,
     failures: z.number().int().min(0).max(1_000_000),

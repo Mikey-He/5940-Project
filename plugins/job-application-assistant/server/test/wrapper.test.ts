@@ -260,8 +260,9 @@ describe("the wrapper pipeline (BR-TOOL-2, BR-TOOL-3)", () => {
       code: "NOT_FOUND",
       message: UNKNOWN_TOOL_MESSAGE,
     });
-    // list_rules takes no arguments and is still a stub (U4); get_profile was until U2 built it.
-    const empty = await layer().callTool("list_rules", undefined);
+    // list_pending_updates takes no arguments and is still a stub (U5); list_rules was until U4
+    // built it, and get_profile until U2.
+    const empty = await layer().callTool("list_pending_updates", undefined);
     expect(empty.structuredContent.code).toBe("NOT_IMPLEMENTED");
     expect(lines.filter((l) => l.event === "tool_call")[0]).not.toHaveProperty(
       "tool",
