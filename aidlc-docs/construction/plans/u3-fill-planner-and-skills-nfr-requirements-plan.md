@@ -77,7 +77,8 @@ The entry number needs the entry heading, while the fingerprint needs the `h2`. 
 - [x] Step 4 - `nfr-requirements.md`: inherited requirements by reference; U3 performance, scale, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
 - [x] Step 5 - `tech-stack-decisions.md`: no new runtime package; where the planner, run state, state table and read-back script live; test tooling; any CI change
 - [x] Step 6 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
-  - 2026-12-16: design first: Q1 A as `Field.entryHeading` (U3 `domain-entities.md` 1, 2 and 12; `business-rules.md` BR-ENT-0 and BR-ENT-1; `business-logic-model.md` 2 and 5; the U1 changes table); Q5 A in BR-RB-1 (the fixed `read-back.js` and how its results are matched to refs); Q9 A as BR-APR-9. U4's teach-a-fix skill needs no change: it already reads `section` as the `h2`. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md` (NFR-1.1 is measured as written; Q1 is a contract detail). Waiting for Mikey He's approval.
+  - 2026-12-16: design first: Q1 A as `Field.entryHeading` (U3 `domain-entities.md` 1, 2 and 12; `business-rules.md` BR-ENT-0 and BR-ENT-1; `business-logic-model.md` 2 and 5; the U1 changes table); Q5 A in BR-RB-1 (the fixed `read-back.js` and how its results are matched to refs); Q9 A as BR-APR-9. U4's teach-a-fix skill needs no change: it already reads `section` as the `h2`. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md` (NFR-1.1 is measured as written; Q1 is a contract detail).
+  - 2026-12-16: approved by Mikey He.
 
 ## Questions
 

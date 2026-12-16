@@ -2884,3 +2884,19 @@ Q9: A. Reason: everything I must decide or fix is always shown in full, and only
 **Context**: CONSTRUCTION - U3 NFR Requirements, Steps 3 to 6; waiting for Mikey He's approval
 
 ---
+
+## U3 NFR Requirements - Approval
+**Timestamp**: 2026-12-16T20:11:23Z
+**User Input**: "I reviewed the U3 NFR requirements. The Q1 correction was made in the functional design first, no package is added, and thanks for writing the public career page trial into the Build and Test items; I had assumed it was already recorded. U3 NFR Requirements is approved. Approve & Continue to NFR Design."
+**AI Response**: "U3 NFR Requirements approved by Mikey He. Recording the approval in aidlc-state.md, then starting U3 NFR Design."
+**Context**: CONSTRUCTION - U3 NFR Requirements approved (Mikey He); next: U3 NFR Design
+
+---
+
+## U3 NFR Design - Start
+**Timestamp**: 2026-12-16T20:12:50Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Read the U1, U2, U4 and U5 NFR design patterns and the code on main (run tables, runOwner.ts, lifecycle.ts, the registry's ToolContext and performance fields, log.ts allowlist). Wrote construction/plans/u3-fill-planner-and-skills-nfr-design-plan.md: reused patterns (not asked again) and Questions 1-5: performance setup calls for stateful tools, fresh planning reads inside the transaction, how the skill carries read-back.js given BR-PRM-3, fields whose current value exceeds the 5,000-character bound, and a closed tab mid-fill. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U3 NFR Design, Step 1 done; questions for Mikey He
+
+---
