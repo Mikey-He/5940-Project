@@ -1210,3 +1210,11 @@ Update the design documents and the answer key derivation first, run the impact 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 2 (plan Q1 B stop). Eesha Kamran's review of checkpoint 2 added as Pending (working agreement 4).
 
 ---
+
+## Code Generation (U6) - CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:51:17Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49697901992 on checkpoint 1 (78e27c0) failed on both Windows jobs only: the three VACUUM INTO tests in test/demo/readOnly.test.ts timed out (about 6 s against Vitest's 5 s), because their setup committed 300 rows one by one and each commit is a disk sync on the Windows runners. Fix: the setup inserts the rows in one transaction; with automatic checkpoints off the rows still sit only in the -wal file, so the tests check the same behavior (U6 NFR design patterns 1.2). No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---

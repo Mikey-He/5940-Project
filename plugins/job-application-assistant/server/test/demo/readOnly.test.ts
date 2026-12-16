@@ -25,7 +25,12 @@ function liveWithUncheckpointedRows(path: string): Db {
   live.raw.exec("PRAGMA wal_autocheckpoint = 0");
   live.raw.exec("CREATE TABLE probe (x INTEGER NOT NULL) STRICT");
   const insert = live.raw.prepare("INSERT INTO probe (x) VALUES (?)");
+  // One transaction: one commit instead of ROWS commits, each a disk sync that took about 20 ms
+  // on the Windows CI runners (the tests timed out there). With automatic checkpoints off, the
+  // rows still sit only in the -wal file.
+  live.raw.exec("BEGIN");
   for (let i = 0; i < ROWS; i++) insert.run(i);
+  live.raw.exec("COMMIT");
   return live;
 }
 
