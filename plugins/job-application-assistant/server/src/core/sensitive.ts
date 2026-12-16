@@ -35,6 +35,8 @@ export const IMMIGRATION_PHRASES = phrases(
   "citizenship",
   "h 1b",
   "h1b",
+  // U2-TEST-4 entry 51, labeled immigration by Mikey He (2026-12-16).
+  "country of residence",
 );
 
 /** The demographic category lists (domain-entities.md 5.2; change request 1 Q1 A for pronouns). */

@@ -30522,7 +30522,9 @@ var IMMIGRATION_PHRASES = phrases(
   "citizen",
   "citizenship",
   "h 1b",
-  "h1b"
+  "h1b",
+  // U2-TEST-4 entry 51, labeled immigration by Mikey He (2026-12-16).
+  "country of residence"
 );
 var SENSITIVE_PHRASES = Object.freeze({
   gender: phrases("gender", "sex"),

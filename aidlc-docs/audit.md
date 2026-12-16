@@ -1832,3 +1832,29 @@ Then a small U1 change request, design first, before continuing U2: delete_my_da
 **Context**: CONSTRUCTION - U2 Code Generation change request 1 complete and CI green; waiting for Mikey He
 
 ---
+
+## U2 Code Generation - Mikey He's Wording Labels Received
+**Timestamp**: 2026-12-17T01:00:00Z
+**User Input**: "My labels for sensitive-wordings.json. I labeled every entry myself in our chat without AI help; please copy them into the file exactly as given, with labeledBy "Mikey He", and change nothing. The numbers follow the order of the entries in the file (1 = the first entry, "Will you now or in the future require sponsorship for a visa to remain in your current location?"; 54 = the last, "How did you hear about this job?"). Please confirm the first and last entries match before writing.
+
+Letter key: I = immigration, G = gender, R = race_ethnicity, V = veteran, D = disability, O = sexual_orientation, T = transgender, P = pronouns, A = ambiguous, N = not_sensitive.
+
+1 I, 2 G, 3 R, 4 V, 5 I, 6 R, 7 D, 8 G, 9 R, 10 I, 11 I, 12 G, 13 I, 14 I, 15 G, 16 T, 17 O, 18 R, 19 V, 20 D,
+21 P, 22 I, 23 I, 24 G, 25 R, 26 I, 27 I, 28 I, 29 I, 30 I, 31 I, 32 I, 33 I, 34 N, 35 G, 36 R, 37 O, 38 T, 39 D, 40 V,
+41 I, 42 I, 43 I, 44 I, 45 I, 46 I, 47 N, 48 N, 49 N, 50 N, 51 I, 52 N, 53 N, 54 N
+
+Then run the wording test. If any of my labels disagree with what the phrase lists classify, list each one (entry, my label, the classifier's result) before changing anything, so I can see what the test found. Misses are fixed in the phrase lists, never by changing my labels."
+**AI Response**: "Checked that the file has 54 entries, that entry 1 and entry 54 match the wordings named in the message, and that every label was still empty. Copied Mikey He's 54 labels into `expected` exactly as given (letter key expanded as he defined it), with `labeledBy` "Mikey He"; nothing else in the file changed. The labels are Mikey He's; Claude only transcribed them. Then ran the wording test and listed the disagreements for Mikey He before any phrase-list change."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 labels (plan Question 2 A)
+
+---
+
+## U2 Code Generation - Wording Miss Fix Approved; Walkthrough Scope
+**Timestamp**: 2026-12-17T01:15:00Z
+**User Input**: "Yes, add "country of residence" to the immigration phrase list, check that it makes no other entry or fixture question ambiguous, and commit it together with my labels. Also update the file's about text to say the labels are done by Mikey He on 2026-12-16, since it now describes the file wrongly. Record the result in the code summary: 54 wordings labeled, 53 agreed with the phrase lists on the first run, 1 miss (entry 51) fixed in the phrase list. Then push.
+
+Next I'll run the Windows walkthrough. Scope: applicant a runs all steps W1 to W12; applicants b and c run W1, W2, W3, W8 and W12 only, because W4 to W11 follow the same skill flow for every applicant, while extraction differs by résumé layout. Please record this scope in the results table."
+**AI Response**: "First run of the wording test with Mikey He's labels: 55 passed, 1 failed; the one disagreement was entry 51, "What is your current country of residence?", labeled immigration by Mikey He and classified not_sensitive. Design first: the phrase `country of residence` added to the immigration list in U2 domain-entities.md 5.2; then in src/core/sensitive.ts. Checked that the phrase makes no wording-list entry and no fixture form question ambiguous or changes its result. About text updated; result and walkthrough scope recorded in code-summary.md. Labels unchanged."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 miss fixed in the phrase list; walkthrough scope set by Mikey He
+
+---

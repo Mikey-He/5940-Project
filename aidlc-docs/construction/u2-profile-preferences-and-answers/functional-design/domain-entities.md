@@ -113,7 +113,7 @@ A field's question (its label, normalized with `normalizeLabel`) matches a list 
 
 | List | Phrases (normalized, whole words) |
 | --- | --- |
-| `immigration` | `visa`, `sponsorship`, `sponsor`, `work authorization`, `authorized to work`, `authorised to work`, `authorization to work`, `legally eligible to work`, `eligible to work`, `right to work`, `work permit`, `immigration`, `citizen`, `citizenship`, `h 1b`, `h1b` |
+| `immigration` | `visa`, `sponsorship`, `sponsor`, `work authorization`, `authorized to work`, `authorised to work`, `authorization to work`, `legally eligible to work`, `eligible to work`, `right to work`, `work permit`, `immigration`, `citizen`, `citizenship`, `h 1b`, `h1b`, `country of residence` (added after Mikey He's labels, U2-TEST-4 entry 51, 2026-12-16; no proposal rule covers it, so such a field is left blank and flagged) |
 | `gender` | `gender`, `sex` |
 | `race_ethnicity` | `race`, `ethnicity`, `ethnic`, `hispanic or latino`, `hispanic latino` |
 | `veteran` | `veteran`, `protected veteran`, `military service` |

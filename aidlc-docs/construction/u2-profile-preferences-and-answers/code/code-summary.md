@@ -48,17 +48,21 @@ After the last applicant, list the data folder again (step 1.1.3) and confirm it
 
 | Applicant | Platform | Run by | Date | W1-W12 result | Wrong values found (W2) |
 | --- | --- | --- | --- | --- | --- |
-| a | Windows | Mikey He | pending | pending | pending |
-| b | Windows | Mikey He | pending | pending | pending |
-| c | Windows | Mikey He | pending | pending | pending |
+| a | Windows | Mikey He | pending | pending (all steps W1-W12) | pending |
+| b | Windows | Mikey He | pending | pending (W1, W2, W3, W8, W12 only) | pending |
+| c | Windows | Mikey He | pending | pending (W1, W2, W3, W8, W12 only) | pending |
 | a, b, c | macOS | Eesha Kamran | pending (before U2's merge) | pending | pending |
+
+Windows scope (Mikey He, 2026-12-16): applicant `a` runs every step W1 to W12; applicants `b` and `c` run W1, W2, W3, W8 and W12 only, because W4 to W11 follow the same skill flow for every applicant, while extraction differs by résumé layout.
 
 A wrong value or a skill step that fails is fixed design first in checkpoint 4 (step 16) and checked again.
 
 ## 2. Labeling the Wording List (U2-TEST-4; plan Question 2 A)
 
-`server/test/fixtures/sensitive-wordings.json` holds 54 wordings that Claude copied in step 14 (question text only, from public job application pages on `job-boards.greenhouse.io` that need no sign-in; nothing was filled or submitted). It includes eight nearby ordinary questions on purpose. Every `expected` and `labeledBy` is empty.
+`server/test/fixtures/sensitive-wordings.json` holds 54 wordings that Claude copied in step 14 (question text only, from public job application pages on `job-boards.greenhouse.io` that need no sign-in; nothing was filled or submitted). It includes eight nearby ordinary questions on purpose. Every `expected` and `labeledBy` was left empty until Mikey He labeled them (result below).
 
 Mikey He labels every entry himself, without AI help: set `expected` to one of `immigration` (any work-authorization, sponsorship or other immigration question; change request 1 Question 6 A), `gender`, `race_ethnicity`, `veteran`, `disability`, `sexual_orientation`, `transgender`, `pronouns`, `ambiguous` (the question matches two of these lists) or `not_sensitive`, and `labeledBy` to `Mikey He`. Claude never edits a label. `test/u2/wordings.test.ts` already checks every labeled entry against the phrase list; in checkpoint 4 it also requires at least 40 labeled entries, and any miss is fixed in the phrase list, never by removing a wording.
+
+**Result (2026-12-16):** Mikey He labeled all 54 wordings himself without AI help, and Claude copied the labels into the file exactly as given. On the first run 53 agreed with the phrase lists and 1 did not: entry 51, "What is your current country of residence?", labeled `immigration` and classified `not_sensitive`. The miss was fixed in the phrase list (`country of residence` added to the immigration list, U2 `domain-entities.md` 5.2), not by changing the label; the phrase makes no other wording or fixture question ambiguous or changes its result. All 54 now agree.
 
 Note for the label: all 54 wordings come from one applicant-tracking system's pages (several companies' public boards), so the list covers that system's wording well and other systems less.
