@@ -350,10 +350,10 @@
       "pageIndex": 0,
       "fieldId": "contact.state",
       "kind": "value",
-      "expected": "NY",
+      "expected": "New York",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "a",
@@ -1402,10 +1402,10 @@
       "pageIndex": 0,
       "fieldId": "contact.state",
       "kind": "value",
-      "expected": "NY",
+      "expected": "New York",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "b",
@@ -2326,10 +2326,10 @@
       "pageIndex": 0,
       "fieldId": "contact.state",
       "kind": "value",
-      "expected": "NY",
+      "expected": "New York",
       "compare": "choice",
       "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.state; Claude matches it to the profile."
+      "note": "State written out from the profile's two-letter code (BR-KEY-7)."
     },
     {
       "applicantId": "c",

@@ -64,7 +64,11 @@ const DEGREE_ABBREVIATIONS: readonly [RegExp, string][] = [
   [/^Doctor of\b/, "PhD"],
 ];
 const ABBREVIATED_DEGREE_FORMS: ReadonlySet<FormId> = new Set(["form-1"]);
-const WRITTEN_OUT_STATE_FORMS: ReadonlySet<FormId> = new Set(["form-1"]);
+// Form 2 since the checkpoint 3 manual check (Mikey He, 2026-12-16): the full list, written out.
+const WRITTEN_OUT_STATE_FORMS: ReadonlySet<FormId> = new Set([
+  "form-1",
+  "form-2",
+]);
 export const US_STATES: Readonly<Record<string, string>> = {
   AL: "Alabama",
   AK: "Alaska",

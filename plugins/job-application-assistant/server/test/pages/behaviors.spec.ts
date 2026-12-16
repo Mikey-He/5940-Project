@@ -28,8 +28,8 @@ test.describe("list at the end of the body (form 2)", () => {
       Math.abs((l?.y ?? 0) - ((b?.y ?? 0) + (b?.height ?? 0))),
     ).toBeLessThan(4);
     expect(Math.abs((l?.x ?? 0) - (b?.x ?? 0))).toBeLessThan(2);
-    await list.getByRole("option", { name: "NY", exact: true }).click();
-    await expect(box.locator(".dropdown-value")).toHaveText("NY");
+    await list.getByRole("option", { name: "New York", exact: true }).click();
+    await expect(box.locator(".dropdown-value")).toHaveText("New York");
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(button).toHaveAttribute("aria-expanded", "false");
     await expect(button).not.toHaveAttribute("aria-controls");
@@ -41,14 +41,14 @@ test.describe("list at the end of the body (form 2)", () => {
     await page.goto("/form-2.html?applicant=a");
     const button = fieldBox(page, "contact.state").locator(".dropdown-button");
     await button.click();
-    await page.getByRole("option", { name: "CA", exact: true }).click();
+    await page.getByRole("option", { name: "California", exact: true }).click();
     await button.focus();
     await page.keyboard.press("ArrowDown");
     await expect(
-      page.getByRole("option", { name: "CA", exact: true }),
+      page.getByRole("option", { name: "California", exact: true }),
     ).toBeFocused();
     await expect(
-      page.getByRole("option", { name: "CA", exact: true }),
+      page.getByRole("option", { name: "California", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("listbox")).toHaveCount(0);
@@ -82,6 +82,78 @@ test.describe("list at the end of the body (form 2)", () => {
     await expect(page.locator("body > :last-child")).toHaveAttribute(
       "id",
       "f-education-1-degree-list",
+    );
+  });
+});
+
+test.describe("names on the lists at the end of the body (checkpoint 3 manual check)", () => {
+  // Why the earlier tests missed the missing names: the accessibility test reads each field's
+  // button before any choice and never opens a list, so the options, which exist only while a
+  // list is open, were never checked; and Playwright computes names by the W3C rules, which take
+  // an option's name from its text and the button's from aria-labelledby. Claude in Chrome's
+  // element tree reads aria-label instead, so this test checks the aria-label itself as well.
+  const fields = formOf("form-2").pages.flatMap((p) =>
+    p.fields.filter((f) => f.behavior === "list_at_body_end"),
+  );
+
+  test("every option is named by its text, and the button names the chosen value", async ({
+    page,
+  }) => {
+    expect(fields.length).toBeGreaterThan(0);
+    await page.goto("/form-2.html?applicant=a");
+    await page.evaluate(() => {
+      document
+        .querySelectorAll(".page")
+        .forEach((step) => step.removeAttribute("hidden"));
+    });
+    for (const field of fields) {
+      const button = fieldBox(page, field.fieldId).locator(".dropdown-button");
+      await expect(button, field.fieldId).toHaveAttribute(
+        "aria-label",
+        `${field.label} Select One`,
+      );
+      await button.click();
+      const list = page.locator("body > :last-child");
+      const options = list.getByRole("option");
+      const count = await options.count();
+      expect(count, field.fieldId).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        const option = options.nth(i);
+        const text = ((await option.textContent()) ?? "").trim();
+        expect(text, `${field.fieldId} option ${i}`).not.toBe("");
+        await expect(option, `${field.fieldId} ${text}`).toHaveAttribute(
+          "aria-label",
+          text,
+        );
+        await expect(option, `${field.fieldId} ${text}`).toHaveAccessibleName(
+          text,
+        );
+      }
+      const last = options.nth(count - 1);
+      const chosen = ((await last.textContent()) ?? "").trim();
+      await last.click();
+      const name = `${field.label} ${chosen}`;
+      await expect(button, field.fieldId).toHaveAttribute("aria-label", name);
+      await expect(button, field.fieldId).toHaveAccessibleName(name);
+    }
+  });
+
+  test("form 2's State lists the 50 states and DC written out, in a list that scrolls", async ({
+    page,
+  }) => {
+    await page.goto("/form-2.html?applicant=a");
+    await fieldBox(page, "contact.state").locator(".dropdown-button").click();
+    const list = page.locator("body > :last-child");
+    const names = (await list.getByRole("option").allTextContents()).map((t) =>
+      t.trim(),
+    );
+    expect(names).toHaveLength(51);
+    expect(names).toEqual(
+      expect.arrayContaining(["New York", "District of Columbia", "Wyoming"]),
+    );
+    expect(names.every((n) => n.length > 2)).toBe(true);
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
+      true,
     );
   });
 });

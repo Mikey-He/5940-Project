@@ -1303,3 +1303,44 @@ Please update the design documents first, then rebuild the pages, forms.json, th
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3, waiting for Mikey He.
 
 ---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Reply
+**Timestamp**: 2026-12-16T04:25:36Z
+**User Input**: "Found problems"
+**AI Response**: "Asked what the problems were in a questions file (working agreement 3): construction/plans/u6-fixtures-tests-and-demo-checkpoint-3-manual-check-questions.md. Nothing changed in code or design until the answers arrive. Also noted: CI run 49709946477 on 7ff4457 passed on all 7 jobs."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 manual check (Mikey He); waiting for his answers.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Results
+**Timestamp**: 2026-12-16T04:26:51Z
+**User Input**: "Manual check at checkpoint 3 (Mikey He, Windows, Claude in Chrome, 2026-12-15). Form 1 passed. Form 2 found one fixture bug.
+
+Results:
+- Form 2 step 1: Claude read all fields with the right section. It filled Given Name and Family Name with the form-fill tool, and both values were still there after the fields lost focus and a 2-second wait. So the form-fill tool sets values the way React accepts, and the React-style inputs behave as designed (NFR Design Q4 A).
+- Form 2 State (list at the end of the page body): Claude opened it by clicking, but all 10 options had no accessible name in the element tree, so it had to pick NY by its position on a screenshot. After choosing, the button's accessible name was empty although the screen showed NY.
+- Form 1 Country then State: State was disabled until Country was chosen, then held all 50 states plus DC written out; \"New York\" matched on the first try.
+- Form 1 school (500 ms delay): right after typing the results list was empty in the element tree; Claude waited, read again and chose \"Wrenbury College\". It worked, but only because Claude re-read.
+- Form 1 Degree: options are codes only; Claude mapped \"Bachelor of Arts in Statistics\" to \"BA\" correctly and noted that Statistics belongs in Discipline.
+- On both forms, the element tree did not show the values typed into text fields; Claude confirmed them from screenshots.
+
+Please fix, design first:
+1. Every option in form 2's end-of-body lists must have an accessible name (its visible text), and the dropdown button must expose the chosen value after a selection, as real component libraries do.
+2. Add a Playwright test that checks the accessible name of every option and of the button after a choice, on every end-of-body list. The existing accessibility tests passed without catching this, so please say why in the audit entry.
+3. Form 2's State list should be realistic: all 50 states plus DC, written out, with scrolling, not 10 codes. Update the answer key if needed.
+
+Please also record these as open items for U3: wait and re-read when a search field's results are empty after typing; open custom dropdowns by clicking and choose by option name; read typed values back through the page (a script or screenshot), because the element tree does not show them; record that the form-fill tool's values survived on React-style inputs.
+
+Then rerun the page tests, push, and continue to step 15 without stopping until the completion message."
+**AI Response**: "Recorded. Next: reproduce the form 2 State finding in Chrome, then the design documents (frontend-components.md section 7, BR-KEY-7, domain-entities.md section 4), then the pages, the answer key and a Playwright test; U3 open items in unit-of-work.md; rerun, push, then steps 15-19 without stopping."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 manual check by Mikey He: React-style inputs as designed (Q4 A confirmed); one fixture bug on form 2; change request for the form 2 State list.
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Fix
+**Timestamp**: 2026-12-16T04:32:26Z
+**User Input**: "(none since the manual check results)"
+**AI Response**: "Reproduced in Chrome with Claude in Chrome's read_page on the fixture pages served locally (port 8811, so no demo run folder was created): the State button showed as 'button' and the ten options as 'option' with no name. The find tool did name them, and Playwright follows the W3C naming rules, which take an option's name from its text and the button's from aria-labelledby; read_page takes names from aria-label and label elements only. Adding aria-label in the page named every option and the button. Fixed design first (frontend-components.md section 7 list_at_body_end and options worded differently; BR-FORM-15; BR-KEY-7; domain-entities.md section 4), then form-2.html (aria-label on every end-of-body option and button; State: the 50 states and DC written out, in a list that scrolls), controls.js (the button's aria-label carries the chosen value after each choice), demo/key.ts and the answer key (form 2 State 'New York', decided by Claude, for a, b and c; 275 decisions), key tests. Confirmed in Chrome afterwards: 51 named options, and 'button \"State * New York\"' after the choice. Why the existing accessibility tests did not catch it: (1) they read each field's button only before any choice and with a prefix match, and never opened a list, so the options, which exist only while a list is open, were never checked; (2) Playwright computes the accessible name by the W3C rules, under which the old page was correct, while Claude in Chrome's element tree uses only aria-label and label elements. The new test opens every end-of-body list, checks every option's aria-label and accessible name and the button's after a choice; run against the old page it fails ('State * Select One' expected, '' received). U3 open items recorded in unit-of-work.md (re-read empty search results, choose dropdown options by name, read typed values back through the page, form-fill tool values survived on React-style inputs). Impact check: requirements.md and stories.md unchanged. Page tests: 34 passed."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 fix; continuing to step 15 without stopping (Mikey He's instruction).
+
+---

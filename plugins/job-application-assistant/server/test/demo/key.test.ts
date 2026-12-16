@@ -100,7 +100,7 @@ describe("deriveKey (BR-KEY)", () => {
     );
   });
 
-  it("writes the state out and derives the country on form 1 only (BR-KEY-7)", () => {
+  it("writes the state out on forms 1 and 2 and derives the country on form 1 (BR-KEY-7)", () => {
     const pick = (applicantId: string, formId: string, fieldId: string) =>
       key.decisions.find(
         (d) =>
@@ -114,7 +114,7 @@ describe("deriveKey (BR-KEY)", () => {
       );
       expect(pick(id, "form-1", "contact.state")?.expected).toBe("New York");
       expect(pick(id, "form-1", "contact.state")?.decidedBy).toBe("claude");
-      expect(pick(id, "form-2", "contact.state")?.expected).toBe("NY");
+      expect(pick(id, "form-2", "contact.state")?.expected).toBe("New York");
     }
   });
 

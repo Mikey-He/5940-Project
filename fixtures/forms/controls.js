@@ -236,9 +236,14 @@
       list = null;
       button.removeAttribute("aria-controls");
     };
+    const label = field.querySelector(`#${button.id}-label`);
     const choose = (o) => {
       field.dropdownValue = o.textContent;
       shown.textContent = o.textContent;
+      // Checkpoint 3 manual check: the button's aria-label carries the chosen value, because
+      // Claude in Chrome's element tree reads aria-label, not aria-labelledby.
+      if (button.hasAttribute("aria-label") && label)
+        button.setAttribute("aria-label", `${label.textContent} ${o.textContent}`);
       if (!atBodyEnd) opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
       close();
       button.focus();

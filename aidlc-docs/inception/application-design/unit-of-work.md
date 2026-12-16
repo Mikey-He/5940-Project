@@ -56,6 +56,11 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 **Open items carried into U3** (decide in U3 Functional Design)
 - From U6 Functional Design (Mikey He, 2026-12-15): U3 must enter values with real keystrokes on inputs that behave like React controlled inputs, not set the value directly. The U6 fixture form 2 makes every text input on page 1 behave this way (BR-FORM-4), and such inputs put their own value back when it is set any other way. In the U1 spike Claude set the Title value with the browser form-fill tool instead of typing (`construction/u1-foundation-and-contracts/spike-result.md`). Without real keystrokes every applicant's form 2 page 1 fields are wrong and SC1 likely fails. U3 also has to read the value back after the field loses focus, so a reset is caught (BR-RUN read-back).
 - From U6 Functional Design: the mapping from `run_fields.outcome` codes to "flagged", "failed" and "read-back mismatch" the demo scorer uses (U6 `business-logic-model.md` section 7).
+- From the U6 checkpoint 3 manual check (Mikey He, Claude in Chrome on Windows, 2026-12-16; `audit.md` "Checkpoint 3 Manual Check Results"):
+  - The form-fill tool's values survived on form 2's React-style inputs (Given Name and Family Name, still there after the fields lost focus and a 2-second wait). So the form-fill tool sets values the way React accepts, and real keystrokes are not required for them; this updates the first item above. The read-back after focus leaves stays.
+  - When a search field's results are empty right after typing, wait and read again before deciding (form 1's school shows its results about 500 ms after typing stops).
+  - Open custom dropdowns by clicking and choose the option by its name, not by its position on a screenshot.
+  - Read typed values back through the page (a script or a screenshot): Claude in Chrome's element tree does not show the values typed into text fields.
 
 ## U4 - Rule Learning
 
