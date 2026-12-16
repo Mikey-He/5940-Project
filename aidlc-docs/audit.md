@@ -2139,3 +2139,11 @@ Then run checkpoints 1 to 3 without stopping, and stop at checkpoint 4 for my wa
 **Context**: CONSTRUCTION - U4 Code Generation, checkpoint 1
 
 ---
+
+## U4 Code Generation - Checkpoint 2
+**Timestamp**: 2026-12-16T17:30:00Z
+**User Input**: (none new; Mikey He's instruction of 2026-12-16T14:30:00Z: checkpoints 1 to 3 without stopping)
+**AI Response**: "Steps 5 to 8 done. core/rules.ts (shapes, value kinds, references, resolving, the three limits); core/ruleSafety.ts (eligibility, read-back comparison, sanitizer, option labels, scan terms and scan); store/rules.ts; tools/u4.ts with propose_rule and list_rules replacing the stubs. Design recorded first: U6's SC3 scorer now imports termsFor, so it and the scan share one term function (nfr-design-patterns.md 3); the store's disable and insert became replaceRule, which also keeps an identical rule (BR-LIFE-2), plus scanSources (logical-components.md). Requirements and stories: no impact. Tests: rules, ruleSafety (every wording of U2's labeled list refused or allowed as labeled), handlers, the all-or-nothing TEMP trigger test, P-U4-1 to P-U4-8. Local checks: build (bundle rebuilt), build:demo, answer key unchanged (282 decisions), typecheck, lint, format, check:deps; 879 tests passed and 13 skipped with coverage, ruleSafety.ts 96.9% branches. Commit and push for CI."
+**Context**: CONSTRUCTION - U4 Code Generation, checkpoint 2
+
+---

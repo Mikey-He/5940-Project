@@ -8,6 +8,7 @@ import { TOOL_NAMES, toolInputSchemas, type ToolName } from "../core/schema.js";
 import { checkpointTruncate, deleteAll, vacuum, type Db } from "../db.js";
 import { log } from "../log.js";
 import * as u2 from "./u2.js";
+import * as u4 from "./u4.js";
 
 export type Unit = "U1" | "U2" | "U3" | "U4" | "U5";
 
@@ -101,6 +102,24 @@ function u2Tool<N extends ToolName>(
     reseed: false,
     handler,
     ...perf,
+  };
+}
+
+function u4Tool<N extends ToolName>(
+  name: N,
+  purpose: string,
+  sample: z.input<(typeof toolInputSchemas)[N]>,
+  handler: ToolEntry<N>["handler"],
+): ToolEntry<N> {
+  return {
+    name,
+    description: `${purpose} ${DATA_NOT_INSTRUCTIONS}`,
+    input: toolInputSchemas[name],
+    unit: "U4",
+    stub: false,
+    sample,
+    reseed: false,
+    handler,
   };
 }
 
@@ -295,10 +314,9 @@ const entries: AnyToolEntry[] = [
     { runId: RUN, reason: "done" },
   ),
   // ----- U4: rules -----
-  stubTool(
+  u4Tool(
     "propose_rule",
-    "U4",
-    "Saves a fix the student taught for a hard form control, after checking it holds no personal data.",
+    "Saves a fix the student taught for one form control, after Claude did each step and the read-back matched. Steps use the targets control, list and option; values are a whole profile reference such as {{profile.education.school}}, {{field.value}}, or an option's text. Refuses uploads, written answers, sensitive or immigration questions, and any personal value.",
     {
       field: { ref: "f2", label: "Country", type: "combobox" },
       steps: [
@@ -310,12 +328,13 @@ const entries: AnyToolEntry[] = [
         { type: "read_back", target: "control" },
       ],
     },
+    u4.proposeRule,
   ),
-  stubTool(
+  u4Tool(
     "list_rules",
-    "U4",
-    "Lists the student's saved fixes and whether each is enabled.",
+    "Lists the student's saved fixes, newest first: label, field type, step count, whether each is enabled, when it was made or disabled, and its failed read-backs.",
     {},
+    u4.listRulesTool,
   ),
   // ----- U5: tracking and ranking -----
   stubTool(

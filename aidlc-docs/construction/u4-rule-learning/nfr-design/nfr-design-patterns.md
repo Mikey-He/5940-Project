@@ -89,6 +89,7 @@ terms(profile, answers):
 - The list is built on every `propose_rule` call, in its transaction, with no cache. A cache in one server process would not see a value another session just saved (U1-CONC-1).
 - The scan checks each step value and the label against every term: at most 20 values against about 1,200 terms, each a substring test on short normalized text. This is well inside the 200 ms budget (U4-PERF-1), and the performance test checks it with the full U2-SCALE-1 data.
 - `terms` and `scanPersonalData` are pure (C12) and receive the values as arguments. The store function only reads the rows.
+- One function, `termsFor` in `core/ruleSafety.ts`, makes the terms of one value. U6's SC3 scorer (`demo/score/privacy.ts`) imports it, so the scan and SC3 cannot drift apart (settled in Code Generation step 6, 2026-12-16).
 
 ## 4. Time Limits (Q1 A, Q4 A; U4-PERF-2, BR-RSH-4)
 

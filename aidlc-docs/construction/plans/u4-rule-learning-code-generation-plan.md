@@ -167,20 +167,26 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 ### Checkpoint 2 - Cores, store and tools
 
-- [ ] Step 5 - `src/core/rules.ts` (C12):
+- [x] Step 5 - `src/core/rules.ts` (C12):
   - `RuleStepInputSchema` with the allowed shapes (domain-entities 4) and the reference syntax;
   - `parseReference`, `resolveSteps`;
   - `STEP_LIMIT_MS`, `RULE_LIMIT_MS`, `LIST_SETTLE_MS`.
 
   Example tests and properties P-U4-1, P-U4-2 and P-U4-6. Stories: US-5.1, US-5.2.
-- [ ] Step 6 - `src/core/ruleSafety.ts` (C12): `checkEligible` (BR-ELG, with U2's `classify`), `sanitize`, `scanTerms`, `scanPersonalData` and `valuesMatch` (month-date formats).
+
+  Done 2026-12-16: the allowed shapes are a table checked by `checkSteps` after U1's `RuleStepSchema` (no second schema), with `valueKind`, `resolveSteps`, `expectedReadBack` and `entryIndexOf`. Tests: `test/u4/rules.test.ts`.
+- [x] Step 6 - `src/core/ruleSafety.ts` (C12): `checkEligible` (BR-ELG, with U2's `classify`), `sanitize`, `scanTerms`, `scanPersonalData` and `valuesMatch` (month-date formats).
   - Example tests, including every immigration, demographic and ambiguous wording of U2's labeled list refused as a rule field (U4-SEC-4).
   - Properties P-U4-3 (scan part), P-U4-4 and P-U4-7.
   - 90% branch coverage.
 
   Stories: US-5.1, US-9.2.
-- [ ] Step 7 - `src/store/rules.ts` (C11): `enabledFor`, `disable`, `insertRule`, `noteReadBack` (one conditional statement) and `listRules`, plus store tests. US-9.2, U4-REL-2.
-- [ ] Step 8 - `src/tools/u4.ts` and registry entries replacing the stubs, with `budgetMs` 200:
+
+  Done 2026-12-16: also `checkOptionLabels` (BR-STV-3) and `termsFor`, which U6's SC3 scorer now imports (recorded in `nfr-design-patterns.md` 3 first). Branch coverage 96.9%. Tests: `test/u4/ruleSafety.test.ts`.
+- [x] Step 7 - `src/store/rules.ts` (C11): `enabledFor`, `disable`, `insertRule`, `noteReadBack` (one conditional statement) and `listRules`, plus store tests. US-9.2, U4-REL-2.
+
+  Done 2026-12-16: `disable` and `insertRule` became one `replaceRule`, which also keeps an identical enabled rule (BR-LIFE-2); `scanSources` reads the profile and answers (recorded in `logical-components.md` first). Store tests are in `test/u4/tools.test.ts`.
+- [x] Step 8 - `src/tools/u4.ts` and registry entries replacing the stubs, with `budgetMs` 200:
   - `propose_rule` in one `withWrite` (`nfr-design-patterns.md` 2.2), and `list_rules`.
   - Handler tests for BR-RSH, BR-STV, BR-ELG, BR-SAN, BR-SCN and BR-LIFE.
   - Properties P-U4-3 (through the tool), P-U4-5 and P-U4-8.
@@ -188,6 +194,8 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
   - `vitest.config.ts`: U4's per-file thresholds.
 
   Stories: US-5.1, US-9.2.
+
+  Done 2026-12-16: both tools use the default 200 ms budget; the registry and wrapper tests now use a U5 stub as their example. Tests: `test/u4/tools.test.ts` and `test/u4/arbitraries.ts`. Thresholds: 80% lines for `tools/u4.ts` and `core/rules.ts` (`store/*.ts` already had 80%), and 80% lines with 90% branches for `core/ruleSafety.ts`.
   - Checkpoint 2: local checks; bundle rebuilt; commit and push; CI on all jobs.
 
 ### Checkpoint 3 - Executor, example rules, replay, performance and concurrency

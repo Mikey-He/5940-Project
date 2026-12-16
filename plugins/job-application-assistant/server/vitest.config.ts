@@ -64,6 +64,10 @@ export default defineConfig({
           perFile: true,
         },
         "src/core/sensitive.ts": { lines: 80, branches: 90 },
+        // U4-TEST-1 (U4 NFR Requirements Q5 A): 80% lines per U4 file, 90% branches for the
+        // sanitizer, scan, valuesMatch and eligibility check (core/ruleSafety.ts).
+        "src/{tools/u4,core/rules}.ts": { lines: 80, perFile: true },
+        "src/core/ruleSafety.ts": { lines: 80, branches: 90 },
       },
     },
   },
