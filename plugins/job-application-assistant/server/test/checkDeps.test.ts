@@ -6,6 +6,7 @@ import {
   checkMetafile,
   checkPackage,
   checkWorkflow,
+  isDemoInput,
   isProhibited,
   packageOf,
 } from "../scripts/check-deps.mjs";
@@ -116,6 +117,27 @@ describe("bundle contents (U1-SEC-10, U1-COMP-3)", () => {
       "bundle: @anthropic-ai/sdk is a prohibited package (tech-env.md).",
       "bundle: node_modules/some-addon/build/Release/addon.node is a native module.",
     ]);
+  });
+
+  it("refuses a demo file inside the bundle (U6-SEC-4)", () => {
+    expect(
+      checkMetafile({
+        inputs: {
+          "src/index.ts": {},
+          "src/db.ts": {},
+          "demo/score.ts": {},
+          "demo\\score\\ranking.ts": {},
+          "src/demo/notDemo.ts": {},
+          "node_modules/demo/index.js": {},
+        },
+      }),
+    ).toEqual([
+      "bundle: demo/score.ts is a demo file (U6-SEC-4).",
+      "bundle: demo\\score\\ranking.ts is a demo file (U6-SEC-4).",
+    ]);
+    expect(isDemoInput("demo/serve.ts")).toBe(true);
+    expect(isDemoInput("demos/serve.ts")).toBe(false);
+    expect(isDemoInput("test/demo/serve.test.ts")).toBe(false);
   });
 
   const meta = new URL("../.build/meta.json", import.meta.url);

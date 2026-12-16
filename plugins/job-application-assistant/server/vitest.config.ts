@@ -1,4 +1,6 @@
 // Test runner configuration (U1-TEST-1): 70% line coverage for src/ and for each U1 module.
+// U6-TEST-1: demo/ is covered too; each scorer file needs 80% lines, the fixture server, run
+// store, copy helper and PDF generator 70% lines, each file on its own (perFile).
 // Stub handlers in src/tools/registry.ts are run by test/registry.test.ts, so nothing is excluded.
 import { defineConfig } from "vitest/config";
 
@@ -21,12 +23,15 @@ export default defineConfig({
     globalSetup: ["test/globalSetup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/**/*.ts"],
+      include: ["src/**/*.ts", "demo/**/*.ts"],
       exclude: ["src/index.ts", "src/types.ts"],
       reporter: ["text", "json-summary"],
       thresholds: {
         lines: 70,
         ...Object.fromEntries(u1Modules.map((file) => [file, { lines: 70 }])),
+        "demo/score/**/*.ts": { lines: 80, perFile: true },
+        "demo/{score,report,checklist}.ts": { lines: 80, perFile: true },
+        "demo/{serve,runs,save,pdf,resumes}.ts": { lines: 70, perFile: true },
       },
     },
   },

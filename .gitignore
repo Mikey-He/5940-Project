@@ -5,3 +5,8 @@ node_modules/
 # Test coverage reports and the temporary esbuild metafile (U1 code generation plan, default 3)
 coverage/
 .build/
+
+# U6: demo run folders (submissions, database copies, reports) and Playwright output
+demo-results/
+test-results/
+playwright-report/

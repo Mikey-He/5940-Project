@@ -117,6 +117,7 @@
 | BR-SC7-6 | Each top-3 is agreed before U5 tunes the score weights, and is never changed to fit a computed ranking (Q12 B). |
 | BR-SC7-7 | Agreement is judged per questionnaire (Q13 B): the same three postings in the same order is "agree"; the same three in another order is "partial", with the difference shown; anything else is "disagree". The team's final yes or no is a checklist item in the report. |
 | BR-SC7-8 | SC7 passes when BR-SC7-3 and 4 hold for both questionnaires, both top-3 records are `agreed`, and the team's final checklist answer is yes. |
+| BR-SC7-9 | Each top-3 is proposed by a teammate in the group chat after reading the postings; Claude never proposes or suggests one, and the postings are written without an intended order. Mikey He records the proposal (`proposedBy` is the teammate's name) and the agreement in `expectations.json` in a commit. Until a teammate proposes, the record is empty with status `proposed` (U6 Code Generation plan Q2 B, 2026-12-15). |
 
 ## BR-RPT - Demo Report (Q15 B)
 
@@ -136,7 +137,7 @@
 | BR-CHK-2 | Every field in each HTML form appears in `forms.json` with the same field ID, label and control, and the other way round. |
 | BR-CHK-3 | The answer key follows BR-KEY-1 to BR-KEY-6, and its value decisions equal the ones derived again from `applicant.json`. |
 | BR-CHK-4 | BR-FORM-2 holds (every hard control on at least two forms) and the variant differs from `form-3` only in the school control. |
-| BR-CHK-5 | The message and posting counts of BR-SC6-1 and BR-SC7-1 hold, every `applicationRef` and `postingId` exists, and each top-3 has three distinct postings. |
+| BR-CHK-5 | The message and posting counts of BR-SC6-1 and BR-SC7-1 hold, every `applicationRef` and `postingId` exists, and each top-3 record has either no postings (status `proposed`, not yet proposed by a teammate) or three distinct existing postings; a record with status `agreed` or `reopened` always has three, and `agreed` also needs the agreement record of BR-SC7-5 (NFR design patterns 4.4). (Changed in U6 Code Generation plan Q2 B, 2026-12-15: an empty top-3 is allowed only while `proposed`.) |
 | BR-CHK-6 | The synthetic-data rules BR-DATA-2 to BR-DATA-5 hold. |
 | BR-CHK-7 | The generated résumé and cover-letter PDFs equal a fresh generation from `applicant.json`. |
 | BR-CHK-8 | The scorer's functions have unit tests and the properties P15-P20 (`business-logic-model.md` section 6). |

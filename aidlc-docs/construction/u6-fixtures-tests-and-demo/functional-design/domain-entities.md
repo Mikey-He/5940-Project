@@ -115,7 +115,7 @@ The file also holds `applications`: the fictional applications the scenario adds
 | `Posting` (at least 12) | `postingId`, `company` (fictional), `role`, `link` (on a reserved domain), `text` (the full posting), `facts` (the expected `PostingFacts`: location, arrangement, pay maximum or `null` when the posting does not say) |
 | `QuestionnaireFixture` (two) | `questionnaireId` (`q1`, `q2`), `title` (for example "Data analyst, New York, hybrid, pay floor"), `questionnaire` (`QuestionnaireInput`) |
 | `PostingExpectation` | Per questionnaire and posting: `violations` (the hard constraints the posting breaks: `location`, `arrangement`, `min_pay`, `must_have:<item>`), `unknowns` (constraints the posting does not let you check) |
-| `Top3Record` | Per questionnaire: `postingIds` (three, in order), `status` (`proposed`, `agreed` or `reopened`), `proposedBy`, `proposedAt`, `agreedBy` (list of `{ name, at }` for each teammate who said yes in the group chat), `objections` (list of `{ name, at, reason }`) (CQ2 B) |
+| `Top3Record` | Per questionnaire: `postingIds` (empty until a teammate proposes, then three, in order), `status` (`proposed`, `agreed` or `reopened`), `proposedBy` and `proposedAt` (the teammate who proposed it in the group chat and when; `null` until then, never Claude, BR-SC7-9), `statusAt` (when the status was last set; `null` while the record is empty), `agreedBy` (list of `{ name, at }` for each teammate who said yes in the group chat), `objections` (list of `{ name, at, reason, resolvedAt }`, `resolvedAt` `null` until the objection is settled) (CQ2 B; `statusAt` and `resolvedAt` added in U6 Code Generation step 5, 2026-12-15, for the check of NFR design patterns 4.4) |
 
 ## 8. Scenario Inputs the Scorer Reads (`demo-results/run-NNN/db/`)
 
@@ -125,7 +125,7 @@ Copies of plugin data folders saved at fixed points of the scenario (business-lo
 
 | Field | Content |
 | --- | --- |
-| `generatedAt`, `inputs` | When, and which submission files and database copies were read |
+| `run`, `generatedAt`, `inputs` | The run number (`run` added in U6 Code Generation step 5, 2026-12-15), when, and which submission files and database copies were read |
 | `criteria` | One `CriterionResult` per SC1-SC7: `id`, `status` (`pass`, `fail`, `manual`, `incomplete`), `numbers` (the counts behind it), `items` (failing or noteworthy items, never containing a profile value), `checklist` (manual items: text, `checked`, `by`, `at`) |
 | `summary` | The overall line shown in the demo |
 
@@ -141,3 +141,22 @@ Each run folder holds its own `report.md` and `report.json`, regenerated on ever
 - Each `LabeledMessage` refers to at most one fixture application.
 - Each `PostingExpectation` and `Top3Record` refers to one questionnaire and to postings by `postingId`.
 - The U1 types reused unchanged: `Status`, `SensitiveCategory`, `DocumentKind`, `DecidedBy`, `QuestionnaireInput`, `PostingFacts`, `FitResult`, `MessageIdSchema`. The scorer's own types (`AnswerKey`, `CapturedSubmission`, `MessageLabel`, `PostingExpectations`, `DemoReport`) live in `server/demo/`, not in `src/types.ts`, because the plugin never uses them.
+
+## 11. File Shapes (U6 Code Generation step 5, 2026-12-15)
+
+The Zod schemas in `server/demo/schemas.ts` define each file exactly (NFR design patterns 4.3). The top level of each file:
+
+| File | Top level |
+| --- | --- |
+| `fixtures/forms.json` | `{ "forms": FixtureForm[] }` |
+| `fixtures/applicants/<id>/applicant.json` | one applicant object (section 3) |
+| `fixtures/answer-key.json` | `{ "decisions": FieldDecision[] }` |
+| `fixtures/messages/messages.json` | `{ "applications": FixtureApplication[], "messages": LabeledMessage[] }` |
+| `fixtures/postings/postings.json` | `{ "postings": Posting[] }` |
+| `fixtures/postings/questionnaires.json` | `{ "questionnaires": QuestionnaireFixture[] }` |
+| `fixtures/postings/expectations.json` | `{ "expectations": PostingExpectation[], "top3": Top3Record[] }` |
+| `demo-results/run-NNN/checklist.json` | `{ "items": ChecklistItem[] }`, items `{ id, text, checked, by, at }` (patterns 1.3) |
+| `demo-results/run-NNN/report.json` | one `DemoReport` (section 9) |
+
+A captured submission (section 5) is built in two parts: the page posts `{ formId, applicantId, values, files, entries }`, taking `applicantId` from its own address (BR-SUB-5), and the server adds `run` and `submittedAt` before writing the file. The scorer's database rows are U1's row schemas (`server/src/core/schema.ts`), validated by `db.ts` on every read (BR-VAL-6); U6 adds no row schema.
+

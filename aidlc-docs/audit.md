@@ -1088,3 +1088,64 @@ Q6: A. With teammates in different time zones, one person keeping the file avoid
 **Context**: CONSTRUCTION - U6 NFR Design approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
 
 ---
+
+## Code Generation (U6) - Part 1 Plan and Questions
+**Timestamp**: 2026-12-16T01:34:55Z
+**User Input**: (none)
+**AI Response**: "Committed the three U6 design stages as a51ec97 and pushed u6-fixtures-tests-and-demo (new remote branch); CI run 49693692900 started on the push. Created construction/plans/u6-fixtures-tests-and-demo-code-generation-plan.md: unit context (primary for US-10.1, 10.2, 10.4, 10.5; US-10.4 is checked in Build and Test because it needs U2-U5), code locations, five defaults, 4 questions (where generation stops; who proposes each top-3; how U1's pull request is merged so U6's shows only U6 work; a manual check of the fixture pages with Claude in Chrome), and 19 generation steps in four checkpoints. Checked: the repository allows merge commits, squash and rebase."
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 (planning); waiting for Mikey He's answers and approval.
+
+---
+
+## CI on the U6 Design Commit - One Slow Runner
+**Timestamp**: 2026-12-16T01:36:29Z
+**User Input**: (none)
+**AI Response**: "CI run 49693692900 on a51ec97 (documents only; the code is the same as 071099b, which passed all seven jobs in run 49686416571) failed one job: test (ubuntu-26.04, Node 26.15.0), the only job where the performance budgets fail the build (U1-PERF-5). delete_my_data measured p95 242 ms (max 298 ms) against the 200 ms budget (U1-PERF-1); the same test measured 71 ms in run 49686416571. Reran the failed job: it passed with p95 68 ms (max 69 ms), and the run concluded success. Cause: a slow shared runner, not a code change. No code or budget was changed; reported to Mikey He, because the same noise could fail a later push."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1; CI on the pushed design stages.
+
+---
+
+## Code Generation (U6) - Session Resumed, Plan Checked
+**Timestamp**: 2026-12-16T01:47:05Z
+**User Input**: "Resume the AI-DLC workflow from aidlc-docs/aidlc-state.md and the last entries of aidlc-docs/audit.md. We are on branch u6-fixtures-tests-and-demo. U6 Functional Design, NFR Requirements and NFR Design are approved by Mikey He and pushed. Start U6 Code Generation Part 1 (planning). Follow every working agreement in aidlc-state.md, including agreement 4: Mikey He answers and approves each gate, Eesha Kamran reviews afterwards, and nothing is credited to her that she has not reviewed. Keep the question format with a Recommendation line and a blank [Answer]:."
+**AI Response**: "Resumed from aidlc-state.md and audit.md: the U6 Code Generation plan was already written in the previous session (entry 2026-12-16T01:34:55Z) and is waiting for Mikey He's answers, so it was checked rather than rewritten. Checked every rule, requirement, pattern and component ID it cites against the approved U6 design (all exist), and its stated facts (local Node 24.12.0, CI matrix of three operating systems and Node 22.13.0 and 26.15.0, U1 plan Q7 B). Added four missing citations, with no change to scope or steps: step 11 now names the top-3 agreement record check under BR-CHK-5 (NFR design patterns 4.4); step 14 cites U6-COMP-1; step 15 cites U6-SEC-5 and U6-PERF-1; step 19 records the U6-PERF-1 and U6-PERF-2 timings in the code summary. The 4 questions keep their Recommendation lines and blank [Answer]: tags. Impact check: no change to requirements.md or stories.md. Eesha Kamran's review table unchanged; nothing credited to her."
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 (planning); waiting for Mikey He's answers and approval.
+
+---
+
+## Code Generation (U6) - Plan Answers and Approval
+**Timestamp**: 2026-12-16T01:49:44Z
+**AI Prompt**: "Please answer the 4 questions in u6-fixtures-tests-and-demo-code-generation-plan.md and approve the plan, or ask for changes."
+**User Input**: "U6 Code Generation plan answers (Mikey He). Please copy them into the plan after each [Answer]: tag:
+
+Q1: B. The fixture content is where judgment matters: realistic forms, believable messages, the missing fact for applicant b. I want to look at it before the server, the page tests and the scorer are built on top of it. The other checkpoints are code that CI checks, so pushing without stopping is fine there.
+
+Q2: B. SC7 asks whether the plugin's ranking agrees with human judgment. If Claude proposed the top-3, Claude's view would shape both sides and agreement would look better than it really is. I'll ask the teammates working on the video to read the postings and propose each top-3 in our group chat, and I'll record it.
+
+Q3: A. Nothing gets rewritten, Eesha's review comments stay on the commits she reviewed, and U6's pull request shows only what she hasn't reviewed yet.
+
+Q4: A. It's ten minutes, and it tells us early whether the React-style inputs behave the way my spike suggested. That decides how much U3 has to handle, and Playwright can't show how Claude in Chrome sets values.
+
+I approve the plan with these answers. Before starting step 1, please check that the three approved U6 design stages are committed and pushed on u6-fixtures-tests-and-demo; if anything is not, commit and push it first so Eesha can review it."
+**AI Response**: "Copying the 4 answers verbatim into the plan (answered by Mikey He). No contradictions. Q2 B changes approved U6 Functional Design documents before any code (working agreement 2), as the option stated: BR-CHK-5 allows an empty top-3 only while its status is proposed; new BR-SC7-9 says teammates propose each top-3 in the group chat and Claude never does; Top3Record in domain-entities.md allows no postings until a teammate proposes; business-logic-model.md 4.8 states that SC7 is not met without both agreed records. Impact check: requirements.md FR-9.4 and stories.md US-10.5 are unchanged in text, but the US-10.5 acceptance criterion 'the team's agreed top-3 for each questionnaire' is met only once both records are agreed, so US-10.5 is checked then, not at checkpoint 2; the plan's story traceability is corrected. Reported to Mikey He."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1, steps P3-P4.
+
+---
+
+## Code Generation (U6) - Part 1 Complete; Design Stages Checked as Pushed
+**Timestamp**: 2026-12-16T01:51:01Z
+**User Input**: (none; the check Mikey He asked for in the entry at 2026-12-16T01:49:44Z)
+**AI Response**: "Applied the Question 2 B design change (business-rules.md BR-CHK-5 changed and BR-SC7-9 added; domain-entities.md Top3Record; business-logic-model.md 4.8) and the plan's approval section; updated aidlc-state.md (Part 1 complete, Part 2 in progress, U6 Code Generation plan added to Eesha Kamran's review table as Pending, U1 merged with a merge commit per Q3 A). Checked the push: local HEAD and origin/u6-fixtures-tests-and-demo are both a51ec97, which contains all 12 files of the three approved U6 design stages (Functional Design 4 documents, NFR Requirements 2, NFR Design 2, and their 4 plan and question files). Nothing approved is unpushed, so no extra commit was needed. Today's plan, approval and Q2 B change are committed with checkpoint 1 (plan default 5). Starting Part 2, step 1."
+**Context**: CONSTRUCTION - U6 Code Generation Part 1 complete (P5); Part 2 starting.
+
+---
+
+## Code Generation (U6) - Checkpoint 1 (Steps 1-5)
+**Timestamp**: 2026-12-16T02:01:52Z
+**User Input**: (none)
+**AI Response**: "Step 1: a probe on Node 24.12.0 confirmed the library behavior of NFR design patterns 1.2 and 4.1 (read-only handle refuses writes; VACUUM INTO through it copies rows still in the -wal file with the writer open and closed; user_version carried over; the copy is already in rollback journal mode and opens read-only without side files; SQLite refuses an existing target). Tests may not import node:sqlite (BR-DB-3), so test/demo/readOnly.test.ts goes through src/db.ts and steps 1 and 2 were written together. Step 2: openReadOnly and SchemaTooOldError in src/db.ts with 7 tests. Step 3: @playwright/test 1.66.0 (exact), build:demo with an explicit entry list (empty until step 6), demo scripts, test:pages, tsconfig, ESLint node:sqlite rule on demo/, coverage on demo/ with per-file thresholds, .gitignore and .gitattributes. Step 4: check:deps refuses a demo/ file inside the bundle (U6-SEC-4). Step 5: demo/schemas.ts (every fixture file, submission body and captured submission, checklist, report; value-free error formatting that also hides refused record keys), U6 generators in test/arbitraries.ts, P20 round trips for 16 schemas, refinement tests and a value-free property. Design details written into the documents first (working agreement 2): Top3Record statusAt and objection resolvedAt (domain-entities.md section 7, patterns 4.4), the report's run (section 9), and new section 11 (file shapes; the page posts formId, applicantId, values, files, entries and the server adds run and submittedAt). Open for step 13: how demo:save sets or checks rollback mode on the copy, since db.ts has no writable non-WAL handle; decided in the NFR design before demo/save.ts is written. Local checks of default 1 pass (407 tests passed, 10 skipped as on U1; bundle unchanged; 0 vulnerabilities); test:pages has no tests until step 14. Impact check: no change to requirements.md or stories.md. Committing and pushing checkpoint 1 (with the Part 1 plan, its approval and the Question 2 B design change) so CI confirms step 1 on Node 22.13.0 and 26.15.0; generation continues to checkpoint 2 without stopping (Q1 B). Eesha Kamran's review of the plan and checkpoint 1 added as Pending."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 1.
+
+---

@@ -95,7 +95,7 @@ In `tracking.db`, for each message by `messageId`: `applied` when a `status_chan
 
 ### 4.8 SC7 Ranking
 
-In `q1.db` and `q2.db`, pair each ranking with its posting by company and role. Check expected violations against deal-breakers and evidence on every judgement; take the computed top-3 by score (ties broken by posting ID) and compare with the agreed top-3 (agree, partial, disagree). Pass as BR-SC7-8.
+In `q1.db` and `q2.db`, pair each ranking with its posting by company and role. Check expected violations against deal-breakers and evidence on every judgement; take the computed top-3 by score (ties broken by posting ID) and compare with the agreed top-3 (agree, partial, disagree). A questionnaire whose top-3 record is empty or not `agreed` is reported as "no agreed top-3" and SC7 is not met (BR-SC7-8, BR-SC7-9). Pass as BR-SC7-8.
 
 ### 4.9 Missing inputs
 

@@ -1,6 +1,12 @@
 // Repository (U1 plan step 10): P2, P11, the index list, migrations, transactions and run helpers
 // (BR-DB-3 to BR-DB-6, BR-MIG-1 to BR-MIG-6, BR-DEL-1 to BR-DEL-5, BR-VAL-6).
-import { mkdtempSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import fc from "fast-check";
@@ -10,6 +16,7 @@ import {
   MIGRATIONS,
   RowInvalidError,
   SchemaTooNewError,
+  SchemaTooOldError,
   StoredRowInvalidError,
   TransactionUseError,
   all,
@@ -21,6 +28,7 @@ import {
   isBusy,
   migrate,
   open,
+  openReadOnly,
   openRuns,
   schemaVersion,
   vacuum,
@@ -507,6 +515,97 @@ describe("files and the busy timeout (BR-DB-5, BR-DB-6; C2, C3)", () => {
 
   it("refuses a negative busy timeout", () => {
     expect(() => open(join(dir, "x.db"), { busyTimeoutMs: -1 })).toThrow(
+      RangeError,
+    );
+  });
+});
+
+// U6 Code Generation step 2: openReadOnly (U6 nfr-design-patterns.md 4.1, U6-REL-1).
+describe("openReadOnly", () => {
+  let roDir: string;
+  beforeEach(() => {
+    roDir = mkdtempSync(join(tmpdir(), "jobapp-ro-"));
+  });
+  afterEach(() => {
+    rmSync(roDir, { recursive: true, force: true });
+  });
+
+  /** A closed, migrated database file with one stored setting row. */
+  function storedDb(version?: number): string {
+    const path = join(roDir, "data.db");
+    const db = open(path);
+    migrate(db);
+    if (version !== undefined) db.raw.exec(`PRAGMA user_version = ${version}`);
+    close(db);
+    return path;
+  }
+
+  it("reads a database of this build's version", () => {
+    const db = openReadOnly(storedDb());
+    try {
+      expect(schemaVersion(db)).toBe(MIGRATIONS.length);
+      expect(count(db, "applications")).toBe(0);
+    } finally {
+      close(db);
+    }
+  });
+
+  it("refuses every write with SQLite's read-only error", () => {
+    const db = openReadOnly(storedDb());
+    try {
+      let code: unknown;
+      try {
+        db.raw.exec("CREATE TABLE extra (x INTEGER)");
+      } catch (err) {
+        code = (err as { errcode?: unknown }).errcode;
+      }
+      expect(typeof code === "number" && (code & 0xff) === 8).toBe(true); // SQLITE_READONLY
+      expect(() => deleteAll(db)).toThrow();
+    } finally {
+      close(db);
+    }
+  });
+
+  it("leaves the file's bytes and modification time unchanged", () => {
+    const path = storedDb();
+    const bytes = readFileSync(path);
+    const mtime = statSync(path).mtimeMs;
+    const db = openReadOnly(path);
+    try {
+      for (const table of TABLE_NAMES) all(db, table);
+      withRead(db, () => count(db, "runs"));
+    } finally {
+      close(db);
+    }
+    expect(readFileSync(path).equals(bytes)).toBe(true);
+    expect(statSync(path).mtimeMs).toBe(mtime);
+  });
+
+  it("refuses a newer schema version", () => {
+    expect(() => openReadOnly(storedDb(MIGRATIONS.length + 1))).toThrow(
+      SchemaTooNewError,
+    );
+  });
+
+  it("refuses an older schema version and never migrates it", () => {
+    const path = storedDb(MIGRATIONS.length - 1);
+    expect(() => openReadOnly(path)).toThrow(SchemaTooOldError);
+    const db = open(path);
+    try {
+      expect(schemaVersion(db)).toBe(MIGRATIONS.length - 1);
+    } finally {
+      close(db);
+    }
+  });
+
+  it("does not create a missing file", () => {
+    const path = join(roDir, "missing.db");
+    expect(() => openReadOnly(path)).toThrow();
+    expect(existsSync(path)).toBe(false);
+  });
+
+  it("refuses a negative busy timeout", () => {
+    expect(() => openReadOnly(storedDb(), { busyTimeoutMs: -1 })).toThrow(
       RangeError,
     );
   });

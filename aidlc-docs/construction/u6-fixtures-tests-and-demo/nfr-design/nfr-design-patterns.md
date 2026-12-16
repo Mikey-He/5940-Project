@@ -115,7 +115,7 @@ The allowlist replaces path resolution: a request path is never joined to a fold
 ### 4.4 Top-3 agreement record (Q6 A; BR-SC7-5)
 
 - Mikey He records each yes and each objection from the group chat in `fixtures/postings/expectations.json` in a commit: name and chat message time for each `agreedBy` entry; name, time and reason for each objection, with `resolvedAt` once it is settled.
-- The fixture check (BR-CHK-5) refuses `status: "agreed"` unless there are at least three different names in `agreedBy`, all given before the status changed, and no objection without `resolvedAt` after it. An objection after the last agreement requires `reopened`.
+- The fixture check (BR-CHK-5) refuses `status: "agreed"` unless there are at least three different names in `agreedBy`, all given at or before the status changed (`statusAt`, added in Code Generation step 5), and no objection without `resolvedAt` after it. An objection after the last agreement requires `reopened`.
 - Eesha Kamran compares the record with the chat when she reviews the stage that adds it.
 
 ### 4.5 Values never echoed (U6-SEC-5)
