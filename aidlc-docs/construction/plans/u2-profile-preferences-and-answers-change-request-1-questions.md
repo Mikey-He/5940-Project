@@ -3,7 +3,7 @@
 **Unit**: U2 Profile, Preferences and Answers
 **Stage**: CONSTRUCTION - Code Generation Part 2, change request 1 (Mikey He, 2026-12-16), raised at the checkpoint 3 stop while labeling the sensitive wordings
 **Request**: stop classifying immigration questions into work authorization or sponsorship. The student saves four immigration facts once; for each immigration field Claude proposes an option from those facts and the student approves or changes it before anything is typed. Demographic categories keep the fixed-answer approach, with sexual orientation and transgender identity added as their own categories. The full request is in `audit.md` (2026-12-16T19:00:00Z).
-**Nothing has been changed yet** apart from this file and the audit entry: Mikey He asked to be told before any code change if anything conflicts, and the impact check below found four conflicts with approved requirements and other units (C1 to C4). The questions decide how to resolve them, plus pronouns, which he asked about.
+**Answered by Mikey He on 2026-12-16** ("Use the recommendation for all eight"; each answer below is copied from his message, with the option letter added). Before the answers, nothing had been changed apart from this file and the audit entry: Mikey He asked to be told before any code change if anything conflicts, and the impact check below found four conflicts with approved requirements and other units (C1 to C4). The questions decide how to resolve them, plus pronouns, which he asked about.
 **Then** (after the answers): `requirements.md` FR-3 and the FR-2 and FR-7 lines that change (version 2.6, change-log entry), `stories.md` US-3.1, US-3.2 and the US-2.2 and US-7.1 lines that change (construction note), the U2 design documents, the U1 contract changes (recorded in the U1 changes table), U6 change request 5, then the code, tests, skill, wording list and walkthrough script; each doc change checked against requirements and stories (working agreement 1).
 
 Please answer each question after its `[Answer]:` tag. The Recommendation line is only a suggestion.
@@ -44,7 +44,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - pronouns reveal gender identity, so they belong with the voluntary demographic answers (kept out of the profile, never inferred, blank when unset). B would put them in the profile, where they could be read from a résumé and filled without the student choosing to; C gives up a fill the student may want.
 
-[Answer]: 
+[Answer]: A. Pronouns are their own demographic category with a fixed answer, blank and flagged when unset. They reveal gender identity, so they should never be read from a résumé and filled without the student choosing to.
 
 ## Question 2
 How should the four immigration facts be stored?
@@ -57,7 +57,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the facts are one set with fixed yes-or-no types, saved together, which a typed table checks; in B a yes-or-no fact would be free text, the four could be half saved, and `get_profile`-style reads would mix them with the demographic answers that are filled without approval.
 
-[Answer]: 
+[Answer]: A. A new typed table with set_immigration_facts and get_immigration_facts, saved all four at once. The facts belong together, and yes or no should be checked as yes or no, not free text.
 
 ## Question 3
 When does the student approve the proposed immigration answers on a page? (Conflict C2, FR-2.4)
@@ -72,7 +72,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one approval for the page before anything is typed keeps FR-2.4's single batch and read-back, and the student sees all immigration answers together. B types into the page twice; C breaks the batch and the 5-minute timing in NFR-1.1 (which excludes the student's review time, and should also exclude this approval time).
 
-[Answer]: 
+[Answer]: A. Approve before the page's fill batch. The student sees every immigration answer on the page together before anything is typed, and the single batch with read-back stays as designed.
 
 ## Question 4
 What does Claude propose for a free-text immigration field, such as "If you answered 'Yes' to needing sponsorship, please explain" or "What is the source of your right to work"?
@@ -87,7 +87,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the status in the student's own words is the answer these fields ask for, and the student still approves it; B loses that; C has Claude drafting immigration text, which the request keeps out.
 
-[Answer]: 
+[Answer]: A. Propose the student's status exactly as they wrote it, and never let Claude compose immigration text. On a sponsorship explanation field, my own words are the only safe answer.
 
 ## Question 5
 How should FR-3.4 and the matching story criteria change? (Conflict C1)
@@ -98,7 +98,7 @@ B) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it keeps every other protection of FR-3.4 and names the one new thing Claude may do, under the student's approval.
 
-[Answer]: 
+[Answer]: A. Change FR-3.4, US-3.2 and US-2.2 as proposed, with change-log entries. The reason to record: the real wordings showed that immigration questions mix work authorization and sponsorship, so a classify-and-fill design fails on them; the student's approval of every proposal replaces the old "never inferred" protection for this family only.
 
 ## Question 6
 How are immigration questions recognized, and what if a question also mentions a demographic category?
@@ -111,7 +111,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the family needs no fine split, so a list is reliable here; your labels then check it against the real wordings. B lets Claude's judgment alone start a proposal.
 
-[Answer]: 
+[Answer]: A. One immigration phrase list for the whole family, ambiguous when it also matches a demographic list. My labels will check it against the real wordings.
 
 ## Question 7
 How do approved immigration answers appear in the plan, the review list and the run log? (Conflict C3)
@@ -124,7 +124,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the student made the decision, so the review list and the scorer should say so; B would mix the student's decisions with Claude's.
 
-[Answer]: 
+[Answer]: A. Add "immigration" to the planned actions and "student" to DecidedBy, with a review-list group "approved by you". The student made the decision, so the record should say so.
 
 ## Question 8
 How should U6's answer key and scorer handle the immigration fields? (Conflict C4; would be U6 change request 5)
@@ -137,4 +137,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the expected answers do not change, so SC1 stays comparable with earlier runs, and the checklist item checks the new approval step that SC1 cannot see.
 
-[Answer]: 
+[Answer]: A. U6 change request 5 as proposed. The expected values don't change, so SC1 stays comparable, and the checklist item covers the approval step SC1 can't see.

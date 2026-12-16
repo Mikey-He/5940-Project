@@ -17,7 +17,11 @@ import {
 } from "../store/profile.js";
 import { getDocumentRow, putDocument } from "../store/documents.js";
 import { findAnswers, saveAnswer } from "../store/answers.js";
-import { setSensitiveAnswer } from "../store/sensitive.js";
+import {
+  immigrationFacts,
+  setImmigrationFacts,
+  setSensitiveAnswer,
+} from "../store/sensitive.js";
 import { getQuestionnaire, saveQuestionnaire } from "../store/questionnaire.js";
 import type { ToolContext } from "./registry.js";
 
@@ -152,6 +156,23 @@ export function setSensitive(
 ) {
   setSensitiveAnswer(ctx.db, input, ctx.now);
   return { ok: true, data: { category: input.category } } as const; // business-logic-model 3.5
+}
+
+/** BR-IMM-1, BR-IMM-6: the four facts are stored together, never echoed or logged. */
+export function setImmigrationFactsTool(
+  input: In<"set_immigration_facts">,
+  ctx: ToolContext,
+) {
+  setImmigrationFacts(ctx.db, input, ctx.now);
+  return { ok: true, data: { saved: true } } as const;
+}
+
+/** BR-IMM-2, BR-IMM-6: the facts go to Claude only, for a proposal the student approves. */
+export function getImmigrationFactsTool(
+  _input: In<"get_immigration_facts">,
+  ctx: ToolContext,
+) {
+  return { ok: true, data: { facts: immigrationFacts(ctx.db) } } as const;
 }
 
 export function saveQuestionnaireTool(

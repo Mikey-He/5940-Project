@@ -1694,3 +1694,50 @@ When the change is done and pushed, stop for my labels and the Windows walkthrou
 **Context**: CONSTRUCTION - U2 Code Generation Part 2, change request 1; waiting for Mikey He's answers
 
 ---
+
+## U2 Code Generation - Change Request 1 Answers
+**Timestamp**: 2026-12-16T20:10:00Z
+**User Input**: "Change request 1 answers (Mikey He). Use the recommendation for all eight:
+
+Q1: Pronouns are their own demographic category with a fixed answer, blank and flagged when unset. They reveal gender identity, so they should never be read from a résumé and filled without the student choosing to.
+
+Q2: A new typed table with set_immigration_facts and get_immigration_facts, saved all four at once. The facts belong together, and yes or no should be checked as yes or no, not free text.
+
+Q3: Approve before the page's fill batch. The student sees every immigration answer on the page together before anything is typed, and the single batch with read-back stays as designed.
+
+Q4: Propose the student's status exactly as they wrote it, and never let Claude compose immigration text. On a sponsorship explanation field, my own words are the only safe answer.
+
+Q5: Change FR-3.4, US-3.2 and US-2.2 as proposed, with change-log entries. The reason to record: the real wordings showed that immigration questions mix work authorization and sponsorship, so a classify-and-fill design fails on them; the student's approval of every proposal replaces the old "never inferred" protection for this family only.
+
+Q6: One immigration phrase list for the whole family, ambiguous when it also matches a demographic list. My labels will check it against the real wordings.
+
+Q7: Add "immigration" to the planned actions and "student" to DecidedBy, with a review-list group "approved by you". The student made the decision, so the record should say so.
+
+Q8: U6 change request 5 as proposed. The expected values don't change, so SC1 stays comparable, and the checklist item covers the approval step SC1 can't see.
+
+Then make all the changes in the order you listed, push, and stop for my labels and the Windows walkthrough."
+**AI Response**: "Answers recorded in the questions file (option A for all eight, each answer copied from the message). Proceeding in the listed order: requirements and stories, then the U2 design documents, the U1 contract changes and U6 change request 5, then the code, tests, skill, wording list and walkthrough script; then checks, push, and a stop for Mikey He's labels and the Windows walkthrough."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, change request 1; answers given by Mikey He
+
+---
+
+## U2 Code Generation - Change Request 1 Paused (Work in Progress) and Merge Instructions Received
+**Timestamp**: 2026-12-16T21:30:00Z
+**User Input**: "Eesha agreed in our group chat. Before continuing U2, finish the step you are on, commit and push the U2 work in progress on its branch, then do the following in order.
+
+1. Eesha's review of U1 checkpoints 3 and 4 is below, word for word. Record it in the U1 plan, the review table in aidlc-state.md and audit.md. Her comments: add comment 1 (delete_my_data p95 215 ms on her Mac) next to the Windows figures in "Carried into Build and Test", and note comment 2 (slow-disk timeouts) there too. From now on, every checkpoint summary lists all commits that belong to it (comment 3). Comments 4 and 5 are already tracked.
+
+2. Rule change agreed with Eesha Kamran in our group chat at <time>: for U6 and every later unit, Mikey He reviews and merges each unit's pull request himself when the unit is complete, and Eesha reviews the merged unit afterwards on main. Anything she finds is fixed in a follow-up commit recorded under her name. U1 was reviewed by Eesha before merging. Update working agreement 4, the review table and audit.md.
+
+3. I approve U1 Code Generation. Write the U1 completion message, open the pull request from u1-foundation-and-contracts into main, wait for CI, and when it passes merge it with a merge commit (no squash).
+
+4. Open the pull request from u6-fixtures-tests-and-demo into main. Show me the changed areas, the U1 changes made on the U6 branch, and the CI result, then stop for my review before merging.
+
+5. After I approve and U6 is merged, return to u2-profile-preferences-and-answers, merge main into it if needed, and continue the change request where you left off, then stop for my labels and the Windows walkthrough.
+
+Eesha's review of U1 checkpoints 3 and 4:
+<paste her whole review here>"
+**AI Response**: "Finished the step in progress (change request 1 source code: types, schema, migration 2 with the immigration_facts table, store, the two new tools, the phrase lists and classification; src typechecks, bundle rebuilt), recorded the paused state in aidlc-state.md, and committed and pushed it as work in progress on u2-profile-preferences-and-answers; its CI is expected to fail because the tests are not yet updated (14 type errors in test and demo files). Stopped before steps 1 to 5: the message still contains the template placeholders '<paste her whole review here>' and '<time>', so Eesha Kamran's review cannot be recorded word for word and the time of the rule change is unknown. Nothing is credited to Eesha Kamran until her review text is given. Steps 1 to 5 (including the U1 approval, which this message gives) wait for the review text and the time."
+**Context**: CONSTRUCTION - U2 Code Generation, change request 1 paused; U1 and U6 merge instructions from Mikey He pending two missing inputs
+
+---

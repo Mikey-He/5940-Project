@@ -30506,24 +30506,25 @@ function checkTables(sections = SECTION_TABLE, synonyms = SYNONYM_TABLE) {
 function phrases(...list) {
   return Object.freeze(list.map((p) => Object.freeze(p.split(" "))));
 }
+var IMMIGRATION_PHRASES = phrases(
+  "visa",
+  "sponsorship",
+  "sponsor",
+  "work authorization",
+  "authorized to work",
+  "authorised to work",
+  "authorization to work",
+  "legally eligible to work",
+  "eligible to work",
+  "right to work",
+  "work permit",
+  "immigration",
+  "citizen",
+  "citizenship",
+  "h 1b",
+  "h1b"
+);
 var SENSITIVE_PHRASES = Object.freeze({
-  sponsorship: phrases(
-    "sponsorship",
-    "sponsor",
-    "visa sponsorship",
-    "h 1b",
-    "h1b",
-    "employment visa"
-  ),
-  work_authorization: phrases(
-    "authorized to work",
-    "authorised to work",
-    "authorization to work",
-    "work authorization",
-    "legally eligible to work",
-    "eligible to work",
-    "right to work"
-  ),
   gender: phrases("gender", "sex"),
   race_ethnicity: phrases(
     "race",
@@ -30533,12 +30534,19 @@ var SENSITIVE_PHRASES = Object.freeze({
     "hispanic latino"
   ),
   veteran: phrases("veteran", "protected veteran", "military service"),
-  disability: phrases("disability", "disabled")
+  disability: phrases("disability", "disabled"),
+  sexual_orientation: phrases("sexual orientation", "sexuality"),
+  transgender: phrases("transgender", "trans", "assigned at birth"),
+  pronouns: phrases("pronoun", "pronouns")
+});
+var PHRASE_LISTS = Object.freeze({
+  immigration: IMMIGRATION_PHRASES,
+  ...SENSITIVE_PHRASES
 });
 var SENSITIVE_CATEGORIES = Object.freeze(
   Object.keys(SENSITIVE_PHRASES)
 );
-function checkSensitiveTable(table = SENSITIVE_PHRASES) {
+function checkSensitiveTable(table = PHRASE_LISTS) {
   const problems = [];
   const owner = /* @__PURE__ */ new Map();
   for (const category of Object.keys(table)) {
@@ -30553,7 +30561,7 @@ function checkSensitiveTable(table = SENSITIVE_PHRASES) {
       }
       const first = owner.get(joined);
       if (first !== void 0 && first !== category) {
-        problems.push(`phrase in two categories: ${joined}`);
+        problems.push(`phrase in two lists: ${joined}`);
       }
       owner.set(joined, category);
     }
@@ -30656,13 +30664,15 @@ var ErrorCodeSchema = external_exports.enum(ERROR_CODES);
 var SectionSchema = external_exports.enum(["contact", "education", "experience"]);
 var DocumentKindSchema = external_exports.enum(["resume", "cover_letter"]);
 var SensitiveCategorySchema = external_exports.enum([
-  "sponsorship",
-  "work_authorization",
   "gender",
   "race_ethnicity",
   "veteran",
-  "disability"
+  "disability",
+  "sexual_orientation",
+  "transgender",
+  "pronouns"
 ]);
+var YesNoSchema = external_exports.enum(["yes", "no"]);
 var FieldTypeSchema = external_exports.enum([
   "text",
   "select",
@@ -30684,6 +30694,7 @@ var PlannedActionKindSchema = external_exports.enum([
   "fill",
   "rule",
   "sensitive",
+  "immigration",
   "upload",
   "answer",
   "ask_claude",
@@ -30693,6 +30704,7 @@ var DecidedBySchema = external_exports.enum([
   "profile",
   "rule",
   "sensitive",
+  "student",
   "claude",
   "answer",
   "upload",
@@ -30813,6 +30825,10 @@ var PlannedActionSchema = external_exports.discriminatedUnion("action", [
   }),
   external_exports.strictObject({
     ref: RefSchema,
+    action: external_exports.literal("immigration")
+  }),
+  external_exports.strictObject({
+    ref: RefSchema,
     action: external_exports.literal("upload"),
     kind: DocumentKindSchema
   }),
@@ -30910,6 +30926,12 @@ var FitResultSchema = external_exports.strictObject({
   unknowns: listOf(text(0, 200), 20)
 });
 var empty = external_exports.strictObject({});
+var ImmigrationFactsSchema = external_exports.strictObject({
+  status: text(1, 200),
+  authorizedNow: YesNoSchema,
+  sponsorshipNow: YesNoSchema,
+  sponsorshipFuture: YesNoSchema
+});
 var uniqueRefs = (items) => new Set(items.map((i) => i.ref)).size === items.length;
 var RecordFillResultInputSchema = external_exports.strictObject({
   runId: idSchema("run"),
@@ -30958,6 +30980,8 @@ var TOOL_NAMES = [
   "confirm_profile_section",
   "get_profile",
   "set_sensitive_answer",
+  "set_immigration_facts",
+  "get_immigration_facts",
   "save_questionnaire",
   "get_questionnaire",
   "plan_fill",
@@ -30998,6 +31022,8 @@ var toolInputSchemas = {
     question: text(1, 300),
     answer: text(1, 200)
   }),
+  set_immigration_facts: ImmigrationFactsSchema,
+  get_immigration_facts: empty,
   save_questionnaire: QuestionnaireInputSchema,
   get_questionnaire: empty,
   plan_fill: external_exports.strictObject({
@@ -31114,6 +31140,14 @@ var rowSchemas = {
   questionnaire: external_exports.strictObject({
     id: external_exports.literal(1),
     data: QuestionnaireSchema,
+    saved_at: TimestampSchema
+  }),
+  immigration_facts: external_exports.strictObject({
+    id: external_exports.literal(1),
+    status: text(1, 200),
+    authorized_now: YesNoSchema,
+    sponsorship_now: YesNoSchema,
+    sponsorship_future: YesNoSchema,
     saved_at: TimestampSchema
   }),
   rules: external_exports.strictObject({
@@ -31492,9 +31526,23 @@ CREATE TABLE pending_updates (
 ) STRICT;
 CREATE INDEX idx_pending_updates_application_id ON pending_updates (application_id);
 `;
+var MIGRATION_2 = `
+CREATE TABLE immigration_facts (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+  status TEXT NOT NULL,
+  authorized_now TEXT NOT NULL,
+  sponsorship_now TEXT NOT NULL,
+  sponsorship_future TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+DELETE FROM sensitive_answers WHERE category IN ('sponsorship', 'work_authorization');
+`;
 var MIGRATIONS = [
   (db) => {
     db.raw.exec(MIGRATION_1);
+  },
+  (db) => {
+    db.raw.exec(MIGRATION_2);
   }
 ];
 function userVersion(db) {
@@ -31642,6 +31690,7 @@ var DELETE_ORDER = [
   "rules",
   "answers",
   "sensitive_answers",
+  "immigration_facts",
   "documents",
   "profile_records",
   "questionnaire"
@@ -32550,6 +32599,30 @@ function setSensitiveAnswer(db, input2, now) {
     return { id };
   });
 }
+function setImmigrationFacts(db, facts, now) {
+  withWrite(db, () => {
+    deleteBy(db, "immigration_facts", "id", 1);
+    insert(db, "immigration_facts", {
+      id: 1,
+      status: facts.status,
+      authorized_now: facts.authorizedNow,
+      sponsorship_now: facts.sponsorshipNow,
+      sponsorship_future: facts.sponsorshipFuture,
+      saved_at: toTimestamp(now)
+    });
+  });
+}
+function immigrationFacts(db) {
+  const row = withRead(db, () => getBy(db, "immigration_facts", "id", 1));
+  if (row === void 0) return null;
+  return {
+    status: row.status,
+    authorizedNow: row.authorized_now,
+    sponsorshipNow: row.sponsorship_now,
+    sponsorshipFuture: row.sponsorship_future,
+    savedAt: row.saved_at
+  };
+}
 
 // src/core/questionnaire.ts
 var DEFAULT_WEIGHTS = Object.freeze({
@@ -32692,6 +32765,13 @@ function setSensitive(input2, ctx) {
   setSensitiveAnswer(ctx.db, input2, ctx.now);
   return { ok: true, data: { category: input2.category } };
 }
+function setImmigrationFactsTool(input2, ctx) {
+  setImmigrationFacts(ctx.db, input2, ctx.now);
+  return { ok: true, data: { saved: true } };
+}
+function getImmigrationFactsTool(_input, ctx) {
+  return { ok: true, data: { facts: immigrationFacts(ctx.db) } };
+}
 function saveQuestionnaireTool(input2, ctx) {
   return saveQuestionnaire(ctx.db, input2, ctx.now);
 }
@@ -32814,13 +32894,30 @@ var entries = [
   ),
   u2Tool(
     "set_sensitive_answer",
-    "Saves the student's own exact answer for one sensitive category (work authorization and sponsorship are separate categories). Call it only with an answer the student gave; never suggest or infer one.",
+    "Saves the student's own exact answer for one demographic category (gender, race_ethnicity, veteran, disability, sexual_orientation, transgender, pronouns). Call it only with an answer the student gave; never suggest or infer one. Immigration questions use set_immigration_facts instead.",
     {
-      category: "work_authorization",
-      question: "Are you authorized to work in the US?",
-      answer: "Yes"
+      category: "veteran",
+      question: "Are you a protected veteran?",
+      answer: "I am not a protected veteran"
     },
     setSensitive
+  ),
+  u2Tool(
+    "set_immigration_facts",
+    "Saves the student's four immigration facts together: their current status in their own words, and yes or no for authorized to work now, needs sponsorship now, and will need sponsorship in the future. Ask the four as separate questions and call it only with the student's own answers; never suggest or infer one.",
+    {
+      status: "F-1 student on OPT",
+      authorizedNow: "yes",
+      sponsorshipNow: "no",
+      sponsorshipFuture: "yes"
+    },
+    setImmigrationFactsTool
+  ),
+  u2Tool(
+    "get_immigration_facts",
+    "Returns the student's saved immigration facts, or null when none are saved. Use them only to propose an answer to an immigration question, show the question, the proposal and the fact used, and type nothing until the student approves or changes it.",
+    {},
+    getImmigrationFactsTool
   ),
   u2Tool(
     "save_questionnaire",

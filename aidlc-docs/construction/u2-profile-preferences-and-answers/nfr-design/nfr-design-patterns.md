@@ -90,19 +90,19 @@ So `C:\Users\maya\nul.pdf`, which Windows opens as the null device, is refused b
 
 ### 4.1 Storage
 
-`core/sensitive.ts` holds the phrase lists of the functional design (`domain-entities.md` 5.2) as frozen data: for each category, a frozen list of phrases, each a frozen array of normalized words (`visa sponsorship` is `["visa", "sponsorship"]`). The stop-word list for answer search is frozen the same way in `core/answers.ts`. Nothing at run time can change them (U2-SEC-4).
+`core/sensitive.ts` holds the phrase lists of the functional design (`domain-entities.md` 5.2) as frozen data: one immigration list and one list per demographic category (change request 1, Mikey He, 2026-12-16), each a frozen list of phrases, each a frozen array of normalized words (`visa sponsorship` is `["visa", "sponsorship"]`). The stop-word list for answer search is frozen the same way in `core/answers.ts`. Nothing at run time can change them (U2-SEC-4).
 
 ### 4.2 Matching
 
-`classify` normalizes the field's question with `normalizeLabel`, splits it into words, and for each category checks whether any phrase's words appear as consecutive words of the question. Whole words only: `race` does not match `embrace`, `sponsor` does not match `sponsored` (the list has `sponsorship` and `sponsor` as separate phrases). One category gives that category; two or more give `ambiguous`; none gives `sensitive_unknown` if Claude marked the field, otherwise `null`.
+`classify` normalizes the field's question with `normalizeLabel`, splits it into words, and for each list checks whether any phrase's words appear as consecutive words of the question. Whole words only: `race` does not match `embrace`, `sponsor` does not match `sponsored` (the list has `sponsorship` and `sponsor` as separate phrases). One list gives `immigration` or that demographic category; two or more give `ambiguous`; none gives `sensitive_unknown` if Claude marked the field, otherwise `null`.
 
 ### 4.3 Start-up check (fail closed)
 
-`checkSensitiveTable()` returns problems, like U1's `checkTables()`: every phrase must equal its own normalization, no phrase may be empty, and no phrase may appear in two categories. `lifecycle.ts` runs it right after `checkTables()`; any problem stops the server with one plain sentence on standard error ("The plugin's sensitive question list is invalid. Reinstall the plugin.") and exit code 1, the same way a broken label table does (U1-AVAIL-1). This adds one call to U1's `lifecycle.ts`, recorded in the U1 changes table.
+`checkSensitiveTable()` returns problems, like U1's `checkTables()`: every phrase must equal its own normalization, no phrase may be empty, and no phrase may appear in two lists. `lifecycle.ts` runs it right after `checkTables()`; any problem stops the server with one plain sentence on standard error ("The plugin's sensitive question list is invalid. Reinstall the plugin.") and exit code 1, the same way a broken label table does (U1-AVAIL-1). This adds one call to U1's `lifecycle.ts`, recorded in the U1 changes table.
 
 ### 4.4 The labeled wording list
 
-`server/test/fixtures/sensitive-wordings.json`: at least 40 entries `{ wording, expected, source, collectedBy, labeledBy }`, where `expected` is a category, `ambiguous` or `not_sensitive`. A unit test classifies every wording and requires the label. `labeledBy` must name a teammate; the test fails on an entry without it, so a label cannot come from Claude (U2-TEST-4, Q8 D of NFR Requirements).
+`server/test/fixtures/sensitive-wordings.json`: at least 40 entries `{ wording, expected, source, collectedBy, labeledBy }`, where `expected` is `immigration`, a demographic category name or `not_sensitive` (label set changed by change request 1, Mikey He, 2026-12-16; `ambiguous` is no longer a label, so a wording the lists find ambiguous fails against any label and is a finding for the phrase lists). A unit test classifies every wording and requires the label. `labeledBy` must name a teammate; the test fails on an entry without it, so a label cannot come from Claude (U2-TEST-4, Q8 D of NFR Requirements).
 
 Satisfies: U2-SEC-4, U2-TEST-4, BR-SEN-3, BR-SEN-4, BR-SEN-7.
 

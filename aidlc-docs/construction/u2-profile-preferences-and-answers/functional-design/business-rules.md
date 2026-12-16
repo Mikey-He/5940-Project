@@ -1,7 +1,7 @@
 # U2 Profile, Preferences and Answers - Business Rules
 
 **Stage**: CONSTRUCTION - Functional Design
-**Sources**: U2 functional design plan Q1-Q20 and clarifications CQ1-CQ3 (Mikey He, 2026-12-16); `requirements.md` FR-1, FR-3 (FR-3.3 as clarified in version 2.5), FR-4, FR-8, FR-10, NFR-2; `stories.md` US-1.1 to US-1.5, US-3.1, US-3.2, US-4.1, US-4.3, US-8.1, US-9.1; U1 rules BR-VAL, BR-ERR, BR-TOOL, BR-LOG and BR-LBL, which apply to every U2 tool unchanged.
+**Sources**: U2 functional design plan Q1-Q20 and clarifications CQ1-CQ3 (Mikey He, 2026-12-16); `requirements.md` FR-1, FR-3 (FR-3.3 as clarified in version 2.5 and FR-3 as rewritten in version 2.6 by Code Generation change request 1), FR-4, FR-8, FR-10, NFR-2; `stories.md` US-1.1 to US-1.5, US-3.1, US-3.2, US-4.1, US-4.3, US-8.1, US-9.1; U1 rules BR-VAL, BR-ERR, BR-TOOL, BR-LOG and BR-LBL, which apply to every U2 tool unchanged.
 
 Entities and formats are in `domain-entities.md`; flows are in `business-logic-model.md`.
 
@@ -36,17 +36,25 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-REG-7 | There is no "accept the change" call: to use a changed or moved file, the student registers it again, which repeats every check (Q11 A). |
 | BR-REG-8 | Every file call (stat, open, read, hash) has explicit error handling; a read error is `FILE_MISSING` (the file could not be read), never a partial hash (NFR-2.9). |
 
-## 3. Sensitive Answers (C9)
+## 3. Sensitive Answers and Immigration Facts (C9)
+
+*BR-SEN-1 to BR-SEN-7 rewritten and BR-IMM-1 to BR-IMM-6 added by U2 Code Generation change request 1 (Mikey He, 2026-12-16, answers Q1-Q8 in `construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`); requirements version 2.6.*
 
 | ID | Rule |
 | --- | --- |
-| BR-SEN-1 | `set_sensitive_answer(category, question, answer)` stores the student's fixed answer for one category, replacing any earlier one for that category (FR-3.2). Categories are separate: work authorization and sponsorship each have their own answer, never one shared answer (Q12, Mikey He). |
+| BR-SEN-1 | `set_sensitive_answer(category, question, answer)` stores the student's fixed answer for one demographic category (`gender`, `race_ethnicity`, `veteran`, `disability`, `sexual_orientation`, `transgender`, `pronouns`), replacing any earlier one for that category (FR-3.2). Sexual orientation and transgender identity have their own answers, separate from gender. |
 | BR-SEN-2 | No category has a default. A category the student did not set stays unset; the plugin never suggests or stores "Decline to answer" on its own (US-3.1). |
-| BR-SEN-3 | A field's category comes only from the fixed phrase lists (`domain-entities.md` 5.2), matched on whole words of the normalized question (Q12 A). Claude may mark a field sensitive but cannot remove a category the lists found. |
-| BR-SEN-4 | A question matching phrases of two or more categories (for example "authorized to work ... without sponsorship") is `ambiguous`: left blank and flagged, and the two saved answers are never combined (CQ2 A). |
-| BR-SEN-5 | A field in a category is filled only when the student's fixed answer for that category matches exactly one option (`domain-entities.md` 5.4, Q13 A); otherwise it is left blank and flagged. This is FR-3.3 as clarified in requirements version 2.5. |
-| BR-SEN-6 | Sensitive answers are never drafted, inferred, learned into a rule, used in ranking, exported or logged (FR-3.4, NFR-2.4). They are not part of `get_profile`. |
-| BR-SEN-7 | The phrase lists are code, covered by tests: each fixture form's sensitive question is classified into its intended category, and each combined question is `ambiguous`. |
+| BR-SEN-3 | A field's family or category comes only from the fixed phrase lists (`domain-entities.md` 5.2): one immigration list and one list per demographic category, matched on whole words of the normalized question (Q12 A, change request 1 Q6 A). Claude may mark a field sensitive but cannot remove a match the lists found. |
+| BR-SEN-4 | A question matching two or more lists (the immigration list and a demographic list, or two demographic lists) is `ambiguous`: left blank and flagged, and answers are never combined (CQ2 A, change request 1 Q6 A). |
+| BR-SEN-5 | A field in a demographic category is filled only when the student's fixed answer for that category matches exactly one option (`domain-entities.md` 5.4, Q13 A); otherwise it is left blank and flagged (FR-3.3). |
+| BR-SEN-6 | Demographic answers are never drafted or inferred. No sensitive answer or immigration fact is learned into a rule, used in ranking, exported or logged with its value (FR-3.4, NFR-2.4). Neither is part of `get_profile`. |
+| BR-SEN-7 | The phrase lists are code, covered by tests: each fixture form's immigration question is classified `immigration`, each demographic question into its category, and each question that matches two lists is `ambiguous`. |
+| BR-IMM-1 | `set_immigration_facts` saves the four facts together (`domain-entities.md` 5.5): the status text (1-200) and three yes-or-no facts, checked as `yes` or `no`. Saving again replaces them. There is no partial save and no default (Q2 A). |
+| BR-IMM-2 | An immigration field is never filled without the student's approval. Claude proposes from the saved facts only, following `domain-entities.md` 5.6; with no saved facts, every immigration field is left blank and flagged (FR-3.4). |
+| BR-IMM-3 | On a free-text immigration field the proposal is the saved status exactly as written; Claude never composes immigration text (Q4 A). |
+| BR-IMM-4 | All immigration proposals on a page are shown together and approved before the page's single fill batch (Q3 A, FR-2.4). The student approves, changes or leaves blank each one; the approved values are typed in the batch and read back. |
+| BR-IMM-5 | An approved immigration answer is planned as action `immigration` and read back with `decidedBy: student`; the review list shows it under "approved by you" (Q7 A, FR-7.1). The run log records only the counts `immigration_proposed` and `immigration_changed_by_student`. |
+| BR-IMM-6 | `set_immigration_facts` returns `{ saved: true }` only; `get_immigration_facts` is the only tool that returns the facts, and only to Claude for the proposal. No log line, error message, rule, export or ranking contains a fact (P-U2-11). |
 
 ## 4. Saved Answers (C8)
 
@@ -113,8 +121,9 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | P-U2-7 | `isOld` is monotonic: if an answer is old at `now`, it is old at any later time | Invariant (PBT-03) |
 | P-U2-8 | Saving and reading a questionnaire round-trips: `get_questionnaire` after `save_questionnaire(q)` returns `q` with only the documented defaults filled in | Round trip (PBT-02) |
 | P-U2-9 | `answerFor` returns either null or exactly one of the field's own options; it never returns text that is not an option when options exist | Invariant (PBT-03) |
-| P-U2-10 | `classify` never returns a single category for a question that contains phrases of two categories | Invariant (PBT-03) |
-| P-U2-11 | No log line written by a U2 tool contains any value from its input (generated inputs with distinctive values) | Invariant (PBT-03) |
+| P-U2-10 | `classify` never returns a single category or `immigration` for a question that contains phrases of two lists (change request 1: the immigration list counts as one list) | Invariant (PBT-03) |
+| P-U2-11 | No log line written by a U2 tool contains any value from its input (generated inputs with distinctive values), including `set_immigration_facts` (change request 1) | Invariant (PBT-03) |
+| P-U2-12 | Saving immigration facts and reading them round-trips: `get_immigration_facts` after `set_immigration_facts(f)` returns `f`; a second save replaces the first (change request 1) | Round trip (PBT-02) |
 
 ## 10. Extension Compliance
 
@@ -123,10 +132,10 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | SECURITY-03 | Compliant | BR-PRIV-1 to BR-PRIV-3; P-U2-11 |
 | SECURITY-05 | Compliant | Every input through U1's strict schemas (BR-VAL); date format, path, type and size checks (BR-PRO-6, BR-REG-1 to BR-REG-4) |
 | SECURITY-09 | Compliant | Generic error messages without values or paths (BR-PRIV-2) |
-| SECURITY-11 | Compliant | Security-critical logic isolated in C9 with fixed phrase lists Claude cannot change (BR-SEN-3); misuse cases: injected text in résumés and pages (BR-SKL-7), a combined sensitive question (BR-SEN-4), a renamed file (BR-REG-3) |
+| SECURITY-11 | Compliant | Security-critical logic isolated in C9 with fixed phrase lists Claude cannot change (BR-SEN-3); misuse cases: injected text in résumés and pages (BR-SKL-7), a combined sensitive question (BR-SEN-4), an immigration answer typed without approval (BR-IMM-2, BR-IMM-4), a renamed file (BR-REG-3) |
 | SECURITY-13 | Compliant | No code or rules downloaded or evaluated; phrase lists and stop words are fixed data |
 | SECURITY-15 | Compliant | Fail closed on file errors and changed files (BR-REG-6, BR-REG-8); all-or-nothing transactions (BR-PRO-7, BR-PRO-8) |
 | SECURITY-01, 02, 04, 06, 07, 08, 10, 12, 14 | N/A | No network, intermediaries, web endpoints, cloud resources, authentication or new dependencies in this stage's design (U2 adds no package) |
-| PBT-02 | Compliant | P-U2-8 |
+| PBT-02 | Compliant | P-U2-8, P-U2-12 |
 | PBT-03 | Compliant | P-U2-1 to P-U2-7, P-U2-9 to P-U2-11 |
 | PBT-07, 08, 09 | N/A at this stage | Generators, shrinking and the framework are applied in Code Generation (fast-check, U1 `test/pbt.ts`) |

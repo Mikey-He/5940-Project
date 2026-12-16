@@ -1,7 +1,7 @@
 # U2 Profile, Preferences and Answers - Domain Entities
 
 **Stage**: CONSTRUCTION - Functional Design (answers from Mikey He, 2026-12-16: plan Q1-Q20, clarifications CQ1-CQ3)
-**Builds on**: U1 `domain-entities.md` sections 1 (formats), 3.2 and 3.4 (contract types), 3.5 (tool inputs), 5 (tables) and 6 (label table). U2 adds no table and no column; it decides what the stored values mean and what each tool returns. The three contract changes in section 10 are U1 changes, recorded in the U1 changes table of `aidlc-state.md` and made in U2 Code Generation.
+**Builds on**: U1 `domain-entities.md` sections 1 (formats), 3.2 and 3.4 (contract types), 3.5 (tool inputs), 5 (tables) and 6 (label table). U2's functional design added no table and no column; change request 1 (2026-12-16) adds the `immigration_facts` table through U1 migration 2 (section 5.5). U2 decides what the stored values mean and what each tool returns. The contract changes in section 10 are U1 changes, recorded in the U1 changes table of `aidlc-state.md` and made in U2 Code Generation.
 
 ## 1. Normalized Text
 
@@ -95,35 +95,48 @@ Order: scope order (application, company, general), then higher `overlap`, then 
 
 `{ wordCount, wordLimit?, fits }`, where `fits` is true when no limit is given or `wordCount <= wordLimit`.
 
-## 5. Sensitive Answer and Category Patterns (`sensitive_answers`, C9)
+## 5. Sensitive Answers, Immigration Facts and Phrase Lists (`sensitive_answers`, `immigration_facts`, C9)
 
-### 5.1 Row
+*Rewritten by U2 Code Generation change request 1 (Mikey He, 2026-12-16, answers Q1-Q8 in `construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`), with requirements version 2.6. The real application wordings showed that immigration questions mix work authorization and sponsorship in one sentence, so they are no longer sorted into those two categories.*
 
-One row per `SensitiveCategory` (U1 3.2): `category`, `id` (`sen_`), `question` (the wording the student answered, for display), `answer` (the student's fixed answer, 1-200), `saved_at`. Work authorization and sponsorship are separate categories with separate rows, never one (Q12 A as changed by Mikey He): they can have opposite answers (an F-1 student on OPT is authorized now and needs sponsorship later).
+Sensitive questions form two families (FR-3.1):
+- **Immigration family** (work authorization, sponsorship, visa, work permit, right to work): answered from the student's four saved immigration facts (5.5). Claude proposes an option for each field, and the student approves or changes it before anything is typed (5.6). Never filled without that approval.
+- **Demographic categories**: `gender`, `race_ethnicity`, `veteran`, `disability`, `sexual_orientation`, `transgender`, `pronouns`. Each has an optional fixed answer, filled only by exact option match (5.4). Sexual orientation and transgender identity are separate from gender because they are different questions with possibly different answers. Pronouns are a demographic category, not a profile field, because they reveal gender identity (Q1 A).
 
-### 5.2 Category phrase lists (Q12 A)
+### 5.1 Row (`sensitive_answers`)
 
-A field's question (its label, normalized with `normalizeLabel`) belongs to a category when it contains one of the category's phrases as whole words. The lists are fixed in code; Claude cannot add to or remove from them.
+One row per demographic `SensitiveCategory` (U1 3.2, changed by this request): `category`, `id` (`sen_`), `question` (the wording the student answered, for display), `answer` (the student's fixed answer, 1-200), `saved_at`. The categories `sponsorship` and `work_authorization` no longer exist; U1 migration 2 deletes any stored row of theirs (only synthetic test data was ever stored).
 
-| Category | Phrases (normalized, whole words) |
+### 5.2 Phrase lists (Q12 A; change request 1 Q6 A)
+
+A field's question (its label, normalized with `normalizeLabel`) matches a list when it contains one of the list's phrases as whole words. The lists are fixed in code; Claude cannot add to or remove from them. There is one list for the whole immigration family, with no sub-category, and one list per demographic category.
+
+| List | Phrases (normalized, whole words) |
 | --- | --- |
-| `sponsorship` | `sponsorship`, `sponsor`, `visa sponsorship`, `h 1b`, `h1b`, `employment visa` |
-| `work_authorization` | `authorized to work`, `authorised to work`, `authorization to work`, `work authorization`, `legally eligible to work`, `eligible to work`, `right to work` |
+| `immigration` | `visa`, `sponsorship`, `sponsor`, `work authorization`, `authorized to work`, `authorised to work`, `authorization to work`, `legally eligible to work`, `eligible to work`, `right to work`, `work permit`, `immigration`, `citizen`, `citizenship`, `h 1b`, `h1b` |
 | `gender` | `gender`, `sex` |
 | `race_ethnicity` | `race`, `ethnicity`, `ethnic`, `hispanic or latino`, `hispanic latino` |
 | `veteran` | `veteran`, `protected veteran`, `military service` |
 | `disability` | `disability`, `disabled` |
+| `sexual_orientation` | `sexual orientation`, `sexuality` |
+| `transgender` | `transgender`, `trans`, `assigned at birth` |
+| `pronouns` | `pronoun`, `pronouns` |
+
+The immigration list is the ten phrases of Q6 A plus the phrases of the former `sponsorship` and `work_authorization` lists that the ten do not already cover (`authorised to work`, `authorization to work`, `legally eligible to work`, `eligible to work`, `h 1b`, `h1b`). Phrases such as "LGBTQ" that span two demographic categories are in no list on purpose: Claude marks such a field sensitive, and it is left blank and flagged (`sensitive_unknown`). A question such as "Is your gender identity different from the sex you were assigned at birth?" matches `gender` and `transgender` and is `ambiguous`.
 
 ### 5.3 Classification result
 
-`classify(field, claudeMarkedSensitive?)` returns one of:
+`classify(question, claudeMarkedSensitive?)` returns one of:
 
 | Result | When | Effect |
 | --- | --- | --- |
-| A category | The question matches exactly one category's phrases | Filled only from that category's fixed answer (section 5.4) |
-| `ambiguous` | The question matches phrases of two or more categories (for example "authorized to work in the United States without sponsorship", CQ2 A) | Blank and flagged; Claude never combines answers |
-| `sensitive_unknown` | No phrase matches, but Claude marked the field sensitive | Blank and flagged (Claude may only add restriction) |
-| `null` | No phrase matches and Claude did not mark it | Not sensitive; the normal fill plan applies |
+| `immigration` | The question matches the immigration list and no demographic list | An immigration field: Claude proposes from the saved facts and the student approves (5.6) |
+| A demographic category | The question matches exactly one demographic list and not the immigration list | Filled only from that category's fixed answer (5.4) |
+| `ambiguous` | The question matches two or more lists (the immigration list and a demographic list, or two demographic lists) | Blank and flagged; answers are never combined |
+| `sensitive_unknown` | No list matches, but Claude marked the field sensitive | Blank and flagged (Claude may only add restriction) |
+| `null` | No list matches and Claude did not mark it | Not sensitive; the normal fill plan applies |
+
+A question such as "Are you authorized to work in the United States without sponsorship?" was `ambiguous` before this change; it is now `immigration`, because the whole family is one list.
 
 ### 5.4 Option match (Q13 A)
 
@@ -131,7 +144,37 @@ A field's question (its label, normalized with `normalizeLabel`) belongs to a ca
 - An option `o` matches when `n(o) = n(s)`, or the original option text starts with the saved answer's text followed by a comma (both trimmed, ignoring case), and `n(s)` is a whole-word prefix of `n(o)` ("Yes" matches "Yes, I have a disability"; "No" does not match "None of the above"). Ignoring case here was decided in Code Generation step 7 (2026-12-16): `n` already ignores case, so a saved "yes" is treated like "Yes".
 - Exactly one option must match; the result is that option's original text. Zero or two or more matches give `null` (blank and flagged).
 - A text box (field type `text` or `textarea`) with no options is filled with the saved answer's text as is. A choice field (select, radio, combobox, checkbox) whose options are unknown is left blank and flagged (Code Generation step 7, 2026-12-16: filling it could only guess).
+- This match is for demographic categories only; immigration fields use the proposal of 5.6.
 - No saved answer gives `null`. "I prefer not to answer" or "Decline to answer" is chosen only when that is the student's saved answer (FR-3.3).
+
+### 5.5 Immigration facts (`immigration_facts`, Q2 A)
+
+One row with `id` 1, saved by `set_immigration_facts` with all four facts at once (FR-3.2):
+
+| Column | Meaning | Values |
+| --- | --- | --- |
+| `status` | The student's current status in their own words, for example "F-1 student on OPT" | Text, 1-200 characters |
+| `authorized_now` | Authorized to work now | `yes` or `no` |
+| `sponsorship_now` | Needs sponsorship now | `yes` or `no` |
+| `sponsorship_future` | Will need sponsorship in the future | `yes` or `no` |
+| `saved_at` | When the facts were saved | Timestamp |
+
+Saving again replaces the row. There is no default and no partial save: until the student saves all four, there are no facts, and every immigration field is left blank and flagged. `get_immigration_facts` returns `{ facts: { status, authorizedNow, sponsorshipNow, sponsorshipFuture, savedAt } | null }` to Claude for the proposal; it is the only tool that returns the facts. The table is created by U1 migration 2 and emptied by `delete_my_data`.
+
+### 5.6 Immigration proposal and approval (Q3 A, Q4 A)
+
+The proposal is made by Claude in U3's fill skill, from the facts only. For each immigration field on a page, Claude shows the question, the proposed option and the fact it used. The table below is the rule Claude follows, and the rule U6's answer key uses to derive the expected option (change request 5).
+
+| The question asks | Fact used | Proposed option |
+| --- | --- | --- |
+| Whether the student is authorized or eligible to work (now) | `authorized_now` | The option that says yes or no accordingly |
+| Whether the student needs sponsorship now or in the future (one question for both) | `sponsorship_now` and `sponsorship_future` | Yes when either is `yes`, otherwise no |
+| Whether the student needs sponsorship now only | `sponsorship_now` | Yes or no accordingly |
+| Whether the student will need sponsorship in the future only | `sponsorship_future` | Yes or no accordingly |
+| A free-text field (an explanation, the source of the right to work, the visa type as text) | `status` | The saved status exactly as written. Claude never composes immigration text |
+| Anything else, or no option clearly fits the fact | None | No proposal: blank and flagged, unless the student chooses an answer at approval |
+
+All immigration fields on a page are approved together, before the page's single fill batch (FR-2.4). The student approves each proposal, changes it to another option or text, or leaves the field blank. Only approved values are typed, and they are read back like every other value. A proposal is never saved as a rule, never stored as an answer, and never logged with its value; the run log records only the counts `immigration_proposed` and `immigration_changed_by_student` (Q7 A).
 
 ## 6. Word Count (shared, Q17 A)
 
@@ -175,5 +218,10 @@ Every other field is replaced by the input, so the skill always sends the whole 
 | `confirm_profile_section` gets an optional `remove`: 1-100 `rec_` IDs, unique, not also in `edits` | `src/core/schema.ts`, U1 `domain-entities.md` 3.5 | Q5 A |
 | Label table entries: `contact.full_name` (`full name`), `contact.street` (`street`, `street address`, `address line 1`), `contact.city` (`city`), `contact.state` (`state`, `state province`), `contact.postal_code` (`zip`, `zip code`, `postal code`, `zip postal code`), `contact.website` (`website`, `personal website`); bare `address` stays out | `src/core/labels.ts`, U1 `domain-entities.md` 6.2 | Q1 A, CQ1 A. Integrity rule BR-LBL-5 still holds: each label maps to one key, and none is a section heading |
 | `countWords` moves to `src/core/words.ts`; the U6 scorer imports it instead of its own `wordCount` | `src/core/words.ts`, `demo/score/normalize.ts` | Q17 A |
+| `SensitiveCategory` loses `sponsorship` and `work_authorization` and gains `sexual_orientation`, `transgender` and `pronouns` | `src/types.ts`, `src/core/schema.ts`, U1 `domain-entities.md` 3.2 | Change request 1, Q1 A |
+| Table `immigration_facts` (5.5), created by migration 2, which also deletes stored `sponsorship` and `work_authorization` rows; schema version 2; `delete_my_data` empties it | `src/db.ts`, `src/core/schema.ts` (row schema), U1 `domain-entities.md` 5 | Change request 1, Q2 A |
+| Two tools: `set_immigration_facts` (`status`, `authorizedNow`, `sponsorshipNow`, `sponsorshipFuture`; returns `{ saved: true }`) and `get_immigration_facts` (no input); 31 tools in all | `src/core/schema.ts`, `src/tools/registry.ts`, U1 `component-methods.md` | Change request 1, Q2 A |
+| Planned action `{ ref, action: "immigration" }` (no value) and `DecidedBy` value `student` | `src/types.ts`, `src/core/schema.ts` | Change request 1, Q7 A |
+| For U3 (not built yet): the review-list group "approved by you", the approval before the fill batch, and the run-log counts `immigration_proposed` and `immigration_changed_by_student` | U3's design | Change request 1, Q3 A and Q7 A |
 
 A form's State field that lists full names ("New York") while the profile holds `NY` is matched by U3's option rules, not by the label table (CQ1, Mikey He).

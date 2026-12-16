@@ -33,11 +33,12 @@ flowchart TD
     I --> J[Review and confirm experience]
     J --> K[Optional: register the cover letter]
     K --> L[Questionnaire: get, edit, save_questionnaire]
-    L --> M[Sensitive answers: set_sensitive_answer per category the student chooses]
-    M --> N[Summary of what is set and what is still open]
+    L --> M[Immigration facts: four questions, then set_immigration_facts]
+    M --> M2[Demographic answers: set_sensitive_answer per category the student chooses]
+    M2 --> N[Summary of what is set and what is still open]
 ```
 
-Text alternative: the student gives the résumé (dragged or typed path); the skill cleans the path and registers it, asking again if it is refused. Claude reads the PDF and saves the extracted records. If a stored record differs from the résumé, the skill shows both versions and the student picks. The skill reviews the contact section (asking for a missing street, city, state or postal code), then education, then experience, confirming each. Then it offers to register a cover letter, takes the questionnaire, sets the sensitive answers the student chooses to set, and ends with a summary.
+Text alternative: the student gives the résumé (dragged or typed path); the skill cleans the path and registers it, asking again if it is refused. Claude reads the PDF and saves the extracted records. If a stored record differs from the résumé, the skill shows both versions and the student picks. The skill reviews the contact section (asking for a missing street, city, state or postal code), then education, then experience, confirming each. Then it offers to register a cover letter, takes the questionnaire, asks the four immigration facts and saves them together, sets the demographic answers the student chooses to set, and ends with a summary.
 
 Steps in detail:
 
@@ -47,8 +48,8 @@ Steps in detail:
 4. **Section review** (US-1.2, BR-SKL-3, BR-SKL-4). For each section in order, the skill shows the records, takes corrections (whole records, so a wrong key can be dropped), removals, and, for contact, the missing address values, then calls `confirm_profile_section` with `edits` and `remove`. The student can stop and leave a section unconfirmed; its fields are then never filled.
 5. **Cover letter** (US-1.4). Optional; same path handling; PDF or DOCX; replaces an earlier one.
 6. **Questionnaire** (US-1.5, BR-QST). The skill reads the current questionnaire (if any), asks the FR-10.1 questions, shows the weights as percentages (default 50/30/20) and the No response cutoff (default 21 days), and saves the whole questionnaire.
-7. **Sensitive answers** (US-3.1, BR-SEN-1, BR-SEN-2). For each category the student chooses to answer, the skill records the question as the student saw it and their answer. Work authorization and sponsorship are asked separately. Categories the student skips stay unset; the skill does not offer a default.
-8. **Summary**. What is confirmed, what is unconfirmed, which documents are registered, whether the questionnaire is saved, which sensitive categories are set. No values are repeated beyond what the student just confirmed.
+7. **Immigration facts and demographic answers** (US-3.1, BR-IMM-1, BR-SEN-1, BR-SEN-2; rewritten by change request 1). The skill asks four separate questions: the current status in the student's own words, authorized to work now (yes or no), needs sponsorship now (yes or no), will need sponsorship in the future (yes or no). It saves them together with `set_immigration_facts` only when all four are answered, and explains that every immigration question on a form will be shown for approval before anything is typed. The student may skip the facts; immigration fields are then left blank and flagged. Then, for each demographic category the student chooses to answer (gender, race or ethnicity, veteran status, disability, sexual orientation, transgender identity, pronouns), the skill records the question as the student saw it and their answer. Categories the student skips stay unset; the skill does not offer a default.
+8. **Summary**. What is confirmed, what is unconfirmed, which documents are registered, whether the questionnaire is saved, whether the immigration facts are saved (without their values), which demographic categories are set. No values are repeated beyond what the student just confirmed.
 
 Re-running setup (US-1.3) follows the same steps: unchanged records are duplicates, a new job is a new unconfirmed record in an already confirmed section (it is used only after that section is confirmed again), and a corrected record is never overwritten.
 
@@ -73,10 +74,12 @@ Read all records in `rowid` order; return them, and `flatten` of the confirmed o
 ### 3.4 `register_document` and `get_document` (C7)
 `register_document`: stat the path (missing, folder), check the size limits, read the first 5 bytes and compare with the kind's accepted signatures and extension, hash the whole file with SHA-256 while reading it once, and store the row (replacing that kind). `get_document`: read the row (`NOT_FOUND` if none), stat the file (`FILE_MISSING`), compare size, then hash and compare (`FILE_CHANGED`), then return the path.
 
-### 3.5 `set_sensitive_answer` (C9)
-Store or replace the category's row with a new `sen_` ID when there was none. Return nothing personal (`{ category }`).
+### 3.5 `set_sensitive_answer`, `set_immigration_facts`, `get_immigration_facts` (C9)
+`set_sensitive_answer`: store or replace the demographic category's row with a new `sen_` ID when there was none. Return nothing personal (`{ category }`).
 
-The guard's `classify` and `answerFor` are used by U3's fill planner (C10) when planning a field: a classified field is filled only by `answerFor`; `ambiguous`, `sensitive_unknown` and a null answer give a blank, flagged field marked `decidedBy: sensitive`.
+`set_immigration_facts` (change request 1): replace the single row (`id` 1) with the four facts and `saved_at`, in one write transaction. Return `{ saved: true }`. `get_immigration_facts`: return the row as `{ facts: { status, authorizedNow, sponsorshipNow, sponsorshipFuture, savedAt } }`, or `{ facts: null }` when none is saved.
+
+The guard's `classify` and `answerFor` are used by U3's fill planner (C10) when planning a field: a field in a demographic category is filled only by `answerFor`; `ambiguous`, `sensitive_unknown` and a null answer give a blank, flagged field marked `decidedBy: sensitive`. A field classified `immigration` is planned as action `immigration` (no value): Claude proposes from `get_immigration_facts` (`domain-entities.md` 5.6), the student approves before the batch, and the approved value is read back with `decidedBy: student` (change request 1).
 
 ### 3.6 `find_answers`, `check_answer`, `save_answer` (C8)
 `find_answers`: read all answers; keep those in scope and within the word limit; compute `overlap` with `contentWords`; drop zero overlap; sort (scope, overlap, newer, id); take 5; mark `old`. `check_answer`: `countWords` and the limit. `save_answer`: check the application exists for an application scope; in one write transaction look for an equal answer (normalized question, scope, exact text) and refresh its date, or insert a new one.
@@ -97,12 +100,13 @@ The guard's `classify` and `answerFor` are used by U3's fill planner (C10) when 
 
 | Unit | Uses |
 | --- | --- |
-| U3 Fill Planner and Skills | `get_profile` (flattened confirmed profile and the new label table entries), `classify` and `answerFor` for sensitive fields, `get_document` before uploads, `find_answers`, `check_answer` and `save_answer` in the drafting flow |
+| U3 Fill Planner and Skills | `get_profile` (flattened confirmed profile and the new label table entries), `classify` and `answerFor` for sensitive fields, the planned action `immigration`, `get_immigration_facts` for the proposal, the approval step before the fill batch, the review-list group "approved by you" and the run-log counts (change request 1), `get_document` before uploads, `find_answers`, `check_answer` and `save_answer` in the drafting flow |
 | U5 Tracking and Ranking | `get_questionnaire` (weights, preferences, No response cutoff); application IDs for application-scoped answers |
-| U6 Fixtures, Tests and Demo | SC1 (the answer key now expects "Full name" and the five contact fields from the label table, change request 4), SC3 (no profile values in logs), SC5 (shared `countWords`), SC7 (questionnaire) |
-| U1 | Three contract changes (`domain-entities.md` section 10) |
+| U6 Fixtures, Tests and Demo | SC1 (the answer key now expects "Full name" and the five contact fields from the label table, change request 4; the immigration fields become `student` decisions derived from each applicant's facts, change request 5), SC3 (no profile values in logs), SC5 (shared `countWords`), SC7 (questionnaire) |
+| U1 | The contract changes of `domain-entities.md` section 10 (three from Functional Design, five from change request 1) |
 
 ## 6. Open Items for Code Generation
 
 - U6-TEST-4 (from U6 NFR Requirements, Mikey He, 2026-12-15): a teammate checks once by hand that Claude reads every value of each fixture résumé correctly, and records it in U2's Code Generation summary.
 - U6 change request 4 (raised with this design, Q1 A and CQ1 A): the answer key's "Full name" field and the street, city, state, postal code and website fields change to `decidedBy: profile` where the field's label is in the new table entries; form 1's written-out State select stays `claude` (option matching is U3's, CQ1). Made in U2 Code Generation after the label table entries, with the fixture checks rerun.
+- U6 change request 5 (from U2 Code Generation change request 1, Q8 A, Mikey He, 2026-12-16): `applicant.json` replaces the `sponsorship` and `work_authorization` answers with four synthetic immigration facts; the 16 immigration decisions of the answer key change from `sensitive` to `student`, with the expected option derived from the facts by `demo/key.ts` (`domain-entities.md` 5.6); the expected values do not change, so SC1 stays comparable; the manual checklist gains "every immigration field was shown for approval before it was typed".

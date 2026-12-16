@@ -1,5 +1,5 @@
 // Tool registry (C4, U1; BR-TOOL-1, BR-TOOL-5, BR-TOOL-6, BR-ERR-4, BR-ERR-5, BR-DEL;
-// nfr-design-patterns.md 3.4 and 5.7). All 29 tools with their final names, descriptions and
+// nfr-design-patterns.md 3.4 and 5.7). All 31 tools (two added by U2 change request 1) with their final names, descriptions and
 // input schemas. Each unit replaces its stub handlers and clears `stub`; it never renames a tool
 // or loosens a schema without a reviewed contract change.
 import type { z } from "zod";
@@ -178,13 +178,30 @@ const entries: AnyToolEntry[] = [
   ),
   u2Tool(
     "set_sensitive_answer",
-    "Saves the student's own exact answer for one sensitive category (work authorization and sponsorship are separate categories). Call it only with an answer the student gave; never suggest or infer one.",
+    "Saves the student's own exact answer for one demographic category (gender, race_ethnicity, veteran, disability, sexual_orientation, transgender, pronouns). Call it only with an answer the student gave; never suggest or infer one. Immigration questions use set_immigration_facts instead.",
     {
-      category: "work_authorization",
-      question: "Are you authorized to work in the US?",
-      answer: "Yes",
+      category: "veteran",
+      question: "Are you a protected veteran?",
+      answer: "I am not a protected veteran",
     },
     u2.setSensitive,
+  ),
+  u2Tool(
+    "set_immigration_facts",
+    "Saves the student's four immigration facts together: their current status in their own words, and yes or no for authorized to work now, needs sponsorship now, and will need sponsorship in the future. Ask the four as separate questions and call it only with the student's own answers; never suggest or infer one.",
+    {
+      status: "F-1 student on OPT",
+      authorizedNow: "yes",
+      sponsorshipNow: "no",
+      sponsorshipFuture: "yes",
+    },
+    u2.setImmigrationFactsTool,
+  ),
+  u2Tool(
+    "get_immigration_facts",
+    "Returns the student's saved immigration facts, or null when none are saved. Use them only to propose an answer to an immigration question, show the question, the proposal and the fact used, and type nothing until the student approves or changes it.",
+    {},
+    u2.getImmigrationFactsTool,
   ),
   u2Tool(
     "save_questionnaire",
@@ -363,7 +380,7 @@ const entries: AnyToolEntry[] = [
   deleteMyData,
 ];
 
-/** All 29 tools, in the order of TOOL_NAMES. */
+/** All 31 tools, in the order of TOOL_NAMES. */
 export const toolRegistry: readonly AnyToolEntry[] = TOOL_NAMES.map((name) => {
   const entry = entries.find((e) => e.name === name);
   if (entry === undefined)

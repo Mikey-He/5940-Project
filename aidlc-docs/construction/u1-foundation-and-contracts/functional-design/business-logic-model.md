@@ -240,7 +240,7 @@ loop:
   commit, or rollback + log + exit on error      (BR-MIG-2, BR-MIG-3)
 ```
 
-Migration 1 (U1) creates all 15 tables and their indexes (`domain-entities.md` section 5). Later units append migrations 2, 3, … in reviewed pull requests.
+Migration 1 (U1) creates all 15 tables and their indexes (`domain-entities.md` section 5). Later units append migrations 2, 3, … in reviewed pull requests. Migration 2 (U2 Code Generation change request 1) creates `immigration_facts` and deletes `sensitive_answers` rows of the removed categories `sponsorship` and `work_authorization`.
 
 ## 7. Delete All My Data
 

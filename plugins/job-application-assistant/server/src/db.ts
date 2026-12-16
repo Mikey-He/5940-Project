@@ -328,10 +328,30 @@ CREATE TABLE pending_updates (
 CREATE INDEX idx_pending_updates_application_id ON pending_updates (application_id);
 `;
 
+/**
+ * Migration 2 (U2 Code Generation change request 1, Q2 A): the student's four immigration facts
+ * in one row, and no more stored answers for the removed categories `sponsorship` and
+ * `work_authorization` (only synthetic test data was ever stored under them).
+ */
+const MIGRATION_2 = `
+CREATE TABLE immigration_facts (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+  status TEXT NOT NULL,
+  authorized_now TEXT NOT NULL,
+  sponsorship_now TEXT NOT NULL,
+  sponsorship_future TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+DELETE FROM sensitive_answers WHERE category IN ('sponsorship', 'work_authorization');
+`;
+
 /** BR-MIG-1: ordered and forward-only. Migration n moves user_version from n - 1 to n. */
 export const MIGRATIONS: readonly Migration[] = [
   (db) => {
     db.raw.exec(MIGRATION_1);
+  },
+  (db) => {
+    db.raw.exec(MIGRATION_2);
   },
 ];
 
@@ -615,6 +635,7 @@ export const DELETE_ORDER: readonly TableName[] = [
   "rules",
   "answers",
   "sensitive_answers",
+  "immigration_facts",
   "documents",
   "profile_records",
   "questionnaire",

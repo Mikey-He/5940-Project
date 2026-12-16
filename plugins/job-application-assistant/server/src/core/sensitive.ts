@@ -1,40 +1,46 @@
 // Sensitive questions (C9, U2): the fixed phrase lists, classification, the option match and the
 // start-up check of the lists. Pure functions over frozen data, so nothing at run time can change
 // what counts as a sensitive question (U2-SEC-4). Sources: U2 domain-entities.md 5,
-// business-rules.md BR-SEN-1 to BR-SEN-7, nfr-design-patterns.md 4; requirements FR-3.3 (v2.5).
+// business-rules.md BR-SEN-1 to BR-SEN-7 and BR-IMM, nfr-design-patterns.md 4; requirements FR-3
+// (v2.6, U2 Code Generation change request 1).
 import type { Field, SensitiveCategory } from "../types.js";
 import { normalizeLabel } from "./labels.js";
 
-type PhraseTable = Readonly<
-  Record<SensitiveCategory, readonly (readonly string[])[]>
->;
+/** The phrase lists: one for the immigration family, one per demographic category. */
+export type ListName = "immigration" | SensitiveCategory;
+type PhraseTable = Readonly<Record<ListName, readonly (readonly string[])[]>>;
 
 function phrases(...list: string[]): readonly (readonly string[])[] {
   return Object.freeze(list.map((p) => Object.freeze(p.split(" "))));
 }
 
 /**
- * The category phrase lists (domain-entities.md 5.2, Q12 A). Work authorization and sponsorship
- * are separate categories, never one (Mikey He, 2026-12-16).
+ * The immigration family's one list (domain-entities.md 5.2, change request 1 Q6 A): the real
+ * wordings mix work authorization and sponsorship in one sentence, so the family is not split.
  */
-export const SENSITIVE_PHRASES: PhraseTable = Object.freeze({
-  sponsorship: phrases(
-    "sponsorship",
-    "sponsor",
-    "visa sponsorship",
-    "h 1b",
-    "h1b",
-    "employment visa",
-  ),
-  work_authorization: phrases(
-    "authorized to work",
-    "authorised to work",
-    "authorization to work",
-    "work authorization",
-    "legally eligible to work",
-    "eligible to work",
-    "right to work",
-  ),
+export const IMMIGRATION_PHRASES = phrases(
+  "visa",
+  "sponsorship",
+  "sponsor",
+  "work authorization",
+  "authorized to work",
+  "authorised to work",
+  "authorization to work",
+  "legally eligible to work",
+  "eligible to work",
+  "right to work",
+  "work permit",
+  "immigration",
+  "citizen",
+  "citizenship",
+  "h 1b",
+  "h1b",
+);
+
+/** The demographic category lists (domain-entities.md 5.2; change request 1 Q1 A for pronouns). */
+export const SENSITIVE_PHRASES: Readonly<
+  Record<SensitiveCategory, readonly (readonly string[])[]>
+> = Object.freeze({
   gender: phrases("gender", "sex"),
   race_ethnicity: phrases(
     "race",
@@ -45,6 +51,15 @@ export const SENSITIVE_PHRASES: PhraseTable = Object.freeze({
   ),
   veteran: phrases("veteran", "protected veteran", "military service"),
   disability: phrases("disability", "disabled"),
+  sexual_orientation: phrases("sexual orientation", "sexuality"),
+  transgender: phrases("transgender", "trans", "assigned at birth"),
+  pronouns: phrases("pronoun", "pronouns"),
+});
+
+/** Every list, immigration first, then the demographic categories in table order. */
+export const PHRASE_LISTS: PhraseTable = Object.freeze({
+  immigration: IMMIGRATION_PHRASES,
+  ...SENSITIVE_PHRASES,
 });
 
 export const SENSITIVE_CATEGORIES = Object.freeze(
@@ -52,7 +67,10 @@ export const SENSITIVE_CATEGORIES = Object.freeze(
 );
 
 export type Classification =
-  SensitiveCategory | "ambiguous" | "sensitive_unknown" | null;
+  | ListName
+  | "ambiguous"
+  | "sensitive_unknown"
+  | null;
 
 function wordsOf(text: string): string[] {
   return normalizeLabel(text)
@@ -78,27 +96,27 @@ function containsPhrase(
   return false;
 }
 
-/** The categories whose phrases the question contains, in table order. */
-export function matchingCategories(
+/** The lists whose phrases the question contains, in table order. */
+export function matchingLists(
   question: string,
-  table: PhraseTable = SENSITIVE_PHRASES,
-): SensitiveCategory[] {
+  table: PhraseTable = PHRASE_LISTS,
+): ListName[] {
   const words = wordsOf(question);
-  return (Object.keys(table) as SensitiveCategory[]).filter((category) =>
-    table[category].some((phrase) => containsPhrase(words, phrase)),
+  return (Object.keys(table) as ListName[]).filter((list) =>
+    table[list].some((phrase) => containsPhrase(words, phrase)),
   );
 }
 
 /**
- * domain-entities.md 5.3 (BR-SEN-3, BR-SEN-4): one category gives that category; two or more give
- * `ambiguous`; none gives `sensitive_unknown` when Claude marked the field sensitive (Claude may
- * only add restriction), otherwise null.
+ * domain-entities.md 5.3 (BR-SEN-3, BR-SEN-4): one list gives `immigration` or that demographic
+ * category; two or more lists give `ambiguous`; none gives `sensitive_unknown` when Claude marked
+ * the field sensitive (Claude may only add restriction), otherwise null.
  */
 export function classify(
   question: string,
   claudeMarkedSensitive = false,
 ): Classification {
-  const found = matchingCategories(question);
+  const found = matchingLists(question);
   if (found.length === 1) return found[0] ?? null;
   if (found.length > 1) return "ambiguous";
   return claudeMarkedSensitive ? "sensitive_unknown" : null;
@@ -137,14 +155,14 @@ export function answerFor(
 
 /**
  * nfr-design-patterns.md 4.3: the lists are sound when every phrase is non-empty, equals its own
- * normalization, and belongs to one category only. Returns the problems found.
+ * normalization, and belongs to one list only. Returns the problems found.
  */
 export function checkSensitiveTable(
-  table: PhraseTable = SENSITIVE_PHRASES,
+  table: PhraseTable = PHRASE_LISTS,
 ): string[] {
   const problems: string[] = [];
-  const owner = new Map<string, SensitiveCategory>();
-  for (const category of Object.keys(table) as SensitiveCategory[]) {
+  const owner = new Map<string, ListName>();
+  for (const category of Object.keys(table) as ListName[]) {
     for (const phrase of table[category]) {
       const joined = phrase.join(" ");
       if (phrase.length === 0 || phrase.some((w) => w === "")) {
@@ -156,7 +174,7 @@ export function checkSensitiveTable(
       }
       const first = owner.get(joined);
       if (first !== undefined && first !== category) {
-        problems.push(`phrase in two categories: ${joined}`);
+        problems.push(`phrase in two lists: ${joined}`);
       }
       owner.set(joined, category);
     }

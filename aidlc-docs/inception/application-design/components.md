@@ -92,7 +92,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 - **Stories**: US-4.1 to US-4.3
 
 ### C9 - Sensitive Answer Guard
-- **Responsibilities**: Fixed pattern list per sensitive category; Claude may only add restriction; exact-match fixed answers; otherwise blank and flagged; sensitive values never reach rules, ranking, exports or logs.
+- **Responsibilities**: Fixed pattern list per demographic category and one for the immigration family; Claude may only add restriction; exact-match fixed answers for demographic categories; the student's four immigration facts, from which Claude proposes an answer that the student approves before it is typed (U2 Code Generation change request 1, 2026-12-16); otherwise blank and flagged; sensitive values and immigration facts never reach rules, ranking, exports or logs.
 - **Stories**: US-3.1, US-3.2, US-2.2
 
 ### C10 - Fill Planner

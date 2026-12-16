@@ -68,7 +68,7 @@ Each rule has an ID so tests and later units can cite it.
 
 | ID | Rule |
 | --- | --- |
-| BR-TOOL-1 | U1 registers all 29 tools in `component-methods.md` with their final names, descriptions and input schemas. Units replace a stub handler with the real one; they do not rename tools or loosen schemas without a reviewed contract change. |
+| BR-TOOL-1 | U1 registers all 29 tools in `component-methods.md` (31 since U2 Code Generation change request 1 added `set_immigration_facts` and `get_immigration_facts`) with their final names, descriptions and input schemas. Units replace a stub handler with the real one; they do not rename tools or loosen schemas without a reviewed contract change. |
 | BR-TOOL-2 | Every handler runs inside the same wrapper: validate (BR-VAL), read `now` once, call the handler, wrap the `Result` (BR-MCP), log one line (BR-LOG). |
 | BR-TOOL-3 | Any exception thrown inside a handler is caught by the wrapper and returned as `INTERNAL_ERROR` (BR-ERR-3); details go only to the local log (BR-LOG-5). |
 | BR-TOOL-4 | Process-level `uncaughtException` and `unhandledRejection` handlers log the error (BR-LOG-5) and exit with a non-zero code; the server never keeps running in an unknown state (fail closed). |
@@ -176,7 +176,7 @@ A run has one or more pages; the state belongs to the current (last) page. `next
 | BR-MIG-3 | If a migration fails, its transaction is rolled back, the error is logged without values, and the server exits (fail closed). Earlier migrations stay applied. |
 | BR-MIG-4 | If `user_version` is higher than the newest migration the code knows, the server refuses to start and says the plugin is older than its data. |
 | BR-MIG-5 | A merged migration is never edited; changes go in a new migration. Migrations only add tables, columns or indexes, so a teammate's demo data survives. |
-| BR-MIG-6 | U1 owns migration 1 (every table in `domain-entities.md` section 5). Other units add migrations through reviewed pull requests. |
+| BR-MIG-6 | U1 owns migration 1 (every table in `domain-entities.md` section 5 except `immigration_facts`). Other units add migrations through reviewed pull requests; migration 2 (`immigration_facts`) comes from U2 Code Generation change request 1 and is recorded as a U1 change. |
 
 ## BR-DEL - Delete All My Data (Q13 A; FR-8.1)
 

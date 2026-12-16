@@ -23,7 +23,8 @@ type Section = "contact" | "education" | "experience";
 type ProfileRecord = { id: string; section: Section; fields: Record<string, string>; confirmed: boolean };
 type Profile = Record<string, string>;          // flattened confirmed facts, e.g. "education.0.school"
 type AnswerScope = { kind: "application"; applicationId: string } | { kind: "company"; company: string } | { kind: "general" };
-type SensitiveCategory = "sponsorship" | "work_authorization" | "gender" | "race_ethnicity" | "veteran" | "disability";
+type SensitiveCategory = "gender" | "race_ethnicity" | "veteran" | "disability" | "sexual_orientation" | "transgender" | "pronouns";   // changed by U2 Code Generation change request 1
+type ImmigrationFacts = { status: string; authorizedNow: "yes" | "no"; sponsorshipNow: "yes" | "no"; sponsorshipFuture: "yes" | "no" };   // change request 1
 
 type Field = { ref: string; label: string; section?: string; type: "text" | "select" | "combobox" | "date" | "radio" | "checkbox" | "file" | "textarea"; options?: string[]; wordLimit?: number; structure?: ControlStructure };
 type ControlStructure = { role: string; tag: string; optionCount?: number; pattern?: string; parts?: number };
@@ -31,6 +32,7 @@ type PlannedAction =
   | { ref: string; action: "fill"; value: string; source: "profile" }
   | { ref: string; action: "rule"; ruleId: string; steps: ResolvedStep[] }
   | { ref: string; action: "sensitive"; value: string | null }
+  | { ref: string; action: "immigration" }          // change request 1: Claude proposes, the student approves
   | { ref: string; action: "upload"; kind: DocumentKind }
   | { ref: string; action: "answer"; question: string; wordLimit?: number }
   | { ref: string; action: "ask_claude"; reason: string }
@@ -38,7 +40,7 @@ type PlannedAction =
 type StepType = "type" | "select_option" | "click" | "wait_for" | "read_back";
 type RuleStep = { type: StepType; target: string; value?: string };
 type Rule = { id: string; controlFingerprint: string; steps: RuleStep[]; enabled: boolean };
-type ReadBack = { ref: string; value: string | null; decidedBy: "profile" | "rule" | "sensitive" | "claude" | "answer" | "upload" | "none" };
+type ReadBack = { ref: string; value: string | null; decidedBy: "profile" | "rule" | "sensitive" | "student" | "claude" | "answer" | "upload" | "none" };   // student: change request 1
 type RunState = "planned" | "filled" | "verified" | "closed";   // filled = originals kept, typing may have started
 type PlanMode = "browser" | "fill_sheet";
 
@@ -69,6 +71,8 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `confirm_profile_section` | `{ section, edits? }` | `{ confirmed }` | C6 |
 | `get_profile` | `{}` | `{ records }` (confirmed only) | C6 |
 | `set_sensitive_answer` | `{ category, question(≤300), answer(≤200) }` | `{ category }` | C9 |
+| `set_immigration_facts` | `ImmigrationFacts` (status ≤200) | `{ saved: true }` | C9 |
+| `get_immigration_facts` | `{}` | `{ facts: ImmigrationFacts & { savedAt } \| null }` | C9 |
 | `save_questionnaire` | `Questionnaire` | `{ saved: true }` or `WEIGHTS_INVALID` | C21 |
 | `get_questionnaire` | `{}` | `Questionnaire` or `QUESTIONNAIRE_MISSING` | C21 |
 | `plan_fill` | `{ runId?, pageUrl, fields (1..200), mode?: PlanMode }` | `{ runId, pageIndex, pageFingerprint, plan }` | C5, C10 |
@@ -93,7 +97,7 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `compare_jobs` | `{ jobIds (1..20) }` | `{ jobs: { jobId, company, role, score, dealBreakers }[] }` (highest first) | C23 |
 | `delete_my_data` | `{ confirm: true }` | `{ deleted }` | C14 |
 
-29 tools in total. `tech-env.md` lists the core tools; this table adds the ones the stories need (for example `confirm_profile_section`, `check_answer`, `undo_page`, `close_run`, `list_rules`).
+31 tools in total (29 in the application design; U2 Code Generation change request 1 added `set_immigration_facts` and `get_immigration_facts`). `tech-env.md` lists the core tools; this table adds the ones the stories need (for example `confirm_profile_section`, `check_answer`, `undo_page`, `close_run`, `list_rules`).
 
 ## C5 - Run Manager
 ```ts
@@ -131,8 +135,10 @@ isOld(savedAt: Date, now: Date): boolean;
 
 ## C9 - Sensitive Answer Guard
 ```ts
-classify(field: Field, claudeMarkedSensitive?: boolean): SensitiveCategory | null;
+classify(field: Field, claudeMarkedSensitive?: boolean): SensitiveCategory | "immigration" | "ambiguous" | "sensitive_unknown" | null;   // change request 1
 setAnswer(category: SensitiveCategory, question: string, answer: string): void;
+setImmigrationFacts(facts: ImmigrationFacts): void;   // change request 1
+immigrationFacts(): ImmigrationFacts | null;   // change request 1
 answerFor(field: Field, category: SensitiveCategory): string | null;
 ```
 
