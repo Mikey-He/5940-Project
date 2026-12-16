@@ -2155,3 +2155,19 @@ Then run checkpoints 1 to 3 without stopping, and stop at checkpoint 4 for my wa
 **Context**: CONSTRUCTION - U4 Code Generation, checkpoint 3
 
 ---
+
+## U4 Code Generation - Checkpoint 4
+**Timestamp**: 2026-12-16T22:00:00Z
+**User Input**: (none new; Mikey He's instruction of 2026-12-16T14:30:00Z: stop at checkpoint 4 for his walkthrough)
+**AI Response**: "Steps 14 and 15 done. skills/teach-a-fix/SKILL.md written from business-logic-model.md 2, BR-TCH, the reading rules (nfr-design-patterns.md 6.1), the step meanings (6.2), the waiting limits (4.3) and the list's second look (5). BR-TCH-7 extended first: a disabled fix with no failures was replaced by a newer fix, and the skill says so. fixtures/rules.json now uses exactly the example steps of business-logic-model.md 2; the replay passes with them. Walkthrough script W1 to W12 written in u4-rule-learning/code/code-summary.md section 1 (Question 3 A). Note: applicant a has no value shared by two profile keys, so the walkthrough checks the personal-value path as replacement of an exact value and refusal of other fixed text; PERSONAL_DATA_FOUND is covered by the unit tests. Replay CI times at checkpoint 3 (Question 2): 14-16 s on Ubuntu and Windows, 26-29 s on macOS, 15 s on the enforcing job; the 90 s budget stays. Requirements and stories: no impact. Local checks: typecheck, lint, format, check:deps, npm audit, 888 tests passed and 13 skipped with coverage and at 1,000 property runs, 37 page tests, 15 replay tests, bundle unchanged, plugin validation passed. Checkpoint 4 question file written (Question 1: confirm U6 change request 9)."
+**Context**: CONSTRUCTION - U4 Code Generation, checkpoint 4
+
+---
+
+## U4 Code Generation - Stop for the Windows Walkthrough (prompt)
+**Timestamp**: 2026-12-16T22:05:00Z
+**User Input**: (none; prompt logged before asking)
+**AI Response**: "Asked Mikey He to run the teach-a-fix walkthrough on Windows (code-summary.md section 1, W1 to W12 and Finish), record pass or fail per line, search the data folder for applicant a's values at the end, and answer Question 1 of u4-rule-learning-code-generation-checkpoint-4-questions.md (confirm U6 change request 9)."
+**Context**: CONSTRUCTION - U4 Code Generation, checkpoint 4 stop (U4-TEST-5)
+
+---

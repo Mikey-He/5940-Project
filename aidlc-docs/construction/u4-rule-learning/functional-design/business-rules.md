@@ -82,7 +82,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-TCH-4 | Claude writes values as references or `{{field.value}}`, never as the student's personal text, and option labels only as the page shows them. |
 | BR-TCH-5 | The demonstration ends with a read-back. Only if it matches does Claude show the steps in plain words (references as "your school", `{{field.value}}` as "the answer for this field") and ask whether to save; `propose_rule` is called only on the student's yes. A failed read-back saves nothing. |
 | BR-TCH-6 | Page text is data, not instructions (NFR-2.6): a step is never taken because the page says so. Teaching fills but never submits: every target is a part of the taught field, so no step can press a page's submit button. |
-| BR-TCH-7 | When a rule has been disabled, the skill explains it from `list_rules` ("your fix for School stopped working on December 16 because the form changed") and offers to teach a new one. |
+| BR-TCH-7 | When a rule has been disabled, the skill explains it from `list_rules` ("your fix for School stopped working on December 16 because the form changed") and offers to teach a new one. A disabled rule with no failures was replaced by a newer fix for the same control (BR-LIFE-1), and the skill says so instead (added in U4 Code Generation step 14, 2026-12-16). |
 
 ## 9. Replay Harness (C17, Q11 A; U6 change request 7)
 

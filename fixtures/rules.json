@@ -4,13 +4,19 @@
     {
       "name": "school-combobox",
       "taughtBy": "a",
-      "taughtOn": { "formId": "form-3", "fieldId": "education[0].school" },
+      "taughtOn": {
+        "formId": "form-3",
+        "fieldId": "education[0].school"
+      },
       "field": {
         "ref": "f-education-0-school",
         "label": "School *",
         "section": "Education",
         "type": "combobox",
-        "structure": { "role": "combobox", "tag": "input" }
+        "structure": {
+          "role": "combobox",
+          "tag": "input"
+        }
       },
       "steps": [
         {
@@ -20,33 +26,54 @@
         },
         {
           "type": "wait_for",
-          "target": "option",
-          "value": "{{profile.education.school}}"
+          "target": "list"
         },
         {
           "type": "click",
           "target": "option",
           "value": "{{profile.education.school}}"
         },
-        { "type": "read_back", "target": "control" }
+        {
+          "type": "read_back",
+          "target": "control"
+        }
       ]
     },
     {
       "name": "degree-dropdown",
       "taughtBy": "a",
-      "taughtOn": { "formId": "form-2", "fieldId": "education[0].degree" },
+      "taughtOn": {
+        "formId": "form-2",
+        "fieldId": "education[0].degree"
+      },
       "field": {
         "ref": "f-education-0-degree",
         "label": "Degree *",
         "section": "Education",
         "type": "combobox",
-        "structure": { "role": "button", "tag": "div" }
+        "structure": {
+          "role": "button",
+          "tag": "div"
+        }
       },
       "steps": [
-        { "type": "click", "target": "control" },
-        { "type": "wait_for", "target": "list" },
-        { "type": "click", "target": "option", "value": "{{field.value}}" },
-        { "type": "read_back", "target": "control" }
+        {
+          "type": "click",
+          "target": "control"
+        },
+        {
+          "type": "wait_for",
+          "target": "list"
+        },
+        {
+          "type": "select_option",
+          "target": "list",
+          "value": "{{field.value}}"
+        },
+        {
+          "type": "read_back",
+          "target": "control"
+        }
       ]
     }
   ]

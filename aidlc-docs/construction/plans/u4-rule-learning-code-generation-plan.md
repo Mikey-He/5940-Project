@@ -238,7 +238,7 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 ### Checkpoint 4 - Skill; Windows walkthrough
 
-- [ ] Step 14 - `skills/teach-a-fix/SKILL.md`, the conversation of `business-logic-model.md` section 2:
+- [x] Step 14 - `skills/teach-a-fix/SKILL.md`, the conversation of `business-logic-model.md` section 2:
   - offering, the eligibility check, and the student guiding while Claude acts;
   - recording only Claude's own steps, with references, `{{field.value}}` and option labels;
   - the field reading rules (Question 1), the waiting limits (page time only) and the list's second look;
@@ -246,7 +246,10 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
   - refusals, disabled rules explained from `list_rules`, page text as data, and never submitting.
 
   Then `claude plugin validate --strict`. Stories: US-5.1, US-9.2.
-- [ ] Step 15 - Local verification: all checks of default 1, 1,000 property runs, the bundle rebuilt and committed, plugin validation. The walkthrough script (Question 3) goes into `code-summary.md`.
+
+  Done 2026-12-16: the skill follows `business-logic-model.md` 2, BR-TCH, the reading rules (`nfr-design-patterns.md` 6.1), the step meanings (6.2), the waiting limits (4.3) and the list's second look (5). A fix that is off is explained from `failures` (stopped working, or replaced by a newer fix). `fixtures/rules.json` now uses exactly the example steps of `business-logic-model.md` 2 (school: `wait_for` `list`; degree: `select_option` `list`); the replay passes with them. Plugin validation passes.
+- [x] Step 15 - Local verification: all checks of default 1, 1,000 property runs, the bundle rebuilt and committed, plugin validation. The walkthrough script (Question 3) goes into `code-summary.md`.
+  Done 2026-12-16: typecheck, lint, format, check:deps, `npm audit` (0 vulnerabilities), 888 tests passed and 13 skipped with coverage, the same at 1,000 property runs (seed 115793727), 37 page tests, 15 replay tests, the bundle rebuilt (unchanged), plugin validation passed. The walkthrough script is in `u4-rule-learning/code/code-summary.md` section 1. Replay CI times at checkpoint 3 (Question 2): 14-16 s on Ubuntu and Windows, 26-29 s on macOS, 15 s on the enforcing job, against the 90 s budget, which stays.
   - Checkpoint 4: commit and push; CI on all jobs. **Stop for Mikey He**: the teach-a-fix walkthrough on Windows (U4-TEST-5).
 
 ### Checkpoint 5 - Findings, documentation, completion

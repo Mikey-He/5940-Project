@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U4 Rule Learning - Code Generation Part 2 (plan approved by Mikey He 2026-12-16, answers A, A, A; checkpoints 1 to 3 run without a stop; stop at checkpoint 4 for his Windows walkthrough). U4 NFR Design approved by Mikey He 2026-12-16 (U4-PERF-2 and BR-RSH-4 reworded); Infrastructure Design skipped. U4 NFR Requirements and Functional Design approved by Mikey He 2026-12-16. U2 is complete and merged to `main` (pull request #4, merge commit `6527e75`); Eesha Kamran reviews U2 on `main`, with her macOS walkthrough.
+- **Current Stage**: CONSTRUCTION - U4 Rule Learning - Code Generation Part 2 (plan approved by Mikey He 2026-12-16, answers A, A, A; checkpoints 1 to 3 done and pushed; checkpoint 4 (the teach-a-fix skill and the walkthrough script) done and pushed; waiting for his Windows walkthrough, U4-TEST-5). U4 NFR Design approved by Mikey He 2026-12-16 (U4-PERF-2 and BR-RSH-4 reworded); Infrastructure Design skipped. U4 NFR Requirements and Functional Design approved by Mikey He 2026-12-16. U2 is complete and merged to `main` (pull request #4, merge commit `6527e75`); Eesha Kamran reviews U2 on `main`, with her macOS walkthrough.
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -141,7 +141,7 @@ Items to report in the Build and Test summary, whatever the outcome.
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U4 Rule Learning (owner Mikey He, reviewer Eesha Kamran), on branch `u4-rule-learning`; U1, U6 and U2 are complete and merged to `main` (U1 reviewed by Eesha Kamran before its merge; U6 and U2 are reviewed by her on `main`)
-- **Current Stage**: U4 Code Generation Part 2, checkpoints 1 to 3; see the Current Stage line at the top
+- **Current Stage**: U4 Code Generation Part 2, checkpoint 4, waiting for Mikey He's Windows walkthrough; see the Current Stage line at the top
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15); Code Generation (approved by Mikey He 2026-12-16; checkpoints 1 to 4 approved by Eesha Kamran)
 - **Completed for U6**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-15 and 2026-12-16); merged to `main` 2026-12-16 (pull request #3, merge commit 96e309e)
 - **Completed for U2**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); merged to `main` 2026-12-16 (pull request #4, merge commit `6527e75`)
