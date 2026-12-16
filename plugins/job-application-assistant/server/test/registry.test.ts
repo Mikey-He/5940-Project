@@ -24,7 +24,9 @@ import {
   DELETE_INCOMPLETE_MESSAGE,
   DATA_NOT_INSTRUCTIONS,
   notImplementedMessage,
+  stubTool,
   toolRegistry,
+  type AnyToolEntry,
 } from "../src/tools/registry.js";
 import { createToolLayer } from "../src/tools/wrapper.js";
 
@@ -45,7 +47,7 @@ const U5_TOOLS = [
   "score_job",
   "compare_jobs",
 ];
-const BUILT: Record<"U2" | "U4" | "U5", string[]> = {
+const BUILT: Record<"U2" | "U3" | "U4" | "U5", string[]> = {
   U2: [
     "register_document",
     "get_document",
@@ -61,11 +63,9 @@ const BUILT: Record<"U2" | "U4" | "U5", string[]> = {
     "check_answer",
     "save_answer",
   ],
+  U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
   U4: ["propose_rule", "list_rules"],
   U5: U5_TOOLS,
-};
-const OWNERS: Record<"U3", string[]> = {
-  U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
 };
 
 let db: Db;
@@ -107,15 +107,7 @@ describe("the 31 tools (BR-TOOL-1)", () => {
     }
   });
 
-  it("assigns each stub to its owning unit; delete_my_data and U2's, U4's and U5's tools are real", () => {
-    for (const [unit, names] of Object.entries(OWNERS)) {
-      for (const name of names) {
-        const t = toolRegistry.find((e) => e.name === name);
-        expect(t?.unit, name).toBe(unit);
-        expect(t?.stub, name).toBe(true);
-        expect(t?.description, name).toContain(`unit ${unit} builds it`);
-      }
-    }
+  it("has no stub left after U3: every tool is built by its unit", () => {
     for (const [unit, names] of Object.entries(BUILT))
       for (const name of names) {
         const t = toolRegistry.find((e) => e.name === name);
@@ -123,19 +115,36 @@ describe("the 31 tools (BR-TOOL-1)", () => {
         expect(t?.stub, name).toBe(false);
         expect(t?.description, name).not.toContain("builds it");
       }
-    const real = toolRegistry.filter((t) => !t.stub).map((t) => t.name);
-    expect(real).toEqual([
-      ...BUILT.U2,
-      ...BUILT.U4,
-      ...BUILT.U5,
-      "delete_my_data",
-    ]);
+    expect(toolRegistry.filter((t) => t.stub)).toEqual([]);
+    expect(toolRegistry.map((t) => t.name).sort()).toEqual(
+      [
+        ...BUILT.U2,
+        ...BUILT.U3,
+        ...BUILT.U4,
+        ...BUILT.U5,
+        "delete_my_data",
+      ].sort(),
+    );
     expect(toolRegistry.filter((t) => t.reseed).map((t) => t.name)).toEqual([
       "update_status",
       "resolve_pending_update",
       "undo_last_change",
       "delete_my_data",
     ]);
+  });
+
+  it("gives U3's run tools the setup calls the performance test sends first (U3 NFR Design Q1 A)", () => {
+    const setups = toolRegistry
+      .filter((t) => t.setup !== undefined)
+      .map((t) => [t.name, t.setup?.map((c) => c.tool)]);
+    expect(setups).toEqual([
+      ["record_fill_result", ["plan_fill"]],
+      ["undo_page", ["plan_fill", "record_fill_result"]],
+      ["close_run", ["plan_fill", "record_fill_result", "record_fill_result"]],
+    ]);
+    for (const t of toolRegistry)
+      for (const c of t.setup ?? [])
+        expect(toolInputSchemas[c.tool].safeParse(c.input).success).toBe(true);
   });
 
   it("gives the two document tools a generated sample file and the U2-PERF-1 budget", () => {
@@ -157,23 +166,27 @@ describe("the 31 tools (BR-TOOL-1)", () => {
   });
 });
 
-describe("stubs answer NOT_IMPLEMENTED naming their unit (BR-ERR-4)", () => {
-  const layer = () =>
-    createToolLayer({ db, clearKeptOriginals: () => undefined });
-  it.each(toolRegistry.filter((t) => t.stub).map((t) => [t.name, t] as const))(
-    "%s",
-    async (name, t) => {
-      const out = await layer().callTool(name, t.sample);
-      expect(out.structuredContent).toEqual({
-        ok: false,
-        code: "NOT_IMPLEMENTED",
-        message: notImplementedMessage(t.unit),
-      });
-      expect(out.structuredContent.message).toBe(
-        `This tool is not built yet (unit ${t.unit}).`,
-      );
-    },
-  );
+describe("a stub answers NOT_IMPLEMENTED naming its unit (BR-ERR-4)", () => {
+  it("through the tool layer, with a test-only stub entry", async () => {
+    const entry = stubTool("undo_page", "U3", "Test-only stub.", {
+      runId: "run_00000000-0000-4000-8000-000000000000",
+    }) as AnyToolEntry;
+    expect(entry.stub).toBe(true);
+    expect(entry.description).toContain("unit U3 builds it");
+    const out = await createToolLayer({
+      db,
+      clearKeptOriginals: () => undefined,
+      tools: [entry],
+    }).callTool("undo_page", entry.sample);
+    expect(out.structuredContent).toEqual({
+      ok: false,
+      code: "NOT_IMPLEMENTED",
+      message: notImplementedMessage("U3"),
+    });
+    expect(notImplementedMessage("U3")).toBe(
+      "This tool is not built yet (unit U3).",
+    );
+  });
 });
 
 describe("delete_my_data (BR-TOOL-6, BR-DEL)", () => {

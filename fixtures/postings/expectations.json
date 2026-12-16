@@ -224,22 +224,56 @@
   "top3": [
     {
       "questionnaireId": "q1",
-      "postingIds": [],
-      "status": "proposed",
-      "proposedBy": null,
-      "proposedAt": null,
-      "statusAt": null,
-      "agreedBy": [],
+      "postingIds": [
+        "posting-01",
+        "posting-10",
+        "posting-02"
+      ],
+      "status": "agreed",
+      "proposedBy": "Mikey He",
+      "proposedAt": "2026-12-16T23:21:00Z",
+      "statusAt": "2026-12-16T23:23:00Z",
+      "agreedBy": [
+        {
+          "name": "Mikey He",
+          "at": "2026-12-16T23:21:00Z"
+        },
+        {
+          "name": "Tifany Martinez",
+          "at": "2026-12-16T23:23:00Z"
+        },
+        {
+          "name": "Chen Chen (Frank)",
+          "at": "2026-12-16T23:23:00Z"
+        }
+      ],
       "objections": []
     },
     {
       "questionnaireId": "q2",
-      "postingIds": [],
-      "status": "proposed",
-      "proposedBy": null,
-      "proposedAt": null,
-      "statusAt": null,
-      "agreedBy": [],
+      "postingIds": [
+        "posting-03",
+        "posting-11",
+        "posting-08"
+      ],
+      "status": "agreed",
+      "proposedBy": "Mikey He",
+      "proposedAt": "2026-12-16T23:21:00Z",
+      "statusAt": "2026-12-16T23:23:00Z",
+      "agreedBy": [
+        {
+          "name": "Mikey He",
+          "at": "2026-12-16T23:21:00Z"
+        },
+        {
+          "name": "Tifany Martinez",
+          "at": "2026-12-16T23:23:00Z"
+        },
+        {
+          "name": "Chen Chen (Frank)",
+          "at": "2026-12-16T23:23:00Z"
+        }
+      ],
       "objections": []
     }
   ]

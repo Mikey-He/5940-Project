@@ -1,6 +1,6 @@
 // Two-process test, U1 part (U1-TEST-5; business-logic-model.md section 8.1; NFR-4.4; BR-DB-6,
-// BR-RUN-9, BR-RUN-12), U2 part (U2-CONC-1), U4 part (U4-CONC-1) and U5 part (U5-TEST-4): real
-// server processes on one temporary database file.
+// BR-RUN-9, BR-RUN-12), U2 part (U2-CONC-1), U4 part (U4-CONC-1), U5 part (U5-TEST-4) and U3 part
+// (U3-CONC-1, U1-REL-5): real server processes on one temporary database file.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -449,6 +449,104 @@ describe("two servers on one database (U5 part)", () => {
       expect(apps).toHaveLength(N);
       expect(new Set(apps.map((x) => x.job_id)).size).toBe(N);
       expect(apps.every((x) => x.status === "ranked")).toBe(true);
+    },
+    TIMEOUT_MS,
+  );
+});
+
+// U3 part (U3-CONC-1, U1-REL-5; U3 nfr-design-patterns.md 6.2): a fill run belongs to the server
+// that planned it. Another live server's calls on it are refused and change nothing; after a hard
+// kill the next start closes it as session_ended, and the kept original values are gone with the
+// killed process, so the run cannot be undone.
+describe("two servers on one database (U3 part)", () => {
+  const PAGE = {
+    pageUrl: "https://jobs.example.com/apply/1",
+    fields: [
+      { ref: "f1", label: "Email", type: "text" },
+      { ref: "f2", label: "Middle name", type: "text" },
+    ],
+  };
+  type Out = {
+    ok: boolean;
+    code?: string;
+    message?: string;
+    data?: Record<string, unknown>;
+  };
+  const snapshot = () =>
+    JSON.stringify(
+      (["runs", "run_pages", "run_fields"] as const).map((t) => all(db, t)),
+    );
+
+  it(
+    "4. server B's record_fill_result, undo_page, close_run and re-plan on A's live run are refused and change nothing (U3-CONC-1)",
+    async () => {
+      const a = await start();
+      const b = await start();
+      const planned = (await a.callTool("plan_fill", PAGE)) as Out;
+      expect(planned.ok, JSON.stringify(planned)).toBe(true);
+      const runId = planned.data?.runId as string;
+      const filledInput = {
+        runId,
+        phase: "filled",
+        originalValues: [{ ref: "f1", value: "" }],
+        approvedValues: [
+          { ref: "f1", value: "new@example.com", decidedBy: "student" },
+          { ref: "f2", value: "M", decidedBy: "claude" },
+        ],
+      };
+      db = open(dbPath);
+      const before = snapshot();
+      const refused = [
+        await b.callTool("record_fill_result", filledInput),
+        await b.callTool("undo_page", { runId }),
+        await b.callTool("close_run", { runId, reason: "abandoned" }),
+        await b.callTool("plan_fill", { ...PAGE, runId }),
+      ] as Out[];
+      for (const r of refused) {
+        expect(r.ok, JSON.stringify(r)).toBe(false);
+        expect(r.code).toBe("RUN_STATE_INVALID");
+        expect(r.message).toContain("another open Claude Code session");
+      }
+      expect(snapshot()).toBe(before);
+      // A still owns the run: its own fill goes through.
+      const own = (await a.callTool("record_fill_result", filledInput)) as Out;
+      expect(own.ok, JSON.stringify(own)).toBe(true);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "5. after A plans, fills and is killed hard, B's start closes the run as session_ended and it cannot be undone (U1-REL-5)",
+    async () => {
+      const a = await start();
+      const planned = (await a.callTool("plan_fill", PAGE)) as Out;
+      const runId = planned.data?.runId as string;
+      const filled = (await a.callTool("record_fill_result", {
+        runId,
+        phase: "filled",
+        originalValues: [{ ref: "f1", value: "old@example.com" }],
+        approvedValues: [
+          { ref: "f1", value: "new@example.com", decidedBy: "student" },
+          { ref: "f2", value: "M", decidedBy: "claude" },
+        ],
+      })) as Out;
+      expect(filled.ok, JSON.stringify(filled)).toBe(true);
+      a.child.kill("SIGKILL");
+      await a.exited;
+      const b = await start();
+      expect(
+        b.logLines().find((l) => l.event === "runs_closed")?.counts,
+      ).toMatchObject({ session_ended: 1 });
+      db = open(dbPath);
+      expect(runById(runId)).toMatchObject({ close_reason: "session_ended" });
+      expect(
+        all(db, "run_pages").find((p) => p.run_id === runId),
+      ).toMatchObject({ state: "closed", close_reason: "session_ended" });
+      const undo = (await b.callTool("undo_page", { runId })) as Out;
+      expect(undo.ok).toBe(false);
+      expect(undo.code).toBe("RUN_STATE_INVALID");
+      expect(JSON.stringify(undo)).not.toContain("old@example.com");
+      expect(b.stderrLines.join("\n")).not.toContain("old@example.com");
     },
     TIMEOUT_MS,
   );

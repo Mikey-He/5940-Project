@@ -14,9 +14,11 @@ import {
   type Field,
   type FitResult,
   type IdKind,
+  type ApprovedValue,
   type ImmigrationFacts,
   type Judgement,
   type MustHaveFact,
+  type NotTyped,
   type OriginalValue,
   type PlannedAction,
   type PostingFacts,
@@ -242,10 +244,14 @@ export const FieldSchema: z.ZodType<Field> = z.strictObject({
   ref: RefSchema,
   label: text(0, 300),
   section: text(0, 200).optional(),
+  // U3 NFR Requirements Q1 A: the entry heading ("School 1"); never part of the fingerprint.
+  entryHeading: text(0, 200).optional(),
   type: FieldTypeSchema,
   options: z.array(text(0, 300)).max(500).optional(),
   wordLimit: z.number().int().min(1).max(5000).optional(),
   structure: ControlStructureSchema.optional(),
+  // U3 Functional Design Q12 A: it can only add restriction.
+  markedSensitive: z.literal(true).optional(),
 });
 
 // U4 contract change (U4 Functional Design Q2 A, Q3 A): the target is one of three fixed words;
@@ -319,10 +325,47 @@ export const OriginalValueSchema: z.ZodType<OriginalValue> = z.strictObject({
   ref: RefSchema,
   value: text(0, 5000),
 });
-export const ReadBackSchema: z.ZodType<ReadBack> = z.strictObject({
+// U3 DE 8 and NFR Design Q4 A: `failed` and `long` explain a null value; at most one of them.
+export const ReadBackSchema: z.ZodType<ReadBack> = z
+  .strictObject({
+    ref: RefSchema,
+    value: text(0, 5000).nullable(),
+    decidedBy: DecidedBySchema,
+    failed: z.literal(true).optional(),
+    long: z.literal(true).optional(),
+  })
+  .refine(
+    (r) => (r.failed === undefined && r.long === undefined) || r.value === null,
+    {
+      message: "failed and long need a null value",
+    },
+  )
+  .refine((r) => r.failed === undefined || r.long === undefined, {
+    message: "failed and long cannot both be set",
+  });
+export const FieldOutcomeSchema = z.enum([
+  "ok",
+  "flagged",
+  "readback_mismatch",
+  "not_checked",
+  "failed",
+  "skipped",
+]);
+export const NotTypedReasonSchema = z.enum([
+  "student_skipped",
+  "claude_undecided",
+  "long_value",
+]);
+/** U3 DE 7. */
+export const ApprovedValueSchema: z.ZodType<ApprovedValue> = z.strictObject({
   ref: RefSchema,
-  value: text(0, 5000).nullable(),
-  decidedBy: DecidedBySchema,
+  value: text(0, 5000),
+  decidedBy: z.enum(["claude", "answer", "student", "upload"]),
+  changedByStudent: z.literal(true).optional(),
+});
+export const NotTypedSchema: z.ZodType<NotTyped> = z.strictObject({
+  ref: RefSchema,
+  reason: NotTypedReasonSchema,
 });
 
 // ---------- Tracking types (3.3) ----------
@@ -514,9 +557,9 @@ const RecordFillResultInputSchema = z
   .strictObject({
     runId: idSchema("run"),
     phase: z.enum(["filled", "verified"]),
+    // U3: may be empty when every planned field is left untyped (DE 7).
     originalValues: z
       .array(OriginalValueSchema)
-      .min(1)
       .max(200)
       .refine(uniqueRefs, { message: "a ref is listed twice" })
       .optional(),
@@ -526,8 +569,50 @@ const RecordFillResultInputSchema = z
       .max(200)
       .refine(uniqueRefs, { message: "a ref is listed twice" })
       .optional(),
+    // U3 DE 7: phase filled only.
+    approvedValues: z
+      .array(ApprovedValueSchema)
+      .max(200)
+      .refine(uniqueRefs, { message: "a ref is listed twice" })
+      .optional(),
+    notTyped: z
+      .array(NotTypedSchema)
+      .max(200)
+      .refine(uniqueRefs, { message: "a ref is listed twice" })
+      .optional(),
   })
   .superRefine((v, ctx) => {
+    if (v.phase === "verified") {
+      for (const key of ["approvedValues", "notTyped"] as const) {
+        if (v[key] !== undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: "not allowed in phase verified",
+          });
+        }
+      }
+    }
+    if (v.approvedValues !== undefined && v.notTyped !== undefined) {
+      const untyped = new Set(v.notTyped.map((n) => n.ref));
+      if (v.approvedValues.some((a) => untyped.has(a.ref))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["notTyped"],
+          message: "a ref is both approved and not typed",
+        });
+      }
+    }
+    if (v.originalValues !== undefined && v.notTyped !== undefined) {
+      const untyped = new Set(v.notTyped.map((n) => n.ref));
+      if (v.originalValues.some((o) => untyped.has(o.ref))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["notTyped"],
+          message: "a ref that is not typed has no original",
+        });
+      }
+    }
     const [needed, forbidden] =
       v.phase === "filled"
         ? (["originalValues", "readBacks"] as const)

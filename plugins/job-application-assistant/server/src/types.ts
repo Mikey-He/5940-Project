@@ -103,11 +103,16 @@ export type ControlStructure = {
 export type Field = {
   ref: string;
   label: string;
+  /** The h2 heading as U4's teach-a-fix skill reads it; used in the fingerprint (U3 DE 1). */
   section?: string;
+  /** U3 NFR Requirements Q1 A: the nearest entry heading inside the section ("School 1"). */
+  entryHeading?: string;
   type: FieldType;
   options?: string[];
   wordLimit?: number;
   structure?: ControlStructure;
+  /** U3 Functional Design Q12 A: Claude marks a sensitive question the phrase lists missed. */
+  markedSensitive?: true;
 };
 export type StepType =
   "type" | "select_option" | "click" | "wait_for" | "read_back";
@@ -164,7 +169,72 @@ export type ReadBack = {
   ref: string;
   value: string | null;
   decidedBy: DecidedBy;
+  /** Only with `value: null`: Claude could not fill the field (U3 DE 8). */
+  failed?: true;
+  /** Only with `value: null`: the page holds more than 5,000 characters (U3 NFR Design Q4 A). */
+  long?: true;
 };
+/** U3 DE 7: a value Claude will type that the server did not compute. */
+export type ApprovedValue = {
+  ref: string;
+  value: string;
+  decidedBy: "claude" | "answer" | "student" | "upload";
+  changedByStudent?: true;
+};
+export type NotTypedReason =
+  "student_skipped" | "claude_undecided" | "long_value";
+/** U3 DE 7: a planned field Claude deliberately leaves alone. */
+export type NotTyped = { ref: string; reason: NotTypedReason };
+/** U3 DE 8; U6 change request 12. */
+export type FieldOutcome =
+  "ok" | "flagged" | "readback_mismatch" | "not_checked" | "failed" | "skipped";
+/** U3 DE 10. */
+export type ReasonCode =
+  | "needs_section"
+  | "no_match"
+  | "options_differ"
+  | "no_entry"
+  | "no_saved_answer"
+  | "ambiguous"
+  | "sensitive_unknown"
+  | "not_fillable"
+  | "long_value";
+export type SectionToAdd = {
+  section: "education" | "experience";
+  count: number;
+};
+/** BR-APR-9: a labels-only group shows at most 25 labels; `total` counts them all. */
+export type LabelGroup = { labels: string[]; total: number };
+/** U3 DE 9: labels and reasons only, never values. */
+export type ReviewList = {
+  groups: {
+    profile: LabelGroup;
+    rule: LabelGroup;
+    claude: string[];
+    approvedByYou: string[];
+    answers: string[];
+    uploads: string[];
+    flagged: { label: string; reason: string }[];
+    skipped: string[];
+  };
+  alreadyFilled: number;
+  disabledRules: string[];
+  teachOffer: string[];
+  ready: boolean;
+};
+/** U3 DE 11. */
+export type PlanFillResult = {
+  runId: string;
+  pageIndex: number;
+  pageFingerprint: string;
+  plan: PlannedAction[];
+  sectionsToAdd: SectionToAdd[];
+};
+export type RecordFillResult =
+  | { state: "filled"; alreadyFilled: string[] }
+  | { state: "verified"; review: ReviewList };
+export type UndoPageResult = { restore: OriginalValue[]; state: "planned" };
+export type CloseRunResult = { closed: true; runClosed: boolean };
 export type RunState = "planned" | "filled" | "verified" | "closed";
 export type PlanMode = "browser" | "fill_sheet";
 export type RunCloseReason =

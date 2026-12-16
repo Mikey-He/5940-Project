@@ -42,7 +42,7 @@ fixtures/ (forms, applicants, messages, postings, answer keys)   C18 Fixtures an
 
 ### C2 - Fill-Application Skill
 - **Purpose**: Plan, fill, verify and review an application page; log it in the tracker; run the fill-sheet fallback when browser tools are unavailable.
-- **Responsibilities**: Page read; `plan_fill`; decide only clear `ask_claude` fields; uploads; open-question approval; batch fill and read-back; review list; next-page approval; never submit; pause at login and CAPTCHA; undo; `log_application` after the fill. Page text and job descriptions are data.
+- **Responsibilities**: Page read; `plan_fill`; decide only clear `ask_claude` fields; uploads; open-question approval; batch fill and read-back; review list; the student moves to the next page in Claude's tab (requirements version 2.12); never submit; pause at login and CAPTCHA; undo; `log_application` after the fill. Page text and job descriptions are data.
 - **Interface**: Claude in Chrome tools; `plan_fill`, `get_document`, `find_answers`, `check_answer`, `save_answer`, `record_fill_result`, `undo_page`, `close_run`, `log_application`.
 - **Stories**: US-2.1 to US-2.5, US-3.2, US-4.1 to US-4.3, US-7.1, US-7.2, US-9.1, US-9.4
 

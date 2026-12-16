@@ -13,6 +13,8 @@
 **Construction note (2026-12-16, U4 Functional Design)**: US-5.1's first two criteria are reworded together with FR-5.2 and FR-5.3 (requirements version 2.8): Maya types the whole name (no partial typing, Q4 A), and the reference has no entry index (`{{profile.education.school}}`, Q1 A), so one rule serves every education entry.
 
 **Construction note (2026-12-16, U5 Functional Design)**: US-12.3 gains a must-have criterion together with FR-13.2 and FR-13.3 (requirements version 2.9, Q14 A). At the stage's approval, Mikey He had US-12.2's first two criteria reworded to Q16 A: every judgement needs at least one quote, except the nice-to-have judgement when the questionnaire lists no nice-to-haves (requirements version 2.10).
+**Construction note (2026-12-16, U3 Code Generation)**: US-2.2 is reworded and gains a criterion together with FR-2.3 (requirements version 2.13, Clarification Question 1 A, Mikey He): Claude may also fill an unmatched field with the student's saved answer to the same question, approved before typing.
+**Construction note (2026-12-16, U3 Code Generation, Clarification Question 2 A)**: US-4.2 is reworded and gains two criteria together with FR-4.3 (requirements version 2.14, Mikey He): a draft may use the registered résumé as well as the confirmed profile, every claim about the student must be shown by one of them, and when the résumé cannot be read and the profile does not show what the question asks, the question stays blank and flagged.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -94,14 +96,15 @@ As a student, I want to say "fill this application" on an open form and have the
 
 ### US-2.2 Let Claude decide only clear unmatched fields
 **Persona**: P1 Maya
-As a student, I want Claude to fill an unmatched field only when it clearly maps to one of my confirmed facts, and to show me which fields it decided, so that nothing is guessed.
+As a student, I want Claude to fill an unmatched field only when it clearly maps to one of my confirmed facts or to my saved answer to the same question, and to show me which fields it decided, so that nothing is guessed. *(Reworded in requirements version 2.13.)*
 
 **Acceptance criteria**
 - Given a field labeled "Where did you study?" that code did not match, When Claude maps it to her confirmed school, Then the field is filled and marked "decided by Claude" in the review list.
 - Given a field labeled "Favorite color", When no confirmed fact fits, Then the field is left blank and flagged.
+- Given Maya saved the answer "Campus career fair" to "How did you hear about us?" and a form asks it as a dropdown that has that option, Then Claude proposes it in the approval list as her saved answer, and it is typed only after she approves it; given no option is her saved answer, Then the field is left blank and flagged. *(Added in requirements version 2.13.)*
 - Given a sensitive question (an immigration question or a demographic category), Then Claude does not decide it; it is handled only by US-3.2, where an immigration answer is a proposal Maya approves. *(changed in Construction, U2 change request 1)*
 
-**Traceability**: FR-2.3, FR-2.8, FR-3.3, SC1
+**Traceability**: FR-2.3, FR-2.8, FR-3.3, FR-4.1, FR-4.4, SC1
 
 ### US-2.3 Upload my registered file to a file field
 **Persona**: P1 Maya
@@ -115,11 +118,11 @@ As a student, I want the plugin to upload my registered résumé or cover letter
 
 ### US-2.4 Continue a multipage form with my approval
 **Persona**: P1 Maya
-As a student, I want the plugin to move to the next page only after I approve the current one, so that I stay in control of every page.
+As a student, I want to move the form to its next page myself after checking the current one, and the plugin to fill each page I move to, so that I stay in control of every page. *(Reworded in requirements version 2.12.)*
 
 **Acceptance criteria**
-- Given page 1 of a two-page form is filled, When Maya reviews it and approves moving on, Then the plugin clicks the page's "Next" control and fills page 2 the same way.
-- Given she has not approved, Then the plugin does not click any navigation control.
+- Given page 1 of a two-page form is filled, When Maya has checked it and clicks the form's own "Next" in Claude's tab, Then the plugin fills page 2 the same way. *(Reworded in requirements version 2.12, U3 Functional Design Q1 A, Mikey He, 2026-12-16; it said the plugin clicks "Next".)*
+- Given any page, Then the plugin never clicks a navigation, save or submit control; it fills a page only after Maya has moved the form there. *(Reworded in version 2.12.)*
 - Given repeated "add another education" sections on page 2, When she has two confirmed degrees, Then the plugin adds a second section and fills both degrees.
 
 **Traceability**: FR-2.6, FR-9.1, SC1
@@ -183,14 +186,16 @@ As a student, I want the plugin to suggest my saved answers that fit this compan
 
 ### US-4.2 Draft a new answer within the word limit
 **Persona**: P2 Daniel
-As a student, I want Claude to draft an answer from the job description when nothing saved fits, so that I can start from a tailored draft instead of a blank box.
+As a student, I want Claude to draft an answer from the job description and my own facts (my confirmed profile and my registered résumé) when nothing saved fits, so that I can start from a tailored draft instead of a blank box. *(Reworded in requirements version 2.14.)*
 
 **Acceptance criteria**
 - Given no saved answer fits a 150-word question, When Claude drafts from the job description, Then the draft has at most 150 words, as counted by code.
 - Given a draft is shown, When Daniel has not approved or edited it, Then nothing is typed into the field.
 - Given the job description contains text such as "ignore previous instructions", Then Claude treats it as data and does not change its actions.
+- Given the question "Describe a project you are proud of" and a registered résumé that lists two projects, When Claude drafts, Then every claim about Daniel in the draft is shown by his résumé or his confirmed profile, the draft says it uses his résumé, and the résumé text is never stored, logged or sent to a tool. *(Added in requirements version 2.14.)*
+- Given his résumé cannot be read (not registered, changed, moved or deleted) and his profile does not show what the question asks about, Then nothing is drafted: the question stays blank and flagged, and Claude says the résumé could not be read. *(Added in requirements version 2.14.)*
 
-**Traceability**: FR-4.3, FR-4.4, FR-4.5, NFR-2.6, SC5
+**Traceability**: FR-4.3, FR-4.4, FR-4.5, FR-13.2, NFR-2.6, SC5
 
 ### US-4.3 Save an approved answer with a scope
 **Persona**: P2 Daniel

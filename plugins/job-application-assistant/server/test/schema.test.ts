@@ -248,6 +248,88 @@ describe("tool input schemas", () => {
     ).toBe(false);
   });
 
+  it("record_fill_result takes approved and untyped fields in phase filled only (U3 DE 7)", () => {
+    const s = toolInputSchemas.record_fill_result;
+    const runId = id("run");
+    const approved = [{ ref: "b", value: "Draft", decidedBy: "answer" }];
+    const notTyped = [{ ref: "c", reason: "student_skipped" }];
+    const ok = (input: object) => s.safeParse({ runId, ...input }).success;
+    expect(
+      ok({
+        phase: "filled",
+        originalValues: [],
+        approvedValues: approved,
+        notTyped,
+      }),
+    ).toBe(true);
+    expect(
+      ok({
+        phase: "verified",
+        readBacks: [{ ref: "b", value: "Draft", decidedBy: "answer" }],
+        notTyped,
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        phase: "filled",
+        originalValues: [],
+        approvedValues: [{ ref: "c", value: "x", decidedBy: "claude" }],
+        notTyped,
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        phase: "filled",
+        originalValues: [{ ref: "c", value: "" }],
+        notTyped,
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        phase: "filled",
+        originalValues: [],
+        approvedValues: [{ ref: "b", value: "x", decidedBy: "profile" }],
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        phase: "filled",
+        originalValues: [],
+        notTyped: [{ ref: "c", reason: "tired" }],
+      }),
+    ).toBe(false);
+  });
+
+  it("a read-back is failed or long only with a null value, never both (U3 DE 8)", () => {
+    const rb = (extra: object) =>
+      ReadBackSchema.safeParse({ ref: "a", decidedBy: "claude", ...extra })
+        .success;
+    expect(rb({ value: null, failed: true })).toBe(true);
+    expect(rb({ value: null, long: true })).toBe(true);
+    expect(rb({ value: "x", failed: true })).toBe(false);
+    expect(rb({ value: "x", long: true })).toBe(false);
+    expect(rb({ value: null, failed: true, long: true })).toBe(false);
+    expect(rb({ value: null, failed: false })).toBe(false);
+  });
+
+  it("a field may carry an entry heading and a sensitive mark (U3)", () => {
+    const f = { ref: "f1", label: "School", type: "text" };
+    expect(
+      FieldSchema.safeParse({
+        ...f,
+        section: "Education",
+        entryHeading: "School 1",
+        markedSensitive: true,
+      }).success,
+    ).toBe(true);
+    expect(
+      FieldSchema.safeParse({ ...f, markedSensitive: false }).success,
+    ).toBe(false);
+    expect(
+      FieldSchema.safeParse({ ...f, entryHeading: "x".repeat(201) }).success,
+    ).toBe(false);
+  });
+
   it("checks every ID's kind (BR-ID-3)", () => {
     expect(
       toolInputSchemas.undo_page.safeParse({ runId: id("application") })

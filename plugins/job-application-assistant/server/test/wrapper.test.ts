@@ -13,7 +13,11 @@ import { ERROR_CODES, type Result } from "../src/types.js";
 import { TOOL_NAMES, toolInputSchemas } from "../src/core/schema.js";
 import { close, migrate, open, type Db } from "../src/db.js";
 import { closeLog, openLog } from "../src/log.js";
-import { toolRegistry, type AnyToolEntry } from "../src/tools/registry.js";
+import {
+  toolRegistry,
+  type AnyToolEntry,
+  type ToolContext,
+} from "../src/tools/registry.js";
 import {
   INTERNAL_ERROR_MESSAGE,
   UNKNOWN_TOOL_MESSAGE,
@@ -338,5 +342,44 @@ describe("tools/list and tools/call over MCP (C1, 5.1)", () => {
   it("keeps the listed schemas in step with the validation schemas", () => {
     const listed = layer().listTools();
     expect(listed).toHaveLength(Object.keys(toolInputSchemas).length);
+  });
+});
+
+describe("the context carries this server and the process check (U3 BR-OWN-1)", () => {
+  const RUN = "run_00000000-0000-4000-8000-000000000000";
+  it("passes the given server and process check to the handler", async () => {
+    const seen: unknown[] = [];
+    const exists = (pid: number) => pid === 7;
+    const tool = testTool((_input: unknown, context: ToolContext) => {
+      seen.push(
+        context.self,
+        context.processExists(7),
+        context.processExists(8),
+      );
+      return { ok: true as const, data: {} };
+    });
+    const self = { instance: "srv_x", pid: 42 };
+    await layer({ tools: [tool], self, processExists: exists }).callTool(
+      "undo_page",
+      { runId: RUN },
+    );
+    expect(seen).toEqual([self, true, false]);
+  });
+
+  it("gives one fresh server per layer and assumes processes exist when left out", async () => {
+    const seen: { instance: string; pid: number }[] = [];
+    const tool = testTool((_input: unknown, context: ToolContext) => {
+      seen.push(context.self);
+      expect(context.processExists(123_456)).toBe(true);
+      return { ok: true as const, data: {} };
+    });
+    const one = layer({ tools: [tool] });
+    await one.callTool("undo_page", { runId: RUN });
+    await one.callTool("undo_page", { runId: RUN });
+    await layer({ tools: [tool] }).callTool("undo_page", { runId: RUN });
+    expect(seen[0]).toEqual(seen[1]);
+    expect(seen[0]?.pid).toBe(process.pid);
+    expect(seen[0]?.instance).toMatch(/^srv_/);
+    expect(seen[2]?.instance).not.toBe(seen[0]?.instance);
   });
 });

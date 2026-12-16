@@ -112,7 +112,7 @@ export function buildPair(
       pageIndex,
       label,
       ruleId: null,
-      outcome: d.kind === "unknown" ? "unknown" : null,
+      outcome: d.kind === "unknown" ? "flagged" : null,
     };
   });
   const values: Record<string, string> = {};

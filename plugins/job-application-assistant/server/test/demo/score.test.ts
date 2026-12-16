@@ -26,7 +26,12 @@ import {
   wordCount,
   type Compare,
 } from "../../demo/score/normalize.js";
-import { PROVISIONAL_OUTCOMES } from "../../demo/score/outcomes.js";
+import {
+  OUTCOMES,
+  isFailed,
+  isFlagged,
+  isReadBackMismatch,
+} from "../../demo/score/outcomes.js";
 import {
   baseFieldId,
   locate,
@@ -75,7 +80,7 @@ import {
   type Scenario,
 } from "./scenario.js";
 
-const outcomes = PROVISIONAL_OUTCOMES;
+const outcomes = OUTCOMES;
 
 function filling(s: Scenario, overrides: Partial<FillingInput> = {}) {
   return scoreFilling({
@@ -277,7 +282,7 @@ describe("SC1 filling (BR-SC1)", () => {
         pageIndex: 0,
         label: "x",
         ruleId: null,
-        outcome: "unknown",
+        outcome: "flagged",
       },
       { wordLimit: undefined, checklist: new Map(), outcomes },
     );
@@ -427,11 +432,12 @@ describe("SC1 filling (BR-SC1)", () => {
       ),
       outcome: fc.constantFrom(
         null,
-        "flagged",
-        "unknown",
-        "failed",
-        "readback_mismatch",
         "ok",
+        "flagged",
+        "readback_mismatch",
+        "not_checked",
+        "failed",
+        "skipped",
       ),
     }),
     { maxLength: 30 },
@@ -1228,4 +1234,31 @@ describe("report privacy (BR-RPT-3)", () => {
     },
     PROPERTY_TIMEOUT_MS,
   );
+});
+
+describe("outcome lists (U6 change request 12, U3 domain-entities.md 8)", () => {
+  it.each([
+    ["ok", false, false, false],
+    ["flagged", true, false, false],
+    ["readback_mismatch", true, true, true],
+    ["not_checked", true, false, false],
+    ["failed", true, true, false],
+    ["skipped", true, false, false],
+  ] as const)("%s", (code, flagged, failed, mismatch) => {
+    expect(isFlagged(code, OUTCOMES)).toBe(flagged);
+    expect(isFailed(code, OUTCOMES)).toBe(failed);
+    expect(isReadBackMismatch(code, OUTCOMES)).toBe(mismatch);
+  });
+
+  it("counts every code other than ok, and nothing else, as flagged", () => {
+    expect(isFlagged(null, OUTCOMES)).toBe(false);
+    expect(isFlagged("unknown", OUTCOMES)).toBe(false);
+    expect([...OUTCOMES.flagged].sort()).toEqual([
+      "failed",
+      "flagged",
+      "not_checked",
+      "readback_mismatch",
+      "skipped",
+    ]);
+  });
 });

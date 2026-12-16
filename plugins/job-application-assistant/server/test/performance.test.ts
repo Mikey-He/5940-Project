@@ -8,13 +8,17 @@
 // U5 nfr-design-patterns.md 8 (measurement rule for shared CI runners): where budgets are
 // enforced, a tool that misses its budget is measured once more on a freshly seeded season, and
 // the test fails only if the second measurement also misses.
+// U3-PERF-1 (U3 nfr-design-patterns.md 6.1): the four fill tools are also timed in six named
+// variants on U3_PAGE (200 fields) and the U3-SCALE-1 season. The setup calls go first, untimed;
+// their inputs, and the measured one, are built from the plan the server returned, since a fixed
+// record_fill_result input could not match a plan the server computes.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { close, deleteAll, migrate, open, type Db } from "../src/db.js";
 import { SAMPLE_IDS, toolRegistry } from "../src/tools/registry.js";
-import { LONG_POSTING_QUOTES, seedSeason } from "./helpers/seed.js";
+import { LONG_POSTING_QUOTES, seedSeason, U3_PAGE } from "./helpers/seed.js";
 import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
 
 const ENFORCE = process.env.PERF_ENFORCE === "1";
@@ -176,14 +180,31 @@ describe("performance (U1-TEST-6)", () => {
                   expect(registered.ok, JSON.stringify(registered)).toBe(true);
                 }
               }
-              const before = server.logLines().length;
               // U5: the export never replaces a file, so each call writes a new one, outside the
               // data folder (U5-PERF-2).
               const args =
                 tool.name === "export_tracker_csv"
                   ? { ...base, path: exportPath(attempt * 1000 + i) }
                   : sample;
-              const result = await server.callTool(tool.name, args);
+              // U3 NFR Design Q1 A: the setup calls go first to the same server, untimed, and the
+              // runId the first returns goes into the later calls and the measured input.
+              let runId: string | undefined;
+              const withRun = (input: unknown): unknown =>
+                runId === undefined
+                  ? input
+                  : { ...(input as Record<string, unknown>), runId };
+              for (const call of tool.setup ?? []) {
+                const done = await server.callTool(
+                  call.tool,
+                  withRun(call.input),
+                );
+                expect(done.ok, JSON.stringify(done)).toBe(true);
+                const got = (done as { data?: { runId?: unknown } }).data
+                  ?.runId;
+                if (typeof got === "string") runId = got;
+              }
+              const before = server.logLines().length;
+              const result = await server.callTool(tool.name, withRun(args));
               expect(result.ok, JSON.stringify(result)).toBe(true);
               // The log line comes on standard error, which can be read after the answer on
               // standard output: wait up to 2 seconds for it.
@@ -216,6 +237,169 @@ describe("performance (U1-TEST-6)", () => {
       TIMEOUT_MS,
     );
   }
+
+  // ---------- U3-PERF-1: the fill tools on the 200-field page ----------
+
+  type Phase = "plan" | "replan" | "filled" | "verified" | "undo" | "close";
+  type Planned = { ref: string; action: string; value?: string | null };
+  type Ctx = { runId?: string; plan: Planned[] };
+  const TOOL_OF: Record<Phase, string> = {
+    plan: "plan_fill",
+    replan: "plan_fill",
+    filled: "record_fill_result",
+    verified: "record_fill_result",
+    undo: "undo_page",
+    close: "close_run",
+  };
+  const APPROVED_BY: Record<string, string> = {
+    ask_claude: "claude",
+    answer: "answer",
+    immigration: "student",
+    upload: "upload",
+    rule: "student",
+  };
+  /** The input of one phase, from the plan the server returned for this run. */
+  function inputOf(phase: Phase, ctx: Ctx): unknown {
+    const pageUrl = "https://jobs.example.com/apply/200";
+    const runId = ctx.runId;
+    const live = ctx.plan.filter((a) => a.action !== "skip");
+    const typed = (a: Planned) =>
+      a.action === "fill" || (a.action === "sensitive" && a.value !== null);
+    switch (phase) {
+      case "plan":
+        return { pageUrl, fields: U3_PAGE };
+      case "replan":
+        return { runId, pageUrl, fields: U3_PAGE };
+      case "filled":
+        return {
+          runId,
+          phase: "filled",
+          originalValues: live
+            .filter((a) => typed(a) || a.action === "rule")
+            .map((a) => ({ ref: a.ref, value: "" })),
+          approvedValues: live
+            .filter((a) => APPROVED_BY[a.action] !== undefined)
+            .map((a) => ({
+              ref: a.ref,
+              value: a.action === "upload" ? "resume.pdf" : "Approved",
+              decidedBy: APPROVED_BY[a.action],
+            })),
+          notTyped: live
+            .filter(
+              (a) => a.action === "sensitive" && (a.value ?? null) === null,
+            )
+            .map((a) => ({ ref: a.ref, reason: "student_skipped" })),
+        };
+      case "verified":
+        return {
+          runId,
+          phase: "verified",
+          readBacks: live.map((a) => ({
+            ref: a.ref,
+            value: typed(a) ? (a.value ?? "") : "Approved",
+            decidedBy: typed(a) ? "profile" : "claude",
+          })),
+        };
+      case "undo":
+        return { runId };
+      case "close":
+        return { runId, reason: "done" };
+    }
+  }
+  /** Sends one phase; a plan phase keeps the run and its plan for the phases after it. */
+  async function send(server: Server, phase: Phase, ctx: Ctx) {
+    const result = await server.callTool(TOOL_OF[phase], inputOf(phase, ctx));
+    expect(result.ok, JSON.stringify(result).slice(0, 500)).toBe(true);
+    const data = (result as { data?: { runId?: string; plan?: Planned[] } })
+      .data;
+    if (data?.runId !== undefined) ctx.runId = data.runId;
+    if (data?.plan !== undefined) ctx.plan = data.plan;
+  }
+  /** The duration the log gives for the call after `before`, waiting up to 2 seconds. */
+  async function loggedMs(
+    server: Server,
+    tool: string,
+    before: number,
+  ): Promise<number> {
+    const find = () =>
+      server
+        .logLines()
+        .slice(before)
+        .find((l) => l.event === "tool_call" && l.tool === tool);
+    let line = find();
+    for (let w = 0; line === undefined && w < 200; w += 1) {
+      await new Promise((r) => setTimeout(r, 10));
+      line = find();
+    }
+    expect(line).toBeDefined();
+    return line?.durationMs as number;
+  }
+
+  const U3_VARIANTS: { name: string; setup: Phase[]; measured: Phase }[] = [
+    { name: "plan_fill, new run", setup: [], measured: "plan" },
+    { name: "plan_fill, re-plan", setup: ["plan"], measured: "replan" },
+    {
+      name: "record_fill_result, phase filled",
+      setup: ["plan"],
+      measured: "filled",
+    },
+    {
+      name: "record_fill_result, phase verified",
+      setup: ["plan", "filled"],
+      measured: "verified",
+    },
+    { name: "undo_page", setup: ["plan", "filled"], measured: "undo" },
+    {
+      name: "close_run done",
+      setup: ["plan", "filled", "verified"],
+      measured: "close",
+    },
+  ];
+  for (const variant of U3_VARIANTS)
+    it(
+      `${variant.name}: p95 under ${TOOL_P95_BUDGET_MS} ms on the 200-field page and the U3-SCALE-1 season (U3-PERF-1)`,
+      async () => {
+        const slug = variant.name.replace(/[^a-z]+/g, "-");
+        const path = dbPathFor(`u3-${slug}`);
+        const server: Server = startServer(path);
+        let db: Db | undefined;
+        try {
+          await server.initialize();
+          db = open(path);
+          let p95 = 0;
+          let durations: number[] = [];
+          for (let attempt = 1; attempt <= 2; attempt += 1) {
+            deleteAll(db);
+            seedSeason(db);
+            durations = [];
+            for (let i = 0; i < 43; i += 1) {
+              const ctx: Ctx = { plan: [] };
+              for (const phase of variant.setup) await send(server, phase, ctx);
+              const before = server.logLines().length;
+              await send(server, variant.measured, ctx);
+              const ms = await loggedMs(
+                server,
+                TOOL_OF[variant.measured],
+                before,
+              );
+              if (i >= 3) durations.push(ms);
+            }
+            p95 = percentile(durations, 0.95);
+            report(
+              `${variant.name} (200 fields): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""}${attempt === 2 ? ", second measurement" : ""})`,
+            );
+            if (!ENFORCE || p95 < TOOL_P95_BUDGET_MS) break;
+          }
+          if (ENFORCE)
+            expect(p95, variant.name).toBeLessThan(TOOL_P95_BUDGET_MS);
+        } finally {
+          if (db !== undefined) close(db);
+          server.closeStdin();
+          await stopServer(server);
+        }
+      },
+      TIMEOUT_MS,
+    );
 
   // U4-PERF-1 (U4 nfr-design-patterns.md 7.4): a 20-step proposal whose values are references,
   // {{field.value}} or option labels, so the sanitizer and the scan check every term and pass.

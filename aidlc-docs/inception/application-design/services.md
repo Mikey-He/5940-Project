@@ -36,7 +36,7 @@ Updated 2026-12-15 in U1 Functional Design (plan Q8, clarifications CQ4-CQ7, run
 5. Claude reads the page's current values and sends them with `record_fill_result` (phase `filled`) before typing; then fills in one batch and reads every value back; `record_fill_result` (phase `verified`) verifies, counts rule outcomes, disables failing rules, returns the review list.
 6. Undo on request through `undo_page` (from `filled` or `verified`; the page returns to `planned`).
    Fill-sheet fallback (`plan_fill` mode `fill_sheet`): no originals, read-backs or undo; the run closes from `planned` and the run log still records labels, actions and timings.
-7. Multipage: after approval, Claude clicks "Next" (never a submit control), `close_run(next_page)`, repeat.
+7. Multipage: after checking the page, the student clicks the form's own "Next" or "Save and Continue" in Claude's tab; Claude reads the new page, `close_run(next_page)`, repeat. Claude never clicks a navigation, save or submit control (requirements version 2.12, U3 Functional Design Q1 A).
 8. At the end: `close_run(done)` and `log_application` (status In progress, or the existing Ranked entry moves to In progress). The student submits personally.
 
 ## S3 - Fill-Sheet Fallback

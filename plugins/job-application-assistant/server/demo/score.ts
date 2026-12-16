@@ -39,7 +39,7 @@ import { scoreChangedControl, type RuleState } from "./score/changedControl.js";
 import { scoreDrafts } from "./score/drafts.js";
 import { scoreFilling, type TrackerEntry } from "./score/filling.js";
 import { scoreLearning } from "./score/learning.js";
-import { PROVISIONAL_OUTCOMES } from "./score/outcomes.js";
+import { OUTCOMES } from "./score/outcomes.js";
 import { pairRuns, type Pairing } from "./score/pairing.js";
 import {
   SCANNED_TABLES,
@@ -277,7 +277,7 @@ export function scoreRun(
         .map((a) => ({ company: a.company, role: a.role })),
     );
   }
-  const outcomes = PROVISIONAL_OUTCOMES;
+  const outcomes = OUTCOMES;
   const sc1 = scoreFilling({
     key: fx.key,
     catalog: fx.catalog,

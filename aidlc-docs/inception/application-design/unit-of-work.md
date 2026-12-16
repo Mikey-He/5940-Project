@@ -108,7 +108,8 @@ plugins/job-application-assistant/
   .claude-plugin/plugin.json          U1
   .mcp.json                           U1
   skills/set-up-profile/SKILL.md      U2
-  skills/fill-application/SKILL.md    U3
+  skills/fill-application/SKILL.md    U3 (the fill conversation; carries read-back.js in one block)
+  skills/fill-application/read-back.js U3 (the read-only read-back script, tested)
   skills/teach-a-fix/SKILL.md         U4
   skills/track-applications/SKILL.md  U5
   skills/rank-this-job/SKILL.md       U5
@@ -139,8 +140,11 @@ plugins/job-application-assistant/
     src/store/sensitive.ts            U2 (sensitive answers and immigration facts)
     src/store/questionnaire.ts        U2
     src/tools/u2.ts                   U2 (the 13 U2 handlers)
-    src/plan.ts                       U3
-    src/run.ts                        U3
+    src/core/plan.ts                  U3 (as built: C10 planner, entries, option matching)
+    src/core/usStates.ts              U3 (the US state table for option matching)
+    src/core/review.ts                U3 (C5 pure core: fill checks, outcomes, review list)
+    src/store/runs.ts                 U3 (C5: run calls in one transaction, ownership, kept pages)
+    src/tools/u3.ts                   U3 (plan_fill, record_fill_result, undo_page, close_run)
     src/store/rules.ts                U4 (C11: replace, read-back results, list)
     src/tools/u4.ts                   U4 (propose_rule, list_rules)
     src/core/linkKey.ts               U5 (as built: link key, identity and message keys, message ID)
@@ -162,6 +166,9 @@ plugins/job-application-assistant/
                                         Playwright project "replay")
     test/u4/                          U4 (unit, property and tool tests)
     test/u5/                          U5 (cores, tools, export, fixture replay of SC6 and SC7, skill text)
+    test/u3/                          U3 (cores, tools, model-based runs, read-back static test, skill)
+    test/pages/readBack.spec.ts       U3 (read-back.js on every fixture form)
+    test/replay/fill.spec.ts          U3 (the scripted fill test, U3-TEST-3)
     test/demo/                        U6 (fixture checks, scorer, server, copy helper and PDF tests)
     demo/                             U6 (not bundled): schemas.ts, fixtures.ts, checks.ts, key.ts, pdf.ts,
                                         resumes.ts, writeKey.ts, runs.ts, serve.ts, save.ts, score.ts,

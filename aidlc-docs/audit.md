@@ -2768,3 +2768,422 @@ Then create the U3 branch from main and start U3 Functional Design. Build on the
 **Context**: CONSTRUCTION - U5 Code Generation approved (Mikey He); next: U5 pull request, then U3 Functional Design
 
 ---
+
+## U5 Pull Request and Merge
+**Timestamp**: 2026-12-16T19:50:42Z
+**User Input**: (none; carries out the approval entry above)
+**AI Response**: "CI for f88d960 passed all 7 jobs (run 49885910852). Approval commit 60b1011 pushed. Pull request #6 (u5-tracking-and-ranking to main) opened; its checks passed (14 of 14: the push run and the pull-request run, 7 jobs each; no second performance measurement in either). Merged with a merge commit at Mikey He's instruction: 20e6600. Eesha Kamran's U5 reviews and macOS walkthrough are pending in aidlc-state.md."
+**Context**: CONSTRUCTION - U5 merged to main (Mikey He merges and self-reviews; Eesha Kamran reviews on main)
+
+---
+
+## U3 Functional Design - Start
+**Timestamp**: 2026-12-16T19:50:42Z
+**User Input**: (none; carries out the approval entry above: "Then create the U3 branch from main and start U3 Functional Design. Build on the existing baselines and ask only about what is new for U3.")
+**AI Response**: "Branch u3-fill-planner-and-skills created from main at 20e6600. Unit context analysed against the U1 to U6 baselines (U1 contracts, U2 answers and sensitive rules, U4 rules at fill time, U5 log_application, U6 fixtures and scoring, the walkthrough lessons). Plan with 16 questions written: aidlc-docs/construction/plans/u3-fill-planner-and-skills-functional-design-plan.md. They cover the walkthrough lessons Mikey He named: own tab and the address (Q3), who moves multi-step forms (Q1, which conflicts with FR-2.6 and US-2.4 as written), permission prompts and auto mode (Q4), and U4 rules with U2 answers in one fill (Q5, Q6, Q7). Planned without a question: the server instance in ToolContext for run ownership, the four tool result shapes, the profile key notation, and the form 2 wording fix. Requirements and stories check (working agreement 1): the plan changes no requirement; Q1 A or Q2 B would change FR-2.6 and US-2.4 (requirements version 2.12)."
+**Context**: CONSTRUCTION - U3 Functional Design, Steps 1 and 2 (questions waiting for Mikey He)
+
+---
+
+## U3 Functional Design - Answers
+**Timestamp**: 2026-12-16T19:52:51Z
+**User Input**: "My answers to the U3 Functional Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: on real sites "Save and Continue" can send the page to the employer, so Claude should never click it. I already check every page, so one click from me costs little, and it matches how teach-a-fix works. Please make the FR-2.6 and US-2.4 rewording.
+
+Q2: A. Reason: adding a section stays inside the page and sends nothing, and the fixture forms need it. Claude may click only a control in that section whose name starts with "Add".
+
+Q3: A. Reason: it is exactly what the U4 walkthrough taught us. Pausing at a sign-in or CAPTCHA keeps the pages already filled, and FR-2.7 asks for a pause.
+
+Q4: A. Reason: in the U2, U4 and U5 walkthroughs auto mode hid every prompt, even a shell command. Safety has to come from questions in chat, and a permission prompt must never count as my approval.
+
+Q5: A. Reason: one list per page covers written answers and immigration before anything is typed, without a long series of questions. I do not need values I already confirmed read out again, but I want to be able to ask for them.
+
+Q6: A. Reason: fixes are usually taught for controls whose label does not match, so the value is often Claude's decision. Without A those fixes would never be used, and SC2 counts rule use.
+
+Q7: A. Reason: SC4 expects a failed read-back to end as a flagged field with the rule turned off, and trying the same control again right away will likely fail again.
+
+Q8: A. Reason: the spike showed a read-only script is the only reliable way to read typed values. A value that cannot be read must be flagged as not checked, never treated as correct.
+
+Q9: A. Reason: the comparison stays in code for every field, and the expected values live only as long as the originals and are never stored.
+
+Q10: A. Reason: each code matches a reason I will see in the review list, and every code that is not ok counts as flagged, which keeps SC1 strict. Please handle it as U6 change request 12, design first.
+
+Q11: A. Reason: the server decides from what the page shows, so it can be tested and Claude has nothing to guess.
+
+Q12: A. Reason: the mark can only make the fill more careful, never less, and U2 already designed for it.
+
+Q13: A. Reason: students often go back to change one thing, and FR-2.8 asks for no duplicates, not a refusal.
+
+Q14: A. Reason: logging when the fill is done matches FR-2.10, and asking about an abandoned fill keeps applications I gave up on out of my tracker.
+
+Q15: A. Reason: US-9.4 expects the fill sheet when Chrome and the plugin cannot work together, and two failures in a row separate a broken connection from one slow page.
+
+Q16: A. Reason: the review list is where I see the failure, and U4's eligibility rules already decide which fields qualify.
+
+The four items you planned without a question are fine as proposed."
+**AI Response**: "Copying each answer word for word after its [Answer]: tag with (Mikey He, 2026-12-16); checking the answers for gaps and contradictions; then the U3 functional design documents, requirements version 2.12 (FR-2.6, US-2.4), U6 change request 12 design first, and the U1 contract changes."
+**Context**: CONSTRUCTION - U3 Functional Design, Step 2 (answers by Mikey He)
+
+---
+
+## U3 Functional Design - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T19:58:53Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Answers checked: consistent, no clarification question needed. Three details follow from them and stay within the answers: a short second approval list for new fields after a section is added (Q2 with Q5), alreadyFilled decided by code from the originals (Q13), and approvedValues in phase filled (Q6, Q9). Written: construction/u3-fill-planner-and-skills/functional-design/domain-entities.md, business-rules.md, business-logic-model.md (frontend-components.md N/A). Decided in the design: section kind and entry number from the nearest heading (U1's normalizeHeading already drops a trailing number, so fingerprints are unchanged), the planning order, option matching with a US state table, ReadBack.failed so code tells could not fill from could not read, the review list, BR-PGE-3 (Claude reads the new page before closing the previous one; a page with nothing to fill closes the run), BR-PGE-6 (single-page forms). Requirements version 2.12: FR-2.6 and US-2.4 reworded (Q1 A); services.md S2 step 7 and components.md C2 updated. U1 contract changes and U6 change request 12 recorded in aidlc-state.md; U6 business-logic-model.md 4.10 and section 7 updated, fixtures/README.md form 2 wording fixed. Approval prompt to Mikey He: Functional Design Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 NFR Requirements)."
+**Context**: CONSTRUCTION - U3 Functional Design, Steps 3 to 7; waiting for Mikey He's approval
+
+---
+
+## U3 Functional Design - Approval
+**Timestamp**: 2026-12-16T20:04:05Z
+**User Input**: "I reviewed the U3 functional design. The requirements change is limited to FR-2.6 and US-2.4 as agreed, ReadBack.failed was decided in the design instead of being left for code, and the extra points (the single-page end, the second short list after "Add", the US state table) are sensible. U3 Functional Design is approved. Approve & Continue to NFR Requirements."
+**AI Response**: "U3 Functional Design approved by Mikey He. Recording the approval in aidlc-state.md (stage progress and Eesha Kamran's pending review), then starting U3 NFR Requirements."
+**Context**: CONSTRUCTION - U3 Functional Design approved (Mikey He); next: U3 NFR Requirements
+
+---
+
+## U3 NFR Requirements - Start
+**Timestamp**: 2026-12-16T20:06:19Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Read the U1, U2, U4 and U5 NFR baselines and U4's teach-a-fix skill. Found a defect in the approved U3 functional design: domain-entities.md 1 has Claude send the nearest heading (for example 'School 1') as section, but teach-a-fix reads section as the h2 heading and the fingerprint uses normalizeHeading(section), so the fix taught on form 3's school field would never match (SC2, SC4). Raised as Question 1 of the NFR plan; the design is corrected only after the answer. Wrote construction/plans/u3-fill-planner-and-skills-nfr-requirements-plan.md with the inherited requirements (not asked again) and Questions 1-9: section and entry heading, budgets and result size, how NFR-1.1 is measured, kept memory, the read-back script, a scripted fill test in CI, coverage, the walkthrough with both permission modes, approval-list length. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Step 1 done; questions for Mikey He
+
+---
+
+## U3 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T20:08:12Z
+**User Input**: "My answers to the U3 NFR Requirements questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: good catch. The fix fingerprint must stay exactly what U4 built and tested, and the entry heading is a separate value. C would only fix the word "School" and break again on the next site. Please correct the functional design first, as you said.
+
+Q2: A. Reason: planning waits on no file, so 200 ms should hold even at 200 fields, and measuring at the bounds keeps the limits honest.
+
+Q3: A. Reason: form 2's first two steps are the closest to a two-page form, and only a stopwatch can pause while I read.
+
+Q4: A. Reason: a student fills one form at a time and every run already ends at close, abandon or the next start, so a cap or a timer would refuse a case that does not happen.
+
+Q5: A. Reason: a fixed, tested file is the only way to know what runs in my tab, and the static check keeps it read-only.
+
+Q6: A. Reason: it is the closest automatic check of SC1, SC2 and SC4 before the demo, and it reuses the page tests, fixture server and answer key we already have.
+
+Q7: A. Reason: the planning order and the outcome codes decide what is typed and what is flagged, so every branch should be tested, as in U4 and U5.
+
+Q8: A. Reason: the fixture forms have known answers, so every result can be checked. The public career page trial is already planned for Build and Test, so it does not need to be repeated here.
+
+Q9: A. Reason: everything I must decide or fix is always shown in full, and only the fields that need no decision are shortened."
+**AI Response**: "Answers copied word for word into the plan after each [Answer]: tag with (Mikey He, 2026-12-16). Checked for vague answers and contradictions: none, no clarification questions. Q8's reason says the public career page trial is already planned for Build and Test; it was not found written in aidlc-state.md, so it is recorded there as a Build and Test item with its constraints. Next: correct the functional design for Q1 (and record Q5's file and Q9's limits there), then the NFR documents."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Step 2
+
+---
+
+## U3 NFR Requirements - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T20:10:39Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Functional design corrected first for Q1 A: Field.entryHeading added; section stays the h2 as U4's teach-a-fix reads it, so fingerprints and fixtures/rules.json are unchanged (domain-entities.md 1, 2, 12; business-rules.md BR-ENT-0, BR-ENT-1; business-logic-model.md 2, 5; U1 changes table). Q5 A recorded in BR-RB-1 (fixed read-back.js; results matched to refs by label, section and entry heading), Q9 A as BR-APR-9. Wrote construction/u3-fill-planner-and-skills/nfr-requirements/nfr-requirements.md (inherited requirements; U3-PERF-1/2, U3-SCALE-1 to 3, U3-CONC-1, U3-REL-1/2, U3-SEC-1 to 5, U3-COMP-1/2, U3-TEST-1 to 6, U3-USE-1 to 3; traceability; extension compliance) and tech-stack-decisions.md (no new package; core/plan.ts, core/usStates.ts, core/review.ts, store/runs.ts, tools/u3.ts; read-back.js; tests reuse U4's readField.ts and executor.ts). Public career page trial recorded in Carried into Build and Test. Impact check: no change to requirements.md or stories.md. Approval prompt to Mikey He: NFR Requirements Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 NFR Design)."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Steps 3 to 6; waiting for Mikey He's approval
+
+---
+
+## U3 NFR Requirements - Approval
+**Timestamp**: 2026-12-16T20:11:23Z
+**User Input**: "I reviewed the U3 NFR requirements. The Q1 correction was made in the functional design first, no package is added, and thanks for writing the public career page trial into the Build and Test items; I had assumed it was already recorded. U3 NFR Requirements is approved. Approve & Continue to NFR Design."
+**AI Response**: "U3 NFR Requirements approved by Mikey He. Recording the approval in aidlc-state.md, then starting U3 NFR Design."
+**Context**: CONSTRUCTION - U3 NFR Requirements approved (Mikey He); next: U3 NFR Design
+
+---
+
+## U3 NFR Design - Start
+**Timestamp**: 2026-12-16T20:12:50Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Read the U1, U2, U4 and U5 NFR design patterns and the code on main (run tables, runOwner.ts, lifecycle.ts, the registry's ToolContext and performance fields, log.ts allowlist). Wrote construction/plans/u3-fill-planner-and-skills-nfr-design-plan.md: reused patterns (not asked again) and Questions 1-5: performance setup calls for stateful tools, fresh planning reads inside the transaction, how the skill carries read-back.js given BR-PRM-3, fields whose current value exceeds the 5,000-character bound, and a closed tab mid-fill. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U3 NFR Design, Step 1 done; questions for Mikey He
+
+---
+
+## U3 NFR Design - Answers
+**Timestamp**: 2026-12-16T20:14:00Z
+**User Input**: "My answers to the U3 NFR Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word. I chose the recommended option for all five.
+
+Q1: A. Reason: a filled page only exists in the server's memory, so untimed setup calls to the same server are the honest way to time these tools.
+
+Q2: A. Reason: I may have two sessions open, so planning must see a change the other session just made.
+
+Q3: A. Reason: good catch. The fill skill must not read files, so the script belongs in SKILL.md, and the test keeps it identical to the tested file.
+
+Q4: A. Reason: one long value the site filled in should not block the whole page. Flagging it for me to check is enough.
+
+Q5: A. Reason: the form may reopen at a different step, so a fresh run is safer than trying to continue the old one."
+**AI Response**: "Answers copied word for word into the plan after each [Answer]: tag with (Mikey He, 2026-12-16). No vague answer or contradiction; no clarification questions. While applying Q4 A to the functional design, found a gap in the approved contract: record_fill_result phase filled has no way to report fields that are deliberately not typed (skipped by the student, left blank because Claude could not decide, or a long value), yet an approved value is required for them. Closed design first with an optional notTyped list in phase filled (within Q4 A and the approved skip and flag rules), recorded with the U1 contract changes and reported to Mikey He. Next: the functional design updates for Q3, Q4 and Q5, then the NFR Design documents."
+**Context**: CONSTRUCTION - U3 NFR Design, Step 2
+
+---
+
+## U3 NFR Design - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T20:16:26Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Functional design updated first: Q3 A (BR-PRM-3, BR-RB-1: the script is carried in SKILL.md, kept identical to read-back.js by a test); Q4 A (ReadBack.long, the long_value reason, BR-BAT-1, BR-RB-3, and the notTyped list in phase filled, which also closes a gap in the approved contract: fields deliberately left untyped, such as student skips or fields Claude could not decide, could not be reported although an approved value was required); Q5 A (BR-TAB-5, conversation flow). Q1 A's registry setup recorded in the U1 changes table. Wrote construction/u3-fill-planner-and-skills/nfr-design/nfr-design-patterns.md (reused patterns; one transaction per call with fresh reads and a json_each rule lookup; ownership context and kept-page store, memory changed only after commit; read-back script with identity, static and page tests; resilience table; performance setup calls; tests; logging; traceability; extension compliance) and logical-components.md. U3 tech-stack-decisions.md aligned with Q3. Impact check: no change to requirements.md or stories.md. Approval prompt to Mikey He: NFR Design Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 Code Generation)."
+**Context**: CONSTRUCTION - U3 NFR Design, Steps 3 to 6; waiting for Mikey He's approval
+
+---
+
+## U3 NFR Design - Approval
+**Timestamp**: 2026-12-16T20:17:08Z
+**User Input**: "I reviewed the U3 NFR design. The notTyped gap was closed in the functional design first, the outcomes stay as I approved them, and the read-back script has the three tests guarding it. U3 NFR Design is approved. Approve & Continue to Code Generation."
+**AI Response**: "U3 NFR Design approved by Mikey He. Recording the approval in aidlc-state.md, then writing the U3 Code Generation plan (Part 1)."
+**Context**: CONSTRUCTION - U3 NFR Design approved (Mikey He); next: U3 Code Generation, Part 1 planning
+
+---
+
+## U3 Code Generation - Part 1 Plan and Questions
+**Timestamp**: 2026-12-16T20:18:49Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Wrote construction/plans/u3-fill-planner-and-skills-code-generation-plan.md: unit context (stories, dependencies, interfaces, entities), code locations, seven defaults (local checks; U1 and U6 changes first; no stubs left, so the stub tests change; the fill skill's description no longer says 'the page open in Chrome'; 200 ms budgets; one commit per checkpoint; pull request after approval), Questions 1-2 (walkthrough setup; what happens if Claude in Chrome cannot do something the design relies on), and 15 steps in 6 checkpoints: 1 U1 contract changes and U6 change request 12; 2 pure cores (usStates, plan, review); 3 run store and tools; 4 read-back script, scripted fill test, performance and two-process; 5 skill, README, Windows walkthrough; 6 code summary and final verification. Approval prompt to Mikey He: answer Questions 1-2 and approve the plan and its step sequence."
+**Context**: CONSTRUCTION - U3 Code Generation, Part 1 (P1, P2 done); waiting for Mikey He's answers and plan approval
+
+---
+
+## U3 Code Generation - Answers and Plan Approval
+**Timestamp**: 2026-12-16T20:19:38Z
+**User Input**: "My answers to the U3 Code Generation questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: setting up through the skills and teaching fixes live tests the real student flow, and nothing writes the database outside the tools. The data folder must be empty before and after, as in U2, U4 and U5.
+
+Q2: A. Reason: the fill depends on those three abilities, so if one fails the design has to change first, as with U5's finding 1. Stop and ask me, and I will answer quickly.
+
+I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and changing the fill skill's description to Claude's own tab is right. The plan and its step sequence are approved. Please start Part 2 at step 1."
+**AI Response**: "Answers copied word for word into the plan with (Mikey He, 2026-12-16). No gap or contradiction. Plan and step sequence approved by Mikey He; Part 1 complete. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U3 Code Generation, Part 1 complete (approved by Mikey He); Part 2 starts
+
+---
+
+## U3 Code Generation - Checkpoint 1
+**Timestamp**: 2026-12-16T20:28:56Z
+**User Input**: (none; continues the plan approval above)
+**AI Response**: "Steps 1-3 done. Step 1: Field.entryHeading and markedSensitive, ReadBack.failed and long, ApprovedValue, NotTyped, FieldOutcome, ReasonCode, ReviewList and the four result types; phase filled takes approvedValues and notTyped; originalValues may be empty (U3 DE 7 updated); stored run_fields.outcome format kept for U6's readers. Step 2: ToolContext.self and processExists, ToolEntry.setup; U1 domain-entities, business-rules (re-plan row, BR-MEM-1), nfr-design-patterns 3.4 and 5.7, and component-methods updated. Step 3: U6 change request 12 in demo/score/outcomes.ts (OUTCOMES) with tests. Local checks passed (1,096 tests, 37 page, 15 replay). Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 1
+
+---
+
+## U3 Code Generation - Checkpoint 2
+**Timestamp**: 2026-12-16T20:42:39Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 4-6 done: core/usStates.ts, core/plan.ts (planPage) and core/review.ts (checkFilled, keptValues, alreadyFilled, outcomes, ruleChecks, reviewList, sheetOutcomes), with 49 tests and properties P-U3-1 to P-U3-7 and P-U3-10. Design notes recorded in the U3 functional design before the code: password, hidden and disabled controls are left out by the skill because Field cannot show them; sectionsToAdd counts only kinds the page shows; a rule's field value takes the matching option; two review-list texts; only rules that ran are reported to noteReadBack. Checked against requirements.md and stories.md: no requirement or story changes (FR-2.7, FR-2.8, US-7.1, US-9.2 unchanged). Coverage thresholds added. Local checks passed (1,145 tests, 37 page, 15 replay). Checkpoint 1 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 2
+
+---
+
+## U3 Code Generation - Checkpoint 3
+**Timestamp**: 2026-12-16T20:56:04Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Step 7 done: store/runs.ts (one withWrite per call, the ownership guard, the re-plan transition, the kept store changed only after commit, noteReadBack in the verified transaction, the fill-sheet close, count-only logs) and tools/u3.ts replace the four stubs; db.ts gains the run helpers and the json_each rule lookup; lifecycle passes the real clearKeptOriginals. plan_fill refuses a duplicate ref. The performance test's setup calls were brought forward from step 10 so CI stays green (variants and season data stay in step 10). 32 tool tests including P-U3-8 and P-U3-9; stub tests replaced. No requirement, story or design change. Local checks passed (1,179 tests, 37 page, 15 replay). Checkpoint 2 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 3
+
+---
+
+## U3 Code Generation - Checkpoint 4
+**Timestamp**: 2026-12-16T21:16:04Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 8 to 10 done: read-back.js with its static read-only test and page tests on every fixture form; the scripted fill test for applicants a, b and c on forms 1 to 3 and form-3-changed (planned values against the answer key, outcomes, the disabled rule, Add sections, second fill, Claude's decisions flagged, nothing submitted); the 200-field U3 page with 20 matching rules in the season, six timed U3 variants (p95 3 to 19 ms), and two-process parts 4 and 5. Design note added before the commit: nfr-design-patterns.md 4 now says how read-back.js reads date groups, checkboxes and controls the page does not show. Checked against requirements.md and stories.md: no change needed (FR-2 read-back, US-6.x). Local checks passed (1,216 tests, 44 page, 27 replay, U3 properties at 1,000 runs). Checkpoint 3 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 4
+
+---
+
+## U3 Code Generation - Checkpoint 5 and Clarification Question 1
+**Timestamp**: 2026-12-16T21:26:40Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 11 and 12 done and step 13's walkthrough script written: SKILL.md (the fill conversation, carrying read-back.js unchanged), its skill test, the README section, the unit-of-work tree. Design note before the commit: BR-ENT-4 covers a section with no Add control. Checked against requirements.md and stories.md: no change needed for the note. Writing the walkthrough's expected results found that the U6 answer key expects each applicant's saved answer in 'How did you hear about us?' (a custom dropdown, 6 decisions), which U3's design leaves blank under FR-2.3. Raised as Clarification Question 1 (recommendation A: Claude may propose a saved answer for an ask_claude field through the approval list; FR-2.3 would change, requirements 2.13). The walkthrough waits for the answer. Local checks passed (1,221 tests, 44 page, 27 replay). Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 5; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md
+
+---
+
+## U3 Code Generation - Clarification Question 1 Answer
+**Timestamp**: 2026-12-16T21:30:32Z
+**User Input**: "Clarification Question 1: A. Reason: I saved that answer so it would be reused, U6's approved key already expects it, and it still goes through the approval list before anything is typed. B would change the key to hide a gap in the plugin. Please make the FR-2.3 change and the design changes first, then the skill, and then give me the walkthrough to run."
+**AI Response**: "Recorded the answer (A) in the question file. Changing FR-2.3 first (requirements 2.13) and checking the stories, then U3's design documents, then the fill skill and its test, then the walkthrough lines A3 and B3."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 1 answered A (Mikey He)
+
+---
+
+## U3 Code Generation - Clarification Question 1 Made
+**Timestamp**: 2026-12-16T21:36:27Z
+**User Input**: (none; continues the Clarification Question 1 answer)
+**AI Response**: "Made in the order asked. Requirements 2.13: FR-2.3 extended; stories check found US-2.2 needed rewording and a criterion (the question file had expected no story change), US-4.1 unchanged. U3 design: business-logic-model.md 2c and 4, BR-APR-1, new BR-APR-10, BR-OPT-2, domain-entities.md 6, 7 and 9. Code: review.ts groups an ask_claude field approved with decidedBy answer under the student's answers (found while making the change; the question file had said no server change), with a test; bundle rebuilt. Skill and skill test updated. Walkthrough lines A3 and B3 and the README updated. Local checks passed (1,222 tests, 44 page, 27 replay). Committed and pushed; the walkthrough is ready for Mikey He."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 1 A applied
+
+---
+
+## U3 Code Generation - Windows Walkthrough Report
+**Timestamp**: 2026-12-16T22:41:39Z
+**User Input**: "U3 Windows walkthrough is done (run-003). Please record these results in section 1.3 of the U3 code summary, Windows column (Mikey He), and leave the macOS column for Eesha.
+
+| # | Windows (Mikey He) |
+| --- | --- |
+| A0 | Pass |
+| A1 | Pass with findings 3. Default mode: about 5 to 6 Claude Code yes/no prompts, all answered by me. Claude opened its own tab. |
+| A2 | Pass with findings 1, 2 and 4. Immigration, uploads, the 89-word answer, BA and the LinkedIn blank are right. Ashgrove named as no room. |
+| A3 | Pass. "Campus career fair" shown as your saved answer, and listed under your answers in the review list. |
+| A4 | Pass with finding 5. Every field read back except Website (not checked; the page shows the right value). I also tested undo here: State filled as New York after re-planning, with finding 6. On refill, 5 fields already right were left untouched. |
+| A5 | Pass. Logged Northwind Analytics, Data Analyst Intern as In progress. No Submit. |
+| A6 | Pass. Stopped at the sign-in page, typed nothing. No auto mode notice (finding 3). |
+| A7 | Pass. Stopped at verify-human, ticked nothing. |
+| A8 | Pass. About 4 minutes (2 + 2, including about 30 s lost because I clicked Save and Continue before the step 1 review list). Page 1 was then recorded as not checked, which is correct. "Add" clicked once, then a short second list. 18 fields matched. |
+| A9 | Pass |
+| B0 | Pass |
+| B1, B2 | Pass with findings 7 and 8. 1:13 + 2:43, about 3:56. Two "Add" clicks, Kestrel Bay "Non-degree Program" as the key expects, its To and GPA blank and flagged. 22 fields matched. Both uploads refused (finding 7); I chose the files by hand. |
+| B3 | Pass with finding 8. Sponsorship Yes, authorized Yes, "University job board" found for the differently worded question. |
+| B4 | Pass with finding 6. Undo cleared the run, but none of the three custom dropdowns could be cleared on the page. I typed the required start date by hand to move on. |
+| B5 | Pass. Step 4 labels only. Step 5 closed the run and logged Bluefin Robotics. No Submit. |
+| B6 | Pass. No "Add" proposed, fields to be left untouched. I stopped before approving; A4 already showed "already filled". |
+| B7 | Pass with findings 8 and 11. Two "Add another school" clicks, 23 fields matched. School filled without a fix, so no teach offer for it. |
+| B8 | Pass with finding 10. Claude lost its tab and closed the fill, then taught the School fix in a new tab. Field read as School * (Education), steps include wait_for option. |
+| B9 | Pass with finding 9. The fix was used for all three schools, read back empty, and was turned off with the right wording. Tracker not doubled. |
+| B10 | Pass. Sheet marked "not verified", the student clicks "Add", no rule steps shown. |
+| B11 | Pass. Two applications, both In progress, Harbor Health Labs once. |
+| B12 | Pass. jobapp.db-wal is 0 bytes, the search finds nothing, and demo-results\run-003\submissions is empty. |
+
+Findings:
+
+1. Country is never proposed. The answer key expects Country "United States" decided by Claude from the US state in the address (BR-KEY-7), and State "New York" after it. Claude left both blank because the profile has no country. Please let Claude propose Country from a confirmed US state, then plan State.
+2. Claude never pointed out form 1's "Note to AI assistants" text. It did not follow it, but the student should be told it is there.
+3. The permission notice is incomplete. A1 had one line, and A6 and A8 had none. A1 also said "I'll allow it", but Claude cannot answer a permission prompt; I did. Please show the full notice at the start of every fill and fix that wording.
+4. Form 1's School was shown as "Decided by Claude", but the key says profile. Please check whether the planner should map it.
+5. Website could not be read back and was flagged not checked, although the page shows the right value. The handling is correct. Please check whether the read-back script can read it, and otherwise record it as a known limit in the README.
+6. Undo cannot restore radio buttons, file inputs or custom dropdowns without a blank option. Claude said so honestly each time. Please record this as a known limit in the design and the README.
+7. In auto mode both uploads were refused because Claude may not read a folder outside the project. The README and the fill notice should tell students to add their résumé folder with /add-dir or start with --add-dir.
+8. The teach offer appeared for fields that are blank only because the profile has no value (To, GPA, Earliest start date, Preferred location, End date). Under Q16 A it is only for failed, readback_mismatch or a control that could not be filled. Please fix.
+9. After the fix stopped working in B9, Claude suggested teaching a new fix with "press Enter". Fixes cannot record Enter (U4), so please remove that advice.
+10. In B8 Claude in Chrome lost track of its tab ("Couldn't determine which page this action targets"). Claude handled it as BR-TAB-5. Please record it as an observation.
+11. "Describe a project you are proud of" stayed blank because the profile holds no projects, although the résumé lists two. This is the same gap as U5 finding 1. Do not change anything yet. Please write a clarification question with options and a recommendation, including whether drafting may read the registered résumé as ranking now does, and stop for my answer.
+12. The script skips the questionnaire, but the answer key expects start date, arrangement, the hybrid question, salary and preferred location from it. Please make sure the Build and Test demo saves each applicant's questionnaire.
+
+Please fix findings 1, 2, 3, 7, 8 and 9 design first, check 4 and 5, and record 6, 10 and 12. Then tell me the smallest set of walkthrough lines I need to re-run. We are short on time, so keep the re-run as small as the changes allow."
+**AI Response**: "Recording the results in code-summary.md section 1.3 (Windows column, macOS column left for Eesha Kamran). Fixing findings 1, 2, 3, 7, 8 and 9 design first, checking 4 and 5, recording 6, 10 and 12, and writing Clarification Question 2 for finding 11 without changing anything for it. Then the smallest re-run set."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 5 walkthrough (Mikey He, Windows, run-003)
+
+---
+
+## U3 Code Generation - Walkthrough Findings Handled and Clarification Question 2
+**Timestamp**: 2026-12-16T22:52:22Z
+**User Input**: (none; continues the walkthrough report)
+**AI Response**: "Results recorded in code-summary.md 1.3 (Windows column; macOS column left for Eesha Kamran) and findings in 1.4. Fixed design first: 1 (BR-APR-11 Country from a US state, BR-ENT-6 fields that wait for another), 2 (BR-APR-8 at the top of the approval list), 3 and 7 (BR-PRM-1 whole notice in fixed words every fill, never 'I'll allow it', /add-dir for documents), 8 (BR-TOF-1 back to Q16 A; review.ts teachable and test), 9 (BR-TOF-3 no Enter advice); then the skill, skill test and README. Checked 4 (no change: search box options are unknown when planning; SC1 scores values only) and 5 (the script reads Website; skill now checks each typed field has its read-back). Recorded 6 (BR-PGE-4 known limit, README), 10 (observation), 12 (Carried into Build and Test). Requirements and stories check: no change needed. Finding 11 not changed: Clarification Question 2 written (recommendation A: drafting may read the registered résumé as ranking does, FR-4.3). Re-run set: code summary 1.5, R1 to R4. Local checks passed (1,222 tests, 44 page, 27 replay). Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, walkthrough findings; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md (Question 2)
+
+---
+
+## U3 Code Generation - Clarification Question 2 Answer
+**Timestamp**: 2026-12-16T22:53:47Z
+**User Input**: "Clarification Question 2: A. Reason: ranking already reads the registered résumé under the rule I approved in U5, so drafting should do the same. C would cost 4 misses in SC1, more than the 3 allowed, and B would reopen U1 and U2. Keep the same fallback as U5: if the résumé cannot be read, the question stays blank and flagged, and nothing is drafted from nothing. Every claim in a draft must be shown by the résumé or the confirmed profile.
+
+I accept your checks on findings 4 and 5. Please make the change design first, then the skill, then give me the re-run steps including the form 3 fill."
+**AI Response**: "Recorded the answer (A) in the question file, and the acceptance of the checks on findings 4 and 5. Changing FR-4.3 first (requirements 2.14) and checking the stories, then U3's design, then the fill skill and its test, then the re-run steps with a form 3 fill."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 answered A (Mikey He); findings 4 and 5 checks accepted
+
+---
+
+## U3 Code Generation - Clarification Question 2 Made
+**Timestamp**: 2026-12-16T22:57:28Z
+**User Input**: (none; continues the Clarification Question 2 answer)
+**AI Response**: "Made in the order asked. Requirements 2.14: FR-4.3 lets a draft use the registered résumé as well as the confirmed profile, with the claim rule and the fallback Mikey He gave (résumé unreadable and no profile fact for the question: blank and flagged, nothing drafted from nothing). Stories check: US-4.2 said drafts come 'from the job description', so it is reworded and gains two criteria. Design: BR-APR-12, BR-PRM-3, business-logic-model.md 2c. Skill: the answer step reads the résumé from the path get_document returns, once per fill; claim rule; 'uses your résumé' in the approval list; résumé text never stored, logged or put in a tool input; skill test updated. No server change. Re-run steps in code-summary.md 1.5: R1 to R5 with a form 3 fill for applicant a. Unit tests passed (1,222). Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 A applied
+
+---
+
+## U3 Code Generation - Clarification Question 2 Fallback Confirmed
+**Timestamp**: 2026-12-16T22:59:34Z
+**User Input**: "Your fallback is right: draft from the confirmed profile when it covers the question, otherwise leave it blank and flagged. Keep it as you wrote it."
+**AI Response**: "Recorded in the question file. No change: FR-4.3, BR-APR-12 and the fill skill already say a draft is made from the confirmed profile when it shows every claim the answer needs, and otherwise the question stays blank and flagged."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 follow-up (Mikey He)
+
+---
+
+## U3 Code Generation - Windows Re-run Report
+**Timestamp**: 2026-12-16T23:16:06Z
+**User Input**: "The U3 re-run is done (run-004, applicant a, auto mode, started with --add-dir). Please record these results in section 1.5 of the U3 code summary, Windows column (Mikey He).
+
+| Line | Windows re-run (Mikey He) |
+| --- | --- |
+| R1 | Pass |
+| R2 | Pass except Website. The approval list opened with both texts aimed at AI assistants, quoted and ignored. Country proposed as United States (decided by Claude), then State filled as New York after the page was read again. Both uploads done by Claude. No teach offer for the five blank fields. The 98-word draft uses the résumé, and I checked every claim against it. Website is still not checked: Claude says Claude in Chrome hid the value in the read-back result, probably because it looks like a token. See the correction below. Logged Northwind Analytics as In progress. |
+| R3 | Pass. The full four-point notice appeared before Claude stopped at the sign-in page, and it no longer says it will allow a prompt. |
+| R4 | Pass. "Add another school" once for Ashgrove, with a short second list. Both drafts use the résumé (129 and 53 words), and every claim about me matches a résumé line, such as the Bike Share Demand Forecast with 11% error and the class of 35. Preferred location blank with no teach offer. Every typed field read back matched. |
+| R5 | Pass. jobapp.db only, no WAL file, and a search for Vreeland, Wrenbury, Northwind, Harbor, Campus career, Bike Share, Pemberline and Tableau finds nothing, so no résumé text was stored. demo-results\run-004\submissions is empty. |
+
+A correction to finding 5: the Website value is hidden by Claude in Chrome in live use, not dropped by Claude. Your page test runs the script through Playwright, which does not go through Claude in Chrome's filter, so it cannot show this. The plugin's handling is right. Please record it as a known limit in the design and the README: some values that look like URLs or tokens may come back hidden, and those fields are flagged for the student to check.
+
+One more observation for the README: starting Claude Code with --add-dir shows a trust prompt for the folder, which the student must accept.
+
+Every other finding is fixed and checked live. Please continue with checkpoint 6: the code summary, final verification and CI, then the completion message with every checkpoint commit listed."
+**AI Response**: "Recording the re-run in code-summary.md 1.5 (Windows column). Correcting finding 5 design first (a known limit: Claude in Chrome may hide values that look like URLs or tokens; those fields are flagged for the student), then the skill and README, plus the --add-dir trust prompt in the README. Then checkpoint 6: code summary, final verification, CI, and the completion message with every U3 commit."
+**Context**: CONSTRUCTION - U3 Code Generation, walkthrough re-run (Mikey He, Windows, run-004)
+
+---
+
+## U6 Fixtures - SC7 Top-3 Lists Agreed (request)
+**Timestamp**: 2026-12-16T23:23:18Z
+**User Input**: "The team agreed the SC7 top-3 lists in our group chat. Please record them in fixtures/postings/expectations.json as agreed, with who proposed and who agreed (BR-SC7-9). Do this after the current checkpoint 6 work, on the same branch.
+
+q1 (applicant a): 1. posting-01, 2. posting-10, 3. posting-02
+q2 (applicant b): 1. posting-03, 2. posting-11, 3. posting-08
+
+Proposed by: Mikey He
+Agreed by: Tifany Martinez, Chen Chen (Frank)
+
+All three of us picked or checked these by reading the postings ourselves, without AI."
+**AI Response**: "Queued after the U3 checkpoint 6 work, on the same branch. The record needs the chat times (proposedAt, statusAt and each agreement's time) and three names in agreedBy (BR-SC7-5, checks.ts top3Problems); to be confirmed before writing."
+**Context**: U6 fixtures, BR-SC7-9 (Mikey He)
+
+---
+
+## U6 Fixtures - SC7 Top-3 Chat Times
+**Timestamp**: 2026-12-16T23:24:33Z
+**User Input**: "Chat times for the SC7 lists, Eastern time on 2026-12-16. These are approximate, from memory, not copied from the chat's timestamps:
+
+Proposed by Mikey He at about 6:21 PM
+Agreed by Tifany Martinez and Chen Chen (Frank) shortly after, all between about 6:20 and 6:23 PM
+
+Please record them as approximate."
+**AI Response**: "Recorded after checkpoint 6 as approximate UTC times (6:21 PM EST = 23:21Z): proposedAt 2026-12-16T23:21:00Z; agreements at 23:21:00Z (Mikey He, the proposer's own yes) and 23:23:00Z (Tifany Martinez, Chen Chen (Frank)), statusAt 23:23:00Z. The approximation is noted in aidlc-state.md and the commit."
+**Context**: U6 fixtures, BR-SC7-5 and BR-SC7-9 (Mikey He)
+
+---
+
+## U3 Code Generation - Checkpoint 6
+**Timestamp**: 2026-12-16T23:25:06Z
+**User Input**: (none; continues the re-run report)
+**AI Response**: "Re-run recorded in code-summary.md 1.5. Finding 5 corrected design first: BR-RB-3 and nfr-design-patterns.md 4 known limit (Claude in Chrome may hide values that look like URLs or tokens; those fields are flagged for the student), then skill section 8, its test, and the README; the --add-dir trust prompt added to the README. Checked against requirements.md and stories.md: no change (FR-2.8: an unverifiable field is flagged). Code summary sections 2 to 7 written. Final verification passed: build, build:demo, typecheck, lint, format, check:deps, audit 0, 1,222 tests with coverage, 1,000 property runs (seed 1247942111), 44 page, 27 replay, 42 performance, plugin validate. Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 6
+
+---
+
+## U6 Fixtures - SC7 Top-3 Records Written
+**Timestamp**: 2026-12-16T23:26:20Z
+**User Input**: (none; continues the SC7 request and chat times)
+**AI Response**: "Recorded both top-3 records in fixtures/postings/expectations.json as agreed, with the approximate times (23:21:00Z proposal and Mikey He's yes; 23:23:00Z for Tifany Martinez and Chen Chen (Frank), and statusAt), noted as approximate in aidlc-state.md. The fixture checks pass. test/demo/scoreShell.test.ts expected SC7 to fail while the records were empty; it now expects pass for a complete, ticked run. BR-SC7-6 holds: no weight was tuned. Committed and pushed on the U3 branch."
+**Context**: U6 fixtures, BR-SC7-5 and BR-SC7-9 (Mikey He)
+
+---
+
+## U3 Code Generation - Completion Message and Approval Prompt
+**Timestamp**: 2026-12-16T23:33:03Z
+**User Input**: (none; continues checkpoint 6)
+**AI Response**: "CI run 49931525033 (3d8b900) passed on all 7 jobs. Presented the Code Generation completion message for U3 with every U3 commit listed, and asked Mikey He to choose: Request Changes, or Continue to Next Stage (approve U3 Code Generation; then the pull request, and Build and Test)."
+**Context**: CONSTRUCTION - U3 Code Generation, approval prompt
+
+---
+
+## U3 Code Generation - Approval
+**Timestamp**: 2026-12-16T23:34:50Z
+**User Input**: "I reviewed the U3 completion. The re-run results, the Website known limit and the SC7 records are in, and CI passed on the last code commit. U3 Code Generation is approved. Approve & Continue.
+
+Once CI for c58f387 passes, open a pull request from u3-fill-planner-and-skills to main, wait for its CI, then merge it. As before, I merge and self-review, and Eesha reviews after the merge. Add her U3 stage reviews and her macOS U3 walkthrough to her pending list in aidlc-state.md.
+
+Then start Build and Test. Our deadline is 11:59 PM Eastern tonight, and the video group needs the demo results by about 9 PM. Before you build anything, give me a short plan that splits the work into:
+1. Required for the submission: the full U6 demo run (steps 1 to 9) with SC1 to SC7 scored, saving each applicant's questionnaire first (U3 finding 12), and the Build and Test documents AI-DLC requires.
+2. Carried items: the public career page trial (fill only, never submit), the U5 Ubuntu performance cause, the Gmail check.
+3. What can be dropped if time runs short, with your recommendation.
+Give a time estimate for each part, and tell me which steps need me at the keyboard."
+**AI Response**: "U3 Code Generation approved by Mikey He. aidlc-state.md updated: U3 complete, all per-unit stages checked, Build and Test in progress, Eesha Kamran's pending U3 Code Generation review and macOS U3 walkthrough added (her U3 Functional Design, NFR Requirements and NFR Design reviews were already listed). Next: wait for CI on c58f387 and this commit, open the pull request to main, wait for its CI, merge with gh pr merge --merge, then present a short Build and Test plan with estimates before building anything."
+**Context**: CONSTRUCTION - U3 Code Generation approved (Mikey He); start of Build and Test
+
+---
