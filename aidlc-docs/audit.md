@@ -455,7 +455,7 @@ After those edits, we approve U1 Functional Design. Continue to NFR Requirements
 ---
 
 ## NFR Requirements (U1) - Answers Recorded, Clarification Questions
-**Timestamp**: 2026-12-15T19:20:00Z
+**Timestamp**: 2026-12-15T19:03:49Z
 **User Input**: "Here are Mikey's and Eesha's answers to the U1 NFR Requirements plan. Please write each one into its [Answer]: field as given, then check for gaps or contradictions.
 
 Q1: A. 200 ms per call keeps the server a tiny part of the 5-minute budget and makes a slow query visible right away.
@@ -478,7 +478,7 @@ Q14: A. A whole-project number could hide an untested unit."
 ---
 
 ## NFR Requirements (U1) - Clarification Answers Recorded
-**Timestamp**: 2026-12-15T19:35:00Z
+**Timestamp**: 2026-12-15T19:16:15Z
 **User Input**: "Here are Mikey's and Eesha's answers to the 7 NFR clarification questions. Please write each one into its [Answer]: field as given.
 
 CQ1: A. Our letter was wrong. We meant option A plus run ownership, so record it as D with our description.
@@ -494,7 +494,7 @@ CQ7: A. BR-RUN-9 was approved in Functional Design, so the change should be reop
 ---
 
 ## Functional Design (U1) - Change Request: Run Ownership for Two Sessions (BR-RUN-9)
-**Timestamp**: 2026-12-15T19:45:00Z
+**Timestamp**: 2026-12-15T19:17:18Z
 **User Input**: "Yes, reopen U1 Functional Design now as a change request for BR-RUN-9, with the five changes you listed. When you propose the new NFR-4 item and any US-7.2 criterion, show them to us before editing so we can decide. Eesha will review the revised design before we approve it."
 **AI Response**: "Reopened U1 Functional Design as a change request (NFR Requirements Q4 D, CQ2 A, CQ3 A, CQ4 A, CQ7 A). Applying five changes: run owner PID and server instance ID; startup cleanup closes only runs whose owner process is gone or that had no activity for 24 hours; calls from another live session are refused with RUN_STATE_INVALID; a clean shutdown closes the server's own open runs; a two-process test. requirements.md and stories.md will not be edited: the NFR-4 item and any US-7.2 criterion are shown to the team for a decision first."
 **Context**: CONSTRUCTION - U1 Functional Design reopened (change request); NFR Requirements paused at plan step 3.
@@ -502,7 +502,7 @@ CQ7: A. BR-RUN-9 was approved in Functional Design, so the change should be reop
 ---
 
 ## Functional Design (U1) - Run Ownership Change Applied, Proposals Shown
-**Timestamp**: 2026-12-15T20:10:00Z
+**Timestamp**: 2026-12-15T19:20:53Z
 **User Input**: (none - AI step continuing the change request above)
 **AI Response**: "Applied the run-ownership change to the U1 functional design. domain-entities.md: srv_ instance ID prefix (C4, once at startup), RunCloseReason type (next_page, done, abandoned, session_ended, inactive), kept originals per owning process, runs table gains owner_pid, owner_instance and last_activity_at, with a note on their use. business-rules.md: BR-RUN-9 rewritten (startup closes only runs whose owner ended, by missing PID or own reused PID, as session_ended, or with no activity for 24 hours, as inactive); new BR-RUN-10 (ownership by instance ID), BR-RUN-11 (calls from a non-owner fail with RUN_STATE_INVALID; message for a live owner; a run of an ended or inactive owner is closed first), BR-RUN-12 (clean shutdown on transport close, SIGINT or SIGTERM closes own runs; failure leaves cleanup to the next start; no writes after a crash), BR-RUN-13 (last_activity_at on every accepted run call), BR-RUN-14 (owner discards originals of a run closed or deleted elsewhere); BR-MEM-1, BR-MEM-2, BR-DEL-3 updated; new BR-DB-6 (several processes share one file; busy timeout rolls back to INTERNAL_ERROR); SECURITY-11, SECURITY-15 and PBT-03 compliance rows updated. business-logic-model.md: startup steps 3 and 5, new section 1.1 Server Shutdown, two error-handling rows, new section 5.1 (ownerStatus, startupCleanup and guardRun pseudocode, PID reuse rationale, two-session sequence diagram with text alternative), P14, new section 8.1 two-process test split into a U1 part (seeded runs, concurrent writes, shutdown, hard kill) and a U3 part (refusals and undo through the tools), traceability row. Mermaid checked by hand: sequenceDiagram, simple participant aliases, no quotes or apostrophes in messages. Synced components.md (core/runOwner.ts, C5 responsibilities), component-methods.md (header, C5 guardRun note, new ownerStatus signature), services.md (S2 note), unit-of-work.md (U1 responsibility and file tree), tech-env.md (two sessions share one database). Design decisions beyond the request, flagged for review: the close reason 'inactive'; the 'ended with its session' message when a non-owner touches an ended or inactive run, which is closed first; plan_fill with runId is also owner-only; a run owned by this process's own PID under another instance counts as ended; the helper lives in a new U1 file core/runOwner.ts; the two-process test is split between U1 and U3. Impact check: requirements.md and stories.md NOT edited, as instructed. Proposed for the team's decision: NFR-4.4 (two sessions at once) with change log version 2.2, and two US-7.2 criteria (undo still works in the first session after a second opens; undo from the other session changes nothing and points to the right session), with NFR-4.4 added to US-7.2 traceability. No other requirement or story is affected (FR-7.2 unchanged; US-8.1 delete-all already covers every run). Presented the Functional Design completion message."
 **Context**: CONSTRUCTION - U1 Functional Design change request applied; awaiting proposal decisions and Eesha's review.
@@ -510,7 +510,7 @@ CQ7: A. BR-RUN-9 was approved in Functional Design, so the change should be reop
 ---
 
 ## Functional Design (U1) - Change Request Approved, Requirement and Story Edits
-**Timestamp**: 2026-12-15T20:30:00Z
+**Timestamp**: 2026-12-15T19:21:51Z
 **AI Prompt**: "Request Changes, or Continue to Next Stage (approve functional design and proceed to NFR Requirements); and: Should I add NFR-4.4 and the two US-7.2 criteria as written, or change them first?"
 **User Input**: "Eesha reviewed the revised design. We accept all five extra design choices; the inactive close reason is useful because it tells "the session ended" apart from "nobody touched it for a day".
 
@@ -524,7 +524,7 @@ We approve the revised U1 Functional Design. Continue with U1 NFR Requirements a
 ---
 
 ## NFR Requirements (U1) - Documents Generated
-**Timestamp**: 2026-12-15T21:00:00Z
+**Timestamp**: 2026-12-15T19:26:50Z
 **User Input**: (none - AI step continuing the approval above)
 **AI Response**: "Added NFR-4.4 to requirements.md (change log version 2.2) and the two US-7.2 criteria exactly as written to stories.md (traceability FR-7.2, NFR-4.4; header and Construction note mention version 2.2). Impact check for those edits: NFR-4.4 is covered by US-7.2; no other requirement or story changes. Resumed NFR Requirements at plan step 3. Checked current versions on the npm registry and the Node.js release index (2026-12-15). Generated construction/u1-foundation-and-contracts/nfr-requirements/nfr-requirements.md (performance, scalability, availability and concurrency, security, reliability, compatibility, maintainability, testability, usability; 48 requirements with IDs, targets, verification and sources; traceability to NFR-1 to NFR-6; extension compliance: no blocking findings) and tech-stack-decisions.md (Node 22.13.0 and 26.15.0 in CI; runtime @modelcontextprotocol/sdk 1.32.2 and zod 3.25.76; dev typescript 5.9.3, @types/node 22.20.8, esbuild 0.28.2, vitest 5.1.2, vite 8.4.4, @vitest/coverage-v8 5.1.2, fast-check 4.11.0, eslint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.76.0, prettier 3.10.3, @anthropic-ai/claude-code 2.1.347; @playwright/test 1.66.0 planned for U4; CI workflows, pinning rules, rejected options TypeScript 7, Zod 4, @types/node 26). Choices beyond the answers, flagged for review: lint ban on network modules and fetch (U1-SEC-1), CI check for unpinned Actions and runner labels (U1-SEC-8), prohibited-package check on the esbuild metafile (U1-SEC-10), 3-second clean shutdown bound (U1-CONC-3), standard-output protocol test (U1-REL-4), .gitattributes LF for the bundle (U1-MAINT-4), Node 22 type definitions (U1-COMP-2), vite pinned as a Vitest 5 peer, core/runOwner.ts added to the Q14 coverage list, delete_my_data with VACUUM kept inside the 200 ms budget. Synced unit-of-work.md (U1 CI skeleton). Impact check for the NFR documents: consistent with requirements.md (NFR-4.1 minimum 22.13, NFR-5.2 70% coverage, NFR-5.4 replay in CI, now Ubuntu only) and stories.md; no requirement or story edit needed. Checked plan steps 3-7. Presented the NFR Requirements completion message."
 **Context**: CONSTRUCTION - U1 NFR Requirements complete, awaiting approval.
@@ -532,7 +532,7 @@ We approve the revised U1 Functional Design. Continue with U1 NFR Requirements a
 ---
 
 ## NFR Requirements (U1) - Approval
-**Timestamp**: 2026-12-15T21:20:00Z
+**Timestamp**: 2026-12-15T19:28:09Z
 **AI Prompt**: "Request Changes, or Continue to Next Stage (approve NFR requirements and proceed to NFR Design)"
 **User Input**: "Eesha reviewed the nine extra choices and we accept them. The network ban is consistent with removing the shared fix library in requirements version 2, so the server never needs to fetch rules.
 
@@ -2318,5 +2318,31 @@ Please do this:
 | 70 | U4 Code Generation - Windows Walkthrough Results and Checkpoint 4 Answer (Mikey He) | 2026-12-17T23:30:00Z | 2026-12-16T16:10:15Z | message received (transcript) 16:10:15.4; commit 73f2f71 16:15:35 |
 | 71 | U4 Code Generation - Checkpoint 5 and Completion Message (prompt) | 2026-12-17T23:59:00Z | 2026-12-16T16:15:35Z | commit 73f2f71 16:15:35 (Mikey He's instruction); appended 16:15:34.6 |
 | 72 | U4 Code Generation - Checkpoint 5 CI | 2026-12-18T00:30:00Z | 2026-12-16T16:19:28Z | appended (transcript tool call) 16:19:28.9; CI 49843600356 ended 16:19:08; commit b989db2 16:19:29 |
+
+Added 2026-12-16 at Mikey He's request (same rule and evidence): seven 2026-12-15 entries in the U1 NFR Requirements block had round estimated times that sorted after "Session Resumption - U1 NFR Design Start" (2026-12-15T19:30:38Z). "Construction - Commit and Push (U1 Functional Design approved, NFR plan created)" (2026-12-15T19:01:00Z) was checked and is correct: appended 19:01:00.3, commit f84b9b4 19:01:00; it is unchanged. No other file mentions the old times. The 2026-11-24 entries keep their own correction note.
+
+| # | Entry | Old timestamp | Corrected | Evidence (UTC) |
+| --- | --- | --- | --- | --- |
+| 73 | NFR Requirements (U1) - Answers Recorded, Clarification Questions | 2026-12-15T19:20:00Z | 2026-12-15T19:03:49Z | message received (transcript) 19:03:49.5; appended 19:05:55.3 |
+| 74 | NFR Requirements (U1) - Clarification Answers Recorded | 2026-12-15T19:35:00Z | 2026-12-15T19:16:15Z | message received (transcript) 19:16:15.0; appended 19:16:46.8 |
+| 75 | Functional Design (U1) - Change Request: Run Ownership for Two Sessions (BR-RUN-9) | 2026-12-15T19:45:00Z | 2026-12-15T19:17:18Z | message received (transcript) 19:17:18.0; appended 19:18:08.8 |
+| 76 | Functional Design (U1) - Run Ownership Change Applied, Proposals Shown | 2026-12-15T20:10:00Z | 2026-12-15T19:20:53Z | appended (transcript tool call) 19:20:53.0 |
+| 77 | Functional Design (U1) - Change Request Approved, Requirement and Story Edits | 2026-12-15T20:30:00Z | 2026-12-15T19:21:51Z | message received (transcript) 19:21:51.3; appended 19:22:07.5 |
+| 78 | NFR Requirements (U1) - Documents Generated | 2026-12-15T21:00:00Z | 2026-12-15T19:26:50Z | appended (transcript tool call) 19:26:50.3 |
+| 79 | NFR Requirements (U1) - Approval | 2026-12-15T21:20:00Z | 2026-12-15T19:28:09Z | message received (transcript) 19:28:09.5; appended 19:28:21.2; commit dcf376c 19:28:26 |
+
+---
+
+## Audit Timestamp Correction - 2026-12-15 Block; U4 Approval Received
+**Timestamp**: 2026-12-16T16:27:08Z
+**User Input**: "The correction is accepted, including your use of the session transcripts as evidence.
+
+One more estimated block is still in the log. On 2026-12-15, seven entries from \"NFR Requirements (U1) - Answers Recorded, Clarification Questions\" (19:20:00Z) to \"NFR Requirements (U1) - Approval\" (21:20:00Z) have round times and sort after \"Session Resumption - U1 NFR Design Start\" (19:30:38Z). Please correct them the same way, from the transcripts, and check \"Construction - Commit and Push\" at 19:01:00Z too. Add these rows to the correction entry's table with a short note, then commit and push. Leave the 2026-11-24 entries as they are, since they already have their own correction note.
+
+After that commit, U4 is approved. Approve & Continue. Code review done by me: I ran the Windows walkthrough, checked the four fixes in the teach-a-fix skill and the checkpoint 5 CI run. Open a pull request from u4-rule-learning to main, wait for CI, then merge it. As agreed, I merge and self-review, and Eesha reviews after the merge and repeats the walkthrough on macOS. Add her U4 review and macOS walkthrough to her pending list in aidlc-state.md.
+
+Then create the U5 branch from main and start U5 Tracking and Ranking Functional Design. As with U2 and U4, build on the existing baselines and ask only about what is new for U5."
+**AI Response**: "Corrected the seven 2026-12-15 entries from the session transcripts (message arrival or append time) and added rows 73 to 79 with a note to the 'Audit Timestamp Correction' table. 'Construction - Commit and Push' (19:01:00Z) checked: it matches its append (19:01:00.3) and commit f84b9b4 (19:01:00), so it is unchanged. The 2026-12-15 timestamps now rise in order. The 2026-11-24 entries are untouched. Committing and pushing this on its own; then recording the U4 approval, opening the pull request, merging after CI, and starting U5 Functional Design."
+**Context**: Audit correction (2026-12-15 block); U4 Code Generation approval received from Mikey He
 
 ---
