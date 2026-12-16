@@ -856,3 +856,16 @@ Please record step 18 as done, then commit and push u1-foundation-and-contracts 
 **Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 4; step 18 complete; checkpoint 3 and 4 reviews pending.
 
 ---
+
+## Code Generation (U1) - CI on Unit Branches and Review Rule Change
+**Timestamp**: 2026-12-16T00:39:44Z
+**AI Prompt**: "How should CI run before the pull request?"
+**User Input**: "Option 1: run CI on pushes to unit branches. Update tech-stack-decisions.md first, then push, so CI runs on this branch now.
+
+We are also changing the review rule so the work does not stop while Eesha is unavailable (she is in UTC+05:00). New rule from now on: Mikey He, as owner, answers the questions and approves each stage gate himself, and every approval in audit.md names who gave it. Eesha Kamran reviews each finished stage afterwards, in order, on GitHub. Her reviews are recorded when they arrive, and any change she asks for is handled as a change request. Her review is still required before any pull request is merged to main.
+
+Apply this now: U1's completion message and pull request wait for Eesha's review of checkpoints 3 and 4. Meanwhile, create branch u6-fixtures-tests-and-demo from u1-foundation-and-contracts and start U6 Functional Design. Continue in the agreed order (U6, U2, U4, U5, U3, then Build and Test), stopping at each stage gate for my answers and approval, not for Eesha. Keep the question format: a Recommendation line and a blank [Answer]: for me to fill in. Please record this rule change in aidlc-state.md and audit.md, and do not write that Eesha approved anything she has not reviewed."
+**AI Response**: "Updating tech-stack-decisions.md section 4 first (ci.yml also runs on pushes to unit branches), then ci.yml; recording the review rule change in aidlc-state.md; committing and pushing u1-foundation-and-contracts so CI runs; creating u6-fixtures-tests-and-demo from it and starting U6 Functional Design, stopping at its gate for Mikey He's answers and approval. Approved by: Mikey He (decision on the CI trigger and the review rule). Eesha Kamran has not reviewed checkpoints 3 and 4; U1's pull request and completion message wait for her review."
+**Context**: CONSTRUCTION - U1 Code Generation checkpoint 4 (Eesha Kamran's checkpoint 3 and 4 reviews pending); review rule change effective now.
+
+---

@@ -58,8 +58,8 @@ No other package is added without updating this document. Any new runtime depend
 
 | Workflow and job | Runs on | Steps |
 | --- | --- | --- |
-| `ci.yml` - `test` (every pull request and push to `main`) | 6 jobs: Node 22.13.0 and 26.15.0, each on Windows, macOS and Ubuntu | `npm ci`; build; unit and property tests (100 cases, seed printed); two-process test; performance test (budgets enforced only on Ubuntu with Node 26.15.0, CQ5 A); coverage thresholds (U1-TEST-1) |
-| `ci.yml` - `checks` (every pull request and push to `main`) | Ubuntu, Node 26.15.0 | `tsc --noEmit`; ESLint; Prettier check; bundle check; dependency check script (exact versions, runtime allowlist, prohibited packages in the bundle, pinned Actions and runner labels); `npm audit --audit-level=high`; `npm sbom --sbom-format cyclonedx` uploaded as an artifact; `claude plugin validate --strict` |
+| `ci.yml` - `test` (every pull request, every push to `main`, and every push to a unit branch `u1-*` to `u6-*`) | 6 jobs: Node 22.13.0 and 26.15.0, each on Windows, macOS and Ubuntu | `npm ci`; build; unit and property tests (100 cases, seed printed); two-process test; performance test (budgets enforced only on Ubuntu with Node 26.15.0, CQ5 A); coverage thresholds (U1-TEST-1) |
+| `ci.yml` - `checks` (same triggers as `test`) | Ubuntu, Node 26.15.0 | `tsc --noEmit`; ESLint; Prettier check; bundle check; dependency check script (exact versions, runtime allowlist, prohibited packages in the bundle, pinned Actions and runner labels); `npm audit --audit-level=high`; `npm sbom --sbom-format cyclonedx` uploaded as an artifact; `claude plugin validate --strict` |
 | `nightly.yml` (schedule, once a day) | Same 6 jobs | Property tests with 1,000 cases and a random seed printed in the log (Q13 A, CQ6 A) |
 
 Pinning rules (Q6 A):
@@ -68,6 +68,7 @@ Pinning rules (Q6 A):
 - Action SHAs recorded in step 4: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`, `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, `actions/upload-artifact` v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
 - `actions/setup-node` gets the exact Node versions above, never `22.x` or `lts/*`.
 - The repository is public, so the macOS and Windows jobs cost no Actions minutes (CQ6 A).
+- Unit branches (changed 2026-12-15, Mikey He, after U1 checkpoint 4): `ci.yml` also runs on pushes to `u1-*` to `u6-*`, so a unit's results exist on GitHub for the reviewer before its pull request is opened. Once the pull request exists, a push runs CI twice (once for the push, once for the pull request); both runs must pass.
 
 ## 5. Test Tools and Settings
 

@@ -6,7 +6,8 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    # main, and the unit branches u1-* to u6-* (tech-stack-decisions.md section 4).
+    branches: [main, "u[1-6]-*"]
 
 permissions:
   contents: read

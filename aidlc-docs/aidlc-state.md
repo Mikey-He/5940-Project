@@ -39,6 +39,14 @@
 1. Every document update is checked for impact on `inception/requirements/requirements.md` and `inception/user-stories/stories.md`; the driver is told whenever there is an impact.
 2. A design decision made during Code Generation is written into the documentation before code generation continues.
 3. Question and plan files give a suggestion on a separate "Recommendation:" line under each question and leave every `[Answer]:` blank; the team writes its own answers and reasons.
+4. Review rule (changed 2026-12-15 by Mikey He, after U1 checkpoint 4, because Eesha Kamran works in UTC+05:00): Mikey He, as owner, answers the questions and approves each stage gate himself, and every approval in `audit.md` names who gave it. Eesha Kamran reviews each finished stage afterwards, in order, on GitHub; her reviews are recorded when they arrive, and any change she asks for is handled as a change request. Her review is still required before any pull request is merged to `main`. Work stops at each stage gate for Mikey He, not for Eesha Kamran. Before this change, `audit.md` records Eesha Kamran's review for the U1 run-ownership change request, NFR Requirements, NFR Design and Code Generation checkpoints 1 and 2; the first U1 Functional Design approval and the Code Generation plan approval were given by the team ("we").
+
+## Eesha Kamran's Reviews (rule 4)
+| Item | Status |
+| --- | --- |
+| U1 Code Generation checkpoint 3 (steps 10-13, commit `d25ea0e`) | Pending |
+| U1 Code Generation checkpoint 4 (steps 14-19, commit `011eb3b` and the CI trigger change) | Pending |
+| Later stages | Added here as each stage is approved by Mikey He |
 
 ## Execution Plan Summary
 - **Total Stages to Execute**: 11
@@ -72,6 +80,6 @@
 - **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
 - **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 4 (steps 1-18 complete; step 19 local verification done, pull request and completion message not yet; checkpoints 1 and 2 approved by Eesha Kamran; checkpoint 3 review pending)
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
-- **Next Step**: Eesha Kamran's checkpoint 3 review (steps 10-13) and checkpoint 4 review (steps 14-19); CI's first run on the pushed branch; if checkpoint 3 asks for changes, steps 14-19 are adjusted; then the pull request to `main` and the completion message
-- **Roles (plan Q1 A, CQ1 A)**: Mikey He builds and opens every pull request; Eesha Kamran reviews and approves every design and code generation step; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
+- **Next Step**: U1 waits for Eesha Kamran's checkpoint 3 review (steps 10-13) and checkpoint 4 review (steps 14-19); if she asks for changes, they are handled as a change request; then the pull request to `main` and the completion message. Meanwhile U6 starts on branch `u6-fixtures-tests-and-demo` (created from `u1-foundation-and-contracts`), in the order U6, U2, U4, U5, U3, then Build and Test
+- **Roles (plan Q1 A, CQ1 A; review rule changed 2026-12-15, working agreement 4)**: Mikey He builds, answers the questions, approves each stage gate and opens every pull request; Eesha Kamran reviews each finished stage afterwards and must review before any merge to `main`; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
 - **Status**: U1 Code Generation at checkpoint 4; local checks passed. Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours
