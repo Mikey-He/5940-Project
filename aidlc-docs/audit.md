@@ -1546,3 +1546,19 @@ Q11: A. I'll do the Windows walkthrough with a quoted OneDrive-style path, and E
 **Context**: CONSTRUCTION - U2 NFR Requirements complete; approval prompt logged before asking; waiting for Mikey He's answer
 
 ---
+
+## U2 NFR Requirements - Approval
+**Timestamp**: 2026-12-16T09:35:00Z
+**User Input**: "I reviewed the U2 NFR requirements and approve them. Continue to NFR Design. As with the requirements, reuse U1's NFR design patterns and logical components where they already apply, and ask only about the patterns that are new for U2: chunked hashing with the 10-second read limit, the file-type and path checks, the sensitive phrase list, and answer search."
+**AI Response**: "Recorded U2 NFR Requirements as approved by Mikey He. Starting U2 NFR Design: the plan lists the U1 patterns and components U2 reuses and asks only about the new patterns he named."
+**Context**: CONSTRUCTION - U2 NFR Requirements approved (Mikey He); U2 NFR Design starting
+
+---
+
+## U2 NFR Design - Plan and Questions
+**Timestamp**: 2026-12-16T09:50:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T09:35:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-nfr-design-plan.md`. It lists the U1 patterns and components U2 reuses unchanged (write transaction under the lock with file work before or after it, which U1 pattern 1.1 already allows; deduplication inside the same transaction with the unique index as a backstop; busy timeout; shutdown, crash and wrapper; statement cache and indexes; performance test; logging; validation gate and the other security patterns; testability and CI; db.ts, log.ts, wrapper, registry, schema, labels). 8 questions on the new patterns only: one-pass reading with one 10-second deadline (Q1), always rehashing in get_document (Q2), path and file kind checks including Windows device names (Q3), the sensitive phrase list's storage, matching and start-up check (Q4), timing the document tools in the performance test (Q5), module layout with an ESLint rule limiting node:fs (Q6), answer search without an index (Q7), testing the read limit (Q8). Added the U2 NFR Requirements review row for Eesha Kamran. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 NFR Design, step 1 done, step 2 waiting for answers
+
+---
