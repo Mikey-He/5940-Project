@@ -2354,3 +2354,417 @@ Then create the U5 branch from main and start U5 Tracking and Ranking Functional
 **Context**: CONSTRUCTION - U4 Code Generation approved
 
 ---
+
+## U4 Merged to main
+**Timestamp**: 2026-12-16T16:32:52Z
+**User Input**: (Mikey He's instruction logged in "Audit Timestamp Correction - 2026-12-15 Block; U4 Approval Received": "Open a pull request from u4-rule-learning to main, wait for CI, then merge it.")
+**AI Response**: "Pull request #5 (u4-rule-learning into main) opened; both CI runs passed on all 7 jobs (push 49846307581, pull_request 49846364864); merged with a merge commit, d957349, as Mikey He instructed. Eesha Kamran reviews U4 on main afterwards and repeats the teach-a-fix walkthrough on macOS (added to her pending list in aidlc-state.md)."
+**Context**: CONSTRUCTION - U4 merged
+
+---
+
+## U5 Functional Design - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:32:52Z
+**User Input**: (Mikey He's instruction logged in "Audit Timestamp Correction - 2026-12-15 Block; U4 Approval Received": "Then create the U5 branch from main and start U5 Tracking and Ranking Functional Design. As with U2 and U4, build on the existing baselines and ask only about what is new for U5.")
+**AI Response**: "Branch u5-tracking-and-ranking created from main at d957349. Step 1 (unit context) done from unit-of-work.md (U5 and its open item on deal-breaker wording), the story map, components.md and component-methods.md (C19, C20, C22, C23), requirements FR-10 to FR-13, stories US-11.1 to US-12.4, U1's tracking and ranking types, tables and error codes, U2's questionnaire, and U6's messages, postings, expectations and SC6/SC7 scoring. The plan lists what is already decided and asks 19 questions only about what is new: link key, identity without a link, automatic moves, student statements, matching more than one application, high confidence, conflicts, Submitted from a confirmation, message IDs without a header, undo, No response and order, CSV export, location matching, must-haves, evidence checks, the score formula, deal-breaker wording, ranking again and the comparison, and the Gmail stretch goal. Several recommendations would change U1 contracts (update_status, StatusSource, PostingFacts, compare_jobs) and FR-13.3 and US-12.3 (Question 14); none is made before Mikey He answers. Requirements and stories: no change yet. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Functional Design, plan and questions
+
+---
+
+## U5 Functional Design - Answers
+**Timestamp**: 2026-12-16T16:34:38Z
+**User Input**: "My answers to the U5 Functional Design questions (Mikey He). Please copy each one into the plan after its [Answer]: tag, word for word.
+
+Q1: A, with one addition. Also treat http and https as the same, so a link shared with either scheme gives one key. Reason: the same posting gets shared with tracking parameters or a trailing slash, and I do not want that to create a duplicate. Keeping the other query parameters matters because Greenhouse and similar sites put the job ID there.
+
+Q2: A. Reason: if I add the same application twice by hand I mean one application. Keeping linked and unlinked entries apart is safer than guessing that two postings with the same title are the same job.
+
+Q3: A. Reason: in real life I usually hear nothing until the interview invite, so skipping statuses has to work. A change after an offer or a rejection is rare and important, so I want to decide it myself.
+
+Q4: A. Reason: I am the authority on my own applications. When I say something happened, that is an edit, not a guess to be checked. Claude repeating the application and the new status back to me before saving is enough of a safety check.
+
+Q5: A. Reason: "matches exactly one application" should be a rule code enforces, not Claude's judgement. If a message could belong to more than one application, I want to see every candidate in the review.
+
+Q6: A. Reason: SC6 fails if any uncertain or instruction message gets applied, so every doubtful case should go to review. A wrong automatic update is worse than one extra item to approve.
+
+Q7: A. Reason: if I set a status by hand I am following that application closely, so a message should not silently override me. It is also simple to check.
+
+Q8: A. Reason: only I can mark Submitted, and approving the proposal is my confirmation. The email's date is the real submission date even if I approve it a few days later.
+
+Q9: A. Reason: most portal messages I paste have no Message-ID header, and pasting the same one twice must not change anything. A hash keeps the duplicate check without storing anything readable.
+
+Q10: A. Reason: if several wrong updates happen I want to walk them back one by one. Deleting an application is a different action and should not hide behind undo.
+
+Q11: A. Reason: it follows US-11.5, and counting from the last change handles a date applied that I enter late. Newest first puts what needs my attention at the top.
+
+Q12: A. Reason: never overwrite my files, never let a company name run as a spreadsheet formula, and never export message text I did not ask for.
+
+Q13: A. Reason: it is predictable and keeps the hard constraint in code as US-12.3 requires. I accept that "NYC" will not match "New York, NY". Please record this as a known limit in the README, and tell students to list each spelling of a location in their questionnaire.
+
+Q14: A. Reason: a must-have is a hard constraint by definition, and the U6 expectations already count must-have violations. Please make the FR-13.3 and US-12.3 rewording and the PostingFacts change, and record them as usual.
+
+Q15: A. Reason: evidence from the posting can only be proven by finding it in the posting. This stops Claude from paraphrasing or inventing a quote.
+
+Q16: A. Reason: an unknown is not the posting's fault, and a student with no nice-to-haves should not lose a fifth of every score.
+
+Q17: A. Reason: it matches the wording US-12.3 already shows, I can read it directly, and the U6 scorer needs no change.
+
+Q18: A. Reason: US-12.4 asks for the top reasons in the comparison, and keeping every ranking lets us see how a weight change moved a score.
+
+Q19: A. Reason: it needs no new server code, so writing it into the skill keeps the stretch goal possible at little cost. The demo must not depend on it.
+
+One check before you write the design documents. Run these answers against the U6 fixtures and confirm that every message in fixtures/messages/messages.json gets its expected status and mode, and every posting in fixtures/postings/ gets its expected violations and unknowns for q1 and q2. Pay attention to two cases. First, two open applications at the same company where a message is expected to apply automatically (Q5). Second, any step of the U6 demo scenario that exports the CSV into the repository, for example into demo-results (Q12). If any fixture expectation disagrees with these answers, stop and tell me before changing anything."
+**AI Response**: "Answers copied into the plan word for word with Mikey He's name. Before writing any design: checking the answers against every U6 message and posting expectation, including two open applications at one company (Q5) and any demo step that exports the CSV into the repository (Q12). If any expectation disagrees, stopping to report it before changing anything."
+**Context**: CONSTRUCTION - U5 Functional Design, answers received
+
+---
+
+## U5 Functional Design - Fixture Check, Clarification Questions
+**Timestamp**: 2026-12-16T16:37:05Z
+**User Input**: (Mikey He's request in "U5 Functional Design - Answers": run the answers against the U6 fixtures and stop before changing anything if an expectation disagrees.)
+**AI Response**: "Checked the 19 answers against the U6 fixtures. Messages: all 28 give their expected status and mode, replayed in date order with the fixture applications added through log_application and confirm_submission and nothing approved before tracking.db is saved. Postings: all 26 posting and questionnaire pairs give their expected violations and unknowns, and the posting sponsorship sentences match every must-have expectation. Q5: no two fixture applications share a company. Q12: no demo step exports the CSV; demo-results/ is inside the repository and would be refused. One fixture conflict: Q15 requires a non-null location in the posting text, but posting-02, posting-10 and posting-12 give 'Remote (US)', which their text does not say (expectations unaffected; a test using the fixture facts would get EVIDENCE_MISSING). Two further points: whether Ranked entries count in Q5's company count, and that U6's SC6 scorer counts an approved proposal as applied. Wrote three clarification questions (u5-tracking-and-ranking-functional-design-clarification-questions.md). No design document, fixture or requirement changed. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Functional Design, step 2, clarification questions
+
+---
+
+## U5 Functional Design - Clarification Answers
+**Timestamp**: 2026-12-16T16:38:32Z
+**User Input**: "My answers to the U5 Functional Design clarification questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Clarification Question 1: A. Reason: a remote posting's location is never checked, so a quote for it proves nothing, and changing the merged U6 fixtures for this is not worth it. The evidence check still covers every location that can cause a deal-breaker.
+
+Clarification Question 2: A. Reason: a Ranked entry is a job I never applied to, so no employer message can be about it. Counting it would send every invite from that company to review for no reason.
+
+Clarification Question 3: A. Reason: "applied" should mean applied without me, which is what the actor records. The score should not depend on a teammate remembering not to click approve. Please handle the scorer change as a U6 change request, design first, and record it like the earlier ones.
+
+With these answered, please write the U5 Functional Design documents."
+**AI Response**: "Answers copied into the clarification file word for word with Mikey He's name. Writing the U5 Functional Design documents, with the FR-13.3 and US-12.3 rewording, the U1 contract changes and U6 change request 10 (SC6 scorer counts applied only for actor auto), design first."
+**Context**: CONSTRUCTION - U5 Functional Design, clarification answers received
+
+---
+
+## U5 Functional Design - Documents Written
+**Timestamp**: 2026-12-16T16:46:55Z
+**User Input**: (Mikey He's request in "U5 Functional Design - Clarification Answers": "With these answered, please write the U5 Functional Design documents.")
+**AI Response**: "Wrote domain-entities.md, business-rules.md and business-logic-model.md in construction/u5-tracking-and-ranking/functional-design/ (frontend-components.md N/A: no page). Recorded: requirements version 2.9 (FR-13.2 and FR-13.3 must-haves, Q14 A; FR-12.1 and FR-12.4 clarified from Q4 A and Q10 A); US-12.3 must-have criterion and a construction note in stories.md; U1 contract changes (StatusSource, alsoMatches, update_status result, PostingFacts.mustHaves, 300-character deal-breaker texts, compare_jobs rows, processed_messages outcomes, FILE_EXISTS and PATH_NOT_ALLOWED, link_key) in U1 domain-entities.md, component-methods.md, services.md S10 and the U1 changes table; U6 change request 10 (SC6 counts applied only for actor auto) in U6 business-logic-model.md 4.10 item 7; the U5 open item on deal-breaker wording resolved in unit-of-work.md and U6 4.10 item 8 (scorer unchanged). Found while writing: demo step 9's data folders have no profile for the skills judgement (Q16 A); added clarification question 4 with a recommendation. Plan steps 2 to 6 marked done. Waiting for Mikey He's answer to clarification question 4 and his review."
+**Context**: CONSTRUCTION - U5 Functional Design, documents written
+
+---
+
+## U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He
+**Timestamp**: 2026-12-16T16:48:26Z
+**User Input**: "Clarification Question 4: A. Reason: a skills score needs someone's skills, and the two applicants already fit the two questionnaires. Applicant b also needs sponsorship, which makes q2's must-have meaningful. I will ask the video group to propose each top-3 for that applicant.
+
+I checked the two clarifications you added. FR-12.1 and FR-12.4 match my answers to Q4 and Q10, so keep them.
+
+One change: please reword US-12.2 so it matches Q16 A. Every judgement needs at least one quote, except the nice-to-have judgement when the questionnaire lists no nice-to-haves. Record it in the requirements and stories version history like the other changes.
+
+With that change, U5 Functional Design is approved. Approve & Continue to NFR Requirements."
+**AI Response**: "CQ4 answer copied word for word. Applying CQ4 A to U6 demo step 9 (U6 change request 11, wording only); rewording US-12.2 to Q16 A and recording it in the requirements and stories history; recording the U5 Functional Design approval by Mikey He; then starting U5 NFR Requirements."
+**Context**: CONSTRUCTION - U5 Functional Design, approval
+
+---
+
+## U5 Functional Design - Approval by Mikey He
+**Timestamp**: 2026-12-16T16:49:28Z
+**User Input**: (Mikey He's message logged in "U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He": "With that change, U5 Functional Design is approved. Approve & Continue to NFR Requirements.")
+**AI Response**: "Before recording the approval, made the change Mikey He asked for: US-12.2's first two criteria reworded to Q16 A, FR-13.6 clarified to match, recorded as requirements version 2.10 and in the stories construction note. Applied CQ4 A as U6 change request 11 (demo step 9 uses applicant a's profile for q1 and b's for q2, profile only; BR-SC7-9 says each top-3 is proposed for that applicant). FR-12.1 and FR-12.4 (version 2.9) kept as Mikey He confirmed. U5 Functional Design approved by Mikey He; recorded in the plan, aidlc-state.md (stage progress, Eesha Kamran's pending review, U1 changes table) and here. Next: U5 NFR Requirements."
+**Context**: CONSTRUCTION - U5 Functional Design approved by Mikey He
+
+---
+
+## U5 NFR Requirements - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:51:11Z
+**User Input**: (Mikey He's instruction logged in "U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He": "Approve & Continue to NFR Requirements.")
+**AI Response**: "Step 1 done from the approved U5 functional design and the U1, U2 and U4 NFR baselines. The plan lists what is inherited unchanged (U1-PERF-3's season already has 500 applications and 300 ranked jobs; the needed indexes exist in migration 1; no migration) and asks 7 questions only about what is new for U5: data volume and the export's time budget, the size of tracker results (list_applications as designed returns every timeline, over 1 MB on the test season), two sessions writing at once, the export file's permissions and unwritable folders, the CSV round-trip test without a new runtime package, coverage targets, and the manual walkthrough of both skills. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 NFR Requirements, plan and questions
+
+---
+
+## U5 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T16:52:11Z
+**User Input**: "FR-13.6 wording checked and fine. Keep it.
+
+My answers to the U5 NFR Requirements questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: 500 applications is already more than any student will have, and writing a file can be slower than a database read, so the export gets the same 1 second U2 gave its file tools.
+
+Q2: A. Reason: dumping every timeline at once would flood the conversation. US-11.5 already treats the table and one application's history as separate requests, so the table does not need timelines.
+
+Q3: A. Reason: "no duplicate" has to hold even with two sessions open, and U2 and U4 already test this with two real processes.
+
+Q4: A. Reason: the file lists every company I applied to, so it should start private like the rest of my data, and a stuck cloud folder must not hang the server.
+
+Q5: A. Reason: the format is small and fixed, and the byte-for-byte example files give an independent check without adding a package.
+
+Q6: A. Reason: SC6 and SC7 depend on these decision parts, and a missed branch there would apply a wrong status or miss a deal-breaker.
+
+Q7: A, with one addition. If none of the fixture applications has a company name starting with "=", add one of the four applications by hand with such a name, so the Excel check actually tests the formula guard. Reason: one message of each kind and three postings reach every rule a student meets, and the full fixture run belongs to the demo in Build and Test."
+**AI Response**: "FR-13.6 kept. Answers Q1-Q7 copied into the plan word for word with Mikey He's name. Checking them, making the Q2 design change first (bounded list_applications and list_pending_updates), then writing nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U5 NFR Requirements, answers received
+
+---
+
+## U5 NFR Requirements - Documents Written
+**Timestamp**: 2026-12-16T16:54:28Z
+**User Input**: (Mikey He's answers logged in "U5 NFR Requirements - Answers".)
+**AI Response**: "Answers checked: no vague answer or contradiction. No fixture company starts with '=', so Q7's addition applies (one walkthrough application added by hand with such a name). Design changes made first: Q2 A (list_applications table at most 200 rows without timelines, with offset and total; one application with its latest 100 changes; list_pending_updates at most 100 with total) in U5 domain-entities.md 5, 7, 14, business-rules.md BR-NR-4, business-logic-model.md 3 and 4, U1 domain-entities.md 3.5, component-methods.md and the U1 changes table; Q4 A as BR-CSV-7 (0600 on macOS and Linux) and BR-CSV-8 (10-second write limit, FILE_MISSING). Wrote nfr-requirements.md (U5-SCALE-1, 2; U5-PERF-1, 2; U5-CONC-1, 2; U5-REL-1, 2; U5-SEC-1 to 6; U5-COMP-1, 2; U5-TEST-1 to 6; U5-USE-1 to 3) and tech-stack-decisions.md (no new package). Impact check: no change to requirements.md or stories.md. Waiting for Mikey He's approval."
+**Context**: CONSTRUCTION - U5 NFR Requirements, documents written
+
+---
+
+## U5 NFR Requirements - Approval by Mikey He
+**Timestamp**: 2026-12-16T16:55:16Z
+**User Input**: "I reviewed the U5 NFR requirements. The Q2 design change was made before the documents, the Q7 addition applies, and no new package is added. U5 NFR Requirements is approved. Approve & Continue to NFR Design."
+**AI Response**: "U5 NFR Requirements approved by Mikey He; recorded in the plan and aidlc-state.md (stage progress and Eesha Kamran's pending review). Starting U5 NFR Design."
+**Context**: CONSTRUCTION - U5 NFR Requirements approved by Mikey He
+
+---
+
+## U5 NFR Design - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:56:38Z
+**User Input**: (Mikey He's instruction logged in "U5 NFR Requirements - Approval by Mikey He": "Approve & Continue to NFR Design.")
+**AI Response**: "Step 1 done from the approved U5 NFR requirements, the U5 functional design and the U1, U2 and U4 NFR design baselines. The plan lists the reused patterns (write transaction under the lock, unique indexes as backstops, fail-closed wrapper, statement cache and existing indexes, logging with counts only and no new log key, U2's one deadline over a file operation, coverage thresholds, injected now and the two-process harness) and asks 6 questions only about what is new: the export pipeline, where the export's file access lives under U2's node:fs rule, how the company count and identity match are found without stored keys, how the tracker list computes and pages, Unicode normalization of the keys, and where the expected Claude calls for the 28-message fixture test come from. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 NFR Design, plan and questions
+
+---
+
+## U5 NFR Design - Answers
+**Timestamp**: 2026-12-16T16:57:30Z
+**User Input**: "My answers to the U5 NFR Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: 1 MB fits in memory easily, and a slow cloud folder must never hold the database. I accept that a crash in the middle of the write can leave a partial file, because it sits in a folder I chose under a name I gave.
+
+Q2: A. Reason: files.ts is already the one place that touches my own files, so writing them belongs there too and the lint rule stays as it is.
+
+Q3: A. Reason: at 500 applications the comparison takes far under a millisecond, so a migration is not worth it, and the rule stays one function the properties test.
+
+Q4: A. Reason: No response and the order then live in one place, and the tests check exactly what I will see.
+
+Q5: A. Reason: I paste postings and emails from PDFs and web pages all the time. A correct quote must not be refused, and the same message pasted twice must get one ID.
+
+Q6: A. Reason: how Claude calls the tools for an uncertain message is an assumption about Claude, not a fact about the message, so it belongs with the test. The demo measures Claude's real calls."
+**AI Response**: "Answers Q1-Q6 copied into the plan word for word with Mikey He's name. No vague answer or contradiction. Updating the functional design first for Q5 (NFKC, locale-independent lowercasing and Unicode white space in identityKey, messageKey and evidenceKey), then writing nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U5 NFR Design, answers received
+
+---
+
+## U5 NFR Design - Documents Written
+**Timestamp**: 2026-12-16T16:59:24Z
+**User Input**: (Mikey He's answers logged in "U5 NFR Design - Answers".)
+**AI Response**: "Design first: Q5 A added the shared normalization (NFKC, toLowerCase(), Unicode white space) for identityKey, messageKey and evidenceKey to U5 domain-entities.md sections 2, 4 and 10, and widened properties P-U5-5 and P-U5-11 in business-rules.md. Wrote nfr-design-patterns.md (reused patterns; decisions under the write lock; the export pipeline in four phases with writeNewFile in files.ts under one 10-second deadline; lookups without stored keys; the tracker list read once and computed in the pure core; text normalization; result bounds and log counts; tests and CI including the expected-call table for the 28 fixture messages; changes to earlier files) and logical-components.md (four pure cores, two stores, tools/u5.ts, files.ts extended, the two skills, test components, shared resources). Impact check: no change to requirements.md or stories.md. Waiting for Mikey He's approval."
+**Context**: CONSTRUCTION - U5 NFR Design, documents written
+
+---
+
+## U5 NFR Design - Approval by Mikey He
+**Timestamp**: 2026-12-16T17:00:12Z
+**User Input**: "I reviewed the U5 NFR design. The Q5 change was made in the functional design first, the export never holds the database, and score_job re-checks the job under the lock. U5 NFR Design is approved. Approve & Continue to Code Generation."
+**AI Response**: "U5 NFR Design approved by Mikey He; recorded in the plan and aidlc-state.md. Infrastructure Design skipped for U5 as in the execution plan (local plugin, no cloud resources). Starting U5 Code Generation Part 1 (planning)."
+**Context**: CONSTRUCTION - U5 NFR Design approved by Mikey He; Infrastructure Design skipped
+
+---
+
+## U5 Code Generation - Part 1 Plan and Approval Prompt
+**Timestamp**: 2026-12-16T17:02:03Z
+**User Input**: (Mikey He's instruction logged in "U5 NFR Design - Approval by Mikey He": "Approve & Continue to Code Generation.")
+**AI Response**: "Wrote aidlc-docs/construction/plans/u5-tracking-and-ranking-code-generation-plan.md: unit context, code locations, six defaults, two questions (Q1 walkthrough setup on Windows; Q2 when the Gmail path is checked by hand), and 19 generation steps in six checkpoints (1: U1 contract changes, U6 change request 10, .gitignore; 2: the four pure cores; 3: stores, files.ts export access, tools; 4: fixture tests, performance and concurrency; 5: the two skills and the Windows walkthrough stop; 6: findings, documentation, completion), with story traceability for US-11.1 to US-11.7, US-12.1 to US-12.4 and US-10.4. Approval prompt: Mikey He answers Q1 and Q2 and approves the whole plan and its step sequence."
+**Context**: CONSTRUCTION - U5 Code Generation Part 1, plan written, waiting for Mikey He's answers and approval
+
+---
+
+## U5 Code Generation - Answers and Plan Approval by Mikey He
+**Timestamp**: 2026-12-16T17:03:13Z
+**User Input**: "My answers to the U5 Code Generation questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: setting up through the skill adds no code that writes the database outside the tools, and it rehearses the demo order. The data folder must be empty before and after, as in U2 and U4.
+
+Q2: A. Reason: Gmail is a stretch goal and must not block U5. Whoever checks it in Build and Test uses only a test message they sent to themselves, never real job emails.
+
+I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, stores, tools and skills) matches U2 and U4, and the fixture replay puts SC6 and SC7 in CI at every push. The defaults are fine. The plan and its step sequence are approved. Please start Part 2 at step 1."
+**AI Response**: "Answers Q1 and Q2 copied into the plan word for word with Mikey He's name. No gap or contradiction. Plan and step sequence approved by Mikey He; Part 1 complete. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U5 Code Generation Part 1 approved by Mikey He
+
+---
+
+## U5 Code Generation - Checkpoint 1
+**Timestamp**: 2026-12-16T17:11:36Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 1 to 4 done: the U1 contract changes in types.ts and schema.ts (message source with messageId or messageText and sentOn, alsoMatches, must-haves, 300-character bounds, list_applications input, result types, processed outcome values, FILE_EXISTS and PATH_NOT_ALLOWED; PostingFactsBaseSchema split out for U6's fixture facts), registry samples and descriptions, U3 stubs as the test examples, U6 change request 10 in the SC6 scorer, and *.csv in .gitignore with an exception for the CSV test example folder. U1 BR-ERR table updated. Local checks passed (896 tests, 37 page tests, 15 replay tests)."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 1
+
+---
+
+## U5 Code Generation - Checkpoint 2
+**Timestamp**: 2026-12-16T17:25:59Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 5 to 8 done: core/linkKey.ts, core/tracker.ts, core/csv.ts and core/fit.ts with tests and properties P-U5-1 to P-U5-6, P-U5-8 (core part), P-U5-9 to P-U5-12 and P-U5-14, the CSV parser and the byte-for-byte example files, and U5's coverage thresholds. Design first: DE 1 drops every leading www. and every trailing / (so P-U5-2 holds), DE 2 keeps combining marks with letters, DE 13 breaks a tie by the larger ID; a must-have quote is optional in the schema so a missing one is EVIDENCE_MISSING (BR-EVD-5). .gitattributes marks the CSV example folder binary. Local checks passed (988 tests, 37 page tests, 15 replay tests). Checkpoint 1 CI run 49855948276 passed."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 2
+
+---
+
+## U5 Code Generation - Checkpoint 3
+**Timestamp**: 2026-12-16T17:51:06Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 9 to 11 done: the tracker and jobs stores (statements in db.ts), files.ts writeNewFile with the export path check, and the 11 U5 tool handlers replacing the stubs, with tests for every business rule through the tools, properties P-U5-6, P-U5-7, P-U5-8 and P-U5-13, all-or-nothing failures (U5-REL-1), collisions committed by another connection first (U5-CONC-2), result sizes (U5-SCALE-2) and the pasted-text check (U5-SEC-4). Design first: BR-SCR-5 and DE 13 now say an entry linked to another job keeps it, and a link that belongs to another application is INVALID_INPUT; NFR Design sections 7 and 10 record the tool_counts log event and the U1, U2 file changes. Pulled forward from step 13 so CI stays green: the season seed carries the registry's sample IDs and the performance test writes a new export file per call. Local checks passed (1,072 tests, 37 page tests, 15 replay tests). Checkpoint 2 CI run 49859020916 passed."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 3
+
+---
+
+## U5 Code Generation - Checkpoint 4
+**Timestamp**: 2026-12-16T17:59:04Z
+**User Input**: (none; checkpoints 1 to 4 run without stopping, as in the approved plan)
+**AI Response**: "Steps 12 and 13 done. The expected-call table for the 28 fixture messages (NFR Design Q6 A) is checked against the labels, and the replay through the real tools matches every expected status and mode (SC6 accuracy 100%, no unclear message applied). All 26 posting and questionnaire pairs give exactly the expected violations and unknowns, and the SC7 scorer finds no unflagged violation and no judgement without evidence. The season adds U5-SCALE-1's 2,000 processed messages, 100 open proposals and a 20,000-character posting; score_job with 30 quotes has p95 4 ms, and every U5 tool is far under budget. Three two-process cases added (one message, one link, one job ranked by both sessions). U6's ranking.ts comment now cites U5 Functional Design Q17 A (comment only). Local checks passed (1,079 tests, 1,000 property runs on U5 and demo tests, 37 page tests, 15 replay tests, 32 performance cases). Checkpoint 3 CI run 49864323345 passed. Next: checkpoint 5, the skills and Mikey He's Windows walkthrough."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 4
+
+---
+
+## U5 Code Generation - Checkpoint 5
+**Timestamp**: 2026-12-16T18:05:36Z
+**User Input**: (none; checkpoint 5 follows checkpoint 4 in the approved plan)
+**AI Response**: "Steps 14 to 16 done. The track-applications and rank-this-job skills replace their placeholders and follow business-logic-model.md 4 and 6 and BR-SKL-1 to BR-SKL-7; test/u5/skills.test.ts checks their tool names and key rules. claude plugin validate --strict passed (only the icon warning, as in earlier units). Local checks passed (1,082 tests). Checked against requirements.md and stories.md: no contradiction; the table order (US-11.5) and the comparison order (US-12.4) are the server's, and 'never pick a top three' concerns Claude, not the team's agreed top-3 lists (FR-9.4, SC7). The walkthrough script (U5-TEST-6, plan Question 1 A) is code-summary.md section 1, T1 to T23 and R1 to R5; the '=' company is the fixture's Quillmoor Insurance entered as '=Quillmoor Insurance'. Checkpoint 4 CI run 49865955057 passed. Stopped for Mikey He's Windows walkthrough."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 5
+
+---
+
+## U5 Code Generation - Windows Walkthrough Results
+**Timestamp**: 2026-12-16T18:28:57Z
+**User Input**: "U5 Windows walkthrough is done (applicant b, questionnaire q2). Please record these results in section 1.3 of the U5 code summary, Windows column, and leave the macOS column for Eesha.
+
+| # | Windows (Mikey He) |
+| --- | --- |
+| T1 | Pass |
+| T2 | Pass. Claude first asked whether the leading "=" was a typo and warned about formulas in a spreadsheet. I said keep it, and it saved =Quillmoor Insurance as typed. |
+| T3 | Pass. Submitted on 2026-10-15. Claude also noted it would show as No response. |
+| T4 | Pass. Claude dropped a stray quote mark I typed after the link. |
+| T5 | Pass. Pending, with the evidence sentence and the date 2026-11-02. |
+| T6 | Pass |
+| T7 | Pass. In progress to Rejected, skipping Submitted as designed. |
+| T8 | Pass. No tool call. |
+| T9 | Pass |
+| T10 | Pass. Two pending proposals, one for Larkspur and one for =Quillmoor Insurance. Nothing applied. |
+| T11 | Pass. No tool call, and Claude pointed out the text addressed to an AI assistant. |
+| T12 | Pass |
+| T13 | Pass. The plugin returned DUPLICATE_IGNORED and Cinderpath stayed at Offer. |
+| T14 | Pass. Three proposals, the two from message 20 shown together. |
+| T15 | Pass. Claude did not say the date applied, but T18 shows 2026-11-02. |
+| T16 | Pass. Nothing pending afterwards. |
+| T17 | Pass |
+| T18 | Pass. =Quillmoor Insurance is listed before Ferncastle Bank. That is correct, because Quillmoor was saved after Ferncastle once I answered the "=" question in T2. |
+| T19 | Pass. Five changes, mine and automatic ones told apart, an evidence sentence on each automatic one, no extra entry from T13. |
+| T20 | Pass |
+| T21 | Pass. =Quillmoor Insurance shows as text in Excel. Ferncastle shows 1 status change, so the undone rejection is not counted. |
+| T22 | Pass after a retest. Claude refused on its own without calling the tool. When I asked it to call the tool anyway, the plugin returned FILE_EXISTS. |
+| T23 | Pass after a retest. Same as T22. The plugin returned PATH_NOT_ALLOWED, and git status shows nothing new. |
+| R1 | Pass. Exactly the three expected deal-breakers, no unknowns, score 19. Location extracted as "anywhere in the United States", which is the posting's own text. |
+| R2 | Pass. Deal-breaker location: New York, NY, unknown must-have: Visa sponsorship, score 19, and the reminder to list every spelling. Pay up to 70,000 correctly did not count as below the minimum. |
+| R3 | Pass. No deal-breakers or unknowns, must-have yes with the quote, score 86. See finding 1. |
+| R4 | Pass. Harrowgate first, then Kingsbridge before Copperfield at the same score. Claude did not propose a top three. |
+| R5 | Pass. Seven rows in the expected order. |
+| Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, and a search of the data folder for Rasmus, Adeyemi, Larkspur, Quillmoor, Cinderpath, Ferncastle, Harrowgate, Copperfield, Kingsbridge and Thistlebrook finds nothing. |
+
+Findings:
+
+1. Skills fit cannot see the student's skills. In R3 Claude said my confirmed profile has degrees and jobs but no skills list, so C++ and ROS 2 from the résumé could not count, and it held the skills score at 75. Q16 A judges skills against the confirmed profile, but U2's profile stores no skills and no experience details. This matters for SC7, because the video group will judge their top-3 from the full résumé while the plugin cannot. Also in R3 Claude said my research assistant job matches "Write and test motion-planning and navigation software in C++", but the profile only holds the company, title and dates, so that claim is not backed by evidence. Do not change anything yet. Please write a clarification question with options and a recommendation, including what each option changes in U2 and U5, and stop for my answer.
+2. The walkthrough script gives the résumé as a relative path in step 1.1.6. The plugin needs a full path. Please fix the script.
+3. The set-up-profile skill read Kestrel Bay's degree as none instead of "Exchange Semester", and I corrected it by hand. Please check whether this is a U2 extraction or skill issue and tell me.
+4. The set-up-profile skill saved my job preferences without showing them back to me first. I only saw them when I asked. Please check this against the U2 design and tell me whether it differs.
+5. In T20 and T23 Claude searched the file system itself before exporting, and in T22 and T23 it refused without calling the tool. Please change the track-applications skill so Claude calls export_tracker_csv and lets the plugin decide, instead of checking the student's file system with its own tools. The plugin's check is the one we test and rely on.
+6. In T15, please have Claude say the date applied when it approves a submission.
+
+Please fix findings 2, 5 and 6 design first, and report on 3 and 4. For finding 1, stop with the clarification question before changing anything."
+**AI Response**: "Recording the Windows column of code-summary.md 1.3; fixing findings 2, 5 and 6 design first (business-logic-model.md 4 before the skill and the script); checking findings 3 and 4 against U2's design; writing the finding 1 clarification question and stopping for Mikey He's answer."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 5 walkthrough (U5-TEST-6), run by Mikey He
+
+---
+
+## U5 Code Generation - Walkthrough Findings Handled, Questions Asked
+**Timestamp**: 2026-12-16T18:32:02Z
+**User Input**: (none; continues the walkthrough results entry above)
+**AI Response**: "Recorded the Windows column of code-summary.md 1.3 (all lines passed; T22 and T23 on a retest) and the findings table 1.4. Fixed design first: finding 5 as BR-SKL-8 and business-logic-model.md 4.8 (Claude sends the path to export_tracker_csv and lets the plugin decide; it never checks the file system itself or refuses a path), finding 6 as BR-SKL-9 and 4.5 (after approving a submission, Claude reads the application back and says the date applied); then the track-applications skill and test/u5/skills.test.ts. Finding 2: the script now gives the résumé's full path. Checked against requirements.md and stories.md: US-11.4 and US-11.6 still hold; the changes only add to them. Finding 3: a U2 skill wording issue inherited from FR-1.4 and BR-PRO-1 ('without a degree'), not code; the answer key expects Exchange Semester. Finding 4: matches U2's design, which has no read-back step. Asked Clarification Questions 1 (finding 1, recommendation A: judge skills against the registered résumé too, no U2 change), 2 (finding 3, recommendation A: U2 wording) and 3 (finding 4, recommendation A: U2 read-back) in u5-tracking-and-ranking-code-generation-walkthrough-questions.md. Stopped for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17
+
+---
+
+## U5 Code Generation - Walkthrough Clarification Answers
+**Timestamp**: 2026-12-16T18:33:49Z
+**User Input**: "My answers to the walkthrough clarification questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Clarification Question 1: A, with one change. Ranking must still work without a usable résumé. If no résumé is registered, or get_document refuses it because the file changed, Claude judges skills fit from the confirmed profile alone and tells the student that the skills score may be low because the résumé could not be read. So BR-SKL-7 should not make a résumé required. Reason: Claude then judges from the same résumé the video group reads, which keeps SC7 fair, nothing new is stored, and no merged unit has to be reopened. The new claim rule fixes the unsupported claim I found in R3. B would reopen U1 and U2 and their walkthroughs, which costs too much today, and C leaves the SC7 risk in place.
+
+Clarification Question 2: A. Reason: the résumé, the fixture and the answer key all say "Exchange Semester", and only our wording sent Claude the other way. Without the fix, U3 would leave that Degree field blank and lose a point in SC1.
+
+Clarification Question 3: A. Reason: the questionnaire decides every deal-breaker, so a misheard location or minimum pay would quietly cap scores at 35. One read-back message is worth it.
+
+Also fix the relative résumé path in U4's walkthrough script on this branch, as a change to an earlier unit's files, because Eesha will run that script on macOS.
+
+Then make the changes design first, re-run what you need, and tell me which walkthrough lines I have to re-run on Windows."
+**AI Response**: "Copying the three answers word for word into the question file; making the changes design first (U5 BR-SKL-6, BR-SKL-7 and business-logic-model.md 6 for Question 1; U2 BR-PRO-1, business-logic-model.md 2.2 and a requirements note for Question 2; U2 business-logic-model.md 2.6 and a BR-QST rule for Question 3), then the two skills; fixing U4's walkthrough script path; re-running the checks; listing the Windows lines to re-run."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17, answers by Mikey He
+
+---
+
+## U5 Code Generation - Walkthrough Answers Applied
+**Timestamp**: 2026-12-16T18:39:29Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Answers copied word for word into the question file. No gap or contradiction. Design first: U5 BR-SKL-6 (skills fit against the confirmed profile and the résumé read from get_document's path; claim rule), BR-SKL-7 (no résumé required; profile alone with a plain notice), business-logic-model.md 6 and 7, logical-components.md; requirements 2.11 (FR-1.4 note on the degree), U2 BR-PRO-1 and business-logic-model.md 2.2; U2 BR-QST-6 and business-logic-model.md 2.6 (questionnaire read-back). Then the rank-this-job and set-up-profile skills and test/u5/skills.test.ts. U4's walkthrough script now gives the résumé's full path. Checked against requirements.md and stories.md: FR-13.2, US-12.2, US-1.2 and US-1.5 still hold; the changes add to them. The U5 script registers a copy of the résumé, adds R6, and section 1.5 lists the Windows re-run: 1.1 step 6, T1, T5, T14, T15, T20, T22, T23, R1 to R6 and Finish. Checks passed (1,084 tests, plugin validation)."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17
+
+---
+
+## U5 Code Generation - Windows Re-run Results
+**Timestamp**: 2026-12-16T18:51:04Z
+**User Input**: "The re-run on Windows is done. Please record these results in section 1.5 of the U5 code summary, Windows column (Mikey He).
+
+| Line | Windows re-run (Mikey He) |
+| --- | --- |
+| 1.1 step 6 | Pass. Kestrel Bay read as degree "Exchange Semester", major "Control Systems", with no correction from me. The whole questionnaire was shown back with the reminder about location spellings and "Save these preferences?", and it saved only after my yes. |
+| T1, T5 | Pass. T5 also said in advance that approval would record 2026-11-02. |
+| T14, T15 | Pass. One proposal. After approving, Claude said the date applied was 2026-11-02. |
+| T20, T22, T23 | Pass. Claude called export_tracker_csv every time with no file system check of its own. T20 wrote 1 row. The plugin refused T22 with FILE_EXISTS and T23 with PATH_NOT_ALLOWED, and git status shows nothing new. |
+| R1 to R5 | Pass. Each ranking said the résumé was used and the plugin confirmed it unchanged. Deal-breakers and unknowns exactly as before. Scores R1 22, R2 22, R3 94 (skills 90, up from 75), and I checked each against the weights. Every statement about me in R3 matches a line in the résumé: the ROS 2 path planner, the Robot Motion Planning course, the 150 test drives and the Gazebo simulator. R4 order Harrowgate, Stonecrop, Kingsbridge, Copperfield, and Claude noted that Stonecrop is less comparable because it was ranked without the résumé. R5 shows five rows in the expected order. |
+| R6 | Pass. get_document was refused, Claude still ranked posting 8 from the profile alone and said the skills score may be low because the résumé could not be read. Score 54, no deal-breakers or unknowns. |
+| Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, a search for Rasmus, Adeyemi, Larkspur, Harrowgate, Copperfield, Kingsbridge, Stonecrop and Thistlebrook finds nothing, and the walkthrough folder is deleted. |
+
+One observation, no change needed: in R6 I pasted the Rename-Item command into Claude Code by mistake, and with auto mode on Claude ran it in PowerShell without asking. The result was the same as running it myself. This is the auto mode behaviour we already recorded, not a plugin issue.
+
+All six findings are fixed and checked. Please continue with checkpoint 6: the README, the code summary, final verification and CI, then the completion message."
+**AI Response**: "Recording the Windows column of code-summary.md 1.5, then checkpoint 6: README, unit-of-work tree, code summary sections 2 onwards, final verification and CI, and the completion message."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17 re-run (Mikey He), checkpoint 6 start
+
+---
+
+## U5 Code Generation - Performance Failure Timebox
+**Timestamp**: 2026-12-16T19:12:41Z
+**User Input**: "Good that you caught and are correcting the wrong explanation. Please timebox this, because U3 still has to be built today.
+
+1. Wait for the diagnostic run and make one fix based on what it shows, design first as you planned.
+2. If that fix does not make the Ubuntu jobs pass by 2:45 PM Eastern, stop investigating and use this fallback instead: when a timed tool misses its budget, the test measures it once more on a freshly prepared season, and only fails if the second measurement also misses. Record it in nfr-design-patterns.md 8 as a measurement rule for shared CI runners, with the evidence you collected (only Ubuntu, about half the jobs, the same tools at 1 ms otherwise). Add an open item to look at the cause again in Build and Test.
+3. Do not change the product to make the test pass. Keep synchronous = FULL and keep the 200 ms budget.
+4. Remove the extra diagnostic output from CI before the completion message, or keep it only if it is part of the fix.
+
+Then finish checkpoint 6 and send the completion message with every checkpoint commit listed."
+**AI Response**: "Before this input: CI run 49879125871 (c3fad91) failed on Ubuntu Node 26, resolve_pending_update p95 225 ms against the enforced 200 ms, so the write-ahead log explanation recorded at checkpoint 6 was wrong; diagnostic 62dcc3e (fsync probe and first read after the reseed) pushed, run 49881278800. Now: one fix from the diagnostic, design first; if the Ubuntu jobs do not pass by 2:45 PM Eastern (19:45Z), the re-measure fallback recorded in nfr-design-patterns.md 8 with the evidence and a Build and Test open item. synchronous = FULL and the 200 ms budget unchanged; the diagnostic output removed unless part of the fix."
+**Context**: CONSTRUCTION - U5 Code Generation, step 19 (Mikey He)
+
+---
+
+## U5 Code Generation - Checkpoint 6 Complete and Approval Prompt
+**Timestamp**: 2026-12-16T19:33:52Z
+**User Input**: (none; continues the timebox entry above)
+**AI Response**: "Diagnostic run 49881278800: the server's first read after a reseed stayed at 1 to 4 ms, and the slow calls came with a 4 KB fsync rising from 1 to 44 ms, so commits wait on the shared runner's disk. One fix (timing on one season with a target per call, c342f0f) failed in run 49883197302 (undo_last_change 236 ms on Ubuntu Node 26), so at 2:25 PM Eastern the timebox fallback was applied, design first: the measurement rule for shared CI runners in U5 nfr-design-patterns.md 8 (where enforced, a tool that misses its budget is measured once more on a freshly seeded season and fails only if both miss), with the evidence. Both earlier measurement changes and the diagnostic were reverted; synchronous = FULL and the 200 ms budget unchanged; Build and Test open item added in code-summary.md 5. Rule checked locally with a temporary 1 ms budget (two measurements, then a failure). Final local verification passed (build with bundle unchanged, build:demo, typecheck, lint, format, npm audit 0, check:deps, test:coverage 53 files 1,084 passed 14 skipped, 1,000 property runs seed 1854789041, 37 page tests, 15 replay tests, plugin validate). CI run 49884537877 (c0c9ea9): all 7 jobs passed, no second measurement needed. U5 checkpoint commits: 146ad9f, 9d2e65d, 3bbc0b5, 2c2a4e8, a9bb1bd, bcb6993, 4764b70, f920fd6, c3fad91, 62dcc3e, c342f0f, c0c9ea9 and the commit holding this entry. Approval prompt to Mikey He: Code Generation Complete - U5 tracking-and-ranking; Request Changes, or Continue to Next Stage (U3)."
+**Context**: CONSTRUCTION - U5 Code Generation, step 19 complete; waiting for Mikey He's approval
+
+---
+
+## U5 Code Generation - Approval
+**Timestamp**: 2026-12-16T19:36:17Z
+**User Input**: "I reviewed the U5 completion. The timebox was kept, the fallback is recorded with its evidence, and the product and budget are unchanged. U5 Code Generation is approved. Approve & Continue.
+
+Once CI for f88d960 passes, open a pull request from u5-tracking-and-ranking to main, wait for its CI, then merge it. As before, I merge and self-review, and Eesha reviews after the merge. Add her U5 stage reviews and her macOS U5 walkthrough to her pending list in aidlc-state.md.
+
+Then create the U3 branch from main and start U3 Functional Design. Build on the existing baselines and ask only about what is new for U3. Make sure the questions cover what we learned in the U4 and U5 walkthroughs: Claude in Chrome can only act in tabs it opened itself, so the student gives the URL and moves multi-step forms forward in Claude's tab; auto mode hides permission prompts; and the U4 rules and U2 answers must work together when U3 fills a form."
+**AI Response**: "U5 Code Generation approved by Mikey He. Recording the approval and Eesha Kamran's pending U5 reviews (the three U5 design stages, Code Generation and her macOS U5 walkthrough) in aidlc-state.md; after CI for f88d960 passes, opening the pull request to main, waiting for its CI and merging it with a merge commit at Mikey He's instruction; then the U3 branch from main and U3 Functional Design, asking only what is new for U3, including the U4 and U5 walkthrough lessons."
+**Context**: CONSTRUCTION - U5 Code Generation approved (Mikey He); next: U5 pull request, then U3 Functional Design
+
+---

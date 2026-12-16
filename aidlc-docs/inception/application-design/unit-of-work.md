@@ -86,7 +86,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - Tools: `log_application`, `confirm_submission`, `update_status`, `list_pending_updates`, `resolve_pending_update`, `undo_last_change`, `list_applications`, `export_tracker_csv`, `save_job`, `score_job`, `compare_jobs`.
 
 **Open items carried into U5** (decide in U5 Functional Design)
-- From U6 Code Generation step 15 (2026-12-16): the wording of a ranking's `deal_breakers`. The demo scorer counts an expected violation as flagged when a deal-breaker mentions it (`location`, `arrangement`, pay or salary, or the must-have item; U6 `business-logic-model.md` section 4.10 item 8). U5 confirms this or changes the matching in `server/demo/score/ranking.ts`.
+- From U6 Code Generation step 15 (2026-12-16): the wording of a ranking's `deal_breakers`. The demo scorer counts an expected violation as flagged when a deal-breaker mentions it (`location`, `arrangement`, pay or salary, or the must-have item; U6 `business-logic-model.md` section 4.10 item 8). U5 confirms this or changes the matching in `server/demo/score/ranking.ts`. **Resolved in U5 Functional Design (Mikey He, 2026-12-16, Q17 A)**: deal-breakers read "arrangement: onsite", "location: Austin, TX", "pay: up to 55,000, below your minimum of 60,000" and "must-have: Visa sponsorship (the posting says no)"; each contains the word the scorer matches, so `ranking.ts` stays as it is.
 
 ## U6 - Fixtures, Tests and Demo
 
@@ -143,9 +143,14 @@ plugins/job-application-assistant/
     src/run.ts                        U3
     src/store/rules.ts                U4 (C11: replace, read-back results, list)
     src/tools/u4.ts                   U4 (propose_rule, list_rules)
-    src/tracker.ts                    U5
-    src/csv.ts                        U5
-    src/score.ts                      U5
+    src/core/linkKey.ts               U5 (as built: link key, identity and message keys, message ID)
+    src/core/tracker.ts               U5 (status order, automatic-update rule, No response, table order)
+    src/core/csv.ts                   U5 (CSV rows, quoting, formula guard)
+    src/core/fit.ts                   U5 (evidence check, hard constraints, score, comparison)
+    src/store/tracker.ts              U5 (applications, status changes, pending updates, messages)
+    src/store/jobs.ts                 U5 (jobs, rankings, the Ranked entry)
+    src/tools/u5.ts                   U5 (the 11 U5 handlers)
+    src/files.ts (export)             U5 (writeNewFile and the export path check, added to U2's module)
     test/*.test.ts                    each unit for its modules
     test/arbitraries.ts, test/pbt.ts  U1
     test/helpers/                     U1 (spawnServer.ts, seed.ts)
@@ -156,6 +161,7 @@ plugins/job-application-assistant/
     test/replay/                      U4 (C17: field reader, step executor, replay of fixtures/rules.json;
                                         Playwright project "replay")
     test/u4/                          U4 (unit, property and tool tests)
+    test/u5/                          U5 (cores, tools, export, fixture replay of SC6 and SC7, skill text)
     test/demo/                        U6 (fixture checks, scorer, server, copy helper and PDF tests)
     demo/                             U6 (not bundled): schemas.ts, fixtures.ts, checks.ts, key.ts, pdf.ts,
                                         resumes.ts, writeKey.ts, runs.ts, serve.ts, save.ts, score.ts,

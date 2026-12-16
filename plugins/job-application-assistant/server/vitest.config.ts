@@ -78,6 +78,16 @@ export default defineConfig({
         // sanitizer, scan, valuesMatch and eligibility check (core/ruleSafety.ts).
         "src/{tools/u4,core/rules}.ts": { lines: 80, perFile: true },
         "src/core/ruleSafety.ts": { lines: 80, branches: 90 },
+        // U5-TEST-1 (U5 NFR Requirements Q6 A): 80% lines per U5 file, 90% branches for the decision
+        // parts: the message decision, undo and display status (core/tracker.ts), linkKey, the CSV
+        // writer and the hard constraints, evidence and score (core/fit.ts). The export path check
+        // in files.ts is held to 90% by its own tests (U5 code summary).
+        "src/tools/u5.ts": { lines: 80 },
+        "src/core/{linkKey,tracker,csv,fit}.ts": {
+          lines: 80,
+          branches: 90,
+          perFile: true,
+        },
       },
     },
   },

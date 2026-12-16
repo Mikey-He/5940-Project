@@ -13,7 +13,8 @@ type ErrorCode =
   | "INVALID_INPUT" | "NOT_FOUND" | "RUN_STATE_INVALID" | "FILE_MISSING" | "FILE_CHANGED"
   | "FILE_TYPE_REJECTED" | "FILE_TOO_LARGE" | "RULE_SCHEMA_INVALID" | "PERSONAL_DATA_FOUND"
   | "CONFIRMATION_REQUIRED" | "QUESTIONNAIRE_MISSING" | "WEIGHTS_INVALID" | "EVIDENCE_MISSING"
-  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "NOT_IMPLEMENTED" | "INTERNAL_ERROR";
+  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "NOT_IMPLEMENTED" | "INTERNAL_ERROR"
+  | "DELETE_INCOMPLETE" | "FILE_EXISTS" | "PATH_NOT_ALLOWED";   // DELETE_INCOMPLETE: U1 change request; the last two: U5 Functional Design
 
 // IDs: a type prefix plus a UUID v4, e.g. "app_3f1c...". Prefixes: rec_ (profile record), doc_, ans_, sen_ (sensitive answer),
 // rule_, run_, job_, rank_, app_, chg_ (status change), prop_ (pending proposal). Each tool checks the prefix it expects.
@@ -48,17 +49,18 @@ type PlanMode = "browser" | "fill_sheet";
 type Status = "ranked" | "in_progress" | "submitted" | "interview_invited" | "interview_scheduled" | "offer" | "rejected";
 type DisplayStatus = Status | "no_response";
 type Application = { id: string; company: string; role: string; link?: string; appliedAt?: string; status: Status; updatedAt: string };
-type StatusSource = { kind: "student" } | { kind: "message"; messageId: string } ;
-type StatusProposal = { applicationId: string; newStatus: Status; evidence: string; source: StatusSource; confidence: "high" | "low" };
+type StatusSource = { kind: "student" } | { kind: "message"; messageId?: string; messageText?: string; sentOn?: string };   // exactly one of messageId, messageText; stored as { kind, messageId, sentOn? } (U5 Functional Design)
+type StatusProposal = { applicationId: string; newStatus: Status; evidence: string; source: StatusSource; confidence: "high" | "low"; alsoMatches?: string[] };   // alsoMatches: U5 Functional Design Q5 A
 
 // Ranking
 type Arrangement = "remote" | "hybrid" | "onsite";
 type Questionnaire = { roles: string[]; industries: string[]; locations: string[]; arrangements: Arrangement[]; minPay: number | null;
   companySize?: string; startDate?: string; mustHaves: string[]; niceToHaves: string[];
   weights: { skills: number; interest: number; niceToHaves: number }; noResponseDays: number };
-type PostingFacts = { location: string | null; arrangement: Arrangement | null; payMax: number | null };
+type PostingFacts = { location: string | null; arrangement: Arrangement | null; payMax: number | null;
+  mustHaves: { item: string; answer: "yes" | "no" | "unknown"; quote?: string }[] };   // mustHaves: U5 Functional Design Q14 A
 type Judgement = { score: number; evidence: string[] };
-type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
+type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };   // items up to 300 characters (U5 Functional Design)
 ```
 
 ## C4 - Tool Layer (MCP tools)
@@ -86,15 +88,15 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `list_rules` | `{}` | `{ rules: { id, label, fieldType, stepCount, enabled, createdAt, disabledAt, failures }[] }` (U4 Functional Design, Mikey He, 2026-12-16) | C11 |
 | `log_application` | `{ company(≤200), role(≤200), link?: url, jobId? }` | `{ applicationId, created: boolean }` | C22 |
 | `confirm_submission` | `{ applicationId, date }` | `{ status: "submitted" }` | C22 |
-| `update_status` | `StatusProposal` | `{ applied: boolean, pendingId?, undoId? }` or `DUPLICATE_IGNORED` | C22 |
-| `list_pending_updates` | `{}` | `{ proposals: (StatusProposal & { id })[] }` | C22 |
+| `update_status` | `StatusProposal` | `{ outcome: "applied" \| "pending" \| "no_change", undoId?, pendingIds? }` or `DUPLICATE_IGNORED` (U5 Functional Design, Mikey He, 2026-12-16) | C22 |
+| `list_pending_updates` | `{}` | `{ proposals: (StatusProposal & { id })[], total }` (at most 100, oldest first; U5 NFR Requirements Q2 A) | C22 |
 | `resolve_pending_update` | `{ proposalId, decision: "approve" \| "reject" }` | `{ status }` | C22 |
 | `undo_last_change` | `{ applicationId }` | `{ status }` | C22 |
-| `list_applications` | `{ status?: DisplayStatus }` | `{ applications: (Application & { displayStatus, timeline })[] }` | C22, C21 |
+| `list_applications` | `{ status?: DisplayStatus, offset? }` or `{ applicationId }` | `{ applications: (Application & { displayStatus, lastChangeAt, changeCount, timeline? })[], total }` (at most 200 rows; `timeline` only for one application; U5 NFR Requirements Q2 A, Mikey He, 2026-12-16) | C22, C21 |
 | `export_tracker_csv` | `{ path, status? }` | `{ path, rows }` | C22 |
 | `save_job` | `{ company, role, link?, postingText(≤20000) }` | `{ jobId, created }` | C23 |
 | `score_job` | `{ jobId, facts: PostingFacts, skills, interest, niceToHaves: Judgement }` | `FitResult` or `EVIDENCE_MISSING` / `QUESTIONNAIRE_MISSING` | C23, C21, C22 |
-| `compare_jobs` | `{ jobIds (1..20) }` | `{ jobs: { jobId, company, role, score, dealBreakers }[] }` (highest first) | C23 |
+| `compare_jobs` | `{ jobIds (1..20) }` | `{ jobs: { jobId, company, role, link, score, rankedAt, dealBreakers, unknowns, reasons }[] }` (highest first, unranked last; U5 Functional Design, Mikey He, 2026-12-16) | C23 |
 | `delete_my_data` | `{ confirm: true }` | `{ deleted }` | C14 |
 
 31 tools in total (29 in the application design; U2 Code Generation change request 1 added `set_immigration_facts` and `get_immigration_facts`). `tech-env.md` lists the core tools; this table adds the ones the stories need (for example `confirm_profile_section`, `check_answer`, `undo_page`, `close_run`, `list_rules`).
@@ -215,7 +217,7 @@ get(): Questionnaire | null;
 logApplication(input: { company: string; role: string; link?: string; jobId?: string }, now: Date): { applicationId: string; created: boolean };
 confirmSubmission(applicationId: string, date: string): Result<void>;
 canTransition(from: Status, to: Status, actor: "student" | "auto"): boolean;   // no automatic backwards moves; submitted only by student
-propose(p: StatusProposal, matches: number, now: Date): Result<{ applied: boolean; pendingId?: string; undoId?: string }>;
+propose(p: StatusProposal, now: Date): Result<{ outcome: "applied" | "pending" | "no_change"; undoId?: string; pendingIds?: string[] }>;   // candidates counted inside (U5 BR-AUTO-3)
 resolvePending(proposalId: string, decision: "approve" | "reject"): Result<{ status: Status }>;
 undoLast(applicationId: string): Result<{ status: Status }>;
 displayStatus(app: Application, now: Date, noResponseDays: number): DisplayStatus;  // No response computed, never stored

@@ -260,10 +260,22 @@ describe("the wrapper pipeline (BR-TOOL-2, BR-TOOL-3)", () => {
       code: "NOT_FOUND",
       message: UNKNOWN_TOOL_MESSAGE,
     });
-    // list_pending_updates takes no arguments and is still a stub (U5); list_rules was until U4
-    // built it, and get_profile until U2.
-    const empty = await layer().callTool("list_pending_updates", undefined);
-    expect(empty.structuredContent.code).toBe("NOT_IMPLEMENTED");
+    // A tool that takes no arguments, called with none: the handler sees {} (U5 built
+    // list_pending_updates, which this test used until then; U4 list_rules, U2 get_profile).
+    const seen: unknown[] = [];
+    const emptyTool = {
+      ...toolRegistry.find((t) => t.name === "list_rules")!,
+      handler: (input: unknown) => {
+        seen.push(input);
+        return { ok: true as const, data: null };
+      },
+    } as AnyToolEntry;
+    const empty = await layer({ tools: [emptyTool] }).callTool(
+      "list_rules",
+      undefined,
+    );
+    expect(empty.structuredContent.ok).toBe(true);
+    expect(seen).toEqual([{}]);
     expect(lines.filter((l) => l.event === "tool_call")[0]).not.toHaveProperty(
       "tool",
     );

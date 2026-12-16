@@ -4,8 +4,14 @@
 // transaction. U2 (U2-SCALE-1, nfr-design-patterns.md 7): 1,000 answers with real question wordings,
 // 200 profile records (a quarter confirmed) and a questionnaire, so U2's tools are timed on the
 // data a full season would hold.
+// U5 (step 11): the first application, the first job and one pending proposal carry the
+// registry's sample IDs, so every U5 tool's sample input succeeds on the season. The sample
+// application's changes after its first entry can be undone, and the sample job's posting holds
+// the sample's quotes.
+// U5-SCALE-1 (step 13): 2,000 processed messages, 100 open pending proposals, and a sample posting
+// of 20,000 characters holding the 30 quotes of the heavy score_job call (U5-PERF-1).
 import fc from "fast-check";
-import { insert, withWrite, type Db } from "../../src/db.js";
+import { all, insert, withWrite, type Db } from "../../src/db.js";
 import {
   newId,
   toTimestamp,
@@ -15,6 +21,7 @@ import {
 import { rowArbs } from "../arbitraries.js";
 import { dedupeKey } from "../../src/core/profile.js";
 import { countWords } from "../../src/core/words.js";
+import { SAMPLE_IDS } from "../../src/tools/registry.js";
 
 /** Open-question wordings of the kind students save answers for (U2-PERF-2). */
 const QUESTIONS = [
@@ -39,6 +46,31 @@ const COMPANIES = [
   "Fabrikam Inc.",
 ];
 
+/** The sample job's posting: it holds every quote of score_job's sample input. */
+const SAMPLE_POSTING =
+  "Acme is hiring a data analyst for its Healthcare data team. You will write SQL every day, " +
+  "with mentoring from senior analysts. We sponsor visas. This role is remote.";
+const SAMPLE_MESSAGE_ID = "seed-message@mail.example";
+
+/** U5-PERF-1: 30 quotes, 10 for each judgement, each a sentence of the long posting. */
+export const LONG_POSTING_QUOTES: readonly string[] = Array.from(
+  { length: 30 },
+  (_, i) =>
+    `Requirement ${String(i + 1).padStart(2, "0")}: you will ${["build reports", "clean data", "meet clients", "review code", "plan sprints"][i % 5]} with team ${i + 1}.`,
+);
+
+/** The sample posting padded to exactly 20,000 characters (the schema bound), quotes spread through it. */
+function longPosting(): string {
+  const filler =
+    "The team works across offices and values careful, well documented analysis. ";
+  const parts = [SAMPLE_POSTING];
+  for (const q of LONG_POSTING_QUOTES) parts.push(filler.repeat(8), q);
+  let text = parts.join(" ");
+  while (text.length < 20_000) text += filler;
+  return text.slice(0, 20_000);
+}
+export const LONG_POSTING = longPosting();
+
 /** The U1-PERF-3 volumes: one heavy job-search season. */
 export const SEASON = {
   applications: 500,
@@ -49,6 +81,8 @@ export const SEASON = {
   rules: 200, // U4-PERF-1 (U4 NFR Requirements Q1 A): up to 200 rules, one enabled per control
   runs: 1000,
   fieldsPerRun: 30,
+  processedMessages: 2000, // U5-SCALE-1
+  pendingProposals: 100, // U5-SCALE-1, all open
 } as const;
 
 function template<T extends TableName>(table: T): Row<T> {
@@ -106,9 +140,10 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     for (let i = 0; i < SEASON.jobs; i += 1) {
       const job = {
         ...t.jobs,
-        id: newId("job"),
+        id: i === 0 ? SAMPLE_IDS.job : newId("job"),
         link: null,
         link_key: null,
+        ...(i === 0 ? { posting_text: LONG_POSTING } : {}),
         saved_at: ts,
       };
       insert(db, "jobs", job);
@@ -124,7 +159,7 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     for (let i = 0; i < SEASON.applications; i += 1) {
       const app = {
         ...t.applications,
-        id: newId("application"),
+        id: i === 0 ? SAMPLE_IDS.application : newId("application"),
         link: null,
         link_key: null,
         job_id: null,
@@ -139,12 +174,55 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
           ...t.status_changes,
           id: newId("change"),
           application_id: app.id,
+          ...(i === 0
+            ? {
+                from_status: k === 0 ? null : app.status,
+                to_status: app.status,
+              }
+            : {}),
           message_id: null,
           changed_at: ts,
+          undone_at: null,
         });
         counts.status_changes += 1;
       }
     }
+    insert(db, "processed_messages", {
+      message_id: SAMPLE_MESSAGE_ID,
+      processed_at: ts,
+      outcome: "pending",
+    });
+    insert(db, "pending_updates", {
+      id: SAMPLE_IDS.proposal,
+      application_id: SAMPLE_IDS.application,
+      new_status: "interview_invited",
+      evidence: "We would like to invite you to an interview.",
+      source: { kind: "message", messageId: SAMPLE_MESSAGE_ID },
+      confidence: "low",
+      created_at: ts,
+      decision: null,
+      resolved_at: null,
+    });
+    // U5-SCALE-1: the rest of the processed messages and open proposals, on other applications.
+    const appIds = all(db, "applications").map((a) => a.id);
+    for (let i = 1; i < SEASON.processedMessages; i += 1)
+      insert(db, "processed_messages", {
+        message_id: `seed-${i}@mail.example`,
+        processed_at: ts,
+        outcome: i < SEASON.pendingProposals ? "pending" : "applied",
+      });
+    for (let i = 1; i < SEASON.pendingProposals; i += 1)
+      insert(db, "pending_updates", {
+        id: newId("proposal"),
+        application_id: appIds[i] ?? SAMPLE_IDS.application,
+        new_status: "interview_invited",
+        evidence: "We would like to invite you to an interview.",
+        source: { kind: "message", messageId: `seed-${i}@mail.example` },
+        confidence: "low",
+        created_at: ts,
+        decision: null,
+        resolved_at: null,
+      });
     for (let i = 0; i < SEASON.answers; i += 1) {
       const text = ANSWER_TEXTS[i % ANSWER_TEXTS.length] ?? "Yes.";
       const company = COMPANIES[i % COMPANIES.length] ?? "Acme";
@@ -200,7 +278,7 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
         locations: ["New York"],
         arrangements: ["hybrid"],
         minPay: 80000,
-        mustHaves: [],
+        mustHaves: ["Visa sponsorship"],
         niceToHaves: ["Mentoring"],
         weights: { skills: 0.5, interest: 0.3, niceToHaves: 0.2 },
         noResponseDays: 21,

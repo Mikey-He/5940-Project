@@ -14,6 +14,7 @@ import {
   JudgementSchema,
   OriginalValueSchema,
   PlannedActionSchema,
+  PostingFactsBaseSchema,
   PostingFactsSchema,
   ProfileRecordInputSchema,
   ProfileRecordSchema,
@@ -146,7 +147,15 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
   save_job: { company: "Acme", role: "Analyst", postingText: "We are hiring." },
   score_job: {
     jobId: id("job"),
-    facts: { location: "Remote", arrangement: "remote", payMax: null },
+    facts: {
+      location: "Remote",
+      arrangement: "remote",
+      payMax: null,
+      mustHaves: [
+        { item: "Visa sponsorship", answer: "yes", quote: "We sponsor visas." },
+        { item: "Mentorship", answer: "unknown" },
+      ],
+    },
     skills: { score: 70, evidence: ["SQL"] },
     interest: { score: 60, evidence: [] },
     niceToHaves: { score: 0, evidence: [] },
@@ -282,6 +291,139 @@ describe("tool input schemas", () => {
     expect(
       toolInputSchemas.delete_my_data.safeParse({ confirm: "true" }).success,
     ).toBe(false);
+  });
+});
+
+describe("U5 contract changes (U5 domain-entities.md 14)", () => {
+  const parse = (tool: ToolName, input: unknown) =>
+    toolInputSchemas[tool].safeParse(input).success;
+  const proposal = SAMPLES.update_status as { applicationId: string };
+  const sampleFacts = SAMPLES.score_job.facts as Record<string, unknown>;
+
+  it("a message source needs exactly one of messageId and messageText", () => {
+    const src = (s: Record<string, unknown>) => ({
+      ...proposal,
+      source: { kind: "message", ...s },
+    });
+    expect(parse("update_status", src({ messageId: "<a@b>" }))).toBe(true);
+    expect(parse("update_status", src({ messageText: "Hello" }))).toBe(true);
+    expect(
+      parse("update_status", src({ messageText: "Hi", sentOn: "2026-12-01" })),
+    ).toBe(true);
+    expect(parse("update_status", src({}))).toBe(false);
+    expect(
+      parse("update_status", src({ messageId: "<a@b>", messageText: "Hi" })),
+    ).toBe(false);
+    expect(
+      parse("update_status", src({ messageId: "<a@b>", sentOn: "12/01" })),
+    ).toBe(false);
+  });
+
+  it("alsoMatches is 1-5 distinct other IDs, with a message source only", () => {
+    const others = Array.from({ length: 6 }, () => id("application"));
+    const withAlso = (
+      also: string[],
+      source: unknown = SAMPLES.update_status.source,
+    ) => ({
+      ...proposal,
+      source,
+      alsoMatches: also,
+    });
+    expect(parse("update_status", withAlso(others.slice(0, 1)))).toBe(true);
+    expect(parse("update_status", withAlso(others.slice(0, 5)))).toBe(true);
+    expect(parse("update_status", withAlso([]))).toBe(false);
+    expect(parse("update_status", withAlso(others))).toBe(false);
+    expect(parse("update_status", withAlso([others[0]!, others[0]!]))).toBe(
+      false,
+    );
+    expect(parse("update_status", withAlso([proposal.applicationId]))).toBe(
+      false,
+    );
+    expect(
+      parse("update_status", withAlso(others.slice(0, 1), { kind: "student" })),
+    ).toBe(false);
+  });
+
+  it("the stored source keeps the message ID and date, never the text", () => {
+    const stored = {
+      kind: "message",
+      messageId: "<a@b>",
+      sentOn: "2026-12-01",
+    };
+    expect(StatusSourceSchema.safeParse(stored).success).toBe(true);
+    expect(
+      StatusSourceSchema.safeParse({ kind: "message", messageText: "Hi" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("must-haves have no quote with unknown, and each item once", () => {
+    const facts = (mustHaves: unknown) => ({
+      ...SAMPLES.score_job,
+      facts: { ...sampleFacts, mustHaves },
+    });
+    expect(parse("score_job", facts([]))).toBe(true);
+    // A yes or no without a quote passes the schema; the fit core makes it EVIDENCE_MISSING.
+    expect(parse("score_job", facts([{ item: "A", answer: "no" }]))).toBe(true);
+    expect(
+      parse("score_job", facts([{ item: "A", answer: "unknown", quote: "q" }])),
+    ).toBe(false);
+    expect(
+      parse(
+        "score_job",
+        facts([
+          { item: "A", answer: "unknown" },
+          { item: "A", answer: "yes", quote: "q" },
+        ]),
+      ),
+    ).toBe(false);
+    const noMustHaves = { ...sampleFacts };
+    delete noMustHaves.mustHaves;
+    expect(
+      parse("score_job", { ...SAMPLES.score_job, facts: noMustHaves }),
+    ).toBe(false);
+    expect(PostingFactsBaseSchema.safeParse(noMustHaves).success).toBe(true);
+  });
+
+  it("deal-breakers and unknowns hold up to 300 characters", () => {
+    const fit = (s: string) => ({
+      score: 30,
+      dealBreakers: [s],
+      unknowns: [s],
+    });
+    expect(FitResultSchema.safeParse(fit("x".repeat(300))).success).toBe(true);
+    expect(FitResultSchema.safeParse(fit("x".repeat(301))).success).toBe(false);
+  });
+
+  it("list_applications takes a status and offset, or one application ID alone", () => {
+    const app = id("application");
+    expect(parse("list_applications", {})).toBe(true);
+    expect(
+      parse("list_applications", { status: "submitted", offset: 200 }),
+    ).toBe(true);
+    expect(parse("list_applications", { applicationId: app })).toBe(true);
+    expect(
+      parse("list_applications", { applicationId: app, status: "offer" }),
+    ).toBe(false);
+    expect(parse("list_applications", { applicationId: app, offset: 0 })).toBe(
+      false,
+    );
+    expect(parse("list_applications", { offset: -1 })).toBe(false);
+  });
+
+  it("processed messages record applied, pending or no_change", () => {
+    const row = (outcome: string) => ({
+      message_id: "<a@b>",
+      processed_at: "2026-12-16T00:00:00Z",
+      outcome,
+    });
+    for (const o of ["applied", "pending", "no_change"])
+      expect(rowSchemas.processed_messages.safeParse(row(o)).success).toBe(
+        true,
+      );
+    expect(rowSchemas.processed_messages.safeParse(row("review")).success).toBe(
+      false,
+    );
   });
 });
 
@@ -589,6 +731,30 @@ describe("P4: values just over a bound are rejected without echoing the value", 
       name: "wrong ID",
       tool: "undo_page",
       build: (m) => ({ runId: `run_${m}` }),
+    },
+    {
+      name: "message text 20001",
+      tool: "update_status",
+      build: (m) => ({
+        ...SAMPLES.update_status,
+        source: { kind: "message", messageText: sized(m, 20_001) },
+      }),
+    },
+    {
+      name: "must-have quote 501",
+      tool: "score_job",
+      build: (m) => ({
+        ...SAMPLES.score_job,
+        facts: {
+          ...(SAMPLES.score_job.facts as Record<string, unknown>),
+          mustHaves: [{ item: "Visa", answer: "no", quote: sized(m, 501) }],
+        },
+      }),
+    },
+    {
+      name: "offset 100001",
+      tool: "list_applications",
+      build: () => ({ offset: 100_001 }),
     },
     {
       name: "message id with space",

@@ -3,13 +3,18 @@
 // server start. Budgets fail the test only with PERF_ENFORCE=1 (Ubuntu, Node 26.15.0 in CI).
 // U2 (nfr-design-patterns.md 7): an entry's `budgetMs` replaces the 200 ms budget, and an entry
 // with `sampleFile` is timed on a generated file of that size (U2-PERF-1: 10 MB in 1 second).
+// U5: the export has 1 second (U5-PERF-2) and writes a new file on every call.
+// U5-PERF-1: score_job is also timed with a 20,000-character posting and 30 quotes.
+// U5 nfr-design-patterns.md 8 (measurement rule for shared CI runners): where budgets are
+// enforced, a tool that misses its budget is measured once more on a freshly seeded season, and
+// the test fails only if the second measurement also misses.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { close, deleteAll, migrate, open, type Db } from "../src/db.js";
-import { toolRegistry } from "../src/tools/registry.js";
-import { seedSeason } from "./helpers/seed.js";
+import { SAMPLE_IDS, toolRegistry } from "../src/tools/registry.js";
+import { LONG_POSTING_QUOTES, seedSeason } from "./helpers/seed.js";
 import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
 
 const ENFORCE = process.env.PERF_ENFORCE === "1";
@@ -102,6 +107,13 @@ describe("performance (U1-TEST-6)", () => {
     TIMEOUT_MS,
   );
 
+  /** A new export file in a folder with a space, outside every data folder. */
+  function exportPath(i: number): string {
+    const folder = join(dir, "exports here");
+    mkdirSync(folder, { recursive: true });
+    return join(folder, `tracker ${Date.now()} ${i}.csv`);
+  }
+
   /** `%PDF-` and deterministic filler, exactly `size` bytes, in a folder with a space. */
   function sampleFile(name: string, size: number): string {
     const folder = join(dir, `sample ${name}`);
@@ -122,7 +134,7 @@ describe("performance (U1-TEST-6)", () => {
   for (const tool of timed) {
     const budget = tool.budgetMs ?? budgetOf(tool.name);
     it(
-      `${tool.name}: p95 under ${budget} ms on the season data (${tool.budgetMs === undefined ? "U1-PERF-1" : "U2-PERF-1"})`,
+      `${tool.name}: p95 under ${budget} ms on the season data (${tool.budgetMs === undefined ? "U1-PERF-1" : "its own budget"})`,
       async () => {
         const path = dbPathFor(`tool-${tool.name}`);
         const server: Server = startServer(path);
@@ -132,7 +144,8 @@ describe("performance (U1-TEST-6)", () => {
           db = open(path);
           const warmUps = tool.reseed ? 1 : 3;
           const measured = tool.reseed ? 20 : 40;
-          const durations: number[] = [];
+          let durations: number[] = [];
+          let p95 = 0;
           const base = tool.sample as Record<string, unknown>;
           const hasPath = "path" in base;
           const file =
@@ -148,40 +161,51 @@ describe("performance (U1-TEST-6)", () => {
             file !== undefined && hasPath
               ? { ...base, path: file.path }
               : tool.sample;
-          for (let i = 0; i < warmUps + measured; i += 1) {
-            if (tool.reseed || i === 0) {
-              deleteAll(db);
-              seedSeason(db);
-              if (file !== undefined && !hasPath) {
-                const registered = await server.callTool(
-                  "register_document",
-                  file,
-                );
-                expect(registered.ok, JSON.stringify(registered)).toBe(true);
+          // A fresh season for each measurement: i === 0 deletes and seeds it again.
+          for (let attempt = 1; attempt <= 2; attempt += 1) {
+            durations = [];
+            for (let i = 0; i < warmUps + measured; i += 1) {
+              if (tool.reseed || i === 0) {
+                deleteAll(db);
+                seedSeason(db);
+                if (file !== undefined && !hasPath) {
+                  const registered = await server.callTool(
+                    "register_document",
+                    file,
+                  );
+                  expect(registered.ok, JSON.stringify(registered)).toBe(true);
+                }
               }
+              const before = server.logLines().length;
+              // U5: the export never replaces a file, so each call writes a new one, outside the
+              // data folder (U5-PERF-2).
+              const args =
+                tool.name === "export_tracker_csv"
+                  ? { ...base, path: exportPath(attempt * 1000 + i) }
+                  : sample;
+              const result = await server.callTool(tool.name, args);
+              expect(result.ok, JSON.stringify(result)).toBe(true);
+              // The log line comes on standard error, which can be read after the answer on
+              // standard output: wait up to 2 seconds for it.
+              const find = () =>
+                server
+                  .logLines()
+                  .slice(before)
+                  .find((l) => l.event === "tool_call" && l.tool === tool.name);
+              let line = find();
+              for (let w = 0; line === undefined && w < 200; w += 1) {
+                await new Promise((r) => setTimeout(r, 10));
+                line = find();
+              }
+              expect(line).toBeDefined();
+              if (i >= warmUps) durations.push(line?.durationMs as number);
             }
-            const before = server.logLines().length;
-            const result = await server.callTool(tool.name, sample);
-            expect(result.ok, JSON.stringify(result)).toBe(true);
-            // The log line comes on standard error, which can be read after the answer on
-            // standard output: wait up to 2 seconds for it.
-            const find = () =>
-              server
-                .logLines()
-                .slice(before)
-                .find((l) => l.event === "tool_call" && l.tool === tool.name);
-            let line = find();
-            for (let w = 0; line === undefined && w < 200; w += 1) {
-              await new Promise((r) => setTimeout(r, 10));
-              line = find();
-            }
-            expect(line).toBeDefined();
-            if (i >= warmUps) durations.push(line?.durationMs as number);
+            p95 = percentile(durations, 0.95);
+            report(
+              `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms, budget ${budget} ms${ENFORCE ? ", enforced" : ""}${attempt === 2 ? ", second measurement" : ""})`,
+            );
+            if (!ENFORCE || p95 < budget) break;
           }
-          const p95 = percentile(durations, 0.95);
-          report(
-            `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms, budget ${budget} ms${ENFORCE ? ", enforced" : ""})`,
-          );
           if (ENFORCE) expect(p95, tool.name).toBeLessThan(budget);
         } finally {
           if (db !== undefined) close(db);
@@ -269,6 +293,73 @@ describe("performance (U1-TEST-6)", () => {
         const p95 = percentile(durations, 0.95);
         report(
           `propose_rule (20 steps, 200 rules): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""})`,
+        );
+        if (ENFORCE) expect(p95).toBeLessThan(TOOL_P95_BUDGET_MS);
+      } finally {
+        if (db !== undefined) close(db);
+        server.closeStdin();
+        await stopServer(server);
+      }
+    },
+    TIMEOUT_MS,
+  );
+
+  // U5-PERF-1: score_job on the 20,000-character sample posting with 30 quotes, each found by
+  // the evidence check, on the U5-SCALE-1 season.
+  it(
+    "score_job with a 20,000-character posting and 30 quotes: p95 under 200 ms (U5-PERF-1)",
+    async () => {
+      const path = dbPathFor("score-job-long");
+      const server: Server = startServer(path);
+      let db: Db | undefined;
+      try {
+        await server.initialize();
+        db = open(path);
+        deleteAll(db);
+        seedSeason(db);
+        const judgement = (from: number) => ({
+          score: 60,
+          evidence: LONG_POSTING_QUOTES.slice(from, from + 10),
+        });
+        const args = {
+          jobId: SAMPLE_IDS.job,
+          facts: {
+            location: "Remote",
+            arrangement: "remote",
+            payMax: null,
+            mustHaves: [
+              {
+                item: "Visa sponsorship",
+                answer: "yes",
+                quote: "We sponsor visas.",
+              },
+            ],
+          },
+          skills: judgement(0),
+          interest: judgement(10),
+          niceToHaves: judgement(20),
+        };
+        const durations: number[] = [];
+        for (let i = 0; i < 43; i += 1) {
+          const before = server.logLines().length;
+          const result = await server.callTool("score_job", args);
+          expect(result.ok, JSON.stringify(result)).toBe(true);
+          const find = () =>
+            server
+              .logLines()
+              .slice(before)
+              .find((l) => l.event === "tool_call" && l.tool === "score_job");
+          let line = find();
+          for (let w = 0; line === undefined && w < 200; w += 1) {
+            await new Promise((r) => setTimeout(r, 10));
+            line = find();
+          }
+          expect(line).toBeDefined();
+          if (i >= 3) durations.push(line?.durationMs as number);
+        }
+        const p95 = percentile(durations, 0.95);
+        report(
+          `score_job (20,000 characters, 30 quotes): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""})`,
         );
         if (ENFORCE) expect(p95).toBeLessThan(TOOL_P95_BUDGET_MS);
       } finally {

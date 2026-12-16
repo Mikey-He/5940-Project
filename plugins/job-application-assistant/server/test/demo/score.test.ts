@@ -800,12 +800,14 @@ describe("SC6 tracking (BR-SC6)", () => {
   it("reads outcomes from status changes first, then pending updates", () => {
     const changes = [
       {
+        actor: "auto" as const,
         source_kind: "message" as const,
         message_id: "<m1@example.com>",
         to_status: "interview_invited" as const,
         changed_at: TICKED_AT,
       },
       {
+        actor: "student" as const,
         source_kind: "student" as const,
         message_id: null,
         to_status: "offer" as const,
@@ -827,6 +829,40 @@ describe("SC6 tracking (BR-SC6)", () => {
     expect(messageOutcomes(labels.slice(0, 3), changes, pending)).toEqual(
       right.slice(0, 3),
     );
+  });
+
+  it("counts a proposal the student approved as review, not applied (change request 10)", () => {
+    // Approving a pending proposal writes a student change with the message's ID; the
+    // pending row stays, with its decision.
+    const changes = [
+      {
+        actor: "student" as const,
+        source_kind: "message" as const,
+        message_id: "<m2@example.com>",
+        to_status: "submitted" as const,
+        changed_at: TICKED_AT,
+      },
+    ];
+    const pending = [
+      {
+        source: { kind: "message" as const, messageId: "<m2@example.com>" },
+        new_status: "submitted" as const,
+        created_at: TICKED_AT,
+      },
+    ];
+    expect(messageOutcomes(labels.slice(1, 2), changes, pending)).toEqual([
+      { messageId: "<m2@example.com>", mode: "review", status: "submitted" },
+    ]);
+    // The same change made automatically is applied.
+    expect(
+      messageOutcomes(
+        labels.slice(1, 2),
+        [{ ...changes[0]!, actor: "auto" }],
+        pending,
+      ),
+    ).toEqual([
+      { messageId: "<m2@example.com>", mode: "applied", status: "submitted" },
+    ]);
   });
 
   it("passes with accuracy reported when no unclear message was applied", () => {

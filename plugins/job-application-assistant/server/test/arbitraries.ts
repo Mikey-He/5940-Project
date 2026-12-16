@@ -10,9 +10,11 @@ import type {
   FieldType,
   FitResult,
   Judgement,
+  MustHaveFact,
   OriginalValue,
   PlannedAction,
   PostingFacts,
+  PostingFactsBase,
   ProfileRecord,
   ProfileRecordInput,
   Questionnaire,
@@ -411,7 +413,14 @@ export const statusArb = fc.constantFrom(
 export const messageIdArb = fc.stringMatching(/^[\x21-\x7e]{1,64}$/);
 export const statusSourceArb: fc.Arbitrary<StatusSource> = fc.oneof(
   fc.record({ kind: fc.constant("student" as const) }),
-  fc.record({ kind: fc.constant("message" as const), messageId: messageIdArb }),
+  fc.record(
+    {
+      kind: fc.constant("message" as const),
+      messageId: messageIdArb,
+      sentOn: calendarDateArb,
+    },
+    { requiredKeys: ["kind", "messageId"] },
+  ),
 );
 export const statusProposalArb: fc.Arbitrary<StatusProposal> = fc.record({
   applicationId: idArb("application"),
@@ -479,10 +488,30 @@ export const questionnaireArb: fc.Arbitrary<Questionnaire> = fc.record(
     ],
   },
 );
+export const mustHaveFactArb: fc.Arbitrary<MustHaveFact> = fc.oneof(
+  fc.record(
+    {
+      item: textArb(1, 200),
+      answer: fc.constantFrom("yes" as const, "no" as const),
+      quote: textArb(1, 500),
+    },
+    { requiredKeys: ["item", "answer"] },
+  ),
+  fc.record({ item: textArb(1, 200), answer: fc.constant("unknown" as const) }),
+);
+export const postingFactsBaseArb: fc.Arbitrary<PostingFactsBase> = fc.record({
+  location: fc.option(textArb(1, 200), { nil: null }),
+  arrangement: fc.option(arrangementArb, { nil: null }),
+  payMax: fc.option(boundedInt(0, 10_000_000), { nil: null }),
+});
 export const postingFactsArb: fc.Arbitrary<PostingFacts> = fc.record({
   location: fc.option(textArb(1, 200), { nil: null }),
   arrangement: fc.option(arrangementArb, { nil: null }),
   payMax: fc.option(boundedInt(0, 10_000_000), { nil: null }),
+  mustHaves: fc.uniqueArray(mustHaveFactArb, {
+    maxLength: 20,
+    selector: (f) => f.item,
+  }),
 });
 export const judgementArb: fc.Arbitrary<Judgement> = fc.record({
   score: boundedInt(0, 100),
@@ -490,8 +519,8 @@ export const judgementArb: fc.Arbitrary<Judgement> = fc.record({
 });
 export const fitResultArb: fc.Arbitrary<FitResult> = fc.record({
   score: boundedInt(0, 100),
-  dealBreakers: listArb(textArb(0, 200), 0, 20),
-  unknowns: listArb(textArb(0, 200), 0, 20),
+  dealBreakers: listArb(textArb(0, 300), 0, 20),
+  unknowns: listArb(textArb(0, 300), 0, 20),
 });
 
 // ---------- Stored rows (domain-entities.md 5.2) ----------
@@ -740,7 +769,11 @@ export const rowArbs = {
   processed_messages: fc.record({
     message_id: messageIdArb,
     processed_at: timestampArb,
-    outcome: machineCodeArb,
+    outcome: fc.constantFrom(
+      "applied" as const,
+      "pending" as const,
+      "no_change" as const,
+    ),
   }),
 } satisfies { [T in TableName]: fc.Arbitrary<Row<T>> };
 
@@ -1337,7 +1370,7 @@ export const postingArb = fc.record({
   role: textArb(1, 200),
   link: webLinkArb,
   text: textArb(1, 20_000),
-  facts: postingFactsArb,
+  facts: postingFactsBaseArb,
 });
 export const postingsFileArb = fc.record({
   postings: listArb(postingArb, 0, 5),

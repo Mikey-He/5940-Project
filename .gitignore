@@ -10,3 +10,8 @@ coverage/
 demo-results/
 test-results/
 playwright-report/
+
+# U5: exported tracker files are never committed (NFR-2.5, BR-CSV); the only CSV files in the
+# repository are the byte-for-byte example files of the CSV tests (U5 NFR Design section 8).
+*.csv
+!plugins/job-application-assistant/server/test/u5/csv/*.csv

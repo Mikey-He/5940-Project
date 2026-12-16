@@ -25,12 +25,27 @@ import {
   DATA_NOT_INSTRUCTIONS,
   notImplementedMessage,
   toolRegistry,
-  type Unit,
 } from "../src/tools/registry.js";
 import { createToolLayer } from "../src/tools/wrapper.js";
 
-/** BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11), U4's in U4 step 8. */
-const BUILT: Record<"U2" | "U4", string[]> = {
+/**
+ * BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11), U4's
+ * in U4 step 8, U5's in U5 step 11.
+ */
+const U5_TOOLS = [
+  "log_application",
+  "confirm_submission",
+  "update_status",
+  "list_pending_updates",
+  "resolve_pending_update",
+  "undo_last_change",
+  "list_applications",
+  "export_tracker_csv",
+  "save_job",
+  "score_job",
+  "compare_jobs",
+];
+const BUILT: Record<"U2" | "U4" | "U5", string[]> = {
   U2: [
     "register_document",
     "get_document",
@@ -47,22 +62,10 @@ const BUILT: Record<"U2" | "U4", string[]> = {
     "save_answer",
   ],
   U4: ["propose_rule", "list_rules"],
+  U5: U5_TOOLS,
 };
-const OWNERS: Record<Exclude<Unit, "U1" | "U2" | "U4">, string[]> = {
+const OWNERS: Record<"U3", string[]> = {
   U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
-  U5: [
-    "log_application",
-    "confirm_submission",
-    "update_status",
-    "list_pending_updates",
-    "resolve_pending_update",
-    "undo_last_change",
-    "list_applications",
-    "export_tracker_csv",
-    "save_job",
-    "score_job",
-    "compare_jobs",
-  ],
 };
 
 let db: Db;
@@ -104,7 +107,7 @@ describe("the 31 tools (BR-TOOL-1)", () => {
     }
   });
 
-  it("assigns each stub to its owning unit; delete_my_data and U2's and U4's tools are real", () => {
+  it("assigns each stub to its owning unit; delete_my_data and U2's, U4's and U5's tools are real", () => {
     for (const [unit, names] of Object.entries(OWNERS)) {
       for (const name of names) {
         const t = toolRegistry.find((e) => e.name === name);
@@ -121,8 +124,16 @@ describe("the 31 tools (BR-TOOL-1)", () => {
         expect(t?.description, name).not.toContain("builds it");
       }
     const real = toolRegistry.filter((t) => !t.stub).map((t) => t.name);
-    expect(real).toEqual([...BUILT.U2, ...BUILT.U4, "delete_my_data"]);
+    expect(real).toEqual([
+      ...BUILT.U2,
+      ...BUILT.U4,
+      ...BUILT.U5,
+      "delete_my_data",
+    ]);
     expect(toolRegistry.filter((t) => t.reseed).map((t) => t.name)).toEqual([
+      "update_status",
+      "resolve_pending_update",
+      "undo_last_change",
       "delete_my_data",
     ]);
   });
@@ -133,9 +144,16 @@ describe("the 31 tools (BR-TOOL-1)", () => {
       ["register_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
       ["get_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
     ]);
-    expect(toolRegistry.filter((t) => t.budgetMs !== undefined)).toHaveLength(
-      2,
-    );
+    // U5-PERF-2: the export has its own 1-second budget.
+    expect(
+      toolRegistry
+        .filter((t) => t.budgetMs !== undefined)
+        .map((t) => [t.name, t.budgetMs]),
+    ).toEqual([
+      ["register_document", 1000],
+      ["get_document", 1000],
+      ["export_tracker_csv", 1000],
+    ]);
   });
 });
 

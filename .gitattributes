@@ -4,3 +4,5 @@ plugins/job-application-assistant/server/dist/index.js text eol=lf
 spikes/chrome-mcp/server/dist/index.js text eol=lf
 # U6: the generated fixture PDFs are compared byte for byte (U6-REL-4)
 fixtures/applicants/**/*.pdf binary
+# U5: the CSV test examples are compared byte for byte, CRLF and byte order mark included (U5-TEST-3)
+plugins/job-application-assistant/server/test/u5/csv/*.csv binary
