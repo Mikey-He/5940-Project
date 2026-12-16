@@ -263,7 +263,14 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
     - Design note added before the commit: BR-ENT-4 now says what happens when a section has no "Add" control (form 1): Claude adds nothing and names the entries the form has no room for, in the approval list.
     - Step 12: README "Filling an application (U3)" (U3-USE-3), and the line that said the fill tools are not built yet; `unit-of-work.md` tree with the U3 files as built.
     - Step 13: the walkthrough script is section 1 of `code/code-summary.md`. Writing its expected results against the answer key found a gap: the key expects each applicant's saved answer in "How did you hear about us?" (a custom dropdown, 6 decisions), which U3's design leaves to `ask_claude` under FR-2.3, so it stays blank. Raised as Clarification Question 1 in `u3-fill-planner-and-skills-code-generation-clarification-questions.md`; the walkthrough waits for the answer.
-    - Local checks: build (bundle unchanged), typecheck, lint, format, `check:deps`, 1,221 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests. Checkpoint 4 CI: see the next entry.
+    - Local checks: build (bundle unchanged), typecheck, lint, format, `check:deps`, 1,221 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests. Checkpoint 4 CI passed on all jobs.
+  - Clarification Question 1 answered A (Mikey He, 2026-12-16), done in this order:
+    - Requirements 2.13: FR-2.3 lets an `ask_claude` field take the student's saved answer to the same question, approved first. Checked against the stories: US-2.2 said "only when it clearly maps to one of my confirmed facts", so it is reworded and gains a criterion (the question file had expected no story change); US-4.1 is unchanged.
+    - Design: business-logic-model.md 2c and section 4; BR-APR-1, new BR-APR-10, BR-OPT-2; domain-entities.md 6 (`decidedBy: answer`), 7 (`claude_undecided`) and 9 (the `answers` group).
+    - Code: `review.ts` puts an `ask_claude` field approved with `decidedBy: answer` in the `answers` group, not "decided by Claude" (one test added); the bundle is rebuilt. The question file had said no server change; this grouping was found while making the change.
+    - Skill: the `ask_claude` step calls `find_answers` and proposes a saved answer that is exactly one option, as "your saved answer"; the approval list, the `decidedBy` sources and the review group name follow. The skill test checks the new lines.
+    - Walkthrough lines A3 and B3, and the README's approval-list line, updated.
+    - Local checks: build, typecheck, lint, format, `check:deps`, 1,222 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests.
 
 ### Checkpoint 6 - Summary and completion
 

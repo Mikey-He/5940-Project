@@ -355,7 +355,10 @@ export function reviewList(
     else if (action.action === "fill" || action.action === "sensitive")
       groups.profile.push(label);
     else if (action.action === "rule") groups.rule.push(label);
-    else if (action.action === "answer") groups.answers.push(label);
+    // An ask_claude field filled with the student's saved answer is one of their answers, not
+    // Claude's decision (FR-2.3 version 2.13, domain-entities.md 9).
+    else if (action.action === "answer" || approved?.decidedBy === "answer")
+      groups.answers.push(label);
     else if (action.action === "upload") groups.uploads.push(label);
     else groups.claude.push(label);
   }

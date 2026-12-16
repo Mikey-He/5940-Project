@@ -2996,3 +2996,19 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 5; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md
 
 ---
+
+## U3 Code Generation - Clarification Question 1 Answer
+**Timestamp**: 2026-12-16T21:30:32Z
+**User Input**: "Clarification Question 1: A. Reason: I saved that answer so it would be reused, U6's approved key already expects it, and it still goes through the approval list before anything is typed. B would change the key to hide a gap in the plugin. Please make the FR-2.3 change and the design changes first, then the skill, and then give me the walkthrough to run."
+**AI Response**: "Recorded the answer (A) in the question file. Changing FR-2.3 first (requirements 2.13) and checking the stories, then U3's design documents, then the fill skill and its test, then the walkthrough lines A3 and B3."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 1 answered A (Mikey He)
+
+---
+
+## U3 Code Generation - Clarification Question 1 Made
+**Timestamp**: 2026-12-16T21:36:27Z
+**User Input**: (none; continues the Clarification Question 1 answer)
+**AI Response**: "Made in the order asked. Requirements 2.13: FR-2.3 extended; stories check found US-2.2 needed rewording and a criterion (the question file had expected no story change), US-4.1 unchanged. U3 design: business-logic-model.md 2c and 4, BR-APR-1, new BR-APR-10, BR-OPT-2, domain-entities.md 6, 7 and 9. Code: review.ts groups an ask_claude field approved with decidedBy answer under the student's answers (found while making the change; the question file had said no server change), with a test; bundle rebuilt. Skill and skill test updated. Walkthrough lines A3 and B3 and the README updated. Local checks passed (1,222 tests, 44 page, 27 replay). Committed and pushed; the walkthrough is ready for Mikey He."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 1 A applied
+
+---

@@ -96,14 +96,14 @@ All of it lives in memory, keyed by run and page, in the owning process only. It
 | --- | --- |
 | `ref` | A ref of the current plan, at most once |
 | `value` | The text Claude will type or choose, at most 5,000 characters; for an upload, the file name |
-| `decidedBy` | `claude` (an `ask_claude` field, or a rule's `{{field.value}}` that Claude decided), `answer` (a saved or drafted answer), `student` (an immigration answer the student approved, or any value the student changed in the approval list), `upload` |
+| `decidedBy` | `claude` (an `ask_claude` field, or a rule's `{{field.value}}` that Claude decided), `answer` (a saved or drafted answer, including a saved answer Claude proposed for an `ask_claude` field *(Code Generation Clarification Question 1 A, requirements 2.13, 2026-12-16)*), `student` (an immigration answer the student approved, or any value the student changed in the approval list), `upload` |
 | `changedByStudent` | Optional `true` for an immigration field whose proposal the student changed (for U2's count `immigration_changed_by_student`) |
 
 A field that is planned `skip` gets no approved value and no original value; it is not typed. Its outcome is set as in section 8.
 
 **Fields left untyped (`notTyped`, new in phase `filled`)** *(NFR Design, Mikey He, 2026-12-16)*: phase `filled` also gains an optional `notTyped` list. It has one entry `{ ref, reason }` for every planned field, other than a `skip`, that Claude deliberately leaves alone. Without it, the server could not tell a deliberate blank from a missing approved value. The reasons are:
 - `student_skipped`: the student skipped it in the approval list.
-- `claude_undecided`: an `ask_claude` field, or a rule's `{{field.value}}`, that Claude could not decide under FR-2.3.
+- `claude_undecided`: an `ask_claude` field, or a rule's `{{field.value}}`, that Claude could not decide under FR-2.3 (no single confirmed fact, and no saved answer to the same question that fits).
 - `long_value`: the field already holds a value over 5,000 characters, the bound for every value (NFR Design Q4 A).
 
 A ref in `notTyped` has no original and no approved value, is not typed, and keeps nothing in memory. A ref may be in only one of `approvedValues` and `notTyped`. `originalValues` may be empty, for a page where every planned field is left untyped (Code Generation step 1).
@@ -145,7 +145,7 @@ Returned by `record_fill_result` phase `verified`, built by code from the plan, 
 
 | Part | Content |
 | --- | --- |
-| `groups` | One list of labels per group (US-7.1): `profile`, `rule`, `claude`, `approvedByYou` (immigration and fields the student changed), `answers`, `uploads`, `flagged` (each with its reason), `skipped`; and the count `alreadyFilled` |
+| `groups` | One list of labels per group (US-7.1): `profile`, `rule`, `claude`, `approvedByYou` (immigration and fields the student changed), `answers` (open questions, and `ask_claude` fields approved with `decidedBy: answer` *(Code Generation Clarification Question 1 A, requirements 2.13, 2026-12-16)*), `uploads`, `flagged` (each with its reason), `skipped`; and the count `alreadyFilled` |
 | `disabledRules` | IDs of rules whose read-back failed on this page (U4 BR-USE-5) |
 | `teachOffer` | Labels of flagged fields that U4's eligibility allows a fix for (Q16 A) |
 | `ready` | `true` when no field is flagged, failed, mismatched or not checked |

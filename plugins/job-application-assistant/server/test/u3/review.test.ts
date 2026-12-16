@@ -477,6 +477,24 @@ describe("the review list (domain-entities.md 9)", () => {
     expect(text).not.toContain("ada@example.com");
   });
 
+  it("lists an ask_claude field filled with a saved answer under the student's answers (FR-2.3, version 2.13)", () => {
+    const approved = APPROVED.map((a) =>
+      a.ref === "ask" ? { ...a, decidedBy: "answer" as const } : a,
+    );
+    const fill = fillOf(approved, [], ["fill"]);
+    const reads = goodReads().map((x) =>
+      x.ref === "ask" ? { ...x, decidedBy: "answer" as const } : x,
+    );
+    const results = outcomes(PAGE, fill, reads);
+    expect(results.find((r) => r.ref === "ask")).toMatchObject({
+      outcome: "ok",
+      decidedBy: "answer",
+    });
+    const review = reviewList(PAGE, fill, results, []);
+    expect(review.groups.answers).toEqual(["Why us?", "Middle name"]);
+    expect(review.groups.claude).toEqual([]);
+  });
+
   it("says a turned-off fix stopped working, offers to teach eligible fields, and lists what was skipped", () => {
     const fill = fillOf(
       APPROVED.filter((a) => a.ref !== "ask"),

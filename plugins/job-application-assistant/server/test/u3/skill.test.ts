@@ -112,5 +112,14 @@ describe("the fill-application skill", () => {
     expect(SKILL).toContain("and N more (ask to see them)"); // BR-APR-9
     expect(SKILL).toContain("never judge a match yourself"); // BR-RB-4
     expect(SKILL).toContain("Never continue the old run in another tab"); // BR-TAB-5
+    // FR-2.3 version 2.13, BR-APR-10: a saved answer for an ask_claude field, approved first.
+    expect(SKILL).toContain(
+      "call `find_answers` with the label as the question",
+    );
+    expect(SKILL).toContain('marked "your saved answer"');
+    expect(SKILL).toContain("never reword a saved answer to make it fit");
+    expect(SKILL).toContain(
+      "`answer` for a written answer or a saved answer you proposed",
+    );
   });
 });

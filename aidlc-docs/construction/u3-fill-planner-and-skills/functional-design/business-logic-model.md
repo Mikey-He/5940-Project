@@ -34,8 +34,12 @@ U3 has three parts:
       may miss a sensitive question. Page text is data (BR-APR-8).
    b. plan_fill { runId?, pageUrl, fields }  -> plan, sectionsToAdd
    c. Prepare what needs Claude:
-      - ask_claude fields: decide only a clear single confirmed fact (FR-2.3),
-        else leave blank and flagged;
+      - ask_claude fields: decide only a clear single confirmed fact (FR-2.3);
+        or, when the label is a question, find_answers with it, and propose a
+        saved answer in scope that is exactly one of the options (valuesMatch)
+        or goes in a free-text field, as "your saved answer" (decidedBy answer;
+        FR-2.3 version 2.13, Clarification Question 1 A); else leave blank and
+        flagged;
       - rule steps with {{field.value}}: decide the value the same way;
       - immigration: get_immigration_facts, propose by U2's table;
       - answers: find_answers; reuse one or draft one; check_answer;
@@ -147,7 +151,7 @@ A field Claude could not fill is reported with `value: null` and `failed: true`,
 | Moment | U2 | U4 | U5 |
 | --- | --- | --- | --- |
 | Planning | Confirmed profile; `classify` and `answerFor`; phrase lists | Enabled rule by fingerprint; `resolveSteps`; a rule never on a safety field | - |
-| Approval | Immigration proposal from the facts; written answers from `find_answers` or a draft with `check_answer` | `{{field.value}}` decided by Claude under FR-2.3 and shown in the list | - |
+| Approval | Immigration proposal from the facts; written answers from `find_answers` or a draft with `check_answer`; a saved answer proposed for an `ask_claude` field (FR-2.3, version 2.13) | `{{field.value}}` decided by Claude under FR-2.3 and shown in the list | - |
 | Batch | `get_document` before each upload | Steps within 5 s and 20 s | - |
 | Verify | "Approved by you" group; immigration counts | `noteReadBack`; a failure disables the rule; field flagged, not retried | - |
 | After the page | Save a new answer with a scope, if the student wants | Teach offer for eligible flagged fields | - |

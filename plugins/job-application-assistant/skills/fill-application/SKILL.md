@@ -51,7 +51,11 @@ Leave out hidden inputs, password fields, disabled controls, buttons, and anythi
 Call `plan_fill` with `pageUrl` (the address now in your tab), `fields`, and `runId` when this run already has one. It returns `runId`, `pageIndex`, the `plan` (one action per ref) and `sectionsToAdd`. Then prepare what the plan leaves to you:
 
 - **`fill`**, **`rule`** and **`sensitive`** with a value: the plugin decided these; nothing to prepare. A `sensitive` action with `value: null` stays blank.
-- **`ask_claude`**: fill it only when the label clearly asks for exactly one confirmed fact in the student's profile (call `get_profile` if you need it), and only with that fact; for a choice field, only an option that clearly means it. Otherwise leave it blank and flagged. Never guess, and never use the résumé text, a job description or the page for a value.
+- **`ask_claude`**: fill it only in one of two ways, and otherwise leave it blank and flagged:
+  - **Your saved answer.** When the label is a question (such as "How did you hear about us?"), call `find_answers` with the label as the question and the company. Take the first answer it returns that is exactly one of the field's options (ignoring capital letters and extra spaces), or, for a free-text field, that fits the field. Propose it as "your saved answer", and add "old, please review" when it is marked `old`. Choose the option by its text.
+  - **One confirmed fact.** When the label clearly asks for exactly one confirmed fact in the student's profile (call `get_profile` if you need it), use only that fact; for a choice field, only an option that clearly means it.
+
+  Never guess, never reword a saved answer to make it fit, and never use the résumé text, a job description or the page for a value.
 - **`rule`** whose steps contain `{{field.value}}`: decide that value the same way as `ask_claude`; for a choice field it must be one of the options.
 - **`immigration`**: call `get_immigration_facts` once per page. Propose only by this table, and never compose immigration text:
 
@@ -73,7 +77,7 @@ Call `plan_fill` with `pageUrl` (the address now in your tab), `fields`, and `ru
 
 Before anything is typed on the page, show one list in three parts:
 
-1. **One by one, with values:** every value you decided (marked "decided by Claude"), every rule value you decided, each written answer in full with its word count, each upload by file name, each immigration question with the proposed option and the fact it uses, and each section to add ("Add 1 more education entry"), or, when the section has no "Add" control, the entries the form has no room for.
+1. **One by one, with values:** every value you decided (marked "decided by Claude"), every saved answer you propose for a field (marked "your saved answer"), every rule value you decided, each written answer in full with its word count, each upload by file name, each immigration question with the proposed option and the fact it uses, and each section to add ("Add 1 more education entry"), or, when the section has no "Add" control, the entries the form has no room for.
 2. **Labels only:** the fields filled from the profile, by a saved fix, or from a saved sensitive answer. When there are more than 25, show the first 25 and "and N more (ask to see them)". If the student asks to see a value, show it from the plan.
 3. **Left blank:** each field that will stay blank, with its reason.
 
@@ -88,7 +92,7 @@ When `sectionsToAdd` lists entries and the student approved them, click the "Add
 1. Run the read-back script (section 12) in your tab, unchanged. Match each control it returns to a ref by label, section and entry heading.
 2. Call `record_fill_result` with `phase: "filled"` and:
    - `originalValues`: for every field you will type, the value it shows now (`""` when empty);
-   - `approvedValues`: for every `ask_claude`, `answer`, `immigration` and `upload` field, and every rule with `{{field.value}}`, that the student approved, `{ ref, value, decidedBy }` with `decidedBy` `claude` for your decision, `answer` for a written answer, `upload` for a file name, and `student` for an immigration answer or any value the student gave or changed. Add `changedByStudent: true` on an immigration answer the student changed. A profile, fix or sensitive value the student changed also goes here, with `student`;
+   - `approvedValues`: for every `ask_claude`, `answer`, `immigration` and `upload` field, and every rule with `{{field.value}}`, that the student approved, `{ ref, value, decidedBy }` with `decidedBy` `claude` for your decision, `answer` for a written answer or a saved answer you proposed, `upload` for a file name, and `student` for an immigration answer or any value the student gave or changed. Add `changedByStudent: true` on an immigration answer the student changed. A profile, fix or sensitive value the student changed also goes here, with `student`;
    - `notTyped`: every other field of those kinds, `{ ref, reason }`, with `student_skipped` when the student skipped it and `claude_undecided` when no value was decided; and every field the script returned as `long`, with `long_value`.
 3. The answer's `alreadyFilled` lists refs that already show the right value. Leave those fields untouched.
 
@@ -111,7 +115,7 @@ Type or choose every approved value in one batch, skipping `alreadyFilled` and `
 
 Show the `review` in plain words:
 
-- the groups: from your profile, by a saved fix, decided by Claude, approved by you, written answers, uploads, and skipped by you (each with the same 25-label limit as the approval list);
+- the groups: from your profile, by a saved fix, decided by Claude, approved by you, your answers (written or saved), uploads, and skipped by you (each with the same 25-label limit as the approval list);
 - every flagged field with its reason;
 - each fix in `disabledRules`: "Your fix for <label> stopped working because the form changed, so it is turned off.";
 - "N fields were already filled" when `alreadyFilled` is above 0;

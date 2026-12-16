@@ -33169,7 +33169,8 @@ function reviewList(page, fill, results, disabledRules) {
     else if (action.action === "fill" || action.action === "sensitive")
       groups.profile.push(label);
     else if (action.action === "rule") groups.rule.push(label);
-    else if (action.action === "answer") groups.answers.push(label);
+    else if (action.action === "answer" || approved?.decidedBy === "answer")
+      groups.answers.push(label);
     else if (action.action === "upload") groups.uploads.push(label);
     else groups.claude.push(label);
   }

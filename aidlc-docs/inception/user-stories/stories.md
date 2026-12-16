@@ -13,6 +13,7 @@
 **Construction note (2026-12-16, U4 Functional Design)**: US-5.1's first two criteria are reworded together with FR-5.2 and FR-5.3 (requirements version 2.8): Maya types the whole name (no partial typing, Q4 A), and the reference has no entry index (`{{profile.education.school}}`, Q1 A), so one rule serves every education entry.
 
 **Construction note (2026-12-16, U5 Functional Design)**: US-12.3 gains a must-have criterion together with FR-13.2 and FR-13.3 (requirements version 2.9, Q14 A). At the stage's approval, Mikey He had US-12.2's first two criteria reworded to Q16 A: every judgement needs at least one quote, except the nice-to-have judgement when the questionnaire lists no nice-to-haves (requirements version 2.10).
+**Construction note (2026-12-16, U3 Code Generation)**: US-2.2 is reworded and gains a criterion together with FR-2.3 (requirements version 2.13, Clarification Question 1 A, Mikey He): Claude may also fill an unmatched field with the student's saved answer to the same question, approved before typing.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -94,14 +95,15 @@ As a student, I want to say "fill this application" on an open form and have the
 
 ### US-2.2 Let Claude decide only clear unmatched fields
 **Persona**: P1 Maya
-As a student, I want Claude to fill an unmatched field only when it clearly maps to one of my confirmed facts, and to show me which fields it decided, so that nothing is guessed.
+As a student, I want Claude to fill an unmatched field only when it clearly maps to one of my confirmed facts or to my saved answer to the same question, and to show me which fields it decided, so that nothing is guessed. *(Reworded in requirements version 2.13.)*
 
 **Acceptance criteria**
 - Given a field labeled "Where did you study?" that code did not match, When Claude maps it to her confirmed school, Then the field is filled and marked "decided by Claude" in the review list.
 - Given a field labeled "Favorite color", When no confirmed fact fits, Then the field is left blank and flagged.
+- Given Maya saved the answer "Campus career fair" to "How did you hear about us?" and a form asks it as a dropdown that has that option, Then Claude proposes it in the approval list as her saved answer, and it is typed only after she approves it; given no option is her saved answer, Then the field is left blank and flagged. *(Added in requirements version 2.13.)*
 - Given a sensitive question (an immigration question or a demographic category), Then Claude does not decide it; it is handled only by US-3.2, where an immigration answer is a proposal Maya approves. *(changed in Construction, U2 change request 1)*
 
-**Traceability**: FR-2.3, FR-2.8, FR-3.3, SC1
+**Traceability**: FR-2.3, FR-2.8, FR-3.3, FR-4.1, FR-4.4, SC1
 
 ### US-2.3 Upload my registered file to a file field
 **Persona**: P1 Maya

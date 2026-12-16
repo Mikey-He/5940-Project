@@ -31,4 +31,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the student saved that answer to reuse it, U6's approved key already expects it, and the value still goes through the approval list before typing (FR-4.4), so nothing is typed that the student did not see. Option B would make the demo show a saved answer that the plugin never uses.
 
-[Answer]:
+[Answer]: A. Reason: I saved that answer so it would be reused, U6's approved key already expects it, and it still goes through the approval list before anything is typed. B would change the key to hide a gap in the plugin. Please make the FR-2.3 change and the design changes first, then the skill, and then give me the walkthrough to run. (Mikey He, 2026-12-16)
