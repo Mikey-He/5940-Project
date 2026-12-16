@@ -153,7 +153,7 @@ Items to report in the Build and Test summary, whatever the outcome.
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Unit**: U5 Tracking and Ranking (owner Mikey He, reviewer Eesha Kamran), on branch `u5-tracking-and-ranking`; U1, U6, U2 and U4 are complete and merged to `main` (U1 reviewed by Eesha Kamran before its merge; U6, U2 and U4 are reviewed by her on `main`)
-- **Current Stage**: U5 Code Generation Part 2, step 17: all six walkthrough findings fixed (Clarification Questions 1 to 3 answered by Mikey He); waiting for his Windows re-run (`construction/u5-tracking-and-ranking/code/code-summary.md` 1.5); see the Current Stage line at the top
+- **Current Stage**: U5 Code Generation Part 2 complete (steps 1 to 19; Windows walkthrough and re-run passed, Mikey He); waiting for Mikey He's approval of U5 Code Generation; see the Current Stage line at the top
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15); Code Generation (approved by Mikey He 2026-12-16; checkpoints 1 to 4 approved by Eesha Kamran)
 - **Completed for U6**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-15 and 2026-12-16); merged to `main` 2026-12-16 (pull request #3, merge commit 96e309e)
 - **Completed for U4**: Functional Design, NFR Requirements, NFR Design and Code Generation (approved by Mikey He 2026-12-16); Infrastructure Design skipped; merged to `main` 2026-12-16 (pull request #5, merge commit `d957349`)

@@ -108,7 +108,7 @@ Windows: run by Mikey He on 2026-12-16 with applicant `b` and questionnaire `q2`
 | R3 | Pass. No deal-breakers or unknowns, must-have yes with the quote, score 86. See finding 1. | |
 | R4 | Pass. Harrowgate first, then Kingsbridge before Copperfield at the same score. Claude did not propose a top three. | |
 | R5 | Pass. Seven rows in the expected order. | |
-| R6 | Added after the walkthrough (Clarification Question 1 A); see 1.5 | |
+| R6 | Added after the walkthrough (Clarification Question 1 A); passed in the re-run (1.5) | |
 | Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, and a search of the data folder for Rasmus, Adeyemi, Larkspur, Quillmoor, Cinderpath, Ferncastle, Harrowgate, Copperfield, Kingsbridge and Thistlebrook finds nothing. | |
 
 ### 1.4 Findings and how they were handled (step 17)
@@ -130,12 +130,117 @@ The U4 walkthrough script had the same relative résumé path as finding 2; it i
 
 A fresh data folder, as in 1.1 (steps 1 to 6 in full, with the new résumé copy), then only these lines. The other lines' results stand.
 
+Run by Mikey He on Windows, 2026-12-16, on commit `f920fd6`: every line passed. R6 also appears in R4's comparison (Stonecrop), where Claude noted it was ranked without the résumé. Observation, no change (Mikey He): in R6 he pasted the `Rename-Item` command into Claude Code by mistake, and with auto mode on Claude ran it; this is the auto mode behaviour already recorded, not a plugin issue.
+
 | Line | Why | Windows re-run (Mikey He) |
 | --- | --- | --- |
-| 1.1 step 6 | Kestrel Bay degree `Exchange Semester` (finding 3); questionnaire shown back before saving (finding 4) | |
-| T1, T5 | Set up the pending Larkspur submission for T14 and T15 | |
-| T14, T15 | T14 shows one proposal (T10 is skipped); after approving, Claude says the date applied 2026-11-02 (finding 6) | |
-| T20, T22, T23 | Claude calls `export_tracker_csv` every time, with no file system check of its own; the plugin refuses T22 and T23 (finding 5) | |
-| R1 to R5 | Skills fit now reads the résumé; deal-breakers and unknowns as before, scores may change; R3 has no claim the résumé or profile does not show (finding 1) | |
-| R6 | New: ranking without a readable résumé (Clarification Question 1's change) | |
-| Finish | The data folder is empty and the walkthrough folder deleted | |
+| 1.1 step 6 | Kestrel Bay degree `Exchange Semester` (finding 3); questionnaire shown back before saving (finding 4) | Pass. Kestrel Bay read as degree "Exchange Semester", major "Control Systems", with no correction from me. The whole questionnaire was shown back with the reminder about location spellings and "Save these preferences?", and it saved only after my yes. |
+| T1, T5 | Set up the pending Larkspur submission for T14 and T15 | Pass. T5 also said in advance that approval would record 2026-11-02. |
+| T14, T15 | T14 shows one proposal (T10 is skipped); after approving, Claude says the date applied 2026-11-02 (finding 6) | Pass. One proposal. After approving, Claude said the date applied was 2026-11-02. |
+| T20, T22, T23 | Claude calls `export_tracker_csv` every time, with no file system check of its own; the plugin refuses T22 and T23 (finding 5) | Pass. Claude called export_tracker_csv every time with no file system check of its own. T20 wrote 1 row. The plugin refused T22 with FILE_EXISTS and T23 with PATH_NOT_ALLOWED, and git status shows nothing new. |
+| R1 to R5 | Skills fit now reads the résumé; deal-breakers and unknowns as before, scores may change; R3 has no claim the résumé or profile does not show (finding 1) | Pass. Each ranking said the résumé was used and the plugin confirmed it unchanged. Deal-breakers and unknowns exactly as before. Scores R1 22, R2 22, R3 94 (skills 90, up from 75), and I checked each against the weights. Every statement about me in R3 matches a line in the résumé: the ROS 2 path planner, the Robot Motion Planning course, the 150 test drives and the Gazebo simulator. R4 order Harrowgate, Stonecrop, Kingsbridge, Copperfield, and Claude noted that Stonecrop is less comparable because it was ranked without the résumé. R5 shows five rows in the expected order. |
+| R6 | New: ranking without a readable résumé (Clarification Question 1's change) | Pass. get_document was refused, Claude still ranked posting 8 from the profile alone and said the skills score may be low because the résumé could not be read. Score 54, no deal-breakers or unknowns. |
+| Finish | The data folder is empty and the walkthrough folder deleted | Pass. jobapp.db is 204,800 bytes with no WAL file, a search for Rasmus, Adeyemi, Larkspur, Harrowgate, Copperfield, Kingsbridge, Stonecrop and Thistlebrook finds nothing, and the walkthrough folder is deleted. |
+
+## 2. Files
+
+Server (`plugins/job-application-assistant/server/`):
+
+| File | What it holds |
+| --- | --- |
+| `src/core/linkKey.ts` | Link key (DE 1), identity and message keys with NFKC (DE 2), the message ID from a header or the text's hash (DE 4) |
+| `src/core/tracker.ts` | Status order, candidates, the automatic-update and student rules, submission and approval, undo target, No response, the table order and pages, timeline entries (C22 pure core) |
+| `src/core/csv.ts` | CSV rows, quoting, the byte order mark, CRLF and the formula guard (DE 8) |
+| `src/core/fit.ts` | The evidence check, hard constraints with the DE 12 texts, weights, score, latest rankings and the comparison (C23 pure core) |
+| `src/store/tracker.ts`, `src/store/jobs.ts` | Applications, status changes, pending updates, processed messages; jobs, rankings and the Ranked entry |
+| `src/tools/u5.ts` | The 11 U5 handlers |
+| `src/files.ts` (U2) | `writeNewFile` and the export path check (`.git`, plugin and data folders, device names, links, the 10-second limit, partial files removed) |
+| `src/db.ts`, `src/types.ts`, `src/core/schema.ts`, `src/tools/registry.ts` (U1) | The tracker and jobs statements; U5's contract changes and the two new error codes; the real U5 entries and samples |
+| `src/store/questionnaire.ts` (U2) | `storedQuestionnaire`, the same read inside the caller's transaction |
+| `test/u5/*` (14 files and 2 example CSV files) | Cores, properties P-U5-1 to P-U5-14, tools, export, result bounds, failures part-way, the fixture replay (SC6, SC7) and the skill text |
+| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | U5-SCALE-1's data, every U5 tool timed, `score_job` with 30 quotes, the reseed log truncation (`nfr-design-patterns.md` 8), three two-process cases |
+| `demo/score/tracking.ts`, `demo/score/ranking.ts` (U6) | Change request 10; a comment citing Q17 A |
+| `vitest.config.ts`, `dist/index.js` | U5's coverage thresholds; the rebuilt bundle |
+
+Skills: `skills/track-applications/SKILL.md`, `skills/rank-this-job/SKILL.md`, and U2's `skills/set-up-profile/SKILL.md` (degree line, questionnaire read-back). Repository: `.gitignore` (`*.csv` with the example-file exception), `.gitattributes` (the example CSV files kept byte for byte), root `README.md` ("Tracking applications (U5)", "Ranking jobs (U5)").
+
+## 3. Verification (step 19, 2026-12-16)
+
+Local (Windows 11, Node 24), on the checkpoint 6 changes:
+- build (bundle unchanged), `build:demo`, typecheck, lint, format check, dependency check and `npm audit` (0 vulnerabilities) pass;
+- `test:coverage`: 53 files, 1,084 passed and 14 skipped, thresholds met. Branch coverage: `core/fit.ts` 98.8%, `core/tracker.ts` 95.5%, `core/linkKey.ts` and `core/csv.ts` 100%, `tools/u5.ts` 91.1% (lines 98.5%), `files.ts` 92.2%;
+- 1,000 property runs (seed 1140611559): 1,052 passed and 14 skipped;
+- 37 page tests, 15 replay tests, 32 performance cases;
+- `claude plugin validate --strict` passes.
+
+CI runs on this branch (7 jobs each):
+- passed: 49855948276 (checkpoint 1), 49859020916 (checkpoint 2), 49864323345 (checkpoint 3), 49865955057 (checkpoint 4), 49867345407 (checkpoint 5), 49874520298 (`f920fd6`);
+- 49855879407 (`146ad9f`) was cancelled, because the next push replaced it;
+- 49872988738 (`4764b70`) failed one job. On Ubuntu with Node 26, `update_status` took 224 ms at the 95th percentile, against an enforced budget of 200 ms (see CI timings).
+
+### CI timings
+
+On Ubuntu, the three U5 tools that are timed on a freshly reseeded season swung between two levels, 95th percentile in ms:
+
+| Run | `update_status` Node 22 / 26 | `resolve_pending_update` Node 22 / 26 | `undo_last_change` Node 22 / 26 |
+| --- | --- | --- | --- |
+| 49864323345 | 179 / 7 | 59 / 1 | 67 / 1 |
+| 49865955057 | 169 / 9 | 2 / 139 | 2 / 2 |
+| 49867345407 | 20 / 8 | 2 / 1 | 2 / 1 |
+| 49872988738 | 11 / 224 (failed) | 1 / 166 | 1 / 1 |
+| 49874520298 | 14 / 7 | 1 / 114 | 1 / 1 |
+
+Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms. `resolve_pending_update` writes a single change, so the candidate count is not the cause. The cost comes from the test's own 10 MB reseed just before the timed call. The fix is in the measurement, not the budget: after each reseed the test truncates the write-ahead log, untimed (`nfr-design-patterns.md` 8). Locally the three tools then measure 20, 8 and 7 ms. The final CI run below confirms the fix on Ubuntu. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
+
+## 4. Decisions Made During Code Generation
+
+Each was written into the design before the code (working agreement 2):
+
+- Plan answers (Mikey He, Q1 and Q2 A): the walkthrough set up through the skills; Gmail checked by hand in Build and Test.
+- DE 1 and DE 2: every leading `www.` and every trailing `/` dropped (P-U5-2 failed otherwise); letters keep their combining marks.
+- BR-EVD-5: a yes or no must-have without a quote is `EVIDENCE_MISSING`, so the schema leaves the quote optional; the tie between two latest rankings goes to the larger ID (DE 13).
+- BR-SCR-5 and DE 13: an entry already linked to another job keeps it; a link that belongs to another application is `INVALID_INPUT` naming `link` (either case would otherwise break a unique index).
+- NFR Design 7: count lines use the event `tool_counts` (U1's name rule refuses digits).
+- U6 change request 10 and the `ranking.ts` comment (Q17 A).
+- Walkthrough findings (section 1.4): BR-SKL-8 (the plugin decides the export path), BR-SKL-9 (the date applied after an approved submission), BR-SKL-6 and BR-SKL-7 (skills fit also reads the registered résumé, optionally, with the claim rule), U2 BR-PRO-1 (the degree line) and BR-QST-6 (the questionnaire read-back), requirements 2.11.
+- NFR Design 8 (step 19): the performance test truncates the write-ahead log after each reseed, so a timed call is not charged for the test's own 10 MB bulk write.
+
+## 5. Open Items for Other Units
+
+| Unit | Item |
+| --- | --- |
+| U3 | The fill skill calls `log_application` with the `jobId` when the student fills a ranked job's form, so the entry moves from Ranked to In progress (BR-SCR-5); it never calls `confirm_submission` itself (US-11.2). U3's form 3 fill now gets b's third degree, `Exchange Semester`, from the profile |
+| Build and Test | The Gmail hand check (plan Question 2 A): a teammate with Claude's Gmail connector uses only one test message they sent to themselves, never real job emails, and confirms the read is read-only, `update_status` gets the Gmail message ID, and nothing else is read or stored; recorded with their name. U5's completion does not wait for it. Report the U5 performance timings per platform |
+| U6 (demo) | Steps 8 and 9 run in Build and Test; the SC7 top-3 lists are agreed by the team for applicants `a` (q1) and `b` (q2), now judged with the résumé read |
+| Team | Eesha Kamran's macOS walkthrough (section 1, macOS column, including R6) and her review of U5, and of the U2 and U4 changes made on this branch, on `main` after the merge; fixes as follow-up commits under her name |
+
+## 6. Changes to U1, U2, U4 and U6 Files
+
+Listed in `aidlc-state.md` (the U1 changes table, the U6 change requests and the U5 walkthrough row) and in `nfr-design-patterns.md` 10:
+- **U1:** the U5 contract changes, the tracker and jobs statements in `db.ts`, the registry entries, and the season seed, performance and two-process tests.
+- **U2:** `writeNewFile` in `files.ts`, `storedQuestionnaire`, the set-up-profile skill's degree line and questionnaire read-back, BR-PRO-1 and BR-QST-6, and requirements 2.11.
+- **U4:** the walkthrough script's full résumé path.
+- **U6:** change request 10 (`tracking.ts`) and the `ranking.ts` comment.
+
+## 7. Extension Compliance Summary (U5 Code Generation)
+
+### Security Baseline
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| SECURITY-03 | Compliant | Logs hold only tool names, outcomes, durations and counts (`tool_counts`); the property and the U5-SEC-4 test show no company, role, link, evidence, quote or posting text reaches a log line; message text is hashed and never stored |
+| SECURITY-05 | Compliant | Every input through U1's strict schemas; must-have list, quotes and location checked against the questionnaire and the posting (BR-HC-4, BR-EVD); export path rules (BR-CSV-2 to 4) checked by the plugin, never only by Claude (BR-SKL-8) |
+| SECURITY-09 | Compliant | Plain error messages naming the place, never a value, quote or path |
+| SECURITY-10 | Compliant | No new dependency |
+| SECURITY-11 | Compliant | Message and posting text is data: the instruction messages 21 and 24 changed nothing in the replay and the walkthrough (T11); a company name starting with `=` stays text in Excel (T21); exports into the repository and the plugin's folders are refused (T23); invented quotes are refused (BR-EVD); claims about the student come only from the résumé or the profile (BR-SKL-6) |
+| SECURITY-13 | Compliant | Nothing downloaded at run time |
+| SECURITY-15 | Compliant | Fail closed: every writing tool commits all or nothing (the TEMP-trigger tests); a partial export file is removed; low confidence and several candidates go to review; the résumé is read only from `get_document`'s checked path |
+| SECURITY-01, 02, 04, 06, 07, 08, 12, 14 | N/A | No new data store beyond U1's, no network (Gmail is Claude's own connector, not plugin code), intermediaries, web endpoints, cloud resources, authentication or deployed monitoring |
+
+### Property-Based Testing (Partial)
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| PBT-02, PBT-03 | Compliant | P-U5-1 to P-U5-14: round trips (link keys, CSV through a parser) and invariants (status order, the automatic-update rule, one decision per message, undo, No response, deal-breaker caps, quote checks, comparison order, log lines) |
+| PBT-07, PBT-08, PBT-09 | Compliant | U1's seeded runner and schema-valid generators in `test/u5/arbitraries.ts` and `test/arbitraries.ts`; 1,000 runs pass locally |
+| PBT-01, 04, 05, 06, 10 | Advisory | Not blocking in Partial mode |

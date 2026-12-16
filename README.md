@@ -79,7 +79,7 @@ npm run check:deps      # pins, runtime allowlist, prohibited packages, workflow
 
 - Rebuild and commit `dist/index.js` whenever `src/` or the lock file changes: CI rebuilds it on every job and fails if the committed file differs.
 - Property tests print their seed. Replay a failure with `PBT_SEED=<seed> npm test`; `PBT_RUNS=1000` runs the nightly depth.
-- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). The profile, document, preference and answer tools (U2) and `delete_my_data` work; the other tools answer that they are not built yet.
+- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). The profile, document, preference and answer tools (U2), the fix tools (U4), the tracking and ranking tools (U5) and `delete_my_data` work; the fill tools (U3) answer that they are not built yet.
 - Check the plugin manifest with `npx claude plugin validate --strict ..` from `server/`.
 
 ### Setting up a profile (U2)
@@ -98,6 +98,38 @@ When the plugin gets a hard control wrong, such as a school search box or a drop
 - **What cannot have a fix**: uploads, written answers, and sensitive or immigration questions.
 - **Listing fixes**: say "What fixes have I saved?". A fix that fails its check during a fill is turned off at once and never turned on again; a fix you teach again for the same field replaces the earlier one. Teach a new one whenever a form changes.
 - **Testing**: `npm run test:replay` runs the example fixes in `fixtures/rules.json` for applicants a, b and c on the fixture forms with the same step rules (Chromium; CI runs it on every change, timed against 90 s).
+
+### Tracking applications (U5)
+
+The `track-applications` skill keeps one tracker of your applications. Its statuses are Ranked, In progress, Submitted, Interview invited, Interview scheduled, Offer and Rejected. A submitted application with no change for the number of days set in your preferences (21 by default) shows as **No response**.
+
+- **Logging**: say "Add my Globex application" and give the company, role and link. Logging the same link again (or the same company and role) updates the entry instead of making a second one. Say "I submitted Acme" to record a submission with its date. The plugin never marks an application Submitted on its own.
+- **Your own news**: say "Acme invited me to interview". Claude names the application and the new status back, and saves it on your yes.
+- **Pasting a reply**: paste an employer's email. Claude classifies it and sends one proposal with the sentence that states the outcome.
+  - A clear message about exactly one application is applied at once, and you can say **undo that**.
+  - A vague message, a recruiter or a message that could belong to several applications waits for your approval.
+  - An unrelated message changes nothing, and the same message pasted twice is recorded once.
+  - Text in a message that tells an assistant what to do is ignored and pointed out to you.
+- **Review and undo**: say "What is pending?" to approve or reject each waiting proposal; approving a submission tells you the date applied. "Undo that" walks back one change at a time.
+- **The table**: say "Show my applications" for company, role, status and date applied, newest first, 200 at a time ("show more" for the rest). Ask about one application for its history, with who made each change and the evidence.
+- **Exporting**: say "Export my tracker to" followed by the full path of a new `.csv` file, for example `C:\Users\you\Documents\tracker.csv`.
+  - The plugin checks the path itself. It writes only a new file, and only in a folder that exists, outside any code repository and outside the plugin's own folders.
+  - It never replaces a file. An online-only cloud folder that cannot be written in 10 seconds is refused.
+  - The file opens in Excel or Google Sheets. It holds company, role, link, status, dates and change counts, never evidence or message text, and a name starting with `=`, `+`, `-` or `@` is kept as text.
+- **Gmail** (stretch goal): only when you ask "check my email for replies", Claude reads recent messages through Claude's own read-only Gmail connector and handles each like a pasted reply. It never sends, labels, moves or deletes mail and never checks in the background. The plugin itself has no mail code.
+
+### Ranking jobs (U5)
+
+The `rank-this-job` skill scores a posting you have open or paste (it never searches job boards) against your preferences.
+
+- **First**, save your preferences and confirm your profile (`set-up-profile`). Claude also reads your registered résumé to judge your skills. If the résumé cannot be read (not registered, or the file changed or moved), it judges from your confirmed profile alone and tells you the skills score may be low.
+- **The score**: Claude reads the location, arrangement, top of the pay range and an answer for each must-have exactly as the posting states them. It judges skills, interest and nice-to-have fit, each with quotes copied word for word from the posting. The plugin then checks every quote, works out the deal-breakers and unknowns, and computes a 0-100 score with your weights (default 50/30/20).
+  - Any deal-breaker caps the score at 35.
+  - Something the posting does not say is an unknown and does not change the score.
+  - A ranked job appears in your tracker as Ranked, and moves to In progress when you apply.
+- **Locations are compared as written**: case, spacing and punctuation are ignored, but "NYC" does not match "New York, NY". List every spelling you accept in your preferences.
+- **Comparing**: say "Compare my saved jobs" for a table of score, deal-breakers and top reasons, highest first. Claude does not choose your top three for you.
+- **Testing**: CI replays the 28 fixture messages and the 26 posting and questionnaire pairs through the real tools on every change, and scores them with the demo's SC6 and SC7 scorers.
 
 ### Fixture pages and the demo scorer (U6)
 

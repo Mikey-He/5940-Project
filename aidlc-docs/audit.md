@@ -2711,3 +2711,25 @@ Then make the changes design first, re-run what you need, and tell me which walk
 **Context**: CONSTRUCTION - U5 Code Generation, step 17
 
 ---
+
+## U5 Code Generation - Windows Re-run Results
+**Timestamp**: 2026-12-16T18:51:04Z
+**User Input**: "The re-run on Windows is done. Please record these results in section 1.5 of the U5 code summary, Windows column (Mikey He).
+
+| Line | Windows re-run (Mikey He) |
+| --- | --- |
+| 1.1 step 6 | Pass. Kestrel Bay read as degree "Exchange Semester", major "Control Systems", with no correction from me. The whole questionnaire was shown back with the reminder about location spellings and "Save these preferences?", and it saved only after my yes. |
+| T1, T5 | Pass. T5 also said in advance that approval would record 2026-11-02. |
+| T14, T15 | Pass. One proposal. After approving, Claude said the date applied was 2026-11-02. |
+| T20, T22, T23 | Pass. Claude called export_tracker_csv every time with no file system check of its own. T20 wrote 1 row. The plugin refused T22 with FILE_EXISTS and T23 with PATH_NOT_ALLOWED, and git status shows nothing new. |
+| R1 to R5 | Pass. Each ranking said the résumé was used and the plugin confirmed it unchanged. Deal-breakers and unknowns exactly as before. Scores R1 22, R2 22, R3 94 (skills 90, up from 75), and I checked each against the weights. Every statement about me in R3 matches a line in the résumé: the ROS 2 path planner, the Robot Motion Planning course, the 150 test drives and the Gazebo simulator. R4 order Harrowgate, Stonecrop, Kingsbridge, Copperfield, and Claude noted that Stonecrop is less comparable because it was ranked without the résumé. R5 shows five rows in the expected order. |
+| R6 | Pass. get_document was refused, Claude still ranked posting 8 from the profile alone and said the skills score may be low because the résumé could not be read. Score 54, no deal-breakers or unknowns. |
+| Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, a search for Rasmus, Adeyemi, Larkspur, Harrowgate, Copperfield, Kingsbridge, Stonecrop and Thistlebrook finds nothing, and the walkthrough folder is deleted. |
+
+One observation, no change needed: in R6 I pasted the Rename-Item command into Claude Code by mistake, and with auto mode on Claude ran it in PowerShell without asking. The result was the same as running it myself. This is the auto mode behaviour we already recorded, not a plugin issue.
+
+All six findings are fixed and checked. Please continue with checkpoint 6: the README, the code summary, final verification and CI, then the completion message."
+**AI Response**: "Recording the Windows column of code-summary.md 1.5, then checkpoint 6: README, unit-of-work tree, code summary sections 2 onwards, final verification and CI, and the completion message."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17 re-run (Mikey He), checkpoint 6 start
+
+---

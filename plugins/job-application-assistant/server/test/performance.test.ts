@@ -51,6 +51,14 @@ const percentile = (values: number[], p: number): number => {
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? NaN;
 };
 
+/** Checkpoints the write-ahead log and truncates it; fails the test if another connection blocks it. */
+function truncateLog(db: Db): void {
+  const row = db.raw.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get() as {
+    busy: number;
+  };
+  expect(row.busy, "the write-ahead log checkpoint after the reseed").toBe(0);
+}
+
 /** A database path in its own folder; the server creates the folder and file owner-only. */
 function dbPathFor(name: string): string {
   return join(dir, name, "jobapp.db");
@@ -161,6 +169,11 @@ describe("performance (U1-TEST-6)", () => {
             if (tool.reseed || i === 0) {
               deleteAll(db);
               seedSeason(db);
+              // U5 nfr-design-patterns.md 8: the reseed's 10 MB write-ahead log is checkpointed and
+              // truncated here, untimed, so the timed call measures only the tool. Not before
+              // delete_my_data: truncating the log is part of its own work (BR-DEL-6).
+              if (tool.reseed && tool.name !== "delete_my_data")
+                truncateLog(db);
               if (file !== undefined && !hasPath) {
                 const registered = await server.callTool(
                   "register_document",
