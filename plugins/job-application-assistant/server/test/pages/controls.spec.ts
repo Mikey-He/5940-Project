@@ -73,6 +73,18 @@ test.describe("searchable school", () => {
     await input.press("Enter");
     await expect(input).toHaveValue(SCHOOL);
   });
+
+  test("on the changed form a whole school name typed but not chosen with Enter is cleared (change request 9)", async ({
+    page,
+  }) => {
+    await page.goto("/form-3-changed.html?applicant=a");
+    const input = fieldBox(page, "education[0].school").getByRole("combobox");
+    await input.pressSequentially(SCHOOL);
+    await page.getByRole("option", { name: SCHOOL }).click();
+    await expect(input).toHaveValue(SCHOOL);
+    await input.blur();
+    await expect(input).toHaveValue("");
+  });
 });
 
 test("the custom dropdown opens its list in the field, works by keyboard and closes on Escape", async ({

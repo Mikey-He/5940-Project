@@ -200,30 +200,40 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 ### Checkpoint 3 - Executor, example rules, replay, performance and concurrency
 
-- [ ] Step 9 - `test/replay/readField.ts` (Question 1) and `test/replay/executor.ts`:
+- [x] Step 9 - `test/replay/readField.ts` (Question 1) and `test/replay/executor.ts`:
   - `executeRule` with the wall-clock limits passed as parameters (`nfr-design-patterns.md` 4.2);
   - `findList` with the fallback and the 250 ms second look (section 5).
-- [ ] Step 10 - `test/replay/executor.spec.ts`:
+
+  Done 2026-12-16: the reading rules and the meaning of each step were written into `nfr-design-patterns.md` 6.1 and 6.2 first. The read-back leaves the field before reading. That exposed a gap in `form-3-changed`: a rule that types the whole school name kept its value, so the changed control did not break the taught rule. U6 change request 9 fixes it (on that form only Enter chooses); it is recorded in `aidlc-state.md` and U6 BR-FORM-10, has a page test, and Mikey He confirms it at checkpoint 4.
+- [x] Step 10 - `test/replay/executor.spec.ts`:
   - the fallback cases on `setContent` pages (no new list; two lists opening 100 ms apart; one new beside one open);
   - the time-limit cases with short limits;
   - the constants test against the defaults.
 
   BR-RPL-7, U4-PERF-2.
-- [ ] Step 11 - `fixtures/rules.json` (U6 change request 7): applicant `a`'s school and degree rules, with fields taken by `readField.ts` and steps written by hand. A unit test checks BR-RPL-1: schema, shapes, eligibility, scan against `a`, `b` and `c`, and no sanitizer replacement.
-- [ ] Step 12 - `test/replay/replay.spec.ts` (C17):
+
+  Done 2026-12-16: 10 tests, also the `aria-controls` and `aria-owns` lists, `{{field.value}}` without a value, and a native select.
+- [x] Step 11 - `fixtures/rules.json` (U6 change request 7): applicant `a`'s school and degree rules, with fields taken by `readField.ts` and steps written by hand. A unit test checks BR-RPL-1: schema, shapes, eligibility, scan against `a`, `b` and `c`, and no sanitizer replacement.
+
+  Done 2026-12-16: the fields were read with `readField.ts` on form 3 and form 2; the test is `test/u4/exampleRules.test.ts`, the schema is in `test/replay/exampleRules.ts`, and U6's fixture check (BR-CHK-1) lists the file.
+- [x] Step 12 - `test/replay/replay.spec.ts` (C17):
   - applicants `a`, `b` and `c` on every fixture form (BR-RPL-2 to BR-RPL-4);
   - `form-3-changed` with C11 on a temporary database (BR-RPL-5);
   - a check that no submission was captured;
-  - `test-results/replay-report.json` (BR-RPL-6).
+  - `test-results/replay-report.jsonl` (BR-RPL-6; one line per field, see `nfr-design-patterns.md` 6).
 
   `playwright.config.ts` gets the `pages` and `replay` projects. `ci.yml` and `nightly.yml` run the replay as Question 2 decides. Stories: US-10.3, US-9.2. SC4 in CI.
-- [ ] Step 13 - Performance and concurrency:
+
+  Done 2026-12-16: 17 rule-filled fields pass for the three applicants (the degree only through the fallback), and on `form-3-changed` the school rule fails and is disabled. A test also checks that `readField` still reads the two fields in `fixtures/rules.json`. Nightly installs Chromium for the replay. Locally the replay project takes about 16 seconds.
+- [x] Step 13 - Performance and concurrency:
   - `test/helpers/seed.ts` with 200 rules;
   - the `propose_rule` 20-step timing in `test/performance.test.ts`;
   - the U4 part of `test/twoProcess.test.ts` (two servers, 50 proposals each, one fingerprint);
   - `test/arbitraries.ts` extended.
 
   U4-PERF-1, U4-CONC-1.
+
+  Done 2026-12-16: `SEASON.rules` is 200; the 20-step `propose_rule` p95 is 15 ms locally; the two-process test stores all 100 proposals with exactly one enabled rule and no error. The U4 generators are in `test/u4/arbitraries.ts`, and `test/arbitraries.ts` got the step target generator in step 2.
   - Checkpoint 3: local checks, including 1,000 property runs; commit and push; CI on all jobs; replay times reported.
 
 ### Checkpoint 4 - Skill; Windows walkthrough

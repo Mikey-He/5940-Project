@@ -193,6 +193,93 @@ describe("performance (U1-TEST-6)", () => {
     );
   }
 
+  // U4-PERF-1 (U4 nfr-design-patterns.md 7.4): a 20-step proposal whose values are references,
+  // {{field.value}} or option labels, so the sanitizer and the scan check every term and pass.
+  // Two step lists take turns, so every call stores a new rule and disables the one before.
+  it(
+    "propose_rule with a 20-step proposal on the season with 200 rules: p95 under 200 ms (U4-PERF-1)",
+    async () => {
+      const path = dbPathFor("propose-rule-20");
+      const server: Server = startServer(path);
+      let db: Db | undefined;
+      try {
+        await server.initialize();
+        db = open(path);
+        deleteAll(db);
+        seedSeason(db);
+        const listed = await server.callTool("list_rules", {});
+        expect(listed.ok).toBe(true);
+        expect((listed.data as { rules: unknown[] }).rules).toHaveLength(200);
+        const options = Array.from(
+          { length: 40 },
+          (_, i) => `Choice ${String(i).padStart(2, "0")}`,
+        );
+        const field = {
+          ref: "f_campus",
+          label: "Preferred campus",
+          type: "combobox",
+          options,
+        };
+        const proposal = (turn: number) => ({
+          field,
+          steps: [
+            { type: "click", target: "control" },
+            ...Array.from({ length: 18 }, (_, k) =>
+              k % 3 === 0
+                ? {
+                    type: "wait_for",
+                    target: "option",
+                    value: options[(k + turn) % 40],
+                  }
+                : k % 3 === 1
+                  ? {
+                      type: "type",
+                      target: "control",
+                      value: "{{profile.education.school}}",
+                    }
+                  : {
+                      type: "click",
+                      target: "option",
+                      value: "{{field.value}}",
+                    },
+            ),
+            { type: "read_back", target: "control" },
+          ],
+        });
+        const durations: number[] = [];
+        for (let i = 0; i < 43; i += 1) {
+          const before = server.logLines().length;
+          const result = await server.callTool("propose_rule", proposal(i % 2));
+          expect(result.ok, JSON.stringify(result)).toBe(true);
+          const find = () =>
+            server
+              .logLines()
+              .slice(before)
+              .find(
+                (l) => l.event === "tool_call" && l.tool === "propose_rule",
+              );
+          let line = find();
+          for (let w = 0; line === undefined && w < 200; w += 1) {
+            await new Promise((r) => setTimeout(r, 10));
+            line = find();
+          }
+          expect(line).toBeDefined();
+          if (i >= 3) durations.push(line?.durationMs as number);
+        }
+        const p95 = percentile(durations, 0.95);
+        report(
+          `propose_rule (20 steps, 200 rules): p95 ${p95} ms over ${durations.length} calls (max ${Math.max(...durations)} ms, budget ${TOOL_P95_BUDGET_MS} ms${ENFORCE ? ", enforced" : ""})`,
+        );
+        if (ENFORCE) expect(p95).toBeLessThan(TOOL_P95_BUDGET_MS);
+      } finally {
+        if (db !== undefined) close(db);
+        server.closeStdin();
+        await stopServer(server);
+      }
+    },
+    TIMEOUT_MS,
+  );
+
   it("takes the nearest-rank percentile", () => {
     const forty = Array.from({ length: 40 }, (_, i) => 40 - i);
     expect(percentile(forty, 0.95)).toBe(38);

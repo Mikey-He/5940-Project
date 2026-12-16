@@ -6,6 +6,15 @@
 // Stub handlers in src/tools/registry.ts are run by test/registry.test.ts, so nothing is excluded.
 import { configDefaults, defineConfig } from "vitest/config";
 
+// A property test runs PBT_RUNS cases, so its time grows with the run count. Vitest's 5-second
+// limit holds at the default 100 runs; at the nightly 1,000 two properties (U1's P7, U6's P20) went
+// past it while the whole suite shared the CPU, without any wrong result. The limit therefore grows
+// in proportion (U4 Code Generation checkpoint 3, 2026-12-16). An invalid PBT_RUNS is reported by
+// test/globalSetup.ts.
+const pbtRuns = Number(process.env["PBT_RUNS"] ?? "100");
+const TEST_TIMEOUT_MS =
+  5000 * Math.max(1, Number.isFinite(pbtRuns) ? pbtRuns / 100 : 1);
+
 const u1Modules = [
   "src/core/schema.ts",
   "src/core/fingerprint.ts",
@@ -22,6 +31,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globalSetup: ["test/globalSetup.ts"],
+    testTimeout: TEST_TIMEOUT_MS,
     // U1-PERF-1 timings run alone, after every other test file has finished, so parallel test
     // files do not share the CPU with them (U6 Code Generation step 16, 2026-12-16).
     projects: [

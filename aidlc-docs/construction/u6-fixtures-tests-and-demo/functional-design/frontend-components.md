@@ -25,7 +25,7 @@ Exact field lists, labels and IDs are written in `fixtures/forms.json` in Code G
 
 | Control | Markup and behavior | What the page records |
 | --- | --- | --- |
-| Searchable school (`searchable_school`) | `input` with `role="combobox"`, `aria-expanded`, `aria-controls` and a `role="listbox"` list of real university names plus the applicants' fictional schools; typing filters the list; a click on an option (or Enter on `form-3-changed`) selects it; text that is not a listed option is cleared when the field loses focus | The selected option's label, or `""` |
+| Searchable school (`searchable_school`) | `input` with `role="combobox"`, `aria-expanded`, `aria-controls` and a `role="listbox"` list of real university names plus the applicants' fictional schools; typing filters the list; a click on an option (or Enter on `form-3-changed`) selects it; text that is not a listed option is cleared when the field loses focus, and on `form-3-changed` any text not chosen with Enter is cleared then (U6 change request 9) | The selected option's label, or `""` |
 | Three-box date (`three_box_date`) | Three `input` boxes labelled Month, Day, Year under one group label; each accepts digits only, with a maximum length, and moves focus to the next box when full | `YYYY-MM-DD` when all three are valid, otherwise `""` |
 | Repeated education (`repeated_education`) | A section with one entry and an add button ("Add another school" on form 3, "Add" on form 2) that adds an identical entry with numbered field IDs (`education[1].school`) and a Remove button | Each entry's values and the entry count |
 | Repeated work experience (form 2, not a hard control) | The same behavior for `experience[i]` entries, added with "Add" | Each entry's values and the entry count |

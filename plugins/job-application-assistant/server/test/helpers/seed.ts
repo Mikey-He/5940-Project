@@ -46,7 +46,7 @@ export const SEASON = {
   jobs: 300,
   answers: 1000,
   profileRecords: 200,
-  rules: 50,
+  rules: 200, // U4-PERF-1 (U4 NFR Requirements Q1 A): up to 200 rules, one enabled per control
   runs: 1000,
   fieldsPerRun: 30,
 } as const;

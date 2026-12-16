@@ -2147,3 +2147,11 @@ Then run checkpoints 1 to 3 without stopping, and stop at checkpoint 4 for my wa
 **Context**: CONSTRUCTION - U4 Code Generation, checkpoint 2
 
 ---
+
+## U4 Code Generation - Checkpoint 3
+**Timestamp**: 2026-12-16T20:30:00Z
+**User Input**: (none new; Mikey He's instruction of 2026-12-16T14:30:00Z: checkpoints 1 to 3 without stopping, then stop at checkpoint 4)
+**AI Response**: "Steps 9 to 13 done. Design recorded first: the field reading rules and the meaning of each step (nfr-design-patterns.md 6.1 and 6.2, Question 1 A); the replay report is test-results/replay-report.jsonl, because parallel workers cannot share one JSON array; the test time limit grows with PBT_RUNS. Found and fixed: on form-3-changed a rule that types the whole school name kept its value, so the changed control did not break the taught rule (SC4 could not fail as designed). U6 change request 9 makes typed text count there only when chosen with Enter; recorded in aidlc-state.md and U6 BR-FORM-10, with a page test, for Mikey He to confirm at checkpoint 4. Built: readField.ts, executor.ts, executor.spec.ts (10 tests), fixtures/rules.json with its BR-RPL-1 test and U6 fixture-schema entry, replay.spec.ts (17 rule-filled fields pass for applicants a, b and c, the degree only through the list fallback; the school rule fails on form-3-changed and C11 disables it; nothing submitted), Playwright projects pages and replay with npm run test:replay, a separate timed CI step (90 s, enforced on Ubuntu Node 26), the replay in the nightly run, 200 seeded rules, the 20-step propose_rule timing (p95 15 ms locally), and the two-process test (100 proposals, one enabled rule, no error). At 1,000 property runs U1's P7 and U6's P20 timed out at 5 s while the whole suite shared the CPU, without any wrong result; the limit now grows with PBT_RUNS, and all 888 tests then passed at 1,000 runs. Requirements and stories: no impact (U6 change request 9 makes the fixture do what BR-FORM-10 and SC4 already require). Local checks: typecheck, lint, format, check:deps, answer key unchanged (282 decisions), 888 tests passed and 13 skipped with coverage, 37 page tests, 15 replay tests (about 16 s). Commit and push; report the CI replay times to Mikey He."
+**Context**: CONSTRUCTION - U4 Code Generation, checkpoint 3
+
+---

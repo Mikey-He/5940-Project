@@ -170,7 +170,8 @@
       cancelPending();
       close();
       if (input.value !== selected) {
-        if (SCHOOLS.includes(input.value)) selected = input.value;
+        // Change request 9: on the changed form only Enter chooses, so typed text alone never counts.
+        if (!enterOnly && SCHOOLS.includes(input.value)) selected = input.value;
         else {
           selected = "";
           nativeValue.set.call(input, "");

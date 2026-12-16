@@ -63,6 +63,14 @@ jobs:
           took=$((SECONDS - start))
           echo "[performance] Chromium download and page tests: ${took} s (budget 120 s)"
           if [ "$PERF_ENFORCE" = "1" ] && [ "$took" -ge 120 ]; then echo "U6-PERF-2 budget exceeded"; exit 1; fi
+      # U4 Code Generation plan Question 2 A: its own step and budget (90 s), enforced like the others.
+      - name: Rule replay and executor tests, timed (U4-COMP-1, BR-RPL-6, under 90 s)
+        run: |
+          start=$SECONDS
+          npm run test:replay
+          took=$((SECONDS - start))
+          echo "[performance] rule replay and executor tests: ${took} s (budget 90 s)"
+          if [ "$PERF_ENFORCE" = "1" ] && [ "$took" -ge 90 ]; then echo "U4 replay budget exceeded"; exit 1; fi
       - name: Upload the Playwright traces after a failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,5 +1,6 @@
 # Nightly property tests (U1-TEST-3): every property with 1,000 cases and a new random seed on all
-# 6 jobs. The seed is printed on every run; a failing seed becomes a fixed regression test.
+# 6 jobs. The seed is printed on every run; a failing seed becomes a fixed regression test. The rule
+# replay runs here too (U1-COMP-4 as changed in U4 NFR Requirements Q4 A; BR-RPL-6).
 name: nightly
 
 on:
@@ -38,3 +39,7 @@ jobs:
         run: npm run build
       - name: All tests with 1,000 cases per property (seed printed)
         run: npm test
+      - name: Chromium and the rule replay
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+          npm run test:replay

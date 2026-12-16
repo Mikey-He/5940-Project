@@ -248,3 +248,74 @@ describe("two servers on one database (U2 part)", () => {
     TIMEOUT_MS,
   );
 });
+
+// U4 part (U4-CONC-1, U4-TEST-4; U4 nfr-design-patterns.md 7.3): two sessions teaching different
+// fixes for the same control at the same time leave exactly one enabled rule; the partial unique
+// index never has to refuse a write, because propose_rule replaces inside one write transaction.
+describe("two servers on one database (U4 part)", () => {
+  it(
+    "5. two sessions proposing 50 rules each for one control leave exactly one enabled",
+    async () => {
+      const a = await start();
+      const b = await start();
+      const field = {
+        ref: "f_degree",
+        label: "Degree *",
+        section: "Education",
+        type: "combobox",
+        options: ["Bachelor's Degree", "Master's Degree"],
+        structure: { role: "button", tag: "div" },
+      };
+      const proposal = (option: string, n: number) => ({
+        field,
+        steps: [
+          { type: "click", target: "control" },
+          ...Array.from({ length: n }, () => ({
+            type: "wait_for",
+            target: "list",
+          })),
+          { type: "click", target: "option", value: option },
+          { type: "read_back", target: "control" },
+        ],
+      });
+      const run = async (s: Server, option: string) => {
+        const out = [];
+        // Different step counts make every proposal a different rule, so each call stores one.
+        for (let i = 0; i < 50; i += 1)
+          out.push(await s.callTool("propose_rule", proposal(option, i % 17)));
+        return out;
+      };
+      const results = (
+        await Promise.all([
+          run(a, "Bachelor's Degree"),
+          run(b, "Master's Degree"),
+        ])
+      ).flat();
+      expect(
+        results.filter((r) => !r.ok).map((r) => r.code),
+        "no call failed (the index never fired)",
+      ).toEqual([]);
+      db = open(dbPath);
+      const rows = all(db, "rules");
+      expect(new Set(rows.map((r) => r.control_fingerprint)).size).toBe(1);
+      expect(rows.filter((r) => r.enabled === 1)).toHaveLength(1);
+      for (const r of rows.filter((x) => x.enabled === 0))
+        expect(r.disabled_at, r.id).not.toBeNull();
+      const created = results.filter(
+        (r) => (r.data as { created: boolean }).created,
+      ).length;
+      expect(rows).toHaveLength(created);
+      expect(created).toBe(100);
+      const [enabled] = rows.filter((r) => r.enabled === 1);
+      expect(() =>
+        withWrite(db, () =>
+          insert(db, "rules", {
+            ...(enabled as NonNullable<typeof enabled>),
+            id: "rule_second_enabled",
+          }),
+        ),
+      ).toThrow();
+    },
+    TIMEOUT_MS,
+  );
+});

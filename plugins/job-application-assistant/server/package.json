@@ -21,7 +21,8 @@
     "demo:score": "npm run build:demo && node .build/demo/score.js",
     "demo:resumes": "npm run build:demo && node .build/demo/resumes.js",
     "demo:key": "npm run build:demo && node .build/demo/writeKey.js",
-    "test:pages": "playwright test"
+    "test:pages": "playwright test --project=pages",
+    "test:replay": "playwright test --project=replay"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

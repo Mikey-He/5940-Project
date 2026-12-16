@@ -150,7 +150,7 @@ findList(page, control, budget, settleMs):
   - `pages` (`test/pages`, U6)
   - `replay` (`test/replay`, U4)
 
-  `npm run test:pages` runs both, so the CI test step and the nightly run need only the new project.
+  `npm run test:pages` runs `pages` only and `npm run test:replay` runs `replay`, in a separate timed CI step with a 90-second budget enforced only on Ubuntu with Node 26 (Code Generation plan Question 2 A, which replaces the earlier "runs both"). The nightly run installs Chromium and runs the replay too.
 - **Page server:** the replay uses U6's per-worker fixture server (`test/pages/fixture.ts`, 127.0.0.1 on a free port), as the page tests do. BR-RPL-6 is corrected to match; it said port 5940, which is the demo server's.
 - **No MCP server in the replay:**
   - The harness imports C12 from `src` and runs it in the test process: `controlFingerprint`, `resolveSteps`, `valuesMatch`.
@@ -158,13 +158,43 @@ findList(page, control, budget, settleMs):
   - Profiles come from `fixtures/applicant.json`, with every record confirmed.
   - For SC4 (BR-RPL-5), C11 runs on a temporary database opened with `db.ts`, and its `noteReadBack` result is asserted.
 - **Never submits:** no rule target can be a submit control (BR-TCH-6). The harness also fails a test if the fixture server records any submission during a replay (U6's submission capture).
-- **Report:** `test-results/replay-report.json`, which is git-ignored and uploaded with the Playwright traces on failure. Each line names the rule ID, applicant, form, field ID, outcome and `reason`, never a value (BR-RPL-6, U4-SEC-2).
+- **Report:** `test-results/replay-report.jsonl` (one JSON line per replayed field, appended by each Playwright worker; written as `.jsonl` in Code Generation step 12, 2026-12-16, because parallel workers cannot share one JSON array), which is git-ignored and uploaded with the Playwright traces on failure. Each line names the rule ID, applicant, form, field ID, outcome and `reason`, never a value (BR-RPL-6, U4-SEC-2).
 - **Fallback cases (BR-RPL-7):** the executor tests in `test/replay/executor.spec.ts` use `page.setContent` pages:
   - no new list;
   - two new lists opening together, one 100 ms after the other, which the 250 ms second look catches;
   - one new list beside one already open.
 
   Form 2's unlinked degree dropdown (U6 change request 8) is covered by the replay itself.
+
+### 6.1 Field reading rules (Code Generation plan Question 1 A; written in Code Generation step 9, 2026-12-16)
+
+One set of rules turns a form control into U1's `Field`, so Claude's reading and the replay's give the same control fingerprint. `test/replay/readField.ts` follows them in code, and the teach-a-fix skill gives them to Claude in words. In the walkthrough Claude shows the field it sends, and Mikey He compares it with `fixtures/rules.json`.
+
+| Part | Rule |
+| --- | --- |
+| The control | The element the person acts on: the `input`, `select` or `textarea`; for a custom dropdown, the element with `aria-haspopup="listbox"` that opens the list; for a date in several boxes or a group of radio buttons, the group element. |
+| `label` | The visible text of what labels the control: the `<label>` whose `for` names it, else the first element its `aria-labelledby` names. Spaces are collapsed and the ends trimmed. Never `aria-label`, which on some sites also holds the chosen value. |
+| `section` | The text of the level-2 heading (`h2`) of the smallest part of the form that contains the field, trimmed; left out when there is none. An entry's numbered heading, such as "Education 1", is not a section. |
+| `type` | `select` for a native `select`; `combobox` for role `combobox` or `aria-haspopup="listbox"`; `date` for a group of date boxes or `input type="date"`; `radio`, `checkbox`, `file` and `textarea` as the element says; otherwise `text`. |
+| `structure.role` | The control's `role` attribute; without one, its usual role: `textbox` for a text input or `textarea`, `combobox` for a `select`, `checkbox`, `radio`, `button` for a file input. |
+| `structure.tag` | The control's tag name in lower case. |
+| `structure.parts` | The number of boxes in a group of date boxes; left out otherwise. |
+| `structure.pattern` | The control's `pattern` attribute, when it has one. |
+| `structure.optionCount` | For a `select`, its number of `option` elements; for a radio group, its number of radio buttons; left out otherwise (BR-FP-2). |
+| `options` | A native `select`'s option texts; left out otherwise (they are not part of the fingerprint). |
+| `wordLimit` | Not read: a word-limited question can never have a rule (BR-ELG-1). |
+
+### 6.2 What each step does (executor and skill)
+
+| Step | Meaning |
+| --- | --- |
+| `type` / `control` | Click the control, clear it, and type the value as a person types (key by key, so a search list reacts). |
+| `click` / `control` | Click the control. |
+| `click` / `option`, `select_option` / `list` | Find the list (section 5) and click its visible option whose text matches the value (`valuesMatch`). |
+| `select_option` / `control` | Choose the option with that text in a native `select`. |
+| `wait_for` / `list` | Find the list (section 5). |
+| `wait_for` / `option` | Find the list and wait until it shows an option whose text matches the value. |
+| `read_back` / `control` | Leave the field first (focus moves away, as when a person moves on), then read what the control shows: an input's value, a `select`'s chosen option text, otherwise the control's visible text, trimmed; `null` when there is nothing to read. Leaving first matters because many sites accept or clear a value only then. |
 
 ## 7. Tests
 
@@ -244,7 +274,9 @@ Vitest thresholds work per file, so these four live in their own file, `core/rul
 | `test/helpers/seed.ts`, `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/arbitraries.ts` (U1, U2) | 7.3 to 7.5 | This document |
 | `playwright.config.ts`, `.github/workflows/nightly.yml` (U6, U1) | The `replay` project; nightly runs it | U1-COMP-4 row in `aidlc-state.md` |
 | `fixtures/rules.json`, `fixtures/forms/form-2.html`, `fixtures/forms/controls.js`, `fixtures/forms.json`, `demo/schemas.ts` (U6) | Change requests 7 and 8 | U6 change requests 7 and 8 in `aidlc-state.md` |
-| `vitest.config.ts` | U4's per-file thresholds (7.6) | This document |
+| `fixtures/forms/controls.js`, `test/pages/controls.spec.ts` (U6) | Change request 9: on `form-3-changed`, typed school text counts only when chosen with Enter | U6 change request 9 in `aidlc-state.md` |
+| `demo/score/privacy.ts` (U6) | SC3 takes its terms from U4's `termsFor` (section 3) | This document |
+| `vitest.config.ts` | U4's per-file thresholds (7.6); the test time limit grows with `PBT_RUNS` (5 seconds per 100 runs), because at 1,000 runs U1's P7 and U6's P20 passed 5 seconds while the whole suite shared the CPU (found at checkpoint 3, 2026-12-16) | This document |
 
 ## 10. Extension Compliance Summary (U4 NFR Design)
 

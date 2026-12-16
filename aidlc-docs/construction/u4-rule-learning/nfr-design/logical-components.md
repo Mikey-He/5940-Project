@@ -65,9 +65,11 @@ Import rules, unchanged from U1 and U2 and enforced by ESLint: `node:sqlite` onl
 | Component | Responsibility | NFRs |
 | --- | --- | --- |
 | `test/u4/*.test.ts` | Unit, example and property tests for the cores, the store and the handlers. This includes the all-or-nothing test with a temporary trigger (7.1) and the constants and skill-text test (4.1). | U4-TEST-1, U4-TEST-2, U4-REL-1 |
+| `test/replay/readField.ts` (C17) | The field reading rules of `nfr-design-patterns.md` 6.1 in code (`readField`, `controlOf`) | U4-TEST-3; Code Generation plan Question 1 A |
+| `test/replay/exampleRules.ts` | Reads `fixtures/rules.json` with its schema, and the applicants' profiles with every record confirmed | BR-RPL-1, BR-RPL-2 |
 | `test/replay/executor.ts` (C17) | `executeRule` and `findList`: runs resolved steps with Playwright under the step and rule limits passed as parameters | U4-PERF-2, BR-RSH-6 |
 | `test/replay/executor.spec.ts` | Fallback cases on `setContent` pages; time-limit cases with short limits | BR-RPL-7, U4-PERF-2 |
-| `test/replay/replay.spec.ts` (C17) | Replays `fixtures/rules.json` for applicants `a`, `b` and `c` on every fixture form, plus `form-3-changed` with C11 on a temporary database; writes `test-results/replay-report.json` | BR-RPL-1 to BR-RPL-6, U4-TEST-3, SC4 |
+| `test/replay/replay.spec.ts` (C17) | Replays `fixtures/rules.json` for applicants `a`, `b` and `c` on every fixture form, plus `form-3-changed` with C11 on a temporary database; writes `test-results/replay-report.jsonl` | BR-RPL-1 to BR-RPL-6, U4-TEST-3, SC4 |
 | `test/arbitraries.ts` (extended) | References, step values, steps, rules, proposals | PBT-07 |
 | `test/helpers/seed.ts`, `test/performance.test.ts` (extended) | 200 rules; `propose_rule` and `list_rules` budgets | U4-PERF-1 |
 | `test/twoProcess.test.ts` (extended) | Two servers proposing for one fingerprint | U4-CONC-1, U4-TEST-4 |
