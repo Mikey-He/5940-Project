@@ -1824,3 +1824,11 @@ Then a small U1 change request, design first, before continuing U2: delete_my_da
 **Context**: CONSTRUCTION - U2 Code Generation change request 1 complete; waiting for Mikey He
 
 ---
+
+## U2 Code Generation - Change Request 1 CI Result
+**Timestamp**: 2026-12-17T00:45:00Z
+**User Input**: (none)
+**AI Response**: "CI run 49803180449 on b416ce1 passed all 7 jobs (checks; ubuntu-26.04, windows-2025 and macos-26 with Node 22.13.0 and 26.15.0). delete_my_data p95 against its new 1-second budget (enforced on Ubuntu with Node 26 only): Ubuntu Node 26 42 ms, Ubuntu Node 22 480 ms, macOS 80 and 104 ms, Windows 902 and 1,386 ms (reported for Build and Test, not enforced). Commits of change request 1 (working agreement 5): ce27a0d, 7868a25, 779edbc, 18eae66, b416ce1 and this record. Stopped for Mikey He: labeling the wording list himself without AI help, and the Windows walkthrough."
+**Context**: CONSTRUCTION - U2 Code Generation change request 1 complete and CI green; waiting for Mikey He
+
+---
