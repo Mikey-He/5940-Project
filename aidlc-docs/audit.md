@@ -2520,3 +2520,11 @@ Q7: A, with one addition. If none of the fixture applications has a company name
 **Context**: CONSTRUCTION - U5 NFR Requirements approved by Mikey He
 
 ---
+
+## U5 NFR Design - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:56:38Z
+**User Input**: (Mikey He's instruction logged in "U5 NFR Requirements - Approval by Mikey He": "Approve & Continue to NFR Design.")
+**AI Response**: "Step 1 done from the approved U5 NFR requirements, the U5 functional design and the U1, U2 and U4 NFR design baselines. The plan lists the reused patterns (write transaction under the lock, unique indexes as backstops, fail-closed wrapper, statement cache and existing indexes, logging with counts only and no new log key, U2's one deadline over a file operation, coverage thresholds, injected now and the two-process harness) and asks 6 questions only about what is new: the export pipeline, where the export's file access lives under U2's node:fs rule, how the company count and identity match are found without stored keys, how the tracker list computes and pages, Unicode normalization of the keys, and where the expected Claude calls for the 28-message fixture test come from. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 NFR Design, plan and questions
+
+---
