@@ -869,3 +869,11 @@ Apply this now: U1's completion message and pull request wait for Eesha's review
 **Context**: CONSTRUCTION - U1 Code Generation checkpoint 4 (Eesha Kamran's checkpoint 3 and 4 reviews pending); review rule change effective now.
 
 ---
+
+## Code Generation (U1) - First CI Run Failure Fixed
+**Timestamp**: 2026-12-16T00:45:30Z
+**User Input**: (none; found while continuing the request logged in "CI on Unit Branches and Review Rule Change")
+**AI Response**: "The first ci run on u1-foundation-and-contracts (run 49685620343) passed checks and both Windows jobs and failed one test on the four macOS and Ubuntu jobs: log.test.ts 'writes to standard error when the file cannot be written' got two standard-error lines instead of one. Cause: openLog's tightening from checkpoint 2 review comment 3 also changed a folder at the log path and logged permissions_tightened. Fixed design first (nfr-design-patterns.md section 4: only regular files are tightened), then src/log.ts (stats.isFile()), added a macOS and Linux test that a folder at the log path is left unchanged, rebuilt dist/index.js. Local: type check, lint, format, check:deps and all tests pass on Windows, where both affected tests are skipped, so the next CI run is the check. Requirements and stories impact: none. Part of U1 checkpoint 4, which Eesha Kamran has not yet reviewed."
+**Context**: CONSTRUCTION - U1 Code Generation checkpoint 4; fix pushed to u1-foundation-and-contracts. U6 work stashed during the fix and restored afterwards.
+
+---

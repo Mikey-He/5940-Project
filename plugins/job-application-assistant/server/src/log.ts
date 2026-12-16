@@ -86,14 +86,15 @@ export function openLog(logPath: string, options: LogOptions = {}): void {
 function tightenLogFiles(paths: string[]): number {
   let count = 0;
   for (const file of paths) {
-    let mode: number;
+    let stats: ReturnType<typeof statSync>;
     try {
-      mode = statSync(file).mode;
+      stats = statSync(file);
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === "ENOENT") continue;
       throw err;
     }
-    if ((mode & 0o077) !== 0) {
+    // Only a regular file is a log file; anything else is left alone (BR-LOG-6 then applies).
+    if (stats.isFile() && (Number(stats.mode) & 0o077) !== 0) {
       chmodSync(file, 0o600);
       count += 1;
     }

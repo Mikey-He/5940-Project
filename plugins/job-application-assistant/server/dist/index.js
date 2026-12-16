@@ -31553,14 +31553,14 @@ function openLog(logPath, options = {}) {
 function tightenLogFiles(paths) {
   let count = 0;
   for (const file2 of paths) {
-    let mode;
+    let stats;
     try {
-      mode = statSync(file2).mode;
+      stats = statSync(file2);
     } catch (err) {
       if (err.code === "ENOENT") continue;
       throw err;
     }
-    if ((mode & 63) !== 0) {
+    if (stats.isFile() && (Number(stats.mode) & 63) !== 0) {
       chmodSync(file2, 384);
       count += 1;
     }

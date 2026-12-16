@@ -257,6 +257,19 @@ describe("existing log files are made owner-only (BR-LOG-3, BR-DB-2)", () => {
       .filter((l) => l.event === "permissions_tightened");
 
   it.runIf(process.platform !== "win32")(
+    "leaves a folder at the log path unchanged and logs no tightening",
+    () => {
+      const folder = join(dir, "folder.log");
+      mkdirSync(folder);
+      chmodSync(folder, 0o755);
+      const lines: string[] = [];
+      openLog(folder, { writeStderr: (l) => lines.push(l) });
+      expect(statSync(folder).mode & 0o777).toBe(0o755);
+      expect(lines.join("")).not.toContain("permissions_tightened");
+    },
+  );
+
+  it.runIf(process.platform !== "win32")(
     "sets an existing jobapp.log and jobapp.log.1 with wider permissions to 0600",
     () => {
       writeFileSync(path, "old line\n", { mode: 0o644 });
