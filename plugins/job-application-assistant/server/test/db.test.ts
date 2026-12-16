@@ -117,16 +117,20 @@ describe("P2: every table round-trips through the repository (BR-DB, BR-VAL-6)",
     PROPERTY_TIMEOUT_MS,
   );
 
-  it("the generator reaches every table", () => {
-    const seen = new Set<string>();
-    fc.assert(
-      fc.property(datasetArb(), (data) => {
-        for (const t of TABLE_NAMES) if (data[t].length > 0) seen.add(t);
-      }),
-      { numRuns: 200, seed: 1 },
-    );
-    expect([...seen].sort()).toEqual([...TABLE_NAMES].sort());
-  });
+  it(
+    "the generator reaches every table",
+    () => {
+      const seen = new Set<string>();
+      fc.assert(
+        fc.property(datasetArb(), (data) => {
+          for (const t of TABLE_NAMES) if (data[t].length > 0) seen.add(t);
+        }),
+        { numRuns: 200, seed: 1 },
+      );
+      expect([...seen].sort()).toEqual([...TABLE_NAMES].sort());
+    },
+    PROPERTY_TIMEOUT_MS,
+  );
 });
 
 describe("P11: deleteAll empties every table and reports the counts (BR-DEL)", () => {

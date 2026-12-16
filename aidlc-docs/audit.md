@@ -1344,3 +1344,11 @@ Then rerun the page tests, push, and continue to step 15 without stopping until 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3 fix; continuing to step 15 without stopping (Mikey He's instruction).
 
 ---
+
+## U6 Code Generation - Steps 15 and 16 (scorer core and shell)
+**Timestamp**: 2026-12-16T05:05:00Z
+**User Input**: (none new; continuing Mikey He's instruction "continue to step 15 without stopping until the completion message")
+**AI Response**: "Wrote the details the scoring rules left open into `business-logic-model.md` section 4.10 before the code (items 1-13: provisional outcome mapping for U3, pairing by labels and submission time, SC2 corrections and run choice, SC1 duplicates and waiting drafts, SC5 item IDs and blank answers, SC6 outcomes, SC7 deal-breaker matching for U5, safety items listed with SC1, complete runs). Added the U5 open item to `unit-of-work.md`, the C18 name mapping to `component-methods.md`, and the invalid-checklist rule to patterns 1.3. Built `demo/score/` (step 15) and `demo/score.ts`, `demo/checklist.ts`, `demo/report.ts` (step 16), with 78 tests including P15-P19 and the report privacy property over the scorer results and the written reports. An end-to-end test builds six plugin databases through U1's `db.ts`, copies them with `demo:save`, and scores the run twice: SC1-SC6 pass, SC7 fails because the committed top-3 records are still empty (BR-SC7-9); 0.5 s against the 10 s budget (U6-PERF-3). Checked CI for the manual-check fix (`ff472f5`, run 49719160874): six jobs passed; ubuntu-26.04 with Node 26.15.0 failed U1-PERF-1 (`delete_my_data` p95 314 ms against 200 ms; earlier runs 138 and 149 ms) while other test files ran beside it. The performance test now runs alone after the other files (two Vitest projects, one property seed), recorded in U1 patterns 3.4 and the aidlc-state U1 changes table. Also gave U1's 'the generator reaches every table' the property time limit (the timeout in CI run 49706795569). Impact check: `requirements.md` and `stories.md` need no change; the deal-breaker matching fits US-12.3's wording."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, steps 15-16 complete; no approval requested here (checkpoint 4 comes after step 19)
+
+---

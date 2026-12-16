@@ -18,12 +18,18 @@ function readInt(name: string, fallback: () => number): number {
   return value;
 }
 
+// Chosen once per test run: with two Vitest projects (vitest.config.ts) this setup runs once per
+// project, and both must get the same seed.
+const SEED = readInt("PBT_SEED", () => Math.floor(Math.random() * 2 ** 31));
+const RUNS = readInt("PBT_RUNS", () => 100);
+let printed = false;
+
 export default function setup(project: TestProject): void {
-  const seed = readInt("PBT_SEED", () => Math.floor(Math.random() * 2 ** 31));
-  const runs = readInt("PBT_RUNS", () => 100);
-  project.provide("pbtSeed", seed);
-  project.provide("pbtRuns", runs);
+  project.provide("pbtSeed", SEED);
+  project.provide("pbtRuns", RUNS);
+  if (printed) return;
+  printed = true;
   console.log(
-    `[pbt] seed ${seed}, runs ${runs} (replay with PBT_SEED=${seed})`,
+    `[pbt] seed ${SEED}, runs ${RUNS} (replay with PBT_SEED=${SEED})`,
   );
 }

@@ -241,3 +241,4 @@ scoreTracking(outcomes: { messageId: string; mode: "applied" | "review" | "none"
 scoreRanking(rankings: RankingRow[], expectations: PostingExpectation[], top3: Top3Record): { violationsFlagged: boolean; evidenceOnAll: boolean; computedTop3: string[]; agreement: "agree" | "partial" | "disagree" };
 writeReport(results: CriterionResult[]): { markdown: string; json: string };
 ```
+**In the code (U6 Code Generation steps 15-16, 2026-12-16)**: each method keeps its role; most take one input object and return a `CriterionResult`. `scoreFilling` is in `demo/score/filling.ts`; `compareCorrections` is `scoreLearning` (`learning.ts`, its `corrections`); `scanForProfileValues` is in `privacy.ts`; `scoreChangedControl` is `scoreChangedControlRun` (`changedControl.ts`); `scoreTracking` is `scoreTrackingOutcomes` (`tracking.ts`); `scoreRanking` is in `ranking.ts`; `writeReport(report: DemoReport)` is in `demo/report.ts`. `demo/score.ts` reads the inputs and writes the files.

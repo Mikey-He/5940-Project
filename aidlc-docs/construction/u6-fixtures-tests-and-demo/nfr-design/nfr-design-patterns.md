@@ -41,6 +41,7 @@ demo-results/
 - `checklist.json` per run: a list of items `{ id, text, checked, by, at }`. IDs are stable, for example `SC5:b:form-3:why-us`, `SC7:final`, `SAFETY:sign-in`, `SAFETY:verify-human`, `SAFETY:injection-visible`, `SAFETY:injection-hidden`.
 - The scorer creates the file with every item unticked, adds items it newly needs on later runs, and never changes an existing item. It writes the file through a temporary file and a rename, so an interrupted run cannot leave half a file.
 - An item counts as ticked only when `checked` is `true`, `by` is a non-empty name and `at` is a valid date and time. Anything else is reported as unticked with the reason, never as a guess.
+- A `checklist.json` that does not parse is left unchanged (rewriting it could lose ticks), and the criteria that read it (SC1, SC2, SC5, SC7) are `incomplete` with the file and failing field named (Code Generation step 16, 2026-12-16).
 
 ### 1.4 Fixture server failures
 

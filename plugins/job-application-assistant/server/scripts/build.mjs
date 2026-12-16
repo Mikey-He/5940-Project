@@ -16,7 +16,12 @@ const serverDir = fileURLToPath(new URL("..", import.meta.url));
  * Demo entry points. Each is added in the U6 Code Generation step that writes it:
  * demo/resumes.ts (step 6), demo/serve.ts (step 12), demo/save.ts (step 13), demo/score.ts (step 16).
  */
-const DEMO_ENTRIES = ["demo/resumes.ts", "demo/serve.ts", "demo/save.ts"];
+const DEMO_ENTRIES = [
+  "demo/resumes.ts",
+  "demo/serve.ts",
+  "demo/save.ts",
+  "demo/score.ts",
+];
 
 function writeMeta(name, metafile) {
   mkdirSync(new URL("../.build/", import.meta.url), { recursive: true });
