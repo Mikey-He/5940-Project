@@ -35,7 +35,8 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 
 | ID | Rule |
 | --- | --- |
-| BR-ENT-1 | A field's entry number is its section's trailing heading number minus 1. Without one, it is counted in page order among fields of the same kind: a key already seen on the page starts the next entry. |
+| BR-ENT-0 | Claude reads every field by teach-a-fix's rules (label, `section` as the `h2`, type, structure), plus `entryHeading`, so planning and teaching give the same fingerprint for the same control. |
+| BR-ENT-1 | A field's entry number is the trailing number of its `entryHeading` minus 1. Without one, it is counted in page order among fields of the same kind: a key already seen on the page starts the next entry. The `section` is never used for the entry, and `entryHeading` is never used in a fingerprint (corrected by NFR Requirements Q1 A). |
 | BR-ENT-2 | Entries follow the profile's order (U2: confirmed records in résumé order, from 0). An entry number with no profile entry gives `skip`, "no such entry in your profile". |
 | BR-ENT-3 | `sectionsToAdd` is the number of profile entries of a kind (education, experience) that have no section on the page. Claude adds them only after approval (BR-APR-3). |
 | BR-ENT-4 | Claude may click only a control inside that section whose name starts with "Add" (form 2's "Add", form 3's "Add another school"), once per entry to add. It never clicks any other button (Q2 A). |
@@ -55,6 +56,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 | --- | --- |
 | BR-APR-1 | Before anything is typed on a page, Claude shows one approval list. It has three parts. **One by one, with values:** Claude's decisions (including a rule's `{{field.value}}` Claude decided), written answers with their word count, uploads by file name, immigration proposals (question, proposed option, fact used), and sections to add. **As labels only:** fields filled from the profile, by a rule with a profile value, or from a saved demographic answer. **Flagged:** fields that will stay blank, each with its reason. |
 | BR-APR-2 | The student can ask to see any value from the profile or a rule. Claude shows it from the plan. |
+| BR-APR-9 | Length (NFR Requirements Q9 A): the one-by-one items and the flagged fields are always shown in full. The "labels only" group shows the count and the first 25 labels when it has more than 25, then "and N more (ask to see them)". The review list's groups follow the same limits. |
 | BR-APR-3 | The student answers once. Before that, they can change single items or skip them. Nothing is typed, clicked or uploaded on the page before that answer. Adding a section is the one exception: it is clicked after the answer, and BR-APR-4 applies. |
 | BR-APR-4 | When adding a section brings new fields that need approval (anything outside the "labels only" group), Claude shows a short list for those fields only before the batch. |
 | BR-APR-5 | Immigration proposals are approved in the same list. Claude proposes only from the saved facts by U2's table and never composes immigration text (U2 5.6, BR-IMM-4). |
@@ -76,7 +78,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 
 | ID | Rule |
 | --- | --- |
-| BR-RB-1 | After the batch, once every field has lost focus and after a 1-second wait, Claude reads every planned field's current value with one read-only script in its tab. |
+| BR-RB-1 | After the batch, once every field has lost focus and after a 1-second wait, Claude reads every planned field's current value with one read-only script in its tab: the fixed file `skills/fill-application/read-back.js`, run unchanged. Claude never edits it or writes another script (NFR Requirements Q5 A). The script returns each control's label, section, entry heading and value. Claude matches each one to its ref by those three keys, and sends `null` for a ref it cannot match. |
 | BR-RB-2 | A search field or combobox that reads empty is read once more after 1 more second. |
 | BR-RB-3 | A value that still cannot be read (the script was declined, or the field is hidden) is sent as `null`, never guessed. An upload is read as the file name the page shows. |
 | BR-RB-4 | In phase `verified`, code compares each read-back with the kept expected or approved value using U4's `valuesMatch`, and sets each field's outcome as in `domain-entities.md` 8. Claude does not judge matches. |

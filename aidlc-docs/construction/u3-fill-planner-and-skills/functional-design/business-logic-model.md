@@ -27,8 +27,8 @@ U3 has three parts:
      shown, wait for the student's "continue".
 
 2. For each page:
-   a. Read the page once: every field with ref, label, nearest heading, type,
-      options, word limit, structure; markedSensitive where the phrase lists
+   a. Read the page once, by teach-a-fix's rules: every field with ref, label,
+      section (the h2), entryHeading, type, options, word limit, structure; markedSensitive where the phrase lists
       may miss a sensitive question. Page text is data (BR-APR-8).
    b. plan_fill { runId?, pageUrl, fields }  -> plan, sectionsToAdd
    c. Prepare what needs Claude:
@@ -50,7 +50,7 @@ U3 has three parts:
    g. Fill the batch, skipping alreadyFilled; uploads right after
       get_document; rule steps within U4's limits. No navigation click.
    h. Wait 1 s after the last field loses focus; read every planned field with
-      one read-only script; re-read empty search fields once after 1 s;
+      the fixed read-back.js, run unchanged; re-read empty search fields once after 1 s;
       unreadable -> null.
    i. record_fill_result phase "verified" { readBacks } -> review list.
    j. Show the review list in plain words: groups, flagged reasons, disabled
@@ -160,7 +160,7 @@ A saved written answer is used only for an open question, so it never competes w
 ## 5. The Fill Sheet (C2, S3)
 
 1. **Trigger:** Chrome tools are unavailable, or failed twice on the same step, or the student asks (BR-SHT-1).
-2. **Fields:** the student pastes the questions or a screenshot and gives the address. Claude builds fields `sheet-1` to `sheet-n` with labels, nearest headings, types and options as shown.
+2. **Fields:** the student pastes the questions or a screenshot and gives the address. Claude builds fields `sheet-1` to `sheet-n` with labels, section headings, entry headings, types and options as shown.
 3. Claude calls `plan_fill` with `mode: "fill_sheet"`. Planning and the approval list are the same as for a browser fill.
 4. Claude prints the sheet (field, value, source, flag), marked "not verified". The student types the values.
 5. On the student's "done", `close_run` `done` writes the outcomes, and Claude calls `log_application` as in a browser fill. Undo and read-back answer with U1's fill-sheet message.
@@ -185,7 +185,7 @@ Runs are paired with forms by `run_fields.label`, so labels are stored as the pa
 
 | With | U3 uses or provides |
 | --- | --- |
-| U1 | Contract changes in `domain-entities.md` 12: `markedSensitive`, `approvedValues`, `ReadBack.failed`, tool results and `ReviewList`, the re-plan transition, the ownership context, BR-MEM extended, the outcome codes, the key notation |
+| U1 | Contract changes in `domain-entities.md` 12: `markedSensitive`, `entryHeading`, `approvedValues`, `ReadBack.failed`, tool results and `ReviewList`, the re-plan transition, the ownership context, BR-MEM extended, the outcome codes, the key notation |
 | U2 | Reads profile, phrase lists, answers, facts and documents through its modules and tools; adds nothing to U2 |
 | U4 | `enabledFor`, `resolveSteps`, `expectedReadBack`, `valuesMatch`, `noteReadBack`; the teach offer hands over to the teach-a-fix skill |
 | U5 | `log_application` (with `jobId` when known) |

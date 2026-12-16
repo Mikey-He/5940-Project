@@ -2850,3 +2850,37 @@ The four items you planned without a question are fine as proposed."
 **Context**: CONSTRUCTION - U3 NFR Requirements, Step 1 done; questions for Mikey He
 
 ---
+
+## U3 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T20:08:12Z
+**User Input**: "My answers to the U3 NFR Requirements questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: good catch. The fix fingerprint must stay exactly what U4 built and tested, and the entry heading is a separate value. C would only fix the word "School" and break again on the next site. Please correct the functional design first, as you said.
+
+Q2: A. Reason: planning waits on no file, so 200 ms should hold even at 200 fields, and measuring at the bounds keeps the limits honest.
+
+Q3: A. Reason: form 2's first two steps are the closest to a two-page form, and only a stopwatch can pause while I read.
+
+Q4: A. Reason: a student fills one form at a time and every run already ends at close, abandon or the next start, so a cap or a timer would refuse a case that does not happen.
+
+Q5: A. Reason: a fixed, tested file is the only way to know what runs in my tab, and the static check keeps it read-only.
+
+Q6: A. Reason: it is the closest automatic check of SC1, SC2 and SC4 before the demo, and it reuses the page tests, fixture server and answer key we already have.
+
+Q7: A. Reason: the planning order and the outcome codes decide what is typed and what is flagged, so every branch should be tested, as in U4 and U5.
+
+Q8: A. Reason: the fixture forms have known answers, so every result can be checked. The public career page trial is already planned for Build and Test, so it does not need to be repeated here.
+
+Q9: A. Reason: everything I must decide or fix is always shown in full, and only the fields that need no decision are shortened."
+**AI Response**: "Answers copied word for word into the plan after each [Answer]: tag with (Mikey He, 2026-12-16). Checked for vague answers and contradictions: none, no clarification questions. Q8's reason says the public career page trial is already planned for Build and Test; it was not found written in aidlc-state.md, so it is recorded there as a Build and Test item with its constraints. Next: correct the functional design for Q1 (and record Q5's file and Q9's limits there), then the NFR documents."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Step 2
+
+---
+
+## U3 NFR Requirements - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T20:10:39Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Functional design corrected first for Q1 A: Field.entryHeading added; section stays the h2 as U4's teach-a-fix reads it, so fingerprints and fixtures/rules.json are unchanged (domain-entities.md 1, 2, 12; business-rules.md BR-ENT-0, BR-ENT-1; business-logic-model.md 2, 5; U1 changes table). Q5 A recorded in BR-RB-1 (fixed read-back.js; results matched to refs by label, section and entry heading), Q9 A as BR-APR-9. Wrote construction/u3-fill-planner-and-skills/nfr-requirements/nfr-requirements.md (inherited requirements; U3-PERF-1/2, U3-SCALE-1 to 3, U3-CONC-1, U3-REL-1/2, U3-SEC-1 to 5, U3-COMP-1/2, U3-TEST-1 to 6, U3-USE-1 to 3; traceability; extension compliance) and tech-stack-decisions.md (no new package; core/plan.ts, core/usStates.ts, core/review.ts, store/runs.ts, tools/u3.ts; read-back.js; tests reuse U4's readField.ts and executor.ts). Public career page trial recorded in Carried into Build and Test. Impact check: no change to requirements.md or stories.md. Approval prompt to Mikey He: NFR Requirements Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 NFR Design)."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Steps 3 to 6; waiting for Mikey He's approval
+
+---

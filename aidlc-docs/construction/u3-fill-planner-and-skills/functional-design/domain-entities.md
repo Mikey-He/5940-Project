@@ -18,7 +18,8 @@ Claude reads the page in its own tab once (FR-2.1) and sends `plan_fill` one `Fi
 | --- | --- |
 | `ref` | Claude in Chrome's element reference, unique on the page |
 | `label` | The label text as the page shows it (U6 pairs runs with forms by these labels) |
-| `section` | The nearest heading above the field: an entry heading such as "Education 2" or "School 1" when the page has one, otherwise the section's heading (Q11 A) |
+| `section` | Exactly as U4's teach-a-fix skill reads it: the text of the `h2` heading of the smallest part of the form that holds the field, such as "Education"; left out when there is none. An entry's numbered heading is never the section. The control fingerprint uses it, so a fix taught by U4 is found again *(corrected by U3 NFR Requirements Q1 A, Mikey He, 2026-12-16; it said the nearest heading, which gave "School 1" on form 3 and a fingerprint that never matched the taught fix)* |
+| `entryHeading` | **New (NFR Requirements Q1 A):** optional. The text of the nearest heading inside that part, above the field, when it is not the `h2` itself, such as "Education 2" or "School 1". Used only for the entry number (section 2), never in a fingerprint |
 | `type`, `options`, `wordLimit`, `structure` | As U1 defines them; `structure` is read as U4's teach-a-fix skill reads it, so fingerprints match (U4 open item, confirmed here) |
 | `markedSensitive` | **New (Q12 A):** optional `true`. Claude sets it when a question asks for sensitive personal information the phrase lists missed. It can only add restriction (section 4) |
 
@@ -28,8 +29,8 @@ A page is a step of the form as the page shows it. Form 2's step heading is the 
 
 | Term | Definition |
 | --- | --- |
-| Section kind | `contact`, `education` or `experience`, from the field's `section` by U1's `resolveSection`. U1's `normalizeHeading` already removes one trailing number, so "Education 2" is `education`. When the heading does not resolve ("School 1"), the label alone decides, as U1's BR-LBL-4 already allows |
-| Entry heading number | The number at the end of the field's `section` ("Education 2" gives 2), if any |
+| Section kind | `contact`, `education` or `experience`, from the field's `section` by U1's `resolveSection`. When `section` is left out or does not resolve, from `entryHeading` the same way (U1's `normalizeHeading` removes one trailing number, so "Education 2" is `education`). When neither resolves, the label alone decides, as U1's BR-LBL-4 already allows |
+| Entry heading number | The number at the end of the field's `entryHeading` ("School 1" gives 1), if any |
 | Entry number | 0-based index into the profile's entries of that kind, which are confirmed records in résumé order (U2). It is the heading number minus 1 when there is one. Otherwise the fields of the same kind on the page are counted in page order: each new occurrence of a key already seen on the page starts the next entry |
 | Profile key | U2's bracket form, `education[1].school`. U1's documents that write `experience.1.end_date` are corrected to this form (section 12) |
 | Missing entry | An entry number with no profile entry: the field is blank and flagged "no such entry in your profile" |
@@ -168,6 +169,7 @@ Short fixed texts, at most 200 characters (U1), used in `ask_claude` and `skip` 
 | Change | Where | Source |
 | --- | --- | --- |
 | `Field.markedSensitive` (optional `true`) | `types.ts`, `schema.ts`, U1 `domain-entities.md` | Q12 A |
+| `Field.entryHeading` (optional, at most 200 characters, like `section`); `section` keeps U4's reading | `types.ts`, `schema.ts`, U1 `domain-entities.md` | NFR Requirements Q1 A |
 | `record_fill_result` phase `filled`: optional `approvedValues` (section 7); unknown or duplicate refs are `INVALID_INPUT` | `schema.ts`, U1 `component-methods.md` | Q9 A |
 | Results of the four tools as section 11, and the `ReviewList` type | `types.ts`, `schema.ts`, U1 `component-methods.md` | Q5, Q9, Q10, Q13, Q16 A |
 | State table: `plan_fill` with `runId` while the current page is `planned` plans the same page again and replaces its plan (after Claude adds a section, Q2 A); the page index stays | U1 `business-rules.md` BR-RUN | Q2 A |

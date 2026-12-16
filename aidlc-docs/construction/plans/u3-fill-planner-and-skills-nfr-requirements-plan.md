@@ -71,11 +71,13 @@ The entry number needs the entry heading, while the fingerprint needs the `h2`. 
 ## Plan
 
 - [x] Step 1 - Analyze the functional design and the U1, U2, U4 and U5 baselines (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
-- [ ] Step 3 - Question 1's correction made design first: U3 `domain-entities.md`, `business-rules.md` and `business-logic-model.md`; U1 contract change recorded; U4's skill checked for consistency
-- [ ] Step 4 - `nfr-requirements.md`: inherited requirements by reference; U3 performance, scale, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
-- [ ] Step 5 - `tech-stack-decisions.md`: no new runtime package; where the planner, run state, state table and read-back script live; test tooling; any CI change
-- [ ] Step 6 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
+  - 2026-12-16: all 9 answered A by Mikey He. No vague answer or contradiction; no clarification questions. Q8's reason (the public career page trial is planned for Build and Test) recorded in `aidlc-state.md`, where it was not yet written.
+- [x] Step 3 - Question 1's correction made design first: U3 `domain-entities.md`, `business-rules.md` and `business-logic-model.md`; U1 contract change recorded; U4's skill checked for consistency
+- [x] Step 4 - `nfr-requirements.md`: inherited requirements by reference; U3 performance, scale, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
+- [x] Step 5 - `tech-stack-decisions.md`: no new runtime package; where the planner, run state, state table and read-back script live; test tooling; any CI change
+- [x] Step 6 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: design first: Q1 A as `Field.entryHeading` (U3 `domain-entities.md` 1, 2 and 12; `business-rules.md` BR-ENT-0 and BR-ENT-1; `business-logic-model.md` 2 and 5; the U1 changes table); Q5 A in BR-RB-1 (the fixed `read-back.js` and how its results are matched to refs); Q9 A as BR-APR-9. U4's teach-a-fix skill needs no change: it already reads `section` as the `h2`. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md` (NFR-1.1 is measured as written; Q1 is a contract detail). Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -93,7 +95,7 @@ B) One key: Claude sends `section` as "Education / School 1". The fingerprint us
 
 C) Keep the design as approved, and add "school" headings to U1's section table
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: good catch. The fix fingerprint must stay exactly what U4 built and tested, and the entry heading is a separate value. C would only fix the word "School" and break again on the next site. Please correct the functional design first, as you said. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - the fix fingerprint stays exactly what U4 built and tested, and the entry heading is its own plain value. B hides two values in one string, and C only fixes the word "school", not the next site's "Institution 1".
 
@@ -112,7 +114,7 @@ B) As A, but measured on a 30-field page only
 
 C) As A, with a looser budget (500 ms) for `plan_fill`
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: planning waits on no file, so 200 ms should hold even at 200 fields, and measuring at the bounds keeps the limits honest. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - planning reads the profile, the rules and the phrase lists, and nothing in it waits on a file, so 200 ms holds even at 200 fields. Measuring at the bounds keeps U1-SCALE-2 honest.
 
@@ -132,7 +134,7 @@ B) As A, but the whole of form 2 (five steps) must finish in under 5 minutes
 
 C) Timed from the run log only (from `plan_fill` of step 1 to `verified` of step 2), without a stopwatch
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: form 2's first two steps are the closest to a two-page form, and only a stopwatch can pause while I read. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - form 2's first two steps are the closest thing to the requirement's two-page form. Only a stopwatch can pause for the student, because the server cannot see when the student is reading. The run log alone would count the student's reading time.
 
@@ -150,7 +152,7 @@ B) As A, plus a cap: a server keeps pages for at most 5 open runs it owns. A six
 
 C) Kept values are also dropped after 1 hour without activity on the run, and undo then answers that the originals are gone
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: a student fills one form at a time and every run already ends at close, abandon or the next start, so a cap or a timer would refuse a case that does not happen. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - a student fills one form at a time, and each open run already ends at close or abandon, or at the next start (`session_ended`). A cap or a timer would be a new refusal for a case that does not happen in practice.
 
@@ -169,7 +171,7 @@ B) As A, without the static check (review only)
 
 C) No script: Claude reads values with the browser's page-reading tool only
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: a fixed, tested file is the only way to know what runs in my tab, and the static check keeps it read-only. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - a fixed, tested file is the only way to know what runs in the student's tab. The static check keeps it read-only, and the page tests prove it reads the custom dropdowns correctly. With C, nothing proves that the page-reading tool shows a custom dropdown's chosen option, and the comparison would depend on what Claude reads off the page.
 
@@ -193,7 +195,7 @@ B) Unit and property tests only; the fill is checked only in the walkthrough and
 
 C) As A, on Ubuntu only
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: it is the closest automatic check of SC1, SC2 and SC4 before the demo, and it reuses the page tests, fixture server and answer key we already have. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - it is the closest automatic check of SC1, SC2 and SC4 before the demo, and it uses the page tests, fixture server and answer key that already exist. It runs everywhere, like U4's replay (U1-COMP-4).
 
@@ -211,7 +213,7 @@ B) 80% line coverage only
 
 C) U1's 70% for all of U3
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: the planning order and the outcome codes decide what is typed and what is flagged, so every branch should be tested, as in U4 and U5. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - the planning order and the outcome codes decide what is typed and what is flagged, so every branch should be tested, as for U4's sanitizer and U5's decision parts.
 
@@ -239,7 +241,7 @@ B) As A, plus one public career page that needs no sign-in, filled with applican
 
 C) As A, in auto mode only
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: the fixture forms have known answers, so every result can be checked. The public career page trial is already planned for Build and Test, so it does not need to be repeated here. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - the fixture forms cover every rule in the functional design, with known answers, so every result can be checked. A public page adds an unknown form whose answers cannot be scored. If you want one, choose B; it would run under the same never-submit and no-sign-in constraints. Running both permission modes checks the U4 and U5 walkthrough lesson that auto mode hides the prompts.
 
@@ -258,7 +260,7 @@ B) Always show every label
 
 C) Show only counts for the "labels only" group
 
-D) Other (please describe after [Answer]: tag below)
+D) Other (please describe after [Answer]: A. Reason: everything I must decide or fix is always shown in full, and only the fields that need no decision are shortened. (Mikey He, 2026-12-16) tag below)
 
 Recommendation: A - everything the student must decide or fix is always shown. A long list of profile fields that need no decision is shortened, so the items that matter are not buried, and the student can still ask for the rest.
 
