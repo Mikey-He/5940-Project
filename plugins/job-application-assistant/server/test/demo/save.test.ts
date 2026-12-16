@@ -12,10 +12,15 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { close, migrate, open, openReadOnly, type Db } from "../../src/db.js";
 import { createRun, type Run } from "../../demo/runs.js";
 import { main, saveCopy, SaveError } from "../../demo/save.js";
+
+// Tests here create and copy SQLite files, which can take several seconds on the Windows runners
+// while other files run in parallel (CI run 49723668833). This file allows 20 s per test; every
+// other file keeps Vitest's 5 s default, so a test that becomes slow elsewhere still fails.
+vi.setConfig({ testTimeout: 20_000 });
 
 let dir: string;
 let run: Run;

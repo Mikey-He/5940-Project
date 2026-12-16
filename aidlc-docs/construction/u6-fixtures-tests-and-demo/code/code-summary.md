@@ -74,7 +74,7 @@ Paths are relative to `plugins/job-application-assistant/server/` unless they st
 | --- | --- |
 | `package.json`, `package-lock.json` | `@playwright/test` 1.66.0; scripts `build:demo`, `demo:serve`, `demo:save`, `demo:score`, `demo:resumes`, `demo:key`, `test:pages` |
 | `scripts/build.mjs` | Demo entries to `.build/demo/` |
-| `vitest.config.ts`, `test/globalSetup.ts` | 80% per-file coverage for the scorer; the performance test runs alone after the other files (U1 change, step 16); 20 s time limit per unit test, after two SQLite copy tests timed out on a Windows runner (U1 change, step 19) |
+| `vitest.config.ts`, `test/globalSetup.ts` | 80% per-file coverage for the scorer; the performance test runs alone after the other files (U1 change, step 16); Vitest's 5 s default time limit kept everywhere |
 | `.github/workflows/ci.yml` | Timed fixture-check and scorer step (U6-PERF-1); timed Chromium and page-test step (U6-PERF-2); traces artifact |
 
 ## 3. Verification (step 19)
@@ -103,7 +103,7 @@ Paths are relative to `plugins/job-application-assistant/server/` unless they st
 
 - `--with-deps` works on `ubuntu-26.04`. The plain Chromium download meets U6-PERF-2 on every job, so no cache Action is added (tech-stack-decisions.md section 4).
 - U6-PERF-3: the end-to-end scorer test builds six databases, copies them and scores twice in 0.5 s locally (budget 10 s for one scorer run). The hand timing on a teammate's laptop is in Build and Test.
-- U1-PERF-1 on the enforced job: `delete_my_data` p95 146 ms (budget 200 ms) now that the performance test runs alone. On Windows it measured about 1.1 s; that job only reports (U1-PERF-5). This is recorded for U1's Build and Test, not changed here.
+- U1-PERF-1 on the enforced job: `delete_my_data` p95 146 ms (budget 200 ms) now that the performance test runs alone. On the Windows runners it measured about 1.1 s (1152 ms and 1139 ms) against the 200 ms budget; those jobs only report (U1-PERF-5). Recorded in `aidlc-state.md` under "Carried into Build and Test" so the Build and Test summary reports it.
 
 ## 4. Decisions Made During Code Generation
 
@@ -125,7 +125,7 @@ Each was written into the design before the code (working agreement 2):
 
 ## 6. Changes to U1 Files
 
-Listed in `aidlc-state.md` ("U6 changes some U1 files"): the ESLint rule for `demo/`, `openReadOnly`, `check:deps` for demo files, the demo build and scripts, test generators, the web-link generator fix, the property time limit on "the generator reaches every table", the performance test running alone, and the 20 s unit-test time limit. Eesha Kamran reviews these as part of U6.
+Listed in `aidlc-state.md` ("U6 changes some U1 files"): the ESLint rule for `demo/`, `openReadOnly`, `check:deps` for demo files, the demo build and scripts, test generators, the web-link generator fix, the property time limit on "the generator reaches every table", the performance test running alone, and a 20 s time limit in the three database test files only (`test/db.test.ts`, `test/demo/save.test.ts`, `test/demo/readOnly.test.ts`) after two SQLite copy tests timed out on a Windows runner. Eesha Kamran reviews these as part of U6.
 
 ## 7. Extension Compliance Summary (U6 Code Generation)
 

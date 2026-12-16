@@ -27,10 +27,6 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          // Tests that create and copy SQLite files can take several seconds on the Windows
-          // runners while other files run in parallel (CI run 49723668833); 20 s instead of
-          // Vitest's 5 s default (U6 Code Generation step 19, 2026-12-16).
-          testTimeout: 20_000,
           include: ["test/**/*.test.ts"],
           exclude: [...configDefaults.exclude, "test/performance.test.ts"],
           sequence: { groupOrder: 0 },

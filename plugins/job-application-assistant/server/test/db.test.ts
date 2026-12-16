@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import fc from "fast-check";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DELETE_ORDER,
   MIGRATIONS,
@@ -39,6 +39,11 @@ import {
 import { TABLE_NAMES, newId, type Row } from "../src/core/schema.js";
 import { INSERT_ORDER, datasetArb, type Dataset } from "./arbitraries.js";
 import { PROPERTY_TIMEOUT_MS, check } from "./pbt.js";
+
+// Tests here create and copy SQLite files, which can take several seconds on the Windows runners
+// while other files run in parallel (CI run 49723668833). This file allows 20 s per test; every
+// other file keeps Vitest's 5 s default, so a test that becomes slow elsewhere still fails.
+vi.setConfig({ testTimeout: 20_000 });
 
 const TS = "2026-12-15T20:09:00Z";
 const LATER = "2026-12-16T21:00:00Z";
