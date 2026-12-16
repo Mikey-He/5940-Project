@@ -170,8 +170,9 @@ Unique columns and primary keys get SQLite's automatic indexes. Foreign keys hav
 - **Tools that change the data a later call depends on**: a registry entry may mark its tool as needing a reseed. `delete_my_data` is the first: before each measured call the test seeds the U1-PERF-3 data again through the repository (not timed), 1 warm-up call and 20 measured calls, 95th percentile by nearest rank (the 19th of 20) (CQ3 A).
 - **Startup**: from process start to the `initialize` answer, best of 3 starts, once on a fresh database and once on the U1-PERF-3 data (U1-PERF-2).
 - **Enforcement**: budgets fail the test only when `PERF_ENFORCE=1`, set only on the Ubuntu job with Node 26.15.0; other jobs print their numbers (U1-PERF-5).
+- **Budgets** (U1 change request (Mikey He, 2026-12-16, after the U6 merge)): 200 ms p95 for every tool, except `delete_my_data` with 1,000 ms (U1-PERF-1). The test keeps the exceptions in one table beside the 200 ms default and names each tool's budget in the test title and the printed line. The Windows and macOS numbers, which are not enforced, are reported in Build and Test.
 - **Runs alone** (added in U6 Code Generation step 16, 2026-12-16): `vitest.config.ts` puts this file in its own project that starts only after every other test file has finished (`sequence.groupOrder`), so parallel test files do not take CPU from the timed calls. CI run 49719160874 failed the enforced budget with `delete_my_data` p95 314 ms while other files ran beside it; the two runs before measured 138 ms and 149 ms. `test/globalSetup.ts` chooses the property-test seed once for both projects.
-- **Build and Test**: all 29 tools must meet U1-PERF-1 with real handlers (no stub left), measured by this same test.
+- **Build and Test**: all tools must meet U1-PERF-1 (each with its own budget) with real handlers (no stub left), measured by this same test.
 
 ## 4. Logging Pattern (Q13 A)
 
