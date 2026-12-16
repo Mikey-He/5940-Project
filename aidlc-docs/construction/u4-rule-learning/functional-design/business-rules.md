@@ -12,7 +12,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-RSH-1 | A rule has 1-20 steps (U1). Every step has one of the shapes in `domain-entities.md` section 4; any other type, target and value combination is `RULE_SCHEMA_INVALID`. |
 | BR-RSH-2 | A rule has at least one `type` or `select_option` step. |
 | BR-RSH-3 | A rule has exactly one `read_back` step; it is the last step and its target is `control`. |
-| BR-RSH-4 | A step waits at most 5 seconds for its target (`wait_for` included); after that the step fails, and the rule's read-back counts as failed (BR-LIFE-4). |
+| BR-RSH-4 | A step waits at most 5 seconds for its target (`wait_for` included), and a whole rule runs at most 20 seconds (U4 NFR Requirements, Mikey He, 2026-12-16, Q3 A). When either limit is reached, the remaining steps are skipped and the read-back counts as failed (BR-LIFE-4). Claude and the replay use the same limits. |
 | BR-RSH-5 | The control fingerprint is computed by the server from the proposed field (U1 BR-FP-7); the proposal never carries one. |
 | BR-RSH-6 | Finding the `list` target (added at Functional Design approval, Mikey He, 2026-12-16): (a) if the control has `aria-controls` or `aria-owns`, the list is the element it names; (b) if it has neither, the visible elements with role `listbox` are noted just before the most recent step that acts on `control` (the step that opens it, a `click` or a `type`), and the list is the one visible `listbox` that was not there then; (c) if there is no such element or more than one, the step fails: the remaining steps are skipped and the read-back reports `null`, which counts as a failed read-back (BR-LIFE-4). Claude in the browser and the replay find the list the same way. Many real sites' end-of-body dropdowns set neither attribute. |
 
@@ -54,9 +54,9 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 
 | ID | Rule |
 | --- | --- |
-| BR-LIFE-1 | At most one enabled rule per control fingerprint. A new proposal for a fingerprint that has an enabled rule disables that rule (`enabled` 0, `disabled_at` set, row kept) and stores the new rule as enabled, in one transaction. The result names the disabled rule. |
+| BR-LIFE-1 | At most one enabled rule per control fingerprint, guaranteed by the database: a unique index on `control_fingerprint` over enabled rules only (migration 3), and `propose_rule` reads the enabled rule only after taking the write lock (U4 NFR Requirements, Mikey He, 2026-12-16, Q2 A). A new proposal for a fingerprint that has an enabled rule disables that rule (`enabled` 0, `disabled_at` set, row kept) and stores the new rule as enabled, in one transaction, so of two sessions proposing at once the later one replaces the earlier. The result names the disabled rule. |
 | BR-LIFE-2 | A proposal identical to the enabled rule (same fingerprint and the same steps after sanitizing) stores nothing and returns the existing `ruleId` with `created: false`. |
-| BR-LIFE-3 | A rule is disabled on its first failed read-back (FR-5.5): `failures` + 1, `enabled` 0, `disabled_at` set. A successful read-back changes nothing. |
+| BR-LIFE-3 | A rule is disabled on its first failed read-back (FR-5.5): `failures` + 1, `enabled` 0, `disabled_at` set, in one statement that changes `enabled` and `disabled_at` only if the rule is still enabled. A successful read-back changes nothing. |
 | BR-LIFE-4 | A read-back fails when the value shown is `null` (Claude could not read it, or a step could not run) or does not match the expected read-back value (`domain-entities.md` sections 5 and 7). |
 | BR-LIFE-5 | A disabled rule is never enabled again; no tool enables a rule. The student teaches a new one (US-9.2). A proposal identical to a disabled rule creates a new rule. |
 | BR-LIFE-6 | `delete_my_data` deletes every rule (U1, unchanged). |
@@ -94,7 +94,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-RPL-4 | Each example rule must be used on at least one field per applicant; a rule that matches nothing fails the replay (it would mean its fingerprint matches no fixture control). |
 | BR-RPL-5 | On `form-3-changed`, applicant `a`'s school rule must fail its read-back, and passing that result to C11 on a test database must disable the rule (SC4 in CI). |
 | BR-RPL-7 | The list fallback (BR-RSH-6) is covered twice (added at Functional Design approval, Mikey He, 2026-12-16): (a) a fixture case, U6 change request 8 (from U4 Functional Design approval, Mikey He, 2026-12-16): form 2's degree dropdown (`education[*].degree`) opens its list at the end of the page body with neither `aria-controls` nor `aria-owns` (behavior `list_at_body_end_unlinked`), so the degree example rule passes for applicants `a`, `b` and `c` only through the fallback; (b) an executor test on a test-only page (loaded with Playwright's `setContent`, not a fixture form, so SC1 is unaffected): a control whose opening adds no listbox, and one whose opening adds two visible listboxes, each make the `list` step fail, skip the rest and read back `null`; a third case with one new listbox and one listbox that was already visible finds the new one. |
-| BR-RPL-6 | The replay uses U6's page server on 127.0.0.1:5940, fills but never submits, runs on Ubuntu only (U1-COMP-4), and its report names rule, applicant, form and field, never a value. |
+| BR-RPL-6 | The replay uses U6's page server on 127.0.0.1:5940, fills but never submits, runs on all six test jobs and in the nightly run (U1-COMP-4 as changed in U4 NFR Requirements Q4 A), and its report names rule, applicant, form and field, never a value. |
 
 ## 10. Privacy and Errors
 

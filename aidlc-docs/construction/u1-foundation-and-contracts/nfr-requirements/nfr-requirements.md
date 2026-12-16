@@ -69,7 +69,7 @@ Each requirement has an ID (`U1-<area>-<n>`), a measurable target, how it is ver
 | U1-COMP-1 | CI runs the full test suite on 6 jobs: Node 22.13.0 (the minimum in NFR-4.1) and Node 26 (the active LTS since October 2026), each on Windows, macOS and Ubuntu. Node 24 is not tested (it left active LTS on October 20, 2026). | CI matrix | Q5 D, NFR-4.1 |
 | U1-COMP-2 | Code uses only Node APIs available in Node 22.13.0. Type definitions are those of Node 22, so a newer API fails the type check. | `tsc --noEmit` against `@types/node` 22 | NFR-4.1 |
 | U1-COMP-3 | The plugin ships as one bundled file, `server/dist/index.js`, using only the built-in `node:sqlite` module (no native modules). | Dependency check script; bundle check (U1-MAINT-4) | NFR-4.2 |
-| U1-COMP-4 | The Playwright replay (added by U4) runs on Ubuntu only. | CI matrix (U4) | Q5 D |
+| U1-COMP-4 | The Playwright replay (added by U4) runs on all six test jobs, next to U6's page tests (Chromium, no retries), and in the nightly run. *(Changed in U4 NFR Requirements Q4 A, Mikey He, 2026-12-16: it said Ubuntu only, chosen before U6 put page tests on every job; students use Windows and macOS, and the list fallback is the part most likely to differ.)* | CI matrix (U4) | Q5 D; U4 NFR Requirements Q4 A |
 
 ## 7. Maintainability (NFR-5)
 

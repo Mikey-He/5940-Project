@@ -2029,3 +2029,31 @@ Then continue to NFR Requirements. As with U2, build on the U1 and U2 baselines 
 **Context**: CONSTRUCTION - U4 Functional Design complete; U4 NFR Requirements plan, waiting for answers
 
 ---
+
+## U4 NFR Requirements - Answers
+**Timestamp**: 2026-12-17T10:30:00Z
+**User Input**: "U4 NFR Requirements answers (Mikey He). Use the recommendation for all six:
+
+Q1: Up to 200 rules, with propose_rule and list_rules under the normal 200 ms. A student teaches a handful of fixes, and one budget for ordinary tools keeps the performance test simple.
+
+Q2: Enforce one enabled rule per control in the database with a partial unique index, read and replace inside one write transaction, and check it with the two-process test. Two sessions can share one database, so only the database can guarantee this.
+
+Q3: 5 seconds per step and 20 seconds per rule, after which the read-back counts as failed. One stuck rule shouldn't eat a third of a form's five minutes.
+
+Q4: Run the replay on all six CI jobs, and change U1-COMP-4. Students use Windows and macOS, and the list fallback is exactly the part most likely to differ between systems.
+
+Q5: 80% line coverage per U4 file and 90% branch coverage for the sanitizer, scan, valuesMatch and eligibility check, the same approach as U2's sensitive guard.
+
+Q6: A scripted walkthrough before the completion message: I teach the school combobox on form 3 and the degree dropdown on form 2 on Windows, compare the steps with fixtures/rules.json, and check the refusals, list_rules and re-teaching. Eesha repeats it on macOS on main after the merge. This is the feature the demo shows live, so I want to rehearse it now."
+**AI Response**: "Answers copied into the plan with Mikey He's name; no vague answer or contradiction. Q6's walkthrough is read as before U4 Code Generation's completion message (the first point where the skill exists). Design changes first (working agreement 2): BR-RSH-4 gains the 20-second rule limit (Q3); U4 domain-entities section 6 gains the partial unique index (Q2); U1 U1-COMP-4 changes to all six jobs (Q4). Then nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U4 NFR Requirements, answers received
+
+---
+
+## U4 NFR Requirements - Written; Approval Prompt
+**Timestamp**: 2026-12-17T11:00:00Z
+**User Input**: (none new; acting on Mikey He's answers of 2026-12-17T10:30:00Z)
+**AI Response**: "Design changes first: BR-RSH-4 gains the 20-second rule limit; BR-LIFE-1, BR-LIFE-3 and U4 domain-entities section 6 gain the unique index over enabled rules, the read after the write lock and the conditional disable; BR-RPL-6 says all six jobs; U1-COMP-4 changed in U1 nfr-requirements.md (row added to the U1 changes table). Written: construction/u4-rule-learning/nfr-requirements/nfr-requirements.md (inherited U1 and U2 requirements; U4-SCALE-1, U4-PERF-1, U4-PERF-2, U4-CONC-1, U4-REL-1, U4-REL-2, U4-SEC-1 to 5, U4-COMP-1, U4-TEST-1 to 5, U4-USE-1, U4-USE-2; traceability; compliance) and tech-stack-decisions.md (no new package; C12 in src/core; executor and replay in server/test/replay; time limits; setContent for the fallback cases; CI and nightly). Impact on requirements.md and stories.md: none. Presenting the standardized 2-option completion message to Mikey He."
+**Context**: CONSTRUCTION - U4 NFR Requirements complete, waiting for approval
+
+---

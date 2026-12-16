@@ -86,7 +86,7 @@ U1's table with two new columns (Q9 A; migration 3, a U1 contract change):
 | `created_at` | timestamp | U1 |
 | `disabled_at` | timestamp or null | U1; set when the rule is disabled for a failed read-back or replaced by a newer rule |
 
-Migration 3 adds `label` (default empty) and `field_type` (default `text`). No rule can exist before U4 (`propose_rule` returned `NOT_IMPLEMENTED`), so the defaults only keep the migration safe. Rules hold no personal value: only references, `{{field.value}}` and option labels (SC3).
+Migration 3 adds `label` (default empty) and `field_type` (default `text`), and a unique index on `control_fingerprint` for rows with `enabled` = 1 only (U4 NFR Requirements, Mikey He, 2026-12-16, Q2 A; BR-LIFE-1). No rule can exist before U4 (`propose_rule` returned `NOT_IMPLEMENTED`), so the defaults only keep the migration safe. Rules hold no personal value: only references, `{{field.value}}` and option labels (SC3).
 
 ## 7. Read-Back Comparison (Q7 A, shared with U3)
 
@@ -136,5 +136,5 @@ The same comparison decides which option an `option` target or a `select_option`
 | `RuleStep.target` is `control`, `list` or `option` (was text 1-300); `RuleStep.value` follows section 2 (checked by C12) | `domain-entities.md` 3.1, `src/core/schema.ts` |
 | `propose_rule` result `{ ruleId, created, replaced, disabledRuleId? }` (was `{ ruleId }`); its registry sample uses a reference of section 1 | `domain-entities.md` 3.5, `component-methods.md`, `src/tools/registry.ts` |
 | `list_rules` result `{ rules: RuleView[] }` (was `{ id, enabled, controlFingerprint }[]`) | `component-methods.md` |
-| Migration 3: `rules.label`, `rules.field_type` | `domain-entities.md` 4 and 5.1, `src/db.ts` |
+| Migration 3: `rules.label`, `rules.field_type`, and a unique index on `control_fingerprint` for enabled rules | `domain-entities.md` 4 and 5.1, `src/db.ts` |
 | `ResolvedStep.value` may be `{{field.value}}` | `domain-entities.md` 3.5 note |

@@ -31,10 +31,12 @@
 ## Plan
 
 - [x] Step 1 - Analyze the functional design and the U1 and U2 baselines (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
-- [ ] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U4 performance, scale, concurrency, reliability, security, test and usability requirements with how each is verified; traceability; extension compliance
-- [ ] Step 4 - `tech-stack-decisions.md`: no new package; where the rule code, the executor and the replay live; any change to U1-COMP-4 and to CI
+- [x] Step 2 - Mikey He answers the questions below; answers checked for vague answers and contradictions; clarification questions if needed
+  - 2026-12-16: all 6 answered A by Mikey He. No vague answer or contradiction. Q6's "before the completion message" means U4 Code Generation's completion message, the first point at which the skill and tools exist (as with U2's walkthrough).
+- [x] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U4 performance, scale, concurrency, reliability, security, test and usability requirements with how each is verified; traceability; extension compliance
+- [x] Step 4 - `tech-stack-decisions.md`: no new package; where the rule code, the executor and the replay live; any change to U1-COMP-4 and to CI
 - [ ] Step 5 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `nfr-requirements.md` and `tech-stack-decisions.md` written. Design changes made first: BR-RSH-4 (20-second rule limit), BR-LIFE-1 and BR-LIFE-3 and `domain-entities.md` section 6 (the unique index, read after the write lock, conditional disable), BR-RPL-6 (all six jobs); U1-COMP-4 changed in U1 `nfr-requirements.md`, with a row in the U1 changes table. Impact check: no change to `requirements.md` or `stories.md` (NFR-5.4 and US-10.3 ask for the replay in CI without naming the systems; NFR-1.1 is unchanged). Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -53,7 +55,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a student teaches a handful of fixes, so 200 is ample. The scan is a substring search over at most about 1,200 short texts, well inside 200 ms, and one budget for every ordinary tool keeps the performance test simple.
 
-[Answer]:
+[Answer]: A. Up to 200 rules, with propose_rule and list_rules under the normal 200 ms. A student teaches a handful of fixes, and one budget for ordinary tools keeps the performance test simple. (Mikey He, 2026-12-16)
 
 ## Question 2
 How is "one enabled rule per control" (BR-LIFE-1) kept when two Claude Code sessions propose or disable rules at the same time?
@@ -70,7 +72,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - U1 already lets two sessions share one database (U1-CONC-1). Only the database can guarantee the rule in that case, and the index turns a mistake into a refused write instead of two active rules.
 
-[Answer]:
+[Answer]: A. Enforce one enabled rule per control in the database with a partial unique index, read and replace inside one write transaction, and check it with the two-process test. Two sessions can share one database, so only the database can guarantee this. (Mikey He, 2026-12-16)
 
 ## Question 3
 How long may a whole rule run?
@@ -85,7 +87,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - NFR-1.1 gives a two-page form 5 minutes. One stuck rule must not use a third of that. 20 seconds still allows several waits on a slow page.
 
-[Answer]:
+[Answer]: A. 5 seconds per step and 20 seconds per rule, after which the read-back counts as failed. One stuck rule shouldn't eat a third of a form's five minutes. (Mikey He, 2026-12-16)
 
 ## Question 4
 Where does the Playwright replay (C17) run in CI?
@@ -100,7 +102,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the page tests already show Chromium runs on every job. Students use Windows and macOS, and the list fallback and timing are the parts most likely to differ between systems.
 
-[Answer]:
+[Answer]: A. Run the replay on all six CI jobs, and change U1-COMP-4. Students use Windows and macOS, and the list fallback is exactly the part most likely to differ between systems. (Mikey He, 2026-12-16)
 
 ## Question 5
 What test coverage do U4's files need?
@@ -115,7 +117,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it follows U2's choice for its sensitive guard. The sanitizer and the scan are what SC3 depends on, so their branches matter most.
 
-[Answer]:
+[Answer]: A. 80% line coverage per U4 file and 90% branch coverage for the sanitizer, scan, valuesMatch and eligibility check, the same approach as U2's sensitive guard. (Mikey He, 2026-12-16)
 
 ## Question 6
 How is the teach-a-fix skill checked by hand, given that U3's review list does not exist yet?
@@ -136,4 +138,4 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the skill is the feature the demo video shows live. Checking now, on the same controls as the example rules, proves that what Claude records equals what CI replays. It also shows any gap before U3 depends on it.
 
-[Answer]:
+[Answer]: A. A scripted walkthrough before the completion message: I teach the school combobox on form 3 and the degree dropdown on form 2 on Windows, compare the steps with fixtures/rules.json, and check the refusals, list_rules and re-teaching. Eesha repeats it on macOS on main after the merge. This is the feature the demo shows live, so I want to rehearse it now. (Mikey He, 2026-12-16)
