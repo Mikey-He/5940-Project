@@ -1666,3 +1666,31 @@ Q4: Use the recommendation. The completion message does not wait for Eesha's mac
 **Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3 stop
 
 ---
+
+## U2 Code Generation - Change Request 1 (Immigration Questions) Received
+**Timestamp**: 2026-12-16T19:00:00Z
+**User Input**: "Change request (Mikey He), found while labeling the sensitive wordings at checkpoint 3.
+
+What I found: in the 54 real wordings, many immigration questions mention visa, sponsorship and work authorization in the same sentence. I'm an F-1 student and even I couldn't reliably sort them into "work authorization" or "sponsorship". The fixed phrase list rests on the assumption that each question asks one thing, and the real wordings show that is false for this family. With the current design almost every immigration question would be left blank, or worse, misclassified. Work authorization and sponsorship are still different facts with possibly different answers (on OPT: authorized now yes, sponsorship later yes), so the fix is to stop classifying these questions, not to merge the facts.
+
+New design, design first:
+1. Immigration family (work authorization, sponsorship, visa, work permit, right to work): during setup the student saves their facts once: current status in their own words, authorized to work now (yes or no), needs sponsorship now (yes or no), will need sponsorship in the future (yes or no). For each such field on a form, Claude proposes an option from those facts and shows the question with the proposed option and the fact it used; the student approves or changes it before anything is typed. Never filled without that approval, never saved as a rule, never logged with values.
+2. Demographic categories keep the current approach (fixed answer, fixed phrase list, exact option match): gender, race or ethnicity, veteran, disability, plus separate categories for sexual orientation and transgender identity, because those are different questions from gender with possibly different answers. A category with no saved answer is left blank and flagged. Tell me what you recommend for pronouns.
+3. Update FR-3.3 and US-3.2 again, with change-log entries, then the U2 design documents, then the code, tests and the set-up-profile skill.
+4. Change the wording list labels to: immigration, one of the demographic category names, or not_sensitive, and clear the labels so I can label with the new set.
+5. Update the walkthrough script (W6 and anything else affected).
+6. Run the impact check, including what this means for U3's review step and U6's answer key, and tell me before changing code if anything conflicts.
+
+When the change is done and pushed, stop for my labels and the Windows walkthrough as before."
+**AI Response**: "Recorded as U2 Code Generation change request 1. Starting with the impact check across requirements, stories, U2's design, U3's review step and U6's answer key, before any change."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3 stop; change request from Mikey He
+
+---
+
+## U2 Code Generation - Change Request 1 Impact Check and Questions
+**Timestamp**: 2026-12-16T19:40:00Z
+**User Input**: "(none since the change request)"
+**AI Response**: "Impact check done before any change, as Mikey He asked. Four conflicts found: C1 FR-3.4, US-3.2 and US-2.2 forbid Claude inferring a sensitive answer, and a proposal from the saved facts is an inference; C2 FR-2.4's single fill batch versus approval before typing (U3's flow); C3 FR-7.1 and US-7.1's review list groups and U1's planned-action and DecidedBy shapes have no place for a student-approved answer; C4 U6's BR-KEY-5, applicant.json, demo/key.ts and SC1 (16 of 38 sensitive decisions are immigration fields; their expected values do not change). Written with the changes that do not conflict and eight questions (pronouns, storage of the facts, approval timing, free-text immigration fields, the new FR-3.4 text, recognition of immigration questions, the review list and log, U6's key) in `construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`. Requirements, stories, design and code are unchanged until the answers. The wording list's labels are all still empty (none was committed). Impact check result for working agreement 1: requirements FR-2.4, FR-3.1 to FR-3.4 and FR-7.1, and stories US-2.2, US-3.1, US-3.2 and US-7.1 will change, as listed in the file."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, change request 1; waiting for Mikey He's answers
+
+---
