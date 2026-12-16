@@ -3155,3 +3155,11 @@ Please record them as approximate."
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 6
 
 ---
+
+## U6 Fixtures - SC7 Top-3 Records Written
+**Timestamp**: 2026-12-16T23:26:20Z
+**User Input**: (none; continues the SC7 request and chat times)
+**AI Response**: "Recorded both top-3 records in fixtures/postings/expectations.json as agreed, with the approximate times (23:21:00Z proposal and Mikey He's yes; 23:23:00Z for Tifany Martinez and Chen Chen (Frank), and statusAt), noted as approximate in aidlc-state.md. The fixture checks pass. test/demo/scoreShell.test.ts expected SC7 to fail while the records were empty; it now expects pass for a complete, ticked run. BR-SC7-6 holds: no weight was tuned. Committed and pushed on the U3 branch."
+**Context**: U6 fixtures, BR-SC7-5 and BR-SC7-9 (Mikey He)
+
+---

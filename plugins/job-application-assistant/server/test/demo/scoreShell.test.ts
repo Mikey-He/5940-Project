@@ -334,8 +334,9 @@ describe("demo:score end to end", () => {
       const second = readJson(join(run.path, "report.json")) as typeof first;
       for (const id of ["SC1", "SC2", "SC3", "SC4", "SC5", "SC6"])
         expect([id, status(second, id)]).toEqual([id, "pass"]);
-      // The committed top-3 records are still empty until the team proposes and agrees (BR-SC7-9).
-      expect(status(second, "SC7")).toBe("fail");
+      // The committed top-3 records are agreed by the team (BR-SC7-9, 2026-12-16), so a complete,
+      // ticked run passes SC7 too.
+      expect(status(second, "SC7")).toBe("pass");
       const summary = readJson(join(results, "summary.json")) as {
         criteria: { id: string; passed: number }[];
       };
