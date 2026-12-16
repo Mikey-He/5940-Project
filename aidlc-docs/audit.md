@@ -2354,3 +2354,19 @@ Then create the U5 branch from main and start U5 Tracking and Ranking Functional
 **Context**: CONSTRUCTION - U4 Code Generation approved
 
 ---
+
+## U4 Merged to main
+**Timestamp**: 2026-12-16T16:32:52Z
+**User Input**: (Mikey He's instruction logged in "Audit Timestamp Correction - 2026-12-15 Block; U4 Approval Received": "Open a pull request from u4-rule-learning to main, wait for CI, then merge it.")
+**AI Response**: "Pull request #5 (u4-rule-learning into main) opened; both CI runs passed on all 7 jobs (push 49846307581, pull_request 49846364864); merged with a merge commit, d957349, as Mikey He instructed. Eesha Kamran reviews U4 on main afterwards and repeats the teach-a-fix walkthrough on macOS (added to her pending list in aidlc-state.md)."
+**Context**: CONSTRUCTION - U4 merged
+
+---
+
+## U5 Functional Design - Start, Plan and Questions
+**Timestamp**: 2026-12-16T16:32:52Z
+**User Input**: (Mikey He's instruction logged in "Audit Timestamp Correction - 2026-12-15 Block; U4 Approval Received": "Then create the U5 branch from main and start U5 Tracking and Ranking Functional Design. As with U2 and U4, build on the existing baselines and ask only about what is new for U5.")
+**AI Response**: "Branch u5-tracking-and-ranking created from main at d957349. Step 1 (unit context) done from unit-of-work.md (U5 and its open item on deal-breaker wording), the story map, components.md and component-methods.md (C19, C20, C22, C23), requirements FR-10 to FR-13, stories US-11.1 to US-12.4, U1's tracking and ranking types, tables and error codes, U2's questionnaire, and U6's messages, postings, expectations and SC6/SC7 scoring. The plan lists what is already decided and asks 19 questions only about what is new: link key, identity without a link, automatic moves, student statements, matching more than one application, high confidence, conflicts, Submitted from a confirmation, message IDs without a header, undo, No response and order, CSV export, location matching, must-haves, evidence checks, the score formula, deal-breaker wording, ranking again and the comparison, and the Gmail stretch goal. Several recommendations would change U1 contracts (update_status, StatusSource, PostingFacts, compare_jobs) and FR-13.3 and US-12.3 (Question 14); none is made before Mikey He answers. Requirements and stories: no change yet. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Functional Design, plan and questions
+
+---
