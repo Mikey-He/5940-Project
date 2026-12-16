@@ -88,6 +88,16 @@ export default defineConfig({
           branches: 90,
           perFile: true,
         },
+        // U3-TEST-1 (U3 NFR Requirements Q7 A): 80% lines per U3 file, 90% branches for the
+        // decision parts: the planning order, entry number and option matching (core/plan.ts), and
+        // the outcome codes and alreadyFilled (core/review.ts). The run store is held by the
+        // src/store glob above; tools/u3.ts is added with its handlers (Code Generation step 7).
+        "src/core/usStates.ts": { lines: 80 },
+        "src/core/{plan,review}.ts": {
+          lines: 80,
+          branches: 90,
+          perFile: true,
+        },
       },
     },
   },

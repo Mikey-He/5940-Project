@@ -161,8 +161,8 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 2 - Pure cores
 
-- [ ] Step 4 - `src/core/usStates.ts`: the 50 states and DC, and the symmetric match. Tests and property P-U3-10 (state table part). U3-COMP-2.
-- [ ] Step 5 - `src/core/plan.ts`, `planPage`:
+- [x] Step 4 - `src/core/usStates.ts`: the 50 states and DC, and the symmetric match. Tests and property P-U3-10 (state table part). U3-COMP-2.
+- [x] Step 5 - `src/core/plan.ts`, `planPage`:
   - BR-PLN-1's order and BR-PLN-2 to BR-PLN-7;
   - the section kind and entry number from `section` and `entryHeading` (BR-ENT-0 to BR-ENT-3);
   - option matching (BR-OPT);
@@ -170,7 +170,7 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
   - reasons, `sectionsToAdd`, and the expected values.
 
   Example tests (U3-TEST-5: form 3's "School 1" under "Education" gives `fixtures/rules.json`'s fingerprint and entry 0; state codes) and properties P-U3-1 to P-U3-5 and P-U3-10. 90% branch coverage. Stories: US-2.1, US-2.2, US-2.3, US-3.2, US-4.2, US-5.2.
-- [ ] Step 6 - `src/core/review.ts`:
+- [x] Step 6 - `src/core/review.ts`:
   - `alreadyFilled` (BR-REF-1);
   - outcomes, including `notTyped`, `failed` and `long` (`domain-entities.md` 8);
   - the review list: groups, `disabledRules`, `teachOffer` with U4's eligibility, `ready`, and BR-APR-9's limits.
@@ -178,6 +178,13 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
   Example tests and properties P-U3-6 and P-U3-7. 90% branch coverage. Stories: US-7.1, US-9.2.
   - `vitest.config.ts`: U3's per-file thresholds (U3-TEST-1). `test/u3/arbitraries.ts` and `test/arbitraries.ts` extended (U3-TEST-2).
   - Checkpoint 2: local checks; bundle rebuilt; commit and push; CI on all jobs.
+  - Done 2026-12-16 (steps 4 to 6):
+    - `usStates.ts`: 51 entries, `stateCode`, `sameState` (symmetric by construction); 4 tests with P-U3-10's state part.
+    - `plan.ts`: `planPage(fields, profile, saved, rules)` returns the plan, the expected values, the reason code of every blank or `ask_claude` field and `sectionsToAdd`; helpers `matchOption`, `needsFieldValue`, `withFieldValue`, `uploadKind`, `headingNumber`, `entryCounts`, `indexedKey`, `REASON_TEXT`. 27 tests with P-U3-1 to P-U3-5 and P-U3-10's option part.
+    - `review.ts`: `checkFilled` (3.2 steps 2 to 4), `keptValues`, `alreadyFilled`, `outcomes`, `ruleChecks`, `reviewList`, `sheetOutcomes`; 18 tests with P-U3-6 and P-U3-7.
+    - Design first, recorded in the U3 functional design before the code: password, hidden and disabled controls are left out by the skill, since `Field` cannot show them (DE 3); `sectionsToAdd` counts only kinds the page shows (DE 2); a rule's `{{field.value}}` takes the matching option on a choice field (DE 3); two review-list texts (DE 8); only rules that ran are reported to `noteReadBack` (BR-RB-5, business-logic-model 3.3).
+    - `vitest.config.ts`: U3-TEST-1 thresholds for `plan.ts`, `review.ts` (90% branches) and `usStates.ts`. `test/u3/arbitraries.ts` added.
+    - Local checks: build (bundle unchanged: the cores are not yet imported), `build:demo`, typecheck, lint, format, audit (0), `check:deps`, 1,145 tests passed and 14 skipped with coverage, 37 page tests, 15 replay tests. Checkpoint 1 CI passed on all jobs.
 
 ### Checkpoint 3 - Run store and tools
 

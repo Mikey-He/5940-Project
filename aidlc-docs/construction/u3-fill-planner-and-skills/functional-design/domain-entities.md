@@ -34,7 +34,7 @@ A page is a step of the form as the page shows it. Form 2's step heading is the 
 | Entry number | 0-based index into the profile's entries of that kind, which are confirmed records in résumé order (U2). It is the heading number minus 1 when there is one. Otherwise the fields of the same kind on the page are counted in page order: each new occurrence of a key already seen on the page starts the next entry |
 | Profile key | U2's bracket form, `education[1].school`. U1's documents that write `experience.1.end_date` are corrected to this form (section 12) |
 | Missing entry | An entry number with no profile entry: the field is blank and flagged "no such entry in your profile" |
-| Section to add | For `education` and `experience`: profile entries that have no section on the page. `plan_fill` returns the count per kind (`sectionsToAdd`) |
+| Section to add | For `education` and `experience`: profile entries that have no section on the page. `plan_fill` returns the count per kind (`sectionsToAdd`). It is counted only for a kind the page shows at least one field of, because the "Add" control sits inside that kind's section (BR-ENT-4); a page without the kind, such as a contact step, has nothing to add *(Code Generation step 5, 2026-12-16)* |
 
 ## 3. Planned Actions in U3
 
@@ -52,6 +52,10 @@ U1's eight action kinds are kept. What each means in a U3 plan:
 | `skip` | A field that must stay as it is: a missing entry, a control that cannot be filled (a password field, a hidden field), or a disabled control | None; `reason` says why; flagged |
 
 The order of the checks is in `business-rules.md` BR-PLN-1.
+
+**What the server can see of step (1)** *(Code Generation step 5, 2026-12-16)*: `Field` has no type, role or flag for a password, hidden or disabled control, so the server cannot recognise one. The fill skill therefore leaves those controls out of `plan_fill`, as the read-back script does (NFR Design 4); they are never typed either way (FR-2.7, BR-TAB-4). In code, the `skip` with "this control cannot be filled by the plugin" is given to a file field of no known kind (BR-PLN-4). No contract change is needed.
+
+**A rule's `{{field.value}}` from the profile** *(Code Generation step 5)*: on a choice field with known options, the profile value is put in as the one option it matches (section 5). When it matches none or several, `{{field.value}}` is left for Claude, as for a field without a profile key.
 
 ## 4. Sensitive Mark
 
@@ -116,6 +120,8 @@ A ref in `notTyped` has no original and no approved value, is not typed, and kee
 | `skipped` | In `notTyped` with `student_skipped` | "skipped by you" |
 
 Fields in `notTyped` with `claude_undecided` or `long_value` get `flagged`, with the planned reason or `long_value`, whatever their read-back says.
+
+Review-list reasons *(Code Generation step 6, 2026-12-16)*: a flagged field shows its planned reason (section 10). Two cases have no planned reason and get a fixed text: a field Claude left undecided whose plan gave no reason (an answer, an immigration question, an upload, or a rule's `{{field.value}}`) shows "left blank for you to fill"; a rule field whose rule was turned off on this page shows "the saved fix stopped working and was turned off" (BR-RFL-1). The other outcomes show "the page shows a different value", "could not be checked" and "could not be filled".
 
 - **Already filled (Q13 A):** a field whose original value already matched its expected value was not typed. It is read back like the others and gets `ok`. The review list counts it as "already filled".
 - **Fill sheet:** fields get `not_checked` (a filled value) or `flagged` (blank) when the run closes, because nothing is read back (US-9.4).

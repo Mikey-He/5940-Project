@@ -83,7 +83,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 | BR-RB-2 | A search field or combobox that reads empty is read once more after 1 more second. |
 | BR-RB-3 | A value that still cannot be read (the script was declined, or the field is hidden) is sent as `null`, never guessed. A value over 5,000 characters is reported as `null` with `long: true`. An upload is read as the file name the page shows. |
 | BR-RB-4 | In phase `verified`, code compares each read-back with the kept expected or approved value using U4's `valuesMatch`, and sets each field's outcome as in `domain-entities.md` 8. Claude does not judge matches. |
-| BR-RB-5 | A rule field's comparison is passed to U4's `noteReadBack`. A failure disables the rule in the same transaction (U4 BR-USE-5, BR-LIFE-3). |
+| BR-RB-5 | A rule field's comparison is passed to U4's `noteReadBack`. A failure disables the rule in the same transaction (U4 BR-USE-5, BR-LIFE-3). Only a rule that ran is reported: not a field in `notTyped` or `alreadyFilled` *(Code Generation step 6, 2026-12-16)*. |
 | BR-RB-6 | Expected and approved values are kept in memory with the originals and cleared with them. They are never stored, logged or returned (BR-MEM, extended). |
 
 ## 9. Rule Failure in the Same Fill (BR-RFL, Q7 A)

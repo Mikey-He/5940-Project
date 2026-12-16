@@ -121,7 +121,7 @@ U3 has three parts:
    - a read-back marked `failed: true` gets `failed`; a `null` read-back gets `not_checked`;
    - otherwise `valuesMatch` with the kept value gives `ok` or `readback_mismatch`.
 3. In one transaction:
-   - for each rule field, call `noteReadBack` (success only for `ok`), which disables a failing rule;
+   - for each rule field whose rule ran, call `noteReadBack` (success only for `ok`), which disables a failing rule. A rule field in `notTyped` or in `alreadyFilled` did not run its rule, so it is not reported: a fix the student skipped is not a fix that failed *(Code Generation step 6, 2026-12-16)*;
    - write each field's `decided_by` and `outcome`;
    - the page becomes `verified`; set `verified_at` and the run's activity.
 4. Build the review list (`domain-entities.md` 9): groups, `disabledRules`, `teachOffer` (U4 BR-ELG), `alreadyFilled` count, `ready`.

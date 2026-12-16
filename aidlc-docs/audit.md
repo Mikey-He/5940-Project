@@ -2964,3 +2964,11 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 1
 
 ---
+
+## U3 Code Generation - Checkpoint 2
+**Timestamp**: 2026-12-16T20:42:39Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 4-6 done: core/usStates.ts, core/plan.ts (planPage) and core/review.ts (checkFilled, keptValues, alreadyFilled, outcomes, ruleChecks, reviewList, sheetOutcomes), with 49 tests and properties P-U3-1 to P-U3-7 and P-U3-10. Design notes recorded in the U3 functional design before the code: password, hidden and disabled controls are left out by the skill because Field cannot show them; sectionsToAdd counts only kinds the page shows; a rule's field value takes the matching option; two review-list texts; only rules that ran are reported to noteReadBack. Checked against requirements.md and stories.md: no requirement or story changes (FR-2.7, FR-2.8, US-7.1, US-9.2 unchanged). Coverage thresholds added. Local checks passed (1,145 tests, 37 page, 15 replay). Checkpoint 1 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 2
+
+---
