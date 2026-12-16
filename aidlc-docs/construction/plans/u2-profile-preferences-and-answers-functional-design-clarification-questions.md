@@ -17,7 +17,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - these are confirmed facts whose labels mean exactly one key; filling them from the table removes a Claude decision on every form, for the same reason as Q1.
 
-[Answer]:
+[Answer]: Use the recommendation. Add label table entries for street, city, state, postal code and website in the same change as "Full name", and keep bare "address" out because it is too vague. The U6 answer-key change request should cover all of these fields. Note that a form's State field may list full names ("New York") while the profile holds "NY"; that matching stays with U3's option rules.
 
 ## Clarification Question 2
 Q12 keeps work authorization and sponsorship as separate categories. Some forms ask one question that names both, for example "Are you legally authorized to work in the United States without sponsorship?". Neither saved answer alone answers it: Q12's F-1 student on OPT is authorized now but will need sponsorship later. What happens to such a field?
@@ -30,7 +30,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - combining two answers is exactly the interpretation FR-3.4 forbids, and a blank, flagged field is FR-3.3's safe default.
 
-[Answer]:
+[Answer]: Use the recommendation. A question that combines work authorization and sponsorship is left blank and flagged, and Claude never combines the two saved answers. It is a sensitive question, and a wrong combined answer on a real application is worse than asking the student once.
 
 ## Clarification Question 3
 Impact check for Q12 (you asked whether FR-3.3 needs clarifying): yes. FR-3.3 says a sensitive field is filled "only by exact question match", and US-3.2's first criterion says "a sponsorship radio group that matches her saved sponsorship question". With Q12 A the match is on the category (a fixed phrase list), and the answer must match the field's options exactly (Q13 A). Read literally, the current wording describes option B of Q12, which was not chosen. Should the wording change?
@@ -43,4 +43,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the requirement should say what the plugin does; leaving the old wording invites a later reviewer to read it as Q12 B.
 
-[Answer]:
+[Answer]: Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in requirements.md and to US-3.2 in stories.md, with a change-log entry in each and an audit entry, and show me the new text in your completion message.

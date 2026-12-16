@@ -7,6 +7,7 @@
 
 **Change note (version 2)**: E6 Shared Fix Library (US-6.1 to US-6.4) and US-9.3 (GitHub unreachable) were removed with requirement FR-6. US-1.5, US-10.5, E11 (US-11.1 to US-11.7) and E12 (US-12.1 to US-12.4) were added. US-5.2, US-8.1, US-9.2, US-10.3 and US-10.4 were updated.
 **Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`. The U1 run-ownership change request (2026-12-15) added two more US-7.2 criteria for two open sessions (NFR-4.4); see `aidlc-docs/construction/plans/u1-foundation-and-contracts-nfr-requirements-clarification-questions.md`.
+**Construction note (2026-12-16)**: U2 Functional Design clarified US-3.2's first criterion together with FR-3.3 (requirements version 2.5): a sponsorship question is recognized by its category's fixed phrase list, not by matching the saved question text (Q12 A, CQ3 A, Mikey He). See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md`.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -149,7 +150,7 @@ As an international student, I want to set my answers to sponsorship, work-autho
 As an international student, I want a sensitive question filled only when it matches a question I answered, and left blank otherwise, so that the plugin never decides my status for me.
 
 **Acceptance criteria**
-- Given a sponsorship radio group that matches her saved sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.
+- Given a sponsorship radio group that the plugin recognizes as a sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.
 - Given a veteran-status question with no saved answer, Then the field is left blank and flagged, and the plugin does not choose "I prefer not to answer".
 - Then Claude does not draft, infer or learn any sensitive answer, and no rule is applied to a sensitive field.
 

@@ -42,7 +42,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 
 **Open items carried into U2** (decide in U2)
 - From U6 NFR Requirements (Mikey He, 2026-12-15, U6-TEST-4): a teammate confirms once by hand that Claude reads every value of each generated fixture résumé correctly, and records it in U2's Code Generation summary. A CI check already proves every value is in each PDF's text.
-- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it).
+- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it). Decided in U2 Functional Design (Q1 A, CQ1 A, Mikey He, 2026-12-16): yes, as a derived `contact.full_name`, together with entries for street, city, state, postal code and website; U6 change request 4 updates the answer key in U2 Code Generation.
 
 ## U3 - Fill Planner and Skills
 

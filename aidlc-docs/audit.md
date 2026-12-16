@@ -1460,3 +1460,33 @@ Q20: A. Deleting can't be undone, so typing a word prevents an accidental "yes" 
 **Context**: CONSTRUCTION - U2 Functional Design, step 2 (clarification questions written; waiting for Mikey He's answers)
 
 ---
+
+## U2 Functional Design - Clarification Answers
+**Timestamp**: 2026-12-16T07:30:00Z
+**User Input**: "Clarification answers (Mikey He):
+
+CQ1: Use the recommendation. Add label table entries for street, city, state, postal code and website in the same change as "Full name", and keep bare "address" out because it is too vague. The U6 answer-key change request should cover all of these fields. Note that a form's State field may list full names ("New York") while the profile holds "NY"; that matching stays with U3's option rules.
+
+CQ2: Use the recommendation. A question that combines work authorization and sponsorship is left blank and flagged, and Claude never combines the two saved answers. It is a sensitive question, and a wrong combined answer on a real application is worse than asking the student once.
+
+CQ3: Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in requirements.md and to US-3.2 in stories.md, with a change-log entry in each and an audit entry, and show me the new text in your completion message."
+**AI Response**: "Copied the answers verbatim into the clarification file. Applying CQ3: FR-3.3 and US-3.2's first criterion reworded (requirements.md version 2.5, stories.md change note), then writing the U2 functional design, U6 change request 4 (answer key: Full name and the five contact fields) and the U1 contract changes."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 complete (all questions answered by Mikey He)
+
+---
+
+## Requirements Clarification - FR-3.3 and US-3.2 (approved by Mikey He)
+**Timestamp**: 2026-12-16T07:35:00Z
+**User Input**: (CQ3 in the entry above: "Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in requirements.md and to US-3.2 in stories.md, with a change-log entry in each and an audit entry, and show me the new text in your completion message.")
+**AI Response**: "FR-3.3 old: 'A sensitive field is filled only by exact question match; with no answer set it is left blank and flagged; the plugin never selects \"I prefer not to answer\" on its own.' FR-3.3 new: 'A sensitive field is filled only when its question matches exactly one category's fixed phrase list and the student's fixed answer for that category matches exactly one of the field's options; otherwise it is left blank and flagged; the plugin never selects \"I prefer not to answer\" on its own.' US-3.2 first criterion old: 'Given a sponsorship radio group that matches her saved sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.' New: 'Given a sponsorship radio group that the plugin recognizes as a sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.' requirements.md change log version 2.5; stories.md change note. No other requirement or story changes."
+**Context**: INCEPTION artifacts changed during CONSTRUCTION - U2 Functional Design (Q12 A, CQ3 A, approved by Mikey He)
+
+---
+
+## U2 Functional Design - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T08:00:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote the U2 functional design in `construction/u2-profile-preferences-and-answers/functional-design/`: domain-entities.md (normalization, profile records and deduplication keys, flattened profile with derived contact.full_name, saved answers with scope, content words, find order and age, sensitive answers with fixed phrase lists, classification including 'ambiguous', option match, shared countWords, documents, questionnaire defaults, three U1 contract changes), business-rules.md (BR-PRO, BR-REG, BR-SEN, BR-ANS, BR-QST, BR-DEL, BR-SKL with Windows path handling, BR-PRIV; properties P-U2-1 to P-U2-11; extension compliance), business-logic-model.md (the skill conversation with a Mermaid flowchart and text alternative, each tool's logic, changed and missing file flows, use by other units, open items). frontend-components.md N/A. U6 change request 4 raised (answer key: Full name and street, city, state, postal code and website fields to decidedBy profile; made in U2 Code Generation). U1 contract changes recorded as planned: confirm_profile_section remove, six label table entries, countWords in src/core. Impact check: FR-3.3 and US-3.2 reworded as approved in CQ3 (requirements version 2.5, stories construction note); nothing else in requirements.md or stories.md changes. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: U2 NFR Requirements)."
+**Context**: CONSTRUCTION - U2 Functional Design complete; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran reviews the stage afterwards on GitHub.
+
+---

@@ -10,6 +10,7 @@
 | 2.2 | 2026-12-15 | NFR-4.4: two Claude Code sessions at once share one data folder; a session never closes or undoes a fill run started in the other | U1 Functional Design change request for run ownership (NFR Requirements plan Q4, Mikey He, Eesha Kamran), `audit.md` |
 | 2.3 | 2026-12-15 | Constraints: Zod 4 instead of Zod 3 (`tech-env.md` changed), because every Zod 3 release has the high-severity advisory GHSA-mrhx-c7xc-m3w5; no functional or non-functional requirement changes | U1 Code Generation CQ1 (Mikey He, Eesha Kamran), `audit.md` |
 | 2.4 | 2026-12-15 | Open Items: the Chrome plus MCP spike item is resolved. It ran in U1 Code Generation on Windows and macOS (works with limits on both); the fallback is not triggered, so browser mode stays the default and FR-2.9's fill sheet stays the fallback. No functional or non-functional requirement changes | U1 Code Generation checkpoint 3 (Mikey He, Eesha Kamran), `construction/u1-foundation-and-contracts/spike-result.md`, `audit.md` |
+| 2.5 | 2026-12-16 | FR-3.3 clarified: the match is on the category (a fixed phrase list per category, exactly one category) and the fixed answer must match exactly one of the field's options; the old wording "only by exact question match" described matching the saved question text, which was not chosen. No change in what is filled when no answer is set | U2 Functional Design Q12 A and clarification CQ3 A (Mikey He, 2026-12-16), `audit.md` |
 
 ## Intent Analysis Summary
 
@@ -72,7 +73,7 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 ### FR-3 Sensitive Questions (vision 3)
 - **FR-3.1** Sensitive categories: sponsorship, work authorization, and voluntary demographic questions (gender, race and ethnicity, veteran status, disability). (Q11)
 - **FR-3.2** The student sets a fixed answer once per category, stored in a separate table.
-- **FR-3.3** A sensitive field is filled only by exact question match; with no answer set it is left blank and flagged; the plugin never selects "I prefer not to answer" on its own.
+- **FR-3.3** A sensitive field is filled only when its question matches exactly one category's fixed phrase list and the student's fixed answer for that category matches exactly one of the field's options; otherwise it is left blank and flagged; the plugin never selects "I prefer not to answer" on its own.
 - **FR-3.4** Sensitive answers are never drafted, inferred, learned into a rule, or used in ranking.
 
 ### FR-4 Open-Question Answers (vision 4)

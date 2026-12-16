@@ -109,7 +109,7 @@ close(runId: string, reason: "next_page" | "done" | "abandoned"): void;
 ## C6 - Profile Service
 ```ts
 saveExtracted(records: ProfileRecordInput[]): { added: number; duplicates: number };
-confirmSection(section: Section, edits?: ProfileRecordEdit[]): number;
+confirmSection(section: Section, edits?: ProfileRecordEdit[], remove?: string[]): number;   // remove added by U2 Functional Design Q5 A
 confirmedRecords(): ProfileRecord[];
 flatten(records: ProfileRecord[]): Profile;
 ```
