@@ -57,8 +57,8 @@
   - the teach-a-fix skill
   - test components (executor, replay, fixtures)
   - shared resources
-- [ ] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
-  - 2026-12-16: U4-PERF-2 and BR-RSH-4 reworded first (Q1), recorded as a change to the approved NFR Requirements; BR-RPL-6 corrected (the replay uses the per-worker fixture server, not port 5940). `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
+- [x] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
+  - 2026-12-16: U4-PERF-2 and BR-RSH-4 reworded first (Q1), recorded as a change to the approved NFR Requirements; BR-RPL-6 corrected (the replay uses the per-worker fixture server, not port 5940). `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md`. Approved by Mikey He 2026-12-16.
 
 ## Questions
 

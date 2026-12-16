@@ -2099,3 +2099,19 @@ Q5: Look again 250 ms after the first new list appears, so a second list that is
 **Context**: CONSTRUCTION - U4 NFR Design complete, waiting for approval
 
 ---
+
+## U4 NFR Design - Approval by Mikey He; Start of U4 Code Generation
+**Timestamp**: 2026-12-17T13:30:00Z
+**User Input**: "I reviewed the U4 NFR design and approve it. Infrastructure Design is skipped for U4 as in the workflow plan, so continue to U4 Code Generation. For the plan, push at every checkpoint so CI runs, and stop only where my input is needed: the plan questions, the teach-a-fix walkthrough on Windows, and the completion message."
+**AI Response**: "U4 NFR Design approved by Mikey He; marked complete. Infrastructure Design skipped for U4 (workflow plan: no infrastructure). Starting U4 Code Generation Part 1 (planning)."
+**Context**: CONSTRUCTION - U4 NFR Design approved; Infrastructure Design skipped; Code Generation started
+
+---
+
+## U4 Code Generation - Part 1 Plan and Questions
+**Timestamp**: 2026-12-17T14:00:00Z
+**User Input**: (Mikey He's message of 2026-12-17T13:30:00Z)
+**AI Response**: "Code generation rule details loaded; the U2 plan used as the template. Plan written: construction/plans/u4-rule-learning-code-generation-plan.md, 18 steps in 5 checkpoints (1: U1 contract changes, migration 3, U6 change request 8; 2: cores, store, tools; 3: executor, fixtures/rules.json (U6 change request 7), replay, performance and concurrency; 4: skill, then stop for Mikey He's Windows walkthrough; 5: findings, documentation, completion). 3 questions: (1) how the replay reads a page field so its fingerprint equals Claude's reading (the functional design's open item); (2) how the replay's time is counted in CI next to U6-PERF-2's 2-minute budget; (3) the walkthrough set-up. Stop for Mikey He's answers and plan approval."
+**Context**: CONSTRUCTION - U4 Code Generation Part 1, waiting for answers and approval
+
+---
