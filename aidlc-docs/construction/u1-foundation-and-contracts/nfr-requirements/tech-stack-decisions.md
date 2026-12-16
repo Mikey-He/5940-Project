@@ -3,6 +3,7 @@
 **Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
 **Stage**: CONSTRUCTION - NFR Requirements
 **Sources**: `tech-env.md` (fixed stack and prohibited list), NFR Requirements plan Q5-Q13 and CQ5-CQ6, `nfr-requirements.md`.
+**Changed 2026-12-15 (U1 Code Generation CQ1)**: `zod` moved from 3.25.76 to 4.6.7 because every version below 4.6.6 has the high-severity advisory GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized constrained collections, CVSS 7.5) and no Zod 3 release is fixed; keeping Zod 3 would fail the `npm audit --audit-level=high` gate (U1-SEC-9).
 **Versions checked**: 2026-12-15, from the npm registry (`npm view`) and the Node.js release index (`nodejs.org/dist/index.json`). Code Generation pins exactly these versions with `npm install --save-exact`. If a version must change (for example a security advisory), this document is updated first (Construction working agreement 2).
 
 ## 1. Runtime
@@ -20,8 +21,8 @@
 
 | Package | Version | Purpose | Notes |
 | --- | --- | --- | --- |
-| `@modelcontextprotocol/sdk` | 1.32.2 | MCP server and stdio transport | Accepts Zod `^3.25 \|\| ^4.0`. The package also lists HTTP-server dependencies (for example `express`, `hono`); `npm audit` checks them, but esbuild bundles only what the stdio server imports, and U1-SEC-10 checks the bundle |
-| `zod` | 3.25.76 | Tool input and stored-record schemas | `tech-env.md` fixes Zod 3; 3.25.76 is the newest 3.x |
+| `@modelcontextprotocol/sdk` | 1.32.2 | MCP server and stdio transport | Accepts Zod `^3.25 \|\| ^4.0` (we use 4) and imports `zod/v4` internally. The package also lists HTTP-server dependencies (for example `express`, `hono`); `npm audit` checks them, but esbuild bundles only what the stdio server imports, and U1-SEC-10 checks the bundle |
+| `zod` | 4.6.7 | Tool input and stored-record schemas; JSON Schema for `tools/list` through the built-in `z.toJSONSchema` (step 4 of the Code Generation plan confirms it covers our schemas) | Newest release; 4.6.6 is the first version without GHSA-mrhx-c7xc-m3w5. Zod 4 APIs only: strict objects with `z.strictObject`, string formats as top-level functions (for example `z.url()`), `z.ZodType` instead of `ZodTypeAny`, issue codes of Zod 4 in the `INVALID_INPUT` builder |
 
 ### 2.2 Dev dependencies
 
@@ -57,15 +58,17 @@ No other package is added without updating this document. Any new runtime depend
 
 | Workflow and job | Runs on | Steps |
 | --- | --- | --- |
-| `ci.yml` - `test` (every pull request and push to `main`) | 6 jobs: Node 22.13.0 and 26.15.0, each on Windows, macOS and Ubuntu | `npm ci`; build; unit and property tests (100 cases, seed printed); two-process test; performance test (budgets enforced only on Ubuntu with Node 26.15.0, CQ5 A); coverage thresholds (U1-TEST-1) |
-| `ci.yml` - `checks` (every pull request and push to `main`) | Ubuntu, Node 26.15.0 | `tsc --noEmit`; ESLint; Prettier check; bundle check; dependency check script (exact versions, runtime allowlist, prohibited packages in the bundle, pinned Actions and runner labels); `npm audit --audit-level=high`; `npm sbom --sbom-format cyclonedx` uploaded as an artifact; `claude plugin validate --strict` |
+| `ci.yml` - `test` (every pull request, every push to `main`, and every push to a unit branch `u1-*` to `u6-*`) | 6 jobs: Node 22.13.0 and 26.15.0, each on Windows, macOS and Ubuntu | `npm ci`; build; unit and property tests (100 cases, seed printed); two-process test; performance test (budgets enforced only on Ubuntu with Node 26.15.0, CQ5 A); coverage thresholds (U1-TEST-1) |
+| `ci.yml` - `checks` (same triggers as `test`) | Ubuntu, Node 26.15.0 | `tsc --noEmit`; ESLint; Prettier check; bundle check; dependency check script (exact versions, runtime allowlist, prohibited packages in the bundle, pinned Actions and runner labels); `npm audit --audit-level=high`; `npm sbom --sbom-format cyclonedx` uploaded as an artifact; `claude plugin validate --strict` |
 | `nightly.yml` (schedule, once a day) | Same 6 jobs | Property tests with 1,000 cases and a random seed printed in the log (Q13 A, CQ6 A) |
 
 Pinning rules (Q6 A):
 - Every Action, for example `actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, is referenced by a full 40-character commit SHA with the version in a comment. The SHAs are looked up and recorded in Code Generation.
-- Runner labels name a fixed image version, for example `ubuntu-24.04`, `windows-2025` and `macos-15`; the labels available on GitHub at that time are confirmed in Code Generation. `-latest` is never used.
+- Runner labels name a fixed image version: `ubuntu-26.04`, `windows-2025` and `macos-26` (confirmed in Code Generation step 4, 2026-12-15; `nfr-design-patterns.md` section 10 C10). `-latest` is never used.
+- Action SHAs recorded in step 4: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`, `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, `actions/upload-artifact` v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
 - `actions/setup-node` gets the exact Node versions above, never `22.x` or `lts/*`.
 - The repository is public, so the macOS and Windows jobs cost no Actions minutes (CQ6 A).
+- Unit branches (changed 2026-12-15, Mikey He, after U1 checkpoint 4): `ci.yml` also runs on pushes to `u1-*` to `u6-*`, so a unit's results exist on GitHub for the reviewer before its pull request is opened. Once the pull request exists, a push runs CI twice (once for the push, once for the pull request); both runs must pass.
 
 ## 5. Test Tools and Settings
 
@@ -81,7 +84,7 @@ Pinning rules (Q6 A):
 
 | Gate | Configuration |
 | --- | --- |
-| TypeScript | `strict: true`, `noEmit` for the check, `module` and `moduleResolution` `NodeNext` |
+| TypeScript | `strict: true`, `noEmit` for the check, `module` and `moduleResolution` `NodeNext`; added in Code Generation step 3 (2026-12-15): `target` and `lib` `ES2023` (what Node 22 supports), `types: ["node"]`, `noUncheckedIndexedAccess` (an array or map lookup may be `undefined`, which matters for label tables and run pages), `noImplicitOverride`, `isolatedModules` and `verbatimModuleSyntax` (each file compiles alone, as esbuild needs), `skipLibCheck` |
 | ESLint | `@eslint/js` recommended, `typescript-eslint` recommended, `no-eval`, `no-implied-eval`, `no-new-func`; `no-restricted-imports` for `node:sqlite` in every file except `db.ts`; `no-restricted-imports` for `node:http`, `node:https`, `node:net`, `node:tls`, `node:dgram`, `node:http2` and `no-restricted-globals` for `fetch` in `server/src` |
 | Prettier | Default settings, checked with `prettier --check` |
 
@@ -90,7 +93,7 @@ Pinning rules (Q6 A):
 | Option | Why not |
 | --- | --- |
 | TypeScript 7.0.2 (newest release) | `tech-env.md` fixes TypeScript 5.x, and `typescript-eslint` 8.76.0 supports only TypeScript below 6.1 |
-| Zod 4.6.7 (newest release) | `tech-env.md` fixes Zod 3, and the approved schemas are written for Zod 3; a move to Zod 4 would be a reviewed contract change |
+| Zod 3.25.76 (newest 3.x) | Affected by the high-severity advisory GHSA-mrhx-c7xc-m3w5 with no fixed 3.x release; an audit exception would weaken the gate on its first run (CQ1, 2026-12-15). Originally chosen only because `tech-env.md` named Zod 3 |
 | `@types/node` 26 | It would let code use APIs that Node 22.13.0 lacks |
 | Jest or Mocha | `tech-env.md` fixes Vitest |
 | Caret or tilde ranges | SECURITY-10 and Q6 A require exact versions |

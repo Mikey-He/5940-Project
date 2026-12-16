@@ -201,6 +201,8 @@ guardRun(runId, now):                                (before every plan_fill wit
 
 Why both the PID and the 24-hour rule: after a crash or a reboot, the operating system can give the dead owner's PID to an unrelated program, so the PID check alone could keep a dead run open forever. The 24-hour rule closes such a run within a day, and a real fill never goes 24 hours without a tool call (CQ2 A).
 
+Accepted limitation (checkpoint 2 review comment 2, team decision 2026-12-15): if a Claude Code session crashes and its PID is later reused by an unrelated program, `ownerStatus` cannot tell that program from the owner and returns `LIVE_OTHER`, so the dead session's run stays open for up to 24 hours after its last activity. During that time another session cannot continue, undo or close it (`RUN_STATE_INVALID`, "belongs to another open Claude Code session"); the student can start a new fill. The next server start or `guardRun` call after the 24 hours closes it as `inactive`. No data is lost or changed by the wait. Telling the programs apart (for example by process start time) needs platform-specific code and is not worth it for this edge case.
+
 ```mermaid
 sequenceDiagram
     participant A as Server A in session 1
@@ -279,6 +281,8 @@ U1 part (built with U1; runs are seeded through the repository, because C5 is bu
 1. Seed an open run owned by live process A; start server B: the run stays open. Seed a run owned by a PID that does not exist and one whose `last_activity_at` is 25 hours old with a live owner; after B starts, they are closed as `session_ended` and `inactive`.
 2. A and B write at the same time (for example 200 inserts each): every call either succeeds or fails closed with `INTERNAL_ERROR`; nothing is partly written and `PRAGMA integrity_check` passes (BR-DB-6).
 3. Close B's standard input: B closes only its own open runs as `session_ended` and exits with code 0 (BR-RUN-12). Kill A hard: the next server start closes A's runs as `session_ended`.
+
+How the U1 part is built (Code Generation step 14, 2026-12-15): in U1 the only tool that writes is `delete_my_data`, and a server's instance ID is random and never written out, so a test cannot seed runs that a running server owns. Item 2 therefore has A and B each call `delete_my_data` 200 times while the test process, as a third writer, inserts 200 groups (one run with 5 pages each, one transaction per group); afterwards every remaining run has all 5 pages and `PRAGMA integrity_check` returns `ok`. Item 3 checks that B's shutdown leaves every run of another owner open, logs `server_stopped` and exits with code 0 within 3 seconds; that a server closes its own runs is tested in `lifecycle.test.ts` (`createShutdown`) until U3's part creates runs through `plan_fill` and checks it end to end.
 
 U3 part (added when C5 is built, through the real tools):
 4. A plans a page and sends phase `filled`; B calls `record_fill_result`, `undo_page`, `close_run` and `plan_fill` with A's `runId`: each fails with `RUN_STATE_INVALID` and the run is unchanged (BR-RUN-11).

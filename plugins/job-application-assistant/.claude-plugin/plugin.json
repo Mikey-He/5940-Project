@@ -1,0 +1,8 @@
+{
+  "name": "job-application-assistant",
+  "version": "0.1.0",
+  "description": "Helps students fill job applications from a confirmed profile, learn fixes for hard form controls, track every application and rank saved postings by fit.",
+  "author": {
+    "name": "INFO 5940 Job Application Assistant team"
+  }
+}

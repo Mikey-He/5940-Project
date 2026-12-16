@@ -1,0 +1,40 @@
+# Nightly property tests (U1-TEST-3): every property with 1,000 cases and a new random seed on all
+# 6 jobs. The seed is printed on every run; a failing seed becomes a fixed regression test.
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: plugins/job-application-assistant/server
+
+jobs:
+  properties:
+    name: properties (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025, macos-26]
+        node: [22.13.0, 26.15.0]
+    env:
+      PBT_RUNS: "1000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install (exact versions from the lock file)
+        run: npm ci
+      - name: Build the bundle
+        run: npm run build
+      - name: All tests with 1,000 cases per property (seed printed)
+        run: npm test

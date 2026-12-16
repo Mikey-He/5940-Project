@@ -87,5 +87,5 @@ Text alternative: for tracking, the track skill turns a pasted message or statem
 | Claude Code (Claude Sonnet 5.5 in development) | Skills | Student's own plan; no API key in the product |
 | Claude in Chrome | C2, C3, C20 (reading the open posting) | Student's visible browser |
 | Claude Gmail connector (read only, stretch goal) | C19 | Only on request |
-| `@modelcontextprotocol/sdk`, `zod` 3, `node:sqlite` | Server | Built-in SQLite, no native module |
+| `@modelcontextprotocol/sdk`, `zod` 4 (changed from 3 in U1 Code Generation CQ1, 2026-12-15: security advisory), `node:sqlite` | Server | Built-in SQLite, no native module |
 | Vitest, fast-check, Playwright Test, GitHub Actions | Tests, C17 | Development only |

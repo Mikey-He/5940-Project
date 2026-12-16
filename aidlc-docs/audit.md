@@ -595,3 +595,318 @@ We approve U1 NFR Design. Please commit and push all current changes to the repo
 **Context**: CONSTRUCTION - U1 NFR Design approved; next U1 Code Generation.
 
 ---
+## Session Resumption - U1 Code Generation Start (Part 1 Planning)
+**Timestamp**: 2026-12-15T19:46:04Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. We are ready to start U1 Code Generation. Please ask any questions you have before proceeding."
+**AI Response**: "Read aidlc-state.md. For the current unit U1, Functional Design, NFR Requirements and NFR Design are complete; the first unchecked item for U1 is Code Generation, which had no plan file yet. Loaded the code generation rules, session continuity rules, the U1 functional design, NFR requirements, tech stack decisions, NFR design patterns and logical components, unit-of-work.md, the story map and the dependency matrix. Created construction/plans/u1-foundation-and-contracts-code-generation-plan.md: planning checklist (P1 and P2 checked), unit context (no primary stories; supports 13 stories; interfaces provided to U2-U6; 15 tables of migration 1; only delete_my_data is a real handler), code locations, five defaults chosen by the plan (plugin.json metadata, package.json settings, .gitignore additions, a Development section in README.md, confirming library behavior before code depends on it), 8 questions with a Recommendation line each and every [Answer]: left blank (spike location, spike server build, spike testers and operating systems, continuing while the spike result is pending, branch and pull request, review checkpoints, local builds and tests with the Node version, skill folder contents), 19 generation steps (spike, scaffold, library confirmations with design updates first, skills, contracts, labels and fingerprints, run ownership, logger, repository and migration 1, registry and wrapper, lifecycle, build and bundle, integration tests, dependency check, CI, documentation, deployment check, final verification), story traceability and the extension rules checked per step. Observed: the claude CLI is not installed on the driver's machine and local Node is 24.12.0 (CI uses 22.13.0 and 26.15.0); both are covered by Questions 3 and 7. Impact check: creating the plan changes no requirement or story; Question 1 A would add spikes/ to the unit-of-work.md file tree."
+**Context**: CONSTRUCTION - U1 Code Generation Part 1, plan steps P1 and P2 complete; waiting for the team's answers.
+
+---
+## Code Generation (U1) - Answers Recorded, Plan Updated
+**Timestamp**: 2026-12-15T19:52:24Z
+**User Input**: "Here are Mikey's and Eesha's answers to the U1 Code Generation plan questions. Please write each one into its [Answer]: field as given.
+
+Q1: A. A committed spike can be repeated on another machine or after a Claude Code update, and it stays out of the real 29-tool plugin.
+Q2: A. Using the real SDK means the spike can only fail for the reason it tests.
+Q3: A. Mikey He runs the spike on Windows and Eesha Kamran runs it on macOS, both following the spike README. Claude Code is now installed on Mikey's machine.
+Q4: A. The contracts are the same either way, so waiting would not change any U1 file.
+Q5: A. A branch and pull request is the only way to meet the rule that Eesha approves before merge, and it is the first real run of our CI.
+Q6: A. Eesha reviews at all four checkpoints; a contract mistake should be caught before the repository and tools are built on it.
+Q7: B. Run the local checks at each checkpoint, but with the Node 24.12.0 already installed. CI runs Node 22.13.0 and 26 on every pull request, so the minimum version is already checked there; a second local Node version adds setup risk without adding coverage.
+Q8: A. Final names and descriptions settle the folder structure and validation now, and a "not built yet" body matches how the stub tools answer.
+
+We keep the five defaults."
+**AI Response**: "Wrote the 8 answers verbatim into construction/plans/u1-foundation-and-contracts-code-generation-plan.md. Checked them: no vague answers or contradictions (Q7 B stays consistent with U1-COMP-2 because @types/node 22 still rejects newer APIs in the type check, and CI covers Node 22.13.0 and 26.15.0). Note: the claude command is not yet visible from the AI's shell session (PATH not refreshed since the install); this does not block the spike, which Mikey runs in his own terminal, and is rechecked before step 18. Checked plan step P3. Updated the plan: an Answers Applied section, the spike path spikes/chrome-mcp/ and its file list, branch u1-foundation-and-contracts created before step 1, testers on steps 2, checkpoint and Node 24.12.0 wording, skill folder contents with owning units, and the pull request in step 19. Applied Q1 A to inception/application-design/unit-of-work.md (spikes/chrome-mcp/ added to the file tree). Impact check: requirements.md and stories.md need no edit; the file tree addition is a design-level change."
+**AI Prompt**: "Please review the updated U1 Code Generation plan and approve it (or request changes) before generation starts with step 1."
+**Context**: CONSTRUCTION - U1 Code Generation Part 1, step P3 complete, P4 plan updated; awaiting approval.
+
+---
+## Code Generation (U1) - Plan Approval
+**Timestamp**: 2026-12-15T19:54:57Z
+**AI Prompt**: "Please review the updated U1 Code Generation plan and approve it (or request changes) before generation starts with step 1."
+**User Input**: "We approve the U1 Code Generation plan.
+
+One request before committing anything: unit-of-work.md was saved with Windows CRLF line endings, so its diff shows the whole file changed when only the spikes/chrome-mcp/ line was added. Please keep every file in LF line endings, as the plan's .gitattributes step intends, so Eesha's pull request review shows only real changes. Please check the other files you edited today for the same problem.
+
+Then start Part 2 with step 1, the spike."
+**AI Response**: "Recorded the plan approval (P4 and P5 checked). Line endings: git already stored every tracked file as LF (git ls-files --eol showed i/lf for all 70), but core.autocrlf=true on the driver's machine checked out 42 files as CRLF, and the AI's text-mode edits wrote CRLF, including the new plan file. Created .gitattributes at the repository root (* text=auto eol=lf, plus both committed bundles as text eol=lf), converted all 43 affected working files to LF, and renormalized; the staged diff now shows only the real changes (.gitattributes, aidlc-state.md, audit.md, one line in unit-of-work.md) plus the new plan file. Recorded in plan step 3 that .gitattributes was created early at the team's request. Starting Part 2: branch u1-foundation-and-contracts, then step 1. Impact check: line endings and .gitattributes change no requirement or story."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 Code Generation Part 1 complete; Part 2 starts with step 1.
+
+---
+## Code Generation (U1) - Step 1 Paused, Clarification Question
+**Timestamp**: 2026-12-15T19:56:07Z
+**User Input**: (none; raised during step 1)
+**AI Response**: "Created branch u1-foundation-and-contracts and started step 1. Installing the pinned spike dependencies (@modelcontextprotocol/sdk 1.32.2, zod 3.25.76, esbuild 0.28.2, exact) made npm audit report a high-severity advisory in zod: GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized constrained collections, CWE-770, CVSS 7.5), affecting every version below 4.6.6; no Zod 3 release is fixed. This conflicts with the approved Zod 3 pin (tech-env.md, tech-stack-decisions.md 2.1 and 7) and with the CI gate npm audit --audit-level=high. Paused step 1 and created construction/plans/u1-foundation-and-contracts-code-generation-clarification-questions.md with CQ1 (move to zod 4.6.7, or keep 3.25.76 with a reviewed audit exception), a Recommendation line and a blank [Answer]:. Noted the pause under plan step 1. Impact check: the question changes no requirement or story; either answer changes tech-env.md and tech-stack-decisions.md, which are design documents."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 paused; waiting for CQ1.
+
+---
+## Code Generation (U1) - CQ1 Answered, Design Updated, Step 1 Complete
+**Timestamp**: 2026-12-15T20:00:05Z
+**User Input**: "CQ1: Move to zod 4.6.7. No schema code exists yet, so switching costs almost nothing today, and the MCP SDK supports Zod 4. We only picked Zod 3 because tech-env.md said so, not for a technical reason. Keeping 3.25.76 with an exception would weaken the audit gate we set in NFR Requirements on its very first run.
+
+Please update tech-env.md, tech-stack-decisions.md and any design text that names Zod 3 or uses Zod 3-only APIs, with the usual impact check, then re-run npm audit and continue the spike."
+**AI Response**: "Wrote the CQ1 answer verbatim into construction/plans/u1-foundation-and-contracts-code-generation-clarification-questions.md. Updated documents before any code (working agreement 2): tech-env.md (Validation row: Zod 4 with the reason; plan_fill example uses z.url({ protocol: /^https?$/ }) instead of the deprecated z.string().url()); tech-stack-decisions.md (change note, SDK row, zod row 4.6.7 with the Zod 4 API rules: z.strictObject, top-level string formats, z.ZodType, Zod 4 issue codes; section 7 now lists Zod 3.25.76 as not taken); logical-components.md (jsonSchema.ts only if z.toJSONSchema does not cover our schemas; ZodTypeAny replaced by z.ZodType); nfr-design-patterns.md 5.1 (Zod 4's z.toJSONSchema first); component-dependency.md (zod 4); unit-of-work.md file tree note; code generation plan (zod 4.6.7 in steps 1 and 3; step 4 (a) checks z.toJSONSchema with strict objects). Closed NFR plan files keep their historical Zod 3 wording. Impact check: requirements.md IS affected: its Constraints list named Zod 3; changed to Zod 4 and added change-log version 2.3 (no functional or non-functional requirement changes). stories.md is not affected. Reinstalled the spike with zod 4.6.7: npm audit found 0 vulnerabilities. Completed step 1: spikes/chrome-mcp/ with plugin.json, .mcp.json, server/src/index.ts (echo tool), server/build.mjs (the real plugin's esbuild options), committed bundle server/dist/index.js (1.2 MB, LF), package.json and package-lock.json (exact pins), page.html, serve.mjs (loopback page server for the spike only) and README.md (run script, result categories, result form). Stdio smoke test passed: only JSON-RPC lines on standard output, tools/list, echo and an invalid input answered. Noted for step 4: the SDK's JSON Schema lacks additionalProperties: false and its validation errors use library text, confirming the wrapper as the only validation gate."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 complete; step 2 needs the spike runs on Windows and macOS.
+
+---
+## Code Generation (U1) - Commit and Push for the Spike
+**Timestamp**: 2026-12-15T20:01:12Z
+**User Input**: "Yes, commit and push u1-foundation-and-contracts so Eesha can run the spike on macOS."
+**AI Response**: "Committing all staged changes (line-ending fix and .gitattributes, approved code generation plan, CQ1 and the Zod 4 document updates, requirements.md version 2.3, spike step 1) on branch u1-foundation-and-contracts and pushing it to origin, so Eesha Kamran can run spikes/chrome-mcp/README.md on macOS. No pull request yet (opened at the completion message, Q5 A). Impact check: committing changes no requirement or story."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 1 complete; branch pushed for step 2.
+
+---
+## Code Generation (U1) - Windows Spike Result Recorded
+**Timestamp**: 2026-12-15T20:16:44Z
+**User Input**: "Here is my Windows spike result form. I ran it today at 20:09 UTC. Please record it in spike-result.md now, but do not mark step 2 complete yet. Eesha's macOS run is still pending, and we will send her form when she finishes. Step 2 is complete only after both forms are in. After recording mine, please continue with steps 3 to 5 up to checkpoint 1.
+
+Tester: Mikey He
+Date and time (UTC): 2026-12-15 20:09
+Operating system and version: Windows 11 Home, Version 26H2 (OS Build 26300.10251)
+Node.js version: 24.12.0
+Claude Code version: 2.1.347
+Claude in Chrome extension version: 1.0.112
+Chrome version: 158.0.8127.108 (Official Build, 64-bit, Stable)
+
+spike-echo listed as connected in /mcp: not checked in /mcp; proven by the echo call succeeding
+Claude in Chrome tools available in the same session: yes, after a restart (see limits)
+Claude read the page: yes, all 6 fields, both End date fields under the right sections
+Claude called echo in the same turn: yes
+Permission prompts: none seen, because auto mode was on
+Optional fill and read-back: yes. Title under Work Experience 1 was set to "Spike test" and read back as "Spike test". Claude used the browser form-fill tool, not real keystrokes. The form was not submitted.
+Optional file:// page: not tried
+Anything else: 118 MCP servers loaded from the tester's account; a Claude Code update was pending
+
+Result: works with limits
+Limits:
+1. On the first launch ever, claude --chrome did not enable Chrome (status "not enabled in this session"). The one-time Chrome intro dialog did not appear during first-run setup. A second launch with --chrome showed the dialog and enabled it. Observed behavior, cause not confirmed.
+2. Permission prompts were not observed because auto mode was on. A student in default mode will see them.
+3. The fill used the form-fill tool on a plain HTML page. How sites built with React handle this kind of fill was not tested."
+**AI Response**: "Created construction/u1-foundation-and-contracts/spike-result.md with the Windows run recorded as reported (result: works with limits, three limits), the overall result and fallback decision marked pending until the macOS run, and notes for later units (second launch for first-time setup, prompts unobserved in auto mode, script-driven controls untested). Plan step 2 stays unchecked as requested. Continuing with steps 3 to 5 up to checkpoint 1. Impact check: recording the run changes no requirement or story; limit 1 may later affect set-up instructions (U2) and limit 3 is a U3 and U6 risk, both noted, not acted on."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, step 2 in progress (Windows recorded, macOS pending); starting step 3.
+
+---
+## Code Generation (U1) - Steps 3 to 5 Complete, Checkpoint 1
+**Timestamp**: 2026-12-15T20:22:07Z
+**User Input**: (none; continuing the request to do steps 3 to 5 up to checkpoint 1)
+**AI Response**: "Step 3: created plugins/job-application-assistant/ with .claude-plugin/plugin.json, .mcp.json and server/ (package.json with exact pins, package-lock.json, tsconfig.json, eslint.config.mjs, .prettierrc.json, .prettierignore, vitest.config.ts); added coverage/ and .build/ to .gitignore; verified with temporary probe files that the lint bans on node:sqlite outside db.ts, network modules, fetch and eval all fire. Step 4: confirmed library behavior against the pinned versions and wrote findings C1-C10 into nfr-design-patterns.md section 10 before any code depends on them (low-level SDK handlers for tools/list and tools/call; busy error errcode 5; BEGIN IMMEDIATE waits for busy_timeout; WAL side-file mode and SIGHUP not observable on Windows, left to the macOS and Ubuntu CI tests; claude plugin validate --strict needs no login, so CI runs it directly; z.toJSONSchema with target draft-7 covers the schemas, so src/tools/jsonSchema.ts is not created; metafile at server/.build/meta.json; Zod 4 issue codes; Action SHAs and runner labels ubuntu-26.04, windows-2025, macos-26). Updated logical-components.md, tech-stack-decisions.md (runners, SHAs, extra TypeScript options), nfr-requirements.md (U1-MAINT-5 outcome), unit-of-work.md (jsonSchema.ts removed from the file tree). Step 5: five SKILL.md files with final name and description and a not-built-yet body naming the unit; strict validation lists all five. Checkpoint 1 local checks on Node 24.12.0 passed: npm ci, typecheck, lint, format check, npm audit (0), plugin validation; build and tests not yet runnable (steps 13 and 6). Observation: the optional plugin-directory profile reports no LICENSE and no icon; not a gate for this project. Also fixed escaped quotes in two of today's audit entries (the Windows spike result and the Q8 answer) so the raw input reads exactly as given; five similar escapes from earlier sessions (lines 354-422) were left unchanged. Impact check: no requirement or story changes."
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1; waiting for Eesha Kamran's review and the macOS spike form.
+
+---
+## Code Generation (U1) - Checkpoint 1 Review: Changes Requested
+**Timestamp**: 2026-12-15T20:24:49Z
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**User Input**: "Checkpoint 1 review. Two small changes before we approve.
+
+1. Two skill stubs say "your" where they mean the student. skills/set-up-profile/SKILL.md says "asks to set up your profile" and skills/track-applications/SKILL.md says "asks to track your applications". Please change both to "their".
+2. Line 7 of aidlc-state.md still says "Code Generation (next)", but the Current Status section says checkpoint 1. Please make line 7 match.
+
+After the fixes, please commit and push u1-foundation-and-contracts. Eesha reviews on GitHub from her Mac, and right now the files are only staged, so she cannot see them. Do not continue to step 6 until we send her decision."
+**AI Response**: "Changed "your" to "their" in skills/set-up-profile/SKILL.md ("asks to set up their profile") and skills/track-applications/SKILL.md ("asks to track their applications"); no other skill stub says "your". Changed line 7 of aidlc-state.md to "Code Generation, Part 2 at checkpoint 1 (waiting for Eesha Kamran's review)". Committing all staged work (Windows spike result, steps 3-5, step 4 design updates, these fixes) on u1-foundation-and-contracts and pushing to origin so Eesha Kamran can review on GitHub. Not continuing to step 6 until her decision arrives. Impact check: no requirement or story changes."
+**Status**: Changes requested; fixes applied; checkpoint 1 approval pending
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1.
+
+---
+## Code Generation (U1) - Checkpoint 1 Approved
+**Timestamp**: 2026-12-15T20:31:07Z
+**AI Prompt**: "Checkpoint 1: please review steps 1-5 (spike, scaffold, step 4 findings, skills) and approve continuing to steps 6-9, or request changes."
+**User Input**: "Eesha reviewed checkpoint 1 (steps 1 to 5) on GitHub at commit 508f066 and approves. She checked the spike result, the plugin scaffold, the step 4 findings and the five skill stubs, and found no problems. Please continue with steps 6 to 9 up to checkpoint 2. Plan step 2 stays open for her macOS spike run."
+**AI Response**: "Recorded Eesha Kamran's approval of checkpoint 1 at commit 508f066. Plan step 2 stays open for the macOS spike run. Continuing with steps 6 to 9 (shared contracts, labels and fingerprints, run ownership, logger) up to checkpoint 2."
+**Status**: Approved
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 1 approved; starting step 6.
+
+---
+
+## Code Generation (U1) - Steps 6-9 and Checkpoint 2
+**Timestamp**: 2026-12-15T20:46:57Z
+**User Input**: (none; continuing the request logged in "Checkpoint 1 Approved")
+**AI Response**: "Completed plan steps 6-9 and the checkpoint 2 local checks. Design first (working agreement 2): domain-entities.md gained 3.5 (exact input of each of the 29 tools; record_fill_result is one strict object whose phase decides which list is required; FitResult lists 0-20; ResolvedStep; text allows CR) and 5.2 (column types and bounds of the 15 tables); nfr-design-patterns.md section 4 fixes the log value rules BR-LOG-2 leaves open (ts, pageIndex, durationMs, migration, errorName, frames as function@file with only a code file's base name); logical-components.md and nfr-design-patterns.md list test/globalSetup.ts, which prints the PBT seed on every run from Vitest's main process. Code: src/types.ts, src/core/schema.ts, src/core/labels.ts, src/core/fingerprint.ts, src/core/runOwner.ts, src/log.ts; tests: arbitraries.ts, pbt.ts, globalSetup.ts, schema, labels, fingerprint, runOwner and log tests (P1, P3-P7, P10, P12, P13, ownerStatus half of P14). Checks on Node 24.12.0: npm ci, typecheck, lint, format check, npm audit (0), test:coverage (203 passed, 1 skipped on Windows; 99% lines), PBT_RUNS=1000 pass, plugin validate --strict; no CRLF. Requirements and stories impact: none (the additions make existing contracts exact; no requirement or story changes)."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, steps 6-9 complete; checkpoint 2 waiting for Eesha Kamran's review; plan step 2 still open for the macOS spike run
+
+---
+
+## Code Generation (U1) - Checkpoint 2 Commit and Push
+**Timestamp**: 2026-12-15T20:54:16Z
+**User Input**: "Yes, commit and push u1-foundation-and-contracts so Eesha can review checkpoint 2. Do not start step 10 until we send her decision."
+**AI Response**: "Committed steps 6-9 with the checkpoint 2 doc updates and pushed u1-foundation-and-contracts. Step 10 waits for Eesha Kamran's checkpoint 2 decision."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 2 sent for review; plan step 2 still open for the macOS spike run
+
+---
+
+## Code Generation (U1) - macOS Spike Run and Checkpoint 2 Review
+**Timestamp**: 2026-12-15T23:05:16Z
+**AI Prompt**: "Checkpoint 2: please review steps 6-9 (contracts, labels and fingerprints, run ownership, logger) and approve continuing to steps 10-12, or request changes."
+**User Input**: "Eesha finished the macOS spike run and reviewed checkpoint 2. Her result form and her review are pasted below, word for word.
+
+Please do the following:
+
+1. Record her run in spike-result.md as Run 2, mark plan step 2 complete, and write the overall result and the fallback decision (BR-SPIKE-3). Both runs are "works with limits", so browser mode stays U3's default and fill_sheet stays the fallback. Add the new findings to the notes for later units. A student sees about six prompts per site on first use unless they pick "Allow all actions for this session". read_page returns no field values, so read-back needs JavaScript and its own prompt (U3). A fresh Mac needed Node 22.13 or later and a PATH fix (README and the U2 set-up skill).
+
+2. Record Eesha's approval of checkpoint 2 (steps 6 to 9).
+
+3. Our decisions on her four comments:
+- Comment 1 (no "Full name" entry): do not change the label table now. Record it as an open item for U2 (profile fields) and U6 (fixture labels).
+- Comment 2 (a reused PID keeps a run open for up to 24 hours): write this into the design documents as an accepted limitation.
+- Comment 3 (an existing log file keeps wider permissions): fix it now. Update the design first, then make sure an existing jobapp.log is also set to owner-only, with a test.
+- Comment 4 (npm install scripts did not run on Mac): check at step 13 that npm run build works on macOS, and make sure the CI macOS job covers it.
+
+4. Run the impact check, then continue with steps 10 to 13 and stop at checkpoint 3 for Eesha's review.
+
+--- Eesha's macOS spike result form ---
+Tester: Eesha Kamran
+Date and time (UTC): 2026-12-15 21:42 UTC. The spike run finished at 2:42 AM local time on 2026-12-16, and my time zone is Pakistan Standard Time (PKT, UTC+05:00).
+Operating system and version: macOS 26.5.2 (Build 25F84) on Apple silicon (arm64).
+Node.js version: v26.15.0. I had to upgrade from v22.10.0 before the run, because 22.10 is below the required minimum of 22.13.
+Claude Code version: 2.1.348. This was a fresh install, and I had to add ~/.local/bin to my PATH before the claude command worked.
+Claude in Chrome extension version: 1.0.112.
+Chrome version: 158.0.8127.109 (Official Build) (arm64) during the spike run. The Chrome program now reports 159.0.8154.59, because an update was downloaded after the run.
+Auto mode was off (yes/no): Yes. The bottom bar showed "manual mode on" for the whole run.
+spike-echo listed as connected in /mcp (yes/no): Yes. It was listed as plugin:chrome-mcp-spike:spike-echo with 1 tool, and 11 MCP servers were loaded in total.
+Claude in Chrome tools available in the same session (yes/no): Yes. claude-in-chrome was listed as connected with 20 tools.
+Had to restart claude for Chrome to work (yes/no): No. The Chrome tools were connected when I launched Claude Code from the project folder. Before that, I launched it once from my home folder by mistake, and I did not check Chrome in that launch.
+Claude read the page (yes/no; fields it found): Yes. Claude found all six fields with their values. Under Contact, Full name was "Alex Example" and Email was "alex@example.com". Under Education, University was "Example State University" and End date was 2027-05. Under Work Experience 1, Title was "Research Assistant" and End date was 2026-08.
+Claude called echo in the same turn (yes/no): Yes. The echo tool returned Claude's 227-character summary unchanged, in the same turn.
+Permission prompts (each one, in order, and whether it repeated): All six prompts appeared in the terminal, and none appeared inside Chrome. Each prompt appeared once, and none of them repeated.
+  1. "Claude in Chrome wants to create a browser window and read your tabs", with the options Allow and Deny.
+  2. "Claude in Chrome wants to navigate on 127.0.0.1:8765", with the options Allow, Allow all actions on 127.0.0.1:8765 for this session, and Deny.
+  3. "Claude in Chrome wants to read the page on 127.0.0.1:8765", with the same three options.
+  4. "Claude in Chrome wants to take a screenshot on 127.0.0.1:8765", with the same three options.
+  5. "Claude in Chrome wants to run JavaScript on 127.0.0.1:8765", with the same three options.
+  6. "Tool use: plugin:chrome-mcp-spike:spike-echo - Echo (MCP)", with the options Yes, Yes and don't ask again for this tool in this project, and No.
+  Separately, a folder trust prompt appeared once, but only when I started Claude Code from my home folder by mistake. No trust prompt appeared in the project folder.
+Option chosen on the Chrome prompts ("Allow" or "Allow all actions for this session"): I chose "Allow" (one time) on every Chrome prompt, and "Yes" on the echo prompt.
+Optional fill and read-back (worked / did not work / not tried): Not tried.
+Optional file:// page (readable / not readable / not tried): Not tried.
+Anything else that looked wrong or slow: The read_page tool returned the headings and labels but not the field values, so Claude needed a read-only JavaScript call to get them, which caused prompt 5. The screenshot also cut off the University value. The whole turn took about 30 seconds. Setting up a fresh Mac needed a Node upgrade and a PATH fix. When I ran npm ci, npm warned that the install scripts for @anthropic-ai/claude-code@2.1.347, esbuild@0.28.2 and fsevents@2.3.3 were not run, but all tests still passed.
+Result (works / works with limits / fails): Works with limits.
+Limits (if any):
+  1. In default mode, a student sees six prompts on the first run (five from Chrome and one from the MCP tool) when choosing the one-time "Allow". I did not test whether "Allow all actions for this session" removes prompts 3 to 5, and that option only lasts for the current session.
+  2. The read_page tool does not return the values typed in the fields, so reading values back needs JavaScript and an extra prompt. This matters for the read-back step in U3.
+  3. A fresh Mac needed extra setup, because Node was below 22.13 and the claude command was not on the PATH after installation. The set-up instructions should cover both.
+Repository commit tested: b734287 on branch u1-foundation-and-contracts, "AI-DLC Construction U1 Code Generation: steps 6-9, checkpoint 2".
+npm test on Mac (passed / skipped / failed; owner-only permission test ran?): 204 passed, 0 skipped and 0 failed across 5 test files (vitest 5.1.2, property-test seed 1178206208). The owner-only test "creates the file owner-only (0600)" ran and passed; a verbose run of test/log.test.ts passed all 17 tests. npm ci added 234 packages and found 0 vulnerabilities.
+git status after the run: On branch u1-foundation-and-contracts, up to date with origin, with nothing to commit and a clean working tree.
+
+--- Eesha's checkpoint 2 review ---
+Checkpoint 2 review (U1 steps 6-9)
+Reviewer: Eesha Kamran
+
+Decision: I approve steps 6 to 9. I have four small comments below, and none of them block approval.
+
+What I checked: I reviewed types.ts, schema.ts, labels.ts, fingerprint.ts, runOwner.ts and log.ts, together with their tests. I also ran everything on my Mac, which runs macOS 26.5.2 with Node 26.15.0. On my Mac, npm ci installed the packages with 0 vulnerabilities, and npm test passed all 204 tests with none skipped. This includes the test that checks the log file is owner-only (0600), which is skipped on Windows, so it has now run on a real Mac. After the run, git status showed that no files had changed.
+
+What I think is good: The schemas are strict and have size limits, so unknown or oversized inputs are rejected, and the error messages never repeat what the user typed. The label matching does not guess when a label such as "End date" or "Start date" appears in more than one section and the section is unclear. The fingerprints stay the same when the order of the fields changes or when the page link has a query string, which is what we want for reusing learned fixes. The logger only writes keys from its allowlist, so personal text from a profile or a form never ends up in the log file.
+
+Comments that do not block approval:
+1. The label table in labels.ts has no entry for "Full name" or "Name", only for first name and last name. The spike page and many real forms have a "Full name" field, so for now Claude will fill that field instead of the code. This is fine for now. If we have time later, we could add a contact.full_name entry built from the first and last name, and the U6 fixture forms should use labels that match the table.
+2. In runOwner.ts, if a Claude Code session crashes and its process number is later reused by an unrelated program, the session's run stays open for up to 24 hours before the inactive cleanup closes it. I think this is acceptable, but it should be written down in the design documents.
+3. In log.ts, the owner-only file mode (0600) is set only when the log file is first created. If a jobapp.log file already exists with wider permissions, it keeps them. This is a minor point.
+4. When I ran npm ci on my Mac, npm warned that the install scripts for esbuild, fsevents and @anthropic-ai/claude-code did not run. The tests still passed, but please check at step 13 that npm run build also works on a fresh Mac."
+**AI Response**: "Recording the macOS run as Run 2 in spike-result.md, closing plan step 2 with overall result works with limits and fallback decision (browser mode stays U3's default; fill_sheet stays the fallback), recording Eesha Kamran's approval of checkpoint 2 and the team's decisions on her four comments, then the impact check and steps 10 to 13 up to checkpoint 3."
+**Status**: Checkpoint 2 approved (four non-blocking comments, decisions recorded)
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, plan step 2 closing; checkpoint 2 approved; starting comment fixes and step 10.
+
+---
+
+## Code Generation (U1) - Steps 10-13 and Checkpoint 3
+**Timestamp**: 2026-12-15T23:27:14Z
+**User Input**: (none; continuing the request logged in "macOS Spike Run and Checkpoint 2 Review")
+**AI Response**: "Item 1: recorded Eesha Kamran's macOS run as Run 2 in spike-result.md (works with limits); overall result works with limits; fallback decision (BR-SPIKE-3) not triggered: browser mode stays U3's default and fill_sheet the fallback; notes for later units (about six prompts per site on first use, read_page gives no field values so read-back needs JavaScript and its own prompt, fresh-Mac set-up needs Node 22.13+ and a PATH fix, Full name label, npm install scripts, folder trust prompt); plan step 2 checked. Item 2: recorded the checkpoint 2 approval at b734287 in the plan. Item 3: comment 1 recorded as an open item for U2 and U6 in domain-entities.md 6.2 (table unchanged); comment 2 written as an accepted limitation in business-logic-model.md 5.1, BR-RUN-9 and nfr-design-patterns.md 1.4; comment 3 fixed design first (BR-LOG-3, nfr-design-patterns.md 4 and 5.2, logical-components.md) then openLog tightens an existing jobapp.log and jobapp.log.1 to 0600 on macOS and Linux and logs permissions_tightened, with five tests; comment 4: nfr-design-patterns.md 7 now has every CI test job build and compare the bundle, and step 13 checked the build without install scripts. Item 4: impact check found one item: the requirements.md open item 'The Chrome plus MCP spike runs before Construction; the team decides on the fallback (Q20)' is now settled; requirements.md was not edited, pending the team's decision; no story changes. Steps 10-13 done, design first each time: step 10 db.ts with migration 1 (15 STRICT tables, keys and indexes listed in nfr-design-patterns.md 3.2; own nesting flag because isTransaction needs Node 22.16, C3), row generators and datasetArb, db.test.ts (P2, P11); step 11 tools/registry.ts (29 entries, delete_my_data real) and tools/wrapper.ts (low-level SDK handlers, envelope, value-free INVALID_INPUT messages per nfr-design-patterns.md 5.7), registry and wrapper tests including an MCP client over an in-memory transport; step 12 lifecycle.ts and index.ts (startup sentences in 5.6; finding C11: the SDK stdio transport ignores the end of standard input, so lifecycle listens for it), lifecycle.test.ts (startup half of P14); step 13 scripts/build.mjs and dist/index.js (smoke test over stdio passed; npm ci --ignore-scripts in another folder builds a byte-identical bundle). Checkpoint 3 local checks on Node 24.12.0 passed: npm ci, type check, lint, format check, npm audit (0), build, test:coverage (326 passed, 7 skipped on Windows; 92% lines), PBT_RUNS=1000 (after giving database-per-run property tests a 120-second limit; they had timed out at Vitest's 5-second default), plugin validate --strict; no CRLF. Requirements and stories impact of the step 10-13 doc changes: none."
+**AI Prompt**: "Checkpoint 3: please review steps 10-13 (repository and migration 1, tool registry and wrapper, startup and shutdown, build and committed bundle), run npm ci and npm run build on macOS to confirm the bundle is unchanged, and approve continuing to steps 14-19, or request changes. Also: should requirements.md mark the spike open item as resolved?"
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3; waiting for Eesha Kamran's review. Nothing committed yet.
+
+---
+
+## Code Generation (U1) - Checkpoint 3: Requirements Open Item and Commit
+**Timestamp**: 2026-12-15T23:34:51Z
+**AI Prompt**: "Commit and push u1-foundation-and-contracts so Eesha can review checkpoint 3? Also: should requirements.md mark the spike open item as resolved?"
+**User Input**: "Yes to both. Mark the open item in requirements.md as resolved, pointing to spike-result.md, add a change-log entry, and run the usual impact check. Then commit and push u1-foundation-and-contracts so Eesha can review checkpoint 3. Do not start step 14 until we send her decision."
+**AI Response**: "Marking the spike open item in requirements.md as resolved with a pointer to spike-result.md, adding a change-log entry, running the impact check, then committing and pushing u1-foundation-and-contracts. Step 14 waits for Eesha Kamran's checkpoint 3 decision."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3 sent for review.
+
+---
+
+## Code Generation (U1) - Review Plan Change: No Pause at Checkpoint 3
+**Timestamp**: 2026-12-15T23:37:05Z
+**User Input**: "Eesha is in UTC+05:00 and will most likely review after she wakes up. So we are changing the review plan: do not pause at checkpoint 3. Continue with steps 14 to 18 and the local verification in step 19, then stop at checkpoint 4, before the completion message. When Eesha's checkpoint 3 review arrives, we will send it to you; if she requests changes, the later steps will be adjusted to match. Please record this change in the plan and audit.md, and do not write that Eesha approved checkpoint 3."
+**AI Response**: "Recorded the change in the code generation plan (Answers Applied, Q6, and the checkpoint 3 line): checkpoint 3 (steps 10-13, commit d25ea0e) stays open for Eesha Kamran's review, which is not yet received; generation continues with steps 14-18 and the step 19 local verification, then stops at checkpoint 4 before the completion message and before the pull request is opened. If her checkpoint 3 review requests changes, steps 14-19 are adjusted to match. Continuing with step 14."
+**Status**: Review plan changed; checkpoint 3 review pending (not approved)
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 3 open; starting step 14.
+
+---
+
+## Code Generation (U1) - Steps 14-19 and Checkpoint 4
+**Timestamp**: 2026-12-16T00:13:57Z
+**User Input**: (none; continuing the request logged in "Review Plan Change: No Pause at Checkpoint 3")
+**AI Response**: "Steps 14-17 done and step 19's local verification done; step 18 partly done. Design first (working agreement 2): business-logic-model.md 8.1 and nfr-design-patterns.md 6 record that U1's two-process concurrent writes are delete_my_data calls from two servers plus run-and-pages inserts from the test process (U1 has no insert tool), and that a server closing its own runs is checked end to end only from U3 (a server's instance ID is never written out); nfr-design-patterns.md 7 already had every CI test job build and compare the bundle. Step 14: test/helpers/spawnServer.ts, test/helpers/seed.ts, stdout.test.ts, twoProcess.test.ts, performance.test.ts (Windows: start 136 ms, delete_my_data p95 132 ms, 400 of 400 concurrent deletes ok, integrity_check ok). Step 15: scripts/check-deps.mjs with check-deps.d.mts and checkDeps.test.ts (29 tests). Step 16: .github/workflows/ci.yml and nightly.yml with the step 4 SHAs and runner labels; not yet run on GitHub. Step 17: code/code-summary.md and the README Development section. Step 18: with the pinned CLI and an empty configuration folder the plugin is found and its server command resolved, but Claude Code does not start the server until the folder is trusted, which needs an interactive logged-in session; the exact command was run over stdio on a temporary database instead (29 tools, NOT_IMPLEMENTED stub, delete_my_data ok) and plugin validate --strict passed; the in-Claude check is left to Mikey He. Step 19 local checks on Node 24.12.0 passed: npm ci, type check, lint, format check, npm audit (0), build (bundle unchanged), check:deps, test:coverage (367 passed, 9 skipped on Windows; 92% lines), PBT_RUNS=1000 (seed 1299511630), plugin validate --strict; no CRLF. Impact check of every document changed in steps 14-17: no change to requirements.md or stories.md. Stopped at checkpoint 4 before the pull request and the completion message. Eesha Kamran's checkpoint 3 review has not been received; nothing in this entry records an approval of checkpoint 3. Nothing committed since d25ea0e."
+**AI Prompt**: "Checkpoint 4: steps 14-19 are ready for review. Please load the plugin in Claude Code to finish step 18, and tell me whether to commit and push the branch so CI runs and Eesha can review checkpoints 3 and 4 together."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 4; waiting for the team. Checkpoint 3 review pending.
+
+---
+
+## Code Generation (U1) - Step 18 In-Claude Check and Commit for Checkpoints 3 and 4
+**Timestamp**: 2026-12-16T00:35:59Z
+**AI Prompt**: "Commit and push so CI runs and Eesha can review checkpoints 3 and 4?"
+**User Input**: "I did the step 18 check. From the repository root I ran claude --plugin-dir plugins/job-application-assistant (browser tools off) and trusted the folder. /mcp showed job-apply connected with 29 tools. I asked Claude to list the tools and call one that is not built yet. It called get_profile, which returned {"ok":false,"code":"NOT_IMPLEMENTED","message":"This tool is not built yet (unit U2)."}. One note for the record: in its summary Claude said 28 tools, but its own list had 11 names under U2 while the heading said 10, so that was a counting slip in Claude's answer, not a missing tool; registry.ts and /mcp both show 29. No files were changed.
+
+Please record step 18 as done, then commit and push u1-foundation-and-contracts so CI can run and Eesha can review checkpoints 3 and 4 together. Do not open the pull request or write the completion message until her review arrives."
+**AI Response**: "Recorded Mikey He's in-Claude check in the plan and marked step 18 done (job-apply connected with 29 tools in /mcp; get_profile answered NOT_IMPLEMENTED naming U2; Claude's summary of 28 tools was a counting slip in its answer, since registry.ts and /mcp both show 29). Updated aidlc-state.md. Committing and pushing u1-foundation-and-contracts so CI runs and Eesha Kamran can review checkpoints 3 and 4 together. The pull request and the completion message wait for her review."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2, checkpoint 4; step 18 complete; checkpoint 3 and 4 reviews pending.
+
+---
+
+## Code Generation (U1) - CI on Unit Branches and Review Rule Change
+**Timestamp**: 2026-12-16T00:39:44Z
+**AI Prompt**: "How should CI run before the pull request?"
+**User Input**: "Option 1: run CI on pushes to unit branches. Update tech-stack-decisions.md first, then push, so CI runs on this branch now.
+
+We are also changing the review rule so the work does not stop while Eesha is unavailable (she is in UTC+05:00). New rule from now on: Mikey He, as owner, answers the questions and approves each stage gate himself, and every approval in audit.md names who gave it. Eesha Kamran reviews each finished stage afterwards, in order, on GitHub. Her reviews are recorded when they arrive, and any change she asks for is handled as a change request. Her review is still required before any pull request is merged to main.
+
+Apply this now: U1's completion message and pull request wait for Eesha's review of checkpoints 3 and 4. Meanwhile, create branch u6-fixtures-tests-and-demo from u1-foundation-and-contracts and start U6 Functional Design. Continue in the agreed order (U6, U2, U4, U5, U3, then Build and Test), stopping at each stage gate for my answers and approval, not for Eesha. Keep the question format: a Recommendation line and a blank [Answer]: for me to fill in. Please record this rule change in aidlc-state.md and audit.md, and do not write that Eesha approved anything she has not reviewed."
+**AI Response**: "Updating tech-stack-decisions.md section 4 first (ci.yml also runs on pushes to unit branches), then ci.yml; recording the review rule change in aidlc-state.md; committing and pushing u1-foundation-and-contracts so CI runs; creating u6-fixtures-tests-and-demo from it and starting U6 Functional Design, stopping at its gate for Mikey He's answers and approval. Approved by: Mikey He (decision on the CI trigger and the review rule). Eesha Kamran has not reviewed checkpoints 3 and 4; U1's pull request and completion message wait for her review."
+**Context**: CONSTRUCTION - U1 Code Generation checkpoint 4 (Eesha Kamran's checkpoint 3 and 4 reviews pending); review rule change effective now.
+
+---
+
+## Code Generation (U1) - First CI Run Failure Fixed
+**Timestamp**: 2026-12-16T00:45:30Z
+**User Input**: (none; found while continuing the request logged in "CI on Unit Branches and Review Rule Change")
+**AI Response**: "The first ci run on u1-foundation-and-contracts (run 49685620343) passed checks and both Windows jobs and failed one test on the four macOS and Ubuntu jobs: log.test.ts 'writes to standard error when the file cannot be written' got two standard-error lines instead of one. Cause: openLog's tightening from checkpoint 2 review comment 3 also changed a folder at the log path and logged permissions_tightened. Fixed design first (nfr-design-patterns.md section 4: only regular files are tightened), then src/log.ts (stats.isFile()), added a macOS and Linux test that a folder at the log path is left unchanged, rebuilt dist/index.js. Local: type check, lint, format, check:deps and all tests pass on Windows, where both affected tests are skipped, so the next CI run is the check. Requirements and stories impact: none. Part of U1 checkpoint 4, which Eesha Kamran has not yet reviewed."
+**Context**: CONSTRUCTION - U1 Code Generation checkpoint 4; fix pushed to u1-foundation-and-contracts. U6 work stashed during the fix and restored afterwards.
+
+---
+
+## U1 Code Generation - Eesha Kamran's Review of Checkpoints 3 and 4
+**Timestamp**: 2026-12-16T21:50:00Z
+**User Input**: "The rule change was agreed with Eesha Kamran in our group chat on 2026-12-16 at about 07:37 EST (12:37 UTC). Her full review of U1 checkpoints 3 and 4, word for word:
+
+Reviewer: Eesha Kamran
+Commits reviewed: d25ea0e (steps 10-13, checkpoint 3), 011eb3b (steps 14-19, checkpoint 4), and two later follow-up commits: 0b64f8d (CI on unit branches and working agreement 4) and 071099b (the log permission fix only changes regular files). The newest commit, 071099b, does not mention checkpoint 4, because these two follow-ups came after it. I reviewed all four commits together.
+Operating system and Node.js version: macOS 26.5.2 (Build 25F84) on Apple silicon, Node.js v26.15.0.
+npm ci result (vulnerabilities, warnings): npm ci added 234 packages and found 0 vulnerabilities. npm warned again that the install scripts for @anthropic-ai/claude-code@2.1.347, esbuild@0.28.2 and fsevents@2.3.3 were not run because they are not covered by allowScripts.
+npm run build result: The build finished without any errors or warnings.
+Bundle unchanged after build (yes/no, from git diff): Yes. After the build, git diff --stat showed no changes, so server/dist/index.js is exactly the same as the committed file.
+npm run check:deps result: Passed, with the message "Dependency check passed (2 workflow files)."
+npm test result (passed / skipped / failed; names of skipped tests): 377 passed, 0 skipped and 0 failed across 13 test files, in 21.26 seconds. No tests were skipped. My first two runs failed with timeouts because my disk was 96% full and the project folder is in iCloud-synced Documents, so files were read very slowly. After I set the folder to "Keep Downloaded" and stopped the stuck test processes, every test passed. These failures came from my laptop's storage, not from the code.
+git status after the run: On branch u1-foundation-and-contracts, up to date with origin, with nothing to commit and a clean working tree.
+Log permission fix (comment 3) looks right to me (yes/no and why): Yes. When the log is opened on macOS or Linux, an existing jobapp.log or jobapp.log.1 that other users could read is now set to owner-only (0600), and one warning line is written to the log. The follow-up fix makes sure only regular files are changed, so a folder with the same name is left alone, and there is a new test for that case. If the permission change fails, the server stops at startup instead of writing to an unsafe file, which I think is the right choice.
+Mac build check (comment 4) satisfied (yes/no and why): Yes. Even though npm did not run the install scripts for esbuild and the other two packages, npm run build worked on my Mac, and git diff showed that the rebuilt dist/index.js is identical to the committed file. The GitHub CI jobs on macOS with Node 22.13.0 and 26.15.0 also passed the same check.
+Checkpoint 3 decision (approve or changes) and why, in the reviewer's own words: I approve checkpoint 3. The database code only uses fixed queries with placeholders and checks every row on write and on read, all 29 tools are registered with strict input rules, and every tool call goes through one wrapper that validates the input and never leaks internal errors or personal data. The server starts safely with owner-only files and shuts down cleanly, closing only its own runs.
+Checkpoint 4 decision (approve or changes) and why, in the reviewer's own words: I approve checkpoint 4. The integration tests run the real server as a separate process, including two servers sharing one database, clean shutdowns on SIGTERM and SIGHUP, and a check that only protocol messages go to standard output. The dependency check and the CI workflows enforce exact versions, the allowed packages and an unchanged bundle on Windows, macOS and Ubuntu, and all seven CI jobs passed on the newest commit.
+Comments that do not block approval: First, on my Mac the performance test measured delete_my_data at a p95 of 215 ms (max 498 ms), which is above the 200 ms budget. The test still passed because the budget is only enforced on Ubuntu with Node 26, and my disk was nearly full, so this is probably my laptop, but it is worth watching. Second, the test "names the server as plugin.json and .mcp.json do" failed once with a 5-second timeout when my disk was slow, even though it only reads two small files, so a slow laptop can make tests fail for reasons unrelated to the code. Third, the newest commit is a follow-up fix rather than the checkpoint 4 commit, so future checkpoints could say which later commits belong to them. Fourth, the "Full name" label entry is still open and is now tracked for U2 and U6, which is fine. Fifth, under working agreement 4 Mikey now approves each stage himself and I review afterwards, so I would like my reviews to be finished before anything is merged to main.
+
+Please continue with steps 1 to 5."
+**AI Response**: "Step 1: Eesha Kamran's review recorded word for word here, in the U1 code generation plan (checkpoint 3 and step 19) and in the review table of aidlc-state.md: checkpoint 3 approved, checkpoint 4 approved with the follow-up commits 0b64f8d and 071099b, all four reviewed together. Comment 3 became working agreement 5 (every checkpoint summary lists all its commits). Comments 1 (delete_my_data p95 215 ms, max 498 ms, on her Mac) and 2 (a 5-second timeout on a slow disk) go into 'Carried into Build and Test', which exists on the U6 branch; they are added there when main is merged into U6. Comments 4 and 5 are already tracked, as Mikey He said; comment 5 (reviews finished before a merge to main) is met for U1, and for U6 and later units the rule change of step 2 applies. Step 2: working agreement 4 now records the rule change agreed by Mikey He and Eesha Kamran in the group chat on 2026-12-16 about 07:37 EST (12:37 UTC): for U6 and every later unit Mikey He reviews and merges each unit's pull request himself, and Eesha Kamran reviews the merged unit afterwards on main, with any fix in a follow-up commit recorded under her name; U1 was reviewed by her before merging. Step 3: U1 Code Generation approved by Mikey He ('I approve U1 Code Generation.' in his message of 21:30Z, logged on the U2 branch under 'U2 Code Generation - Change Request 1 Paused (Work in Progress) and Merge Instructions Received'); plan step 19 checked; completion message below; pull request from u1-foundation-and-contracts to main opened with this record, to be merged with a merge commit (no squash) once CI passes. Requirements and stories impact of these document changes: none (review records, working agreements and state only).
+
+Completion message:
+# Code Generation Complete - u1-foundation-and-contracts
+- Created: the MCP server foundation in `plugins/job-application-assistant/server/` (contracts in `src/core/schema.ts` and `src/types.ts`, the label table and fingerprints in `src/core/`, the database with migration 1 in `src/db.ts`, logging in `src/log.ts`, the tool registry with all 29 tools and the wrapper in `src/tools/`, startup and shutdown in `src/lifecycle.ts`, the bundle `dist/index.js`), the plugin manifest and `.mcp.json`, the CI workflows in `.github/workflows/`, the dependency check, and the Chrome plus MCP spike in `spikes/chrome-mcp/` with its result in `aidlc-docs/construction/u1-foundation-and-contracts/spike-result.md`.
+- Tests: 13 test files under `server/test/` (377 tests on macOS and Ubuntu, file-mode tests skipped on Windows), properties P1 to P14, integration tests of the real server process.
+- Documentation: `aidlc-docs/construction/u1-foundation-and-contracts/code/code-summary.md`.
+- Reviews: checkpoints 1 to 4 approved by Eesha Kamran; Code Generation approved by Mikey He.
+Review required: application code in `plugins/job-application-assistant/`, documentation in `aidlc-docs/construction/u1-foundation-and-contracts/code/`. Options: Request Changes, or Continue to Next Stage (U6 Fixtures, Tests and Demo). Mikey He chose Continue in advance ('I approve U1 Code Generation')."
+**Context**: CONSTRUCTION - U1 Code Generation complete; Eesha Kamran's review of checkpoints 3 and 4 and the review rule change recorded; U1 pull request to main
+
+---

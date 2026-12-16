@@ -100,7 +100,6 @@ plugins/job-application-assistant/
     src/lifecycle.ts                  U1
     src/tools/wrapper.ts              U1
     src/tools/registry.ts             U1 (all 29 tools), units replace stub handlers
-    src/tools/jsonSchema.ts           U1 (only if the MCP SDK has no Zod converter)
     src/types.ts                      U1
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1
@@ -137,6 +136,7 @@ tools/score-demo.ts                   U6
 .github/workflows/ci.yml              U1 (skeleton), U4 (replay job)
 .github/workflows/nightly.yml         U1
 .gitattributes                        U1
+spikes/chrome-mcp/                    U1 (Chrome plus MCP spike, kept as the record of BR-SPIKE-1; not part of the plugin)
 ```
 
 No `bin/` folder and no name starting with `claude-`. Application code never goes in `aidlc-docs/`.

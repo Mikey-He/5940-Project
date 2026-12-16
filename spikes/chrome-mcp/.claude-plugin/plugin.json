@@ -1,0 +1,8 @@
+{
+  "name": "chrome-mcp-spike",
+  "version": "0.1.0",
+  "description": "Spike for U1 (BR-SPIKE-1): one MCP tool used in the same Claude Code session as Claude in Chrome.",
+  "author": {
+    "name": "INFO 5940 Job Application Assistant team"
+  }
+}

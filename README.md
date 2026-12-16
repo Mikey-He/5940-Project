@@ -56,4 +56,27 @@ We meet online every two to three days and set the next meeting at the end of ea
 | `CLAUDE.md`, `AGENTS.md`, `.aidlc-rule-details/` | AI-DLC v1.0.1 rule files for Claude Code (and Codex) |
 | `aidlc-docs/` | Everything AI-DLC generates, including `inception/` and the two record files |
 
-Plugin code is added during Construction under `plugins/job-application-assistant/`. All examples and test data are synthetic. No real résumés or personal data are committed.
+| `plugins/job-application-assistant/` | The plugin: manifest, MCP server entry, skills and the server package (`server/`) |
+| `spikes/chrome-mcp/` | The Chrome plus MCP spike plugin and its test script |
+| `.github/workflows/` | CI on every pull request and a nightly property-test run |
+
+All examples and test data are synthetic. No real résumés or personal data are committed.
+
+## Development
+
+The plugin's MCP server is one TypeScript package in `plugins/job-application-assistant/server/`. It needs Node.js 22.13.0 or newer (CI also tests 26.15.0) and uses only the built-in `node:sqlite` module, so nothing native is compiled.
+
+```bash
+cd plugins/job-application-assistant/server
+npm ci                  # exact versions from package-lock.json
+npm run build           # writes dist/index.js, which is committed
+npm test                # unit, property, two-process and performance tests
+npm run test:coverage   # the same with the 70% line-coverage gate
+npm run typecheck && npm run lint && npm run format:check
+npm run check:deps      # pins, runtime allowlist, prohibited packages, workflow pins (after a build)
+```
+
+- Rebuild and commit `dist/index.js` whenever `src/` or the lock file changes: CI rebuilds it on every job and fails if the committed file differs.
+- Property tests print their seed. Replay a failure with `PBT_SEED=<seed> npm test`; `PBT_RUNS=1000` runs the nightly depth.
+- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). In U1 only `delete_my_data` works; the other tools answer that they are not built yet.
+- Check the plugin manifest with `npx claude plugin validate --strict ..` from `server/`.

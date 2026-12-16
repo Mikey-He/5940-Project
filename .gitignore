@@ -1,3 +1,7 @@
 node_modules/
 *.db
 .env
+
+# Test coverage reports and the temporary esbuild metafile (U1 code generation plan, default 3)
+coverage/
+.build/

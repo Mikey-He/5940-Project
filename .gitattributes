@@ -1,0 +1,4 @@
+# Keep every text file in LF line endings on every operating system (U1 plan step 3).
+* text=auto eol=lf
+plugins/job-application-assistant/server/dist/index.js text eol=lf
+spikes/chrome-mcp/server/dist/index.js text eol=lf
