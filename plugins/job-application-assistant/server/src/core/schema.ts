@@ -14,6 +14,7 @@ import {
   type Field,
   type FitResult,
   type IdKind,
+  type ImmigrationFacts,
   type Judgement,
   type OriginalValue,
   type PlannedAction,
@@ -90,13 +91,15 @@ export const ErrorCodeSchema = z.enum(ERROR_CODES);
 export const SectionSchema = z.enum(["contact", "education", "experience"]);
 export const DocumentKindSchema = z.enum(["resume", "cover_letter"]);
 export const SensitiveCategorySchema = z.enum([
-  "sponsorship",
-  "work_authorization",
   "gender",
   "race_ethnicity",
   "veteran",
   "disability",
+  "sexual_orientation",
+  "transgender",
+  "pronouns",
 ]);
+export const YesNoSchema = z.enum(["yes", "no"]);
 export const FieldTypeSchema = z.enum([
   "text",
   "select",
@@ -118,6 +121,7 @@ export const PlannedActionKindSchema = z.enum([
   "fill",
   "rule",
   "sensitive",
+  "immigration",
   "upload",
   "answer",
   "ask_claude",
@@ -127,6 +131,7 @@ export const DecidedBySchema = z.enum([
   "profile",
   "rule",
   "sensitive",
+  "student",
   "claude",
   "answer",
   "upload",
@@ -276,6 +281,10 @@ export const PlannedActionSchema: z.ZodType<PlannedAction> =
     }),
     z.strictObject({
       ref: RefSchema,
+      action: z.literal("immigration"),
+    }),
+    z.strictObject({
+      ref: RefSchema,
       action: z.literal("upload"),
       kind: DocumentKindSchema,
     }),
@@ -396,6 +405,14 @@ export const FitResultSchema: z.ZodType<FitResult> = z.strictObject({
 // ---------- Tool inputs (3.5) ----------
 
 const empty = z.strictObject({});
+/** `set_immigration_facts`: all four facts at once (U2 change request 1, Q2 A). */
+export const ImmigrationFactsSchema: z.ZodType<ImmigrationFacts> =
+  z.strictObject({
+    status: text(1, 200),
+    authorizedNow: YesNoSchema,
+    sponsorshipNow: YesNoSchema,
+    sponsorshipFuture: YesNoSchema,
+  });
 const uniqueRefs = (items: { ref: string }[]) =>
   new Set(items.map((i) => i.ref)).size === items.length;
 
@@ -437,7 +454,35 @@ const RecordFillResultInputSchema = z
     }
   });
 
-/** The 29 tools in the order of component-methods.md (BR-TOOL-1). */
+// `remove` added by U2 Functional Design Q5 A (2026-12-16): records the student deletes in the same
+// review step, before the rest of the section is confirmed (BR-PRO-7, BR-PRO-8).
+const ConfirmProfileSectionInputSchema = z
+  .strictObject({
+    section: SectionSchema,
+    edits: z.array(ProfileRecordEditSchema).min(1).max(100).optional(),
+    remove: z
+      .array(idSchema("record"))
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "a record is listed twice",
+      })
+      .optional(),
+  })
+  .superRefine((v, ctx) => {
+    const edited = new Set((v.edits ?? []).map((e) => e.id));
+    (v.remove ?? []).forEach((id, i) => {
+      if (edited.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["remove", i],
+          message: "also listed in edits",
+        });
+      }
+    });
+  });
+
+/** The 31 tools in the order of component-methods.md (BR-TOOL-1; two added by U2 change request 1). */
 export const TOOL_NAMES = [
   "register_document",
   "get_document",
@@ -445,6 +490,8 @@ export const TOOL_NAMES = [
   "confirm_profile_section",
   "get_profile",
   "set_sensitive_answer",
+  "set_immigration_facts",
+  "get_immigration_facts",
   "save_questionnaire",
   "get_questionnaire",
   "plan_fill",
@@ -480,16 +527,15 @@ export const toolInputSchemas = {
   save_profile_records: z.strictObject({
     records: z.array(ProfileRecordInputSchema).min(1).max(100),
   }),
-  confirm_profile_section: z.strictObject({
-    section: SectionSchema,
-    edits: z.array(ProfileRecordEditSchema).min(1).max(100).optional(),
-  }),
+  confirm_profile_section: ConfirmProfileSectionInputSchema,
   get_profile: empty,
   set_sensitive_answer: z.strictObject({
     category: SensitiveCategorySchema,
     question: text(1, 300),
     answer: text(1, 200),
   }),
+  set_immigration_facts: ImmigrationFactsSchema,
+  get_immigration_facts: empty,
   save_questionnaire: QuestionnaireInputSchema,
   get_questionnaire: empty,
   plan_fill: z.strictObject({
@@ -615,6 +661,14 @@ export const rowSchemas = {
   questionnaire: z.strictObject({
     id: z.literal(1),
     data: QuestionnaireSchema,
+    saved_at: TimestampSchema,
+  }),
+  immigration_facts: z.strictObject({
+    id: z.literal(1),
+    status: text(1, 200),
+    authorized_now: YesNoSchema,
+    sponsorship_now: YesNoSchema,
+    sponsorship_future: YesNoSchema,
     saved_at: TimestampSchema,
   }),
   rules: z.strictObject({

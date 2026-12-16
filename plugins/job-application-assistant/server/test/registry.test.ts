@@ -1,4 +1,4 @@
-// Tool registry (U1 plan step 11): 29 unique tools, samples valid, stubs name their unit,
+// Tool registry (U1 plan step 11): 31 unique tools, samples valid, stubs name their unit,
 // delete_my_data guarded and complete (BR-TOOL-1, BR-TOOL-5, BR-TOOL-6, BR-ERR-4, BR-DEL).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +21,7 @@ import {
 import { closeLog, openLog } from "../src/log.js";
 import {
   CONFIRMATION_MESSAGE,
+  DELETE_INCOMPLETE_MESSAGE,
   DATA_NOT_INSTRUCTIONS,
   notImplementedMessage,
   toolRegistry,
@@ -28,8 +29,8 @@ import {
 } from "../src/tools/registry.js";
 import { createToolLayer } from "../src/tools/wrapper.js";
 
-/** BR-ERR-4 owner list (business-rules.md). */
-const OWNERS: Record<Exclude<Unit, "U1">, string[]> = {
+/** BR-ERR-4 owner list (business-rules.md); U2's tools are built (U2 Code Generation step 11). */
+const BUILT: Record<"U2", string[]> = {
   U2: [
     "register_document",
     "get_document",
@@ -37,12 +38,16 @@ const OWNERS: Record<Exclude<Unit, "U1">, string[]> = {
     "confirm_profile_section",
     "get_profile",
     "set_sensitive_answer",
+    "set_immigration_facts",
+    "get_immigration_facts",
     "save_questionnaire",
     "get_questionnaire",
     "find_answers",
     "check_answer",
     "save_answer",
   ],
+};
+const OWNERS: Record<Exclude<Unit, "U1" | "U2">, string[]> = {
   U3: ["plan_fill", "record_fill_result", "undo_page", "close_run"],
   U4: ["propose_rule", "list_rules"],
   U5: [
@@ -76,7 +81,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("the 29 tools (BR-TOOL-1)", () => {
+describe("the 31 tools (BR-TOOL-1)", () => {
   it("lists every tool once, in TOOL_NAMES order, with its final schema", () => {
     expect(toolRegistry.map((t) => t.name)).toEqual([...TOOL_NAMES]);
     for (const t of toolRegistry)
@@ -99,7 +104,7 @@ describe("the 29 tools (BR-TOOL-1)", () => {
     }
   });
 
-  it("assigns each stub to its owning unit; only delete_my_data is real in U1", () => {
+  it("assigns each stub to its owning unit; delete_my_data and U2's tools are real", () => {
     for (const [unit, names] of Object.entries(OWNERS)) {
       for (const name of names) {
         const t = toolRegistry.find((e) => e.name === name);
@@ -108,11 +113,28 @@ describe("the 29 tools (BR-TOOL-1)", () => {
         expect(t?.description, name).toContain(`unit ${unit} builds it`);
       }
     }
+    for (const name of BUILT.U2) {
+      const t = toolRegistry.find((e) => e.name === name);
+      expect(t?.unit, name).toBe("U2");
+      expect(t?.stub, name).toBe(false);
+      expect(t?.description, name).not.toContain("builds it");
+    }
     const real = toolRegistry.filter((t) => !t.stub).map((t) => t.name);
-    expect(real).toEqual(["delete_my_data"]);
+    expect(real).toEqual([...BUILT.U2, "delete_my_data"]);
     expect(toolRegistry.filter((t) => t.reseed).map((t) => t.name)).toEqual([
       "delete_my_data",
     ]);
+  });
+
+  it("gives the two document tools a generated sample file and the U2-PERF-1 budget", () => {
+    const withFile = toolRegistry.filter((t) => t.sampleFile !== undefined);
+    expect(withFile.map((t) => [t.name, t.sampleFile, t.budgetMs])).toEqual([
+      ["register_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
+      ["get_document", { kind: "resume", sizeBytes: 10_485_760 }, 1000],
+    ]);
+    expect(toolRegistry.filter((t) => t.budgetMs !== undefined)).toHaveLength(
+      2,
+    );
   });
 });
 
@@ -188,18 +210,19 @@ describe("delete_my_data (BR-TOOL-6, BR-DEL)", () => {
     expect(out.isError).toBeUndefined();
     const data = out.structuredContent.data as {
       deleted: Record<string, number>;
-      vacuumed: boolean;
     };
+    expect(Object.keys(out.structuredContent.data as object)).toEqual([
+      "deleted",
+    ]);
     expect(Object.keys(data.deleted).sort()).toEqual([...TABLE_NAMES].sort());
     expect(data.deleted.runs).toBe(1);
     expect(data.deleted.processed_messages).toBe(1);
     expect(data.deleted.profile_records).toBe(0);
-    expect(data.vacuumed).toBe(true);
     expect(clear).toHaveBeenCalledTimes(1);
     for (const t of TABLE_NAMES) expect(count(db, t)).toBe(0);
   });
 
-  it("still reports the deletion when VACUUM fails (BR-DEL-2)", async () => {
+  it("deletes the rows but reports DELETE_INCOMPLETE when VACUUM fails (BR-DEL-2, BR-DEL-6)", async () => {
     seed();
     // A statement still stepping makes SQLite refuse VACUUM.
     const pending = db.raw.prepare("SELECT name FROM sqlite_master").iterate();
@@ -207,10 +230,11 @@ describe("delete_my_data (BR-TOOL-6, BR-DEL)", () => {
     try {
       const layer = createToolLayer({ db, clearKeptOriginals: vi.fn() });
       const out = await layer.callTool("delete_my_data", { confirm: true });
-      expect(out.structuredContent.ok).toBe(true);
-      expect(
-        (out.structuredContent.data as { vacuumed: boolean }).vacuumed,
-      ).toBe(false);
+      expect(out.structuredContent).toEqual({
+        ok: false,
+        code: "DELETE_INCOMPLETE",
+        message: DELETE_INCOMPLETE_MESSAGE,
+      });
       expect(count(db, "runs")).toBe(0);
       expect(lines.some((l) => l.includes('"event":"vacuum_failed"'))).toBe(
         true,

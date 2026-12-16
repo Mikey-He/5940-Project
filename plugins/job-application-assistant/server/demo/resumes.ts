@@ -74,7 +74,8 @@ export function displayed(value: string): string {
 export function educationDates(e: Entry, asOf: string): string {
   const start = formatMonth(get(e, "start_date"));
   const end = e["graduation_date"];
-  if (end === undefined) return start;
+  // U2 checkpoint 4 Question 1 A: "Started" so the one month is not read as an end date.
+  if (end === undefined) return `Started ${start}`;
   const shown = formatMonth(end);
   return `${start} ${DASH} ${end >= asOf ? `Expected ${shown}` : shown}`;
 }
@@ -222,7 +223,8 @@ function educationSection(p: Page, a: Applicant): void {
     );
     p.line(
       [{ text: `${get(e, "degree")} in ${get(e, "major")}` }],
-      extra.gpa === undefined ? undefined : `GPA: ${extra.gpa}/4.00`,
+      // U6 change request 6: the GPA is the profile's, written as the résumé shows it.
+      e["gpa"] === undefined ? undefined : `GPA: ${e["gpa"]}`,
     );
     p.paragraph(`Relevant coursework: ${extra.coursework.join(", ")}`);
   });

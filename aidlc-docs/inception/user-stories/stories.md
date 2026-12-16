@@ -7,6 +7,9 @@
 
 **Change note (version 2)**: E6 Shared Fix Library (US-6.1 to US-6.4) and US-9.3 (GitHub unreachable) were removed with requirement FR-6. US-1.5, US-10.5, E11 (US-11.1 to US-11.7) and E12 (US-12.1 to US-12.4) were added. US-5.2, US-8.1, US-9.2, US-10.3 and US-10.4 were updated.
 **Construction note (2026-12-15)**: U1 Functional Design added one acceptance criterion each to US-2.1 (labels shared across sections), US-7.2 (undo before read-back) and US-9.4 (fill-sheet run log). See `aidlc-docs/construction/plans/u1-foundation-and-contracts-functional-design-clarification-questions.md`. The U1 run-ownership change request (2026-12-15) added two more US-7.2 criteria for two open sessions (NFR-4.4); see `aidlc-docs/construction/plans/u1-foundation-and-contracts-nfr-requirements-clarification-questions.md`.
+**Construction note (2026-12-16)**: U2 Functional Design clarified US-3.2's first criterion together with FR-3.3 (requirements version 2.5): a sponsorship question is recognized by its category's fixed phrase list, not by matching the saved question text (Q12 A, CQ3 A, Mikey He). See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md`.
+**Construction note (2026-12-16, change request 1)**: U2 Code Generation change request 1 (Mikey He) rewrote US-3.1 and US-3.2 together with FR-3 (requirements version 2.6): immigration questions are no longer sorted into work authorization or sponsorship; the student saves four immigration facts, Claude proposes an option from them, and the student approves or changes it before anything is typed. Demographic categories keep the fixed answer and gain sexual orientation, transgender identity and pronouns. US-2.2's last criterion, US-2.1's batch criterion, US-7.1's groups, US-8.1's list and US-9.4's fill-sheet criterion changed to match. Reason: the real wordings mix work authorization and sponsorship in one sentence. See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`.
+**Construction note (2026-12-16, U2 Windows walkthrough)**: Mikey He's walkthrough found that `delete_my_data` left deleted values readable in the database's write-ahead log, and that extraction dropped an education entry without a degree. US-8.1 gained a criterion for the files on disk and for an incomplete deletion, and US-1.2's first criterion now says every education entry, together with FR-1.4 and FR-8.1 (requirements version 2.7).
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -30,7 +33,7 @@ As a student, I want to give the plugin my résumé by dragging the PDF into Cla
 As a student, I want to review my extracted contact details, degrees and jobs section by section and fix mistakes before confirming, so that forms are filled only with facts I have checked.
 
 **Acceptance criteria**
-- Given a registered résumé, When Claude extracts it, Then each degree and each job is shown as a separate record, grouped into contact, education and experience sections, all marked unconfirmed.
+- Given a registered résumé, When Claude extracts it, Then each education entry (including one without a degree, such as an exchange semester) and each job is shown as a separate record, grouped into contact, education and experience sections, all marked unconfirmed.
 - Given the parser placed her Economics minor in the major field, When Maya edits that record and confirms the education section, Then every record in that section is stored as confirmed with her correction.
 - Given the experience section is still unconfirmed, When she fills an application, Then no experience field is filled from it and those fields are flagged.
 - Then the plugin does not use any unconfirmed record to fill a form.
@@ -78,7 +81,7 @@ As a student, I want to tell the plugin once what roles, places, work arrangemen
 As a student, I want to say "fill this application" on an open form and have the whole page filled in one batch, so that each page takes seconds instead of minutes.
 
 **Acceptance criteria**
-- Given a confirmed profile and an open fixture form, When Maya says "fill this application", Then Claude reads the page once, `plan_fill` returns one action per field, and Claude fills all `fill` and `rule` actions in one batch.
+- Given a confirmed profile and an open fixture form, When Maya says "fill this application", Then Claude reads the page once, `plan_fill` returns one action per field, Maya approves any immigration answers on the page (US-3.2), and Claude fills all `fill`, `rule` and approved actions in one batch. *(approval step added in Construction, U2 change request 1)*
 - Given the page is filled, When the batch finishes, Then every value is read back and reported through `record_fill_result`.
 - Given a field matches a profile fact exactly (for example "Email Address"), Then its value comes from the profile, not from Claude.
 - Given an "End date" field under "Work Experience", Then it is filled from the experience end date, never the graduation date; given an "End date" field whose section is missing or not recognized, Then code does not fill it and Claude decides it or flags it. *(added in Construction, U1 Functional Design)*
@@ -93,7 +96,7 @@ As a student, I want Claude to fill an unmatched field only when it clearly maps
 **Acceptance criteria**
 - Given a field labeled "Where did you study?" that code did not match, When Claude maps it to her confirmed school, Then the field is filled and marked "decided by Claude" in the review list.
 - Given a field labeled "Favorite color", When no confirmed fact fits, Then the field is left blank and flagged.
-- Given a sensitive question (sponsorship, work authorization, demographics), Then Claude does not decide it; it is handled only by US-3.2.
+- Given a sensitive question (an immigration question or a demographic category), Then Claude does not decide it; it is handled only by US-3.2, where an immigration answer is a proposal Maya approves. *(changed in Construction, U2 change request 1)*
 
 **Traceability**: FR-2.3, FR-2.8, FR-3.3, SC1
 
@@ -133,27 +136,31 @@ As a student, I want the plugin to stop at anything that submits my application 
 
 ## E3 - Sensitive Questions (vision F3)
 
-### US-3.1 Set my fixed sensitive answers once
+### US-3.1 Save my immigration facts and demographic answers once
 **Persona**: P3 Priya
-As an international student, I want to set my answers to sponsorship, work-authorization and demographic questions once, so that they are answered the same way on every form.
+As an international student, I want to save my immigration facts and any demographic answers once, so that every form is answered consistently from them. *(rewritten in Construction, U2 change request 1)*
 
 **Acceptance criteria**
-- Given Priya sets "Will you require sponsorship?" to "Yes" and "Authorized to work in the US?" to "Yes", When she saves them, Then they are stored in the sensitive-answer table, separate from her profile.
-- Given she leaves the demographic categories unset, Then they remain unset; the plugin does not suggest a default.
-- Then the plugin does not send these answers into any rule, export or log.
+- Given Priya is setting up, When she is asked about immigration, Then she is asked four separate questions: her current status in her own words (for example "F-1 student on OPT"), whether she is authorized to work now (yes or no), whether she needs sponsorship now (yes or no), and whether she will need sponsorship in the future (yes or no); the four are saved together, apart from her profile.
+- Given she sets a demographic category (gender, race or ethnicity, veteran status, disability, sexual orientation, transgender identity or pronouns), Then it is stored in the sensitive-answer table, separate from her profile.
+- Given she leaves a demographic category unset, Then it remains unset; the plugin does not suggest a default.
+- Then the plugin does not send her facts or answers into any rule, export or log.
 
 **Traceability**: FR-3.1, FR-3.2, FR-3.4, NFR-2.4
 
-### US-3.2 Fill sensitive questions only by exact match
+### US-3.2 Approve immigration answers; fill demographic answers only by exact match
 **Persona**: P3 Priya
-As an international student, I want a sensitive question filled only when it matches a question I answered, and left blank otherwise, so that the plugin never decides my status for me.
+As an international student, I want every immigration answer shown to me for approval before it is typed, and demographic questions filled only by exact match, so that the plugin never decides my status for me. *(rewritten in Construction, U2 change request 1)*
 
 **Acceptance criteria**
-- Given a sponsorship radio group that matches her saved sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.
+- Given a page with the question "Will you now or in the future require sponsorship for employment visa status?", When the page is about to be filled, Then before anything is typed Claude shows every immigration field on the page with its question, the proposed option and the fact it used ("will need sponsorship in the future: yes"), and Priya approves or changes each one.
+- Given a free-text immigration field ("Please explain your visa status"), Then the proposal is her saved status exactly as she wrote it; she approves it, edits it or leaves the field blank, and Claude never writes immigration text itself.
+- Given she has not saved her immigration facts, Then each immigration field is left blank and flagged.
 - Given a veteran-status question with no saved answer, Then the field is left blank and flagged, and the plugin does not choose "I prefer not to answer".
-- Then Claude does not draft, infer or learn any sensitive answer, and no rule is applied to a sensitive field.
+- Given a gender question that the plugin recognizes by its phrase list and her saved answer matches exactly one option, Then that option is selected; given a question that matches more than one phrase list, Then it is left blank and flagged.
+- Then Claude does not draft or infer any demographic answer, an immigration answer is typed only after Priya approves it, and no sensitive answer or immigration fact is learned into a rule, exported or logged with its value.
 
-**Traceability**: FR-3.3, FR-3.4, FR-2.3
+**Traceability**: FR-3.3, FR-3.4, FR-2.3, FR-2.4
 
 ---
 
@@ -226,7 +233,7 @@ As a student, I want my saved fix used automatically on the same kind of control
 As a student, I want a review list at the end of every run, so that I can check every value before I submit.
 
 **Acceptance criteria**
-- Given a finished run, Then the review list groups fields into: filled from profile, filled by rule, decided by Claude, flagged, and skipped, plus uploads and approved answers.
+- Given a finished run, Then the review list groups fields into: filled from profile, filled by rule, decided by Claude, approved by you (immigration answers), flagged, and skipped, plus uploads and approved answers. *("approved by you" added in Construction, U2 change request 1)*
 - Given a sensitive field was left blank, Then it appears under flagged with the reason "no saved answer".
 - Then the run log records field labels, actions and timings, never the values.
 
@@ -254,9 +261,11 @@ As a student, I want to undo everything the plugin changed on the current page, 
 As a student, I want one command that deletes everything the plugin stores about me, so that I control my personal data.
 
 **Acceptance criteria**
-- Given Daniel asks to delete his data, When he confirms, Then the profile, saved answers, sensitive answers, questionnaire, personal rules, run history, saved jobs, rankings and the tracker are deleted.
+- Given Daniel asks to delete his data, When he confirms, Then the profile, saved answers, sensitive answers, immigration facts, questionnaire, personal rules, run history, saved jobs, rankings and the tracker are deleted.
 - Given he does not confirm, Then nothing is deleted.
 - Then his registered files on disk are not deleted; only the plugin's records of them are.
+- Given he confirmed and the deletion finished, Then none of the deleted values can be read in the plugin's database files, its write-ahead log included, even while Claude Code is still open.
+- Given another Claude Code session keeps the deletion from finishing, Then the plugin tells him the deletion is incomplete and to close other sessions and ask again, and does not say his data is deleted.
 
 **Traceability**: FR-8.1, FR-8.2, NFR-2.1
 
@@ -292,7 +301,7 @@ As a student, I want a fallback when Claude in Chrome and the plugin cannot run 
 
 **Acceptance criteria**
 - Given the Chrome tools are unavailable, When Maya says "fill this application" and pastes or describes the form, Then the plugin produces a field-by-field fill sheet in chat with values from her confirmed profile and flagged fields marked.
-- Then sensitive and open-question rules still apply in the fill sheet (exact-match sensitive answers only; no unapproved drafts).
+- Then sensitive and open-question rules still apply in the fill sheet (exact-match demographic answers only; immigration answers only after approval; no unapproved drafts).
 - Given the browser path is unavailable, Then tracking and ranking still work, because they need no browser control.
 - Given a fill-sheet run, Then it is logged with labels, actions and timings, and undo and read-back are reported as unavailable. *(added in Construction, U1 Functional Design)*
 

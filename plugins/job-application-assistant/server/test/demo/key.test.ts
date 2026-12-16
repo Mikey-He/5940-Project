@@ -7,6 +7,7 @@ import {
   KeyDerivationError,
   deriveKey,
   entryFieldId,
+  immigrationOption,
   profileKeyOf,
 } from "../../demo/key.js";
 import type { Applicant } from "../../demo/schemas.js";
@@ -46,13 +47,14 @@ describe("deriveKey (BR-KEY)", () => {
     ]);
   });
 
-  it("expects LinkedIn left empty, invented by no one (BR-KEY-3, change request 1)", () => {
+  it("expects LinkedIn and b's missing exchange-semester GPA left empty, invented by no one (BR-KEY-3, change requests 1 and 6)", () => {
     const blank = key.decisions.filter((d) => d.kind === "blank");
     expect(
       blank.map((d) => `${d.applicantId} ${d.formId} ${d.fieldId}`),
     ).toEqual([
       "a form-1 contact.linkedin",
       "b form-1 contact.linkedin",
+      "b form-2 education[2].gpa",
       "c form-1 contact.linkedin",
     ]);
     for (const d of blank) {
@@ -150,6 +152,55 @@ describe("deriveKey (BR-KEY)", () => {
     }
   });
 
+  it("expects the option proposed from each applicant's immigration facts, approved by the student (BR-KEY-5, U6 change request 5)", () => {
+    const imm = key.decisions.filter((x) => x.kind === "immigration");
+    expect(imm).toHaveLength(20);
+    for (const d of imm) {
+      expect(d.decidedBy).toBe("student");
+      expect(d.compare).toBe("choice");
+      // The expected values did not change: b needs sponsorship, everyone may work now.
+      const expected =
+        d.fieldId === "eligibility.sponsorship"
+          ? d.applicantId === "b"
+            ? "Yes"
+            : "No"
+          : "Yes";
+      expect(d.expected, `${d.applicantId} ${d.formId} ${d.fieldId}`).toBe(
+        expected,
+      );
+    }
+    const facts = {
+      status: "x",
+      authorizedNow: "no",
+      sponsorshipNow: "yes",
+      sponsorshipFuture: "no",
+    } as const;
+    expect(immigrationOption(facts, "authorized_now")).toBe("No");
+    expect(immigrationOption(facts, "sponsorship_now")).toBe("Yes");
+    expect(immigrationOption(facts, "sponsorship_future")).toBe("No");
+    expect(immigrationOption(facts, "sponsorship_now_or_future")).toBe("Yes");
+    expect(
+      immigrationOption(
+        { ...facts, sponsorshipNow: "no" },
+        "sponsorship_now_or_future",
+      ),
+    ).toBe("No");
+  });
+
+  it("expects each GPA as the profile writes it, decided by the label table (U6 change request 6)", () => {
+    const gpa = key.decisions.filter(
+      (d) => d.fieldId.endsWith(".gpa") && d.kind === "value",
+    );
+    expect(gpa).toHaveLength(6);
+    for (const d of gpa) {
+      const a = applicants.find((x) => x.applicantId === d.applicantId);
+      const i = Number(/\[(\d+)\]/.exec(d.fieldId)?.[1]);
+      expect(d.formId).toBe("form-2");
+      expect(d.expected).toBe(a?.profile.education[i]?.["gpa"]);
+      expect(d.decidedBy).toBe("profile");
+    }
+  });
+
   it("lets code decide only where U1's label table maps the label (decidedBy profile)", () => {
     const byId = (formId: string, fieldId: string) =>
       key.decisions.find(
@@ -162,8 +213,24 @@ describe("deriveKey (BR-KEY)", () => {
     expect(byId("form-3", "education[1].graduation_date")?.decidedBy).toBe(
       "profile",
     ); // "End date"
-    expect(byId("form-1", "contact.full_name")?.decidedBy).toBe("claude"); // BR-FORM-5
-    expect(byId("form-1", "contact.city")?.decidedBy).toBe("claude");
+    // Change request 4 (BR-FORM-5, U2 Functional Design Q1 A and CQ1 A): the new label entries.
+    const fullName = byId("form-1", "contact.full_name");
+    expect(fullName?.decidedBy).toBe("profile");
+    expect(fullName?.expected).toMatch(/^\S+ \S+$/);
+    for (const [formId, fieldId] of [
+      ["form-1", "contact.city"],
+      ["form-1", "contact.street"],
+      ["form-1", "contact.postal_code"],
+      ["form-1", "contact.website"],
+      ["form-2", "contact.street"], // "Address Line 1"
+      ["form-2", "contact.postal_code"], // "Postal Code"
+    ] as const) {
+      expect(byId(formId, fieldId)?.decidedBy, fieldId).toBe("profile");
+    }
+    // A State select listing written-out names stays Claude's (option matching is U3's).
+    expect(byId("form-1", "contact.state")?.decidedBy).toBe("claude");
+    expect(byId("form-2", "contact.state")?.decidedBy).toBe("claude");
+    expect(byId("form-1", "contact.country")?.decidedBy).toBe("claude");
   });
 
   it("refuses data that cannot support a field, naming the field only", () => {

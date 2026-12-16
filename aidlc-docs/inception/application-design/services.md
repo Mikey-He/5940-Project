@@ -85,7 +85,7 @@ Decision order inside `update_status` (C22):
 ## S11 - Ranking Service (new)
 **Driver**: C20. **Server**: C23, C21, C22. **Stories**: US-12.1 to US-12.4
 
-1. `get_questionnaire`; if missing, the skill asks the student to complete it (S1 step 4).
+1. `get_questionnaire`; if `questionnaire` is `null`, the skill asks the student to complete it (S1 step 4). `score_job` still refuses with `QUESTIONNAIRE_MISSING` if none is saved (U2 checkpoint 4 Question 3 A).
 2. `save_job` from the open page or pasted text (no duplicates by link; no job-board searching).
 3. Claude extracts facts exactly as stated (or null) and judges skills, interest and nice-to-have fit with quotes.
 4. `score_job`: C23 rejects missing evidence, checks hard constraints, lists unknowns, caps deal-breakers at 35, applies weights, saves the ranking, and asks C22 to create or keep the tracker entry at Ranked (never moving it backwards).

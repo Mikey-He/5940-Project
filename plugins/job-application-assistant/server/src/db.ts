@@ -2,6 +2,7 @@
 // nfr-design-patterns.md 1.1 to 1.3, 3.1 and 3.2). The only module that imports node:sqlite.
 // Every statement is a constant string with ? parameters; table and column names come from the
 // row schemas in core/schema.ts, never from input. Rows are validated on write and on read.
+import { statSync } from "node:fs";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import {
   TABLE_NAMES,
@@ -13,6 +14,8 @@ import {
 /** One connection with its statement cache and its own "transaction open" flag (C3). */
 export type Db = {
   readonly raw: DatabaseSync;
+  /** The database file's path; null in memory (BR-DEL-6 checks its -wal file). */
+  readonly path: string | null;
   readonly statements: Map<string, StatementSync>;
   inTransaction: boolean;
 };
@@ -72,6 +75,9 @@ export function isBusy(err: unknown): boolean {
 
 // ---------- Connection ----------
 
+const fileOf = (dbPath: string): string | null =>
+  dbPath === "" || dbPath === ":memory:" ? null : dbPath;
+
 /** Opens the database with the BR-DB-5 pragmas. `:memory:` is allowed here for tests only. */
 export function open(dbPath: string, options: OpenOptions = {}): Db {
   const raw = new DatabaseSync(dbPath);
@@ -88,7 +94,12 @@ export function open(dbPath: string, options: OpenOptions = {}): Db {
     raw.close();
     throw err;
   }
-  return { raw, statements: new Map(), inTransaction: false };
+  return {
+    raw,
+    path: fileOf(dbPath),
+    statements: new Map(),
+    inTransaction: false,
+  };
 }
 
 /** Ends the connection and empties its statement cache. */
@@ -328,10 +339,30 @@ CREATE TABLE pending_updates (
 CREATE INDEX idx_pending_updates_application_id ON pending_updates (application_id);
 `;
 
+/**
+ * Migration 2 (U2 Code Generation change request 1, Q2 A): the student's four immigration facts
+ * in one row, and no more stored answers for the removed categories `sponsorship` and
+ * `work_authorization` (only synthetic test data was ever stored under them).
+ */
+const MIGRATION_2 = `
+CREATE TABLE immigration_facts (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+  status TEXT NOT NULL,
+  authorized_now TEXT NOT NULL,
+  sponsorship_now TEXT NOT NULL,
+  sponsorship_future TEXT NOT NULL,
+  saved_at TEXT NOT NULL
+) STRICT;
+DELETE FROM sensitive_answers WHERE category IN ('sponsorship', 'work_authorization');
+`;
+
 /** BR-MIG-1: ordered and forward-only. Migration n moves user_version from n - 1 to n. */
 export const MIGRATIONS: readonly Migration[] = [
   (db) => {
     db.raw.exec(MIGRATION_1);
+  },
+  (db) => {
+    db.raw.exec(MIGRATION_2);
   },
 ];
 
@@ -389,7 +420,12 @@ export function openReadOnly(dbPath: string, options: OpenOptions = {}): Db {
     throw new RangeError("busyTimeoutMs must be a whole number of 0 or more.");
   }
   const raw = new DatabaseSync(dbPath, { readOnly: true });
-  const db: Db = { raw, statements: new Map(), inTransaction: false };
+  const db: Db = {
+    raw,
+    path: fileOf(dbPath),
+    statements: new Map(),
+    inTransaction: false,
+  };
   try {
     raw.exec("PRAGMA foreign_keys = ON");
     raw.exec(`PRAGMA busy_timeout = ${timeout}`);
@@ -501,6 +537,66 @@ export function count(db: Db, table: TableName): number {
   return row.n;
 }
 
+// ---------- Keyed rows (U2 Code Generation step 10) ----------
+// Generic helpers for the stores in src/store/: the key column is a column of the table's row
+// schema, checked here, so every statement is still built only from schema names and runs with
+// ? parameters. A store calls them inside its own withWrite or withRead (1.1).
+
+function keyColumn<T extends TableName>(table: T, column: string): string {
+  if (!columnsOf(table).includes(column)) {
+    throw new RowInvalidError(table);
+  }
+  return quote(column);
+}
+
+/** The first row (in insertion order) whose key column equals `value`, validated. */
+export function getBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  value: string | number,
+): Row<T> | undefined {
+  const sql = `SELECT ${columnsOf(table).map(quote).join(", ")} FROM ${quote(table)} WHERE ${keyColumn(table, column)} = ? ORDER BY rowid LIMIT 1`;
+  const row = statement(db, sql).get(value) as
+    Record<string, unknown> | undefined;
+  return row === undefined ? undefined : decode(table, row);
+}
+
+/** Deletes the rows whose key column equals `value`; returns how many were deleted. */
+export function deleteBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  value: string | number,
+): number {
+  const sql = `DELETE FROM ${quote(table)} WHERE ${keyColumn(table, column)} = ?`;
+  return Number(statement(db, sql).run(value).changes);
+}
+
+/**
+ * Writes every column of the validated row into the row whose key column equals the row's own
+ * value of that column; returns how many rows changed (0 when there is none).
+ */
+export function updateBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  row: Row<T>,
+): number {
+  const cols = columnsOf(table);
+  const sql = `UPDATE ${quote(table)} SET ${cols.map((c) => `${quote(c)} = ?`).join(", ")} WHERE ${keyColumn(table, column)} = ?`;
+  const values = encode(table, row);
+  const key = values[cols.indexOf(column)] ?? null;
+  return Number(statement(db, sql).run(...values, key).changes);
+}
+
+/** SQLite's unique-constraint error (SQLITE_CONSTRAINT_UNIQUE, 2067), by its code (U2-CONC-1). */
+export function isUniqueViolation(err: unknown): boolean {
+  if (err === null || typeof err !== "object") return false;
+  const code = (err as { errcode?: unknown }).errcode;
+  return code === 2067 || code === 1555;
+}
+
 // ---------- Runs (BR-RUN-9, BR-RUN-12) ----------
 
 export type RunCloseCause = "session_ended" | "inactive";
@@ -555,6 +651,7 @@ export const DELETE_ORDER: readonly TableName[] = [
   "rules",
   "answers",
   "sensitive_answers",
+  "immigration_facts",
   "documents",
   "profile_records",
   "questionnaire",
@@ -569,6 +666,28 @@ export function deleteAll(db: Db): Record<TableName, number> {
     }
     return counts;
   });
+}
+
+/**
+ * BR-DEL-6: a truncating write-ahead-log checkpoint, so deleted data does not stay readable in the
+ * -wal file. True only when the checkpoint was not busy and the -wal file is 0 bytes or absent
+ * (always true in memory). Never throws.
+ */
+export function checkpointTruncate(db: Db): boolean {
+  if (db.inTransaction) return false;
+  try {
+    const row = db.raw.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get() as
+      { busy: number } | undefined;
+    if (row === undefined || row.busy !== 0) return false;
+    if (db.path === null) return true;
+    try {
+      return statSync(`${db.path}-wal`).size === 0;
+    } catch (err) {
+      return (err as { code?: unknown }).code === "ENOENT";
+    }
+  } catch {
+    return false;
+  }
 }
 
 /** BR-DEL-2: VACUUM outside any transaction. Returns false (never throws) if it fails. */

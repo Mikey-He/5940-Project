@@ -208,8 +208,8 @@ describe("P11: deleteAll empties every table and reports the counts (BR-DEL)", (
   });
 });
 
-describe("migration 1 (BR-MIG, U1-PERF-4)", () => {
-  it("creates the 15 tables as STRICT tables and sets user_version to 1", () => {
+describe("migrations 1 and 2 (BR-MIG, U1-PERF-4)", () => {
+  it("creates the 16 tables as STRICT tables and sets user_version to 2", () => {
     const tables = db.raw
       .prepare(
         "SELECT name, sql FROM sqlite_master WHERE type = 'table' ORDER BY name",
@@ -217,7 +217,28 @@ describe("migration 1 (BR-MIG, U1-PERF-4)", () => {
       .all() as { name: string; sql: string }[];
     expect(tables.map((t) => t.name)).toEqual([...TABLE_NAMES].sort());
     for (const t of tables) expect(t.sql).toMatch(/\)\s*STRICT$/);
-    expect(schemaVersion(db)).toBe(1);
+    expect(tables).toHaveLength(16);
+    expect(MIGRATIONS).toHaveLength(2);
+    expect(schemaVersion(db)).toBe(2);
+  });
+
+  it("migration 2 adds immigration_facts and drops the removed categories' answers (U2 change request 1)", () => {
+    const fresh = open(":memory:");
+    try {
+      expect(migrate(fresh, MIGRATIONS.slice(0, 1))).toBe(1);
+      const add = fresh.raw.prepare(
+        "INSERT INTO sensitive_answers (category, id, question, answer, saved_at) VALUES (?, ?, 'Q?', 'A', '2026-12-16T00:00:00Z')",
+      );
+      for (const category of ["sponsorship", "work_authorization", "veteran"])
+        add.run(category, newId("sensitive"));
+      expect(migrate(fresh)).toBe(2);
+      expect(
+        fresh.raw.prepare("SELECT category FROM sensitive_answers").all(),
+      ).toEqual([{ category: "veteran" }]);
+      expect(count(fresh, "immigration_facts")).toBe(0);
+    } finally {
+      close(fresh);
+    }
   });
 
   it("creates exactly the index list of nfr-design-patterns.md 3.2", () => {
@@ -292,14 +313,14 @@ describe("migration 1 (BR-MIG, U1-PERF-4)", () => {
   });
 
   it("applies nothing on a second run", () => {
-    expect(migrate(db)).toBe(1);
-    expect(schemaVersion(db)).toBe(1);
+    expect(migrate(db)).toBe(2);
+    expect(schemaVersion(db)).toBe(2);
   });
 
   it("refuses data from a newer plugin (BR-MIG-4)", () => {
-    db.raw.exec("PRAGMA user_version = 2");
+    db.raw.exec("PRAGMA user_version = 3");
     expect(() => migrate(db)).toThrow(SchemaTooNewError);
-    expect(schemaVersion(db)).toBe(2);
+    expect(schemaVersion(db)).toBe(3);
   });
 
   it("rolls back a failing migration and keeps earlier ones (BR-MIG-3)", () => {
@@ -309,11 +330,11 @@ describe("migration 1 (BR-MIG, U1-PERF-4)", () => {
         ...MIGRATIONS,
         (d: Db) => {
           d.raw.exec("CREATE TABLE half_done (x INTEGER) STRICT");
-          throw new Error("migration 2 failed");
+          throw new Error("migration 3 failed");
         },
       ];
-      expect(() => migrate(fresh, failing)).toThrow("migration 2 failed");
-      expect(schemaVersion(fresh)).toBe(1);
+      expect(() => migrate(fresh, failing)).toThrow("migration 3 failed");
+      expect(schemaVersion(fresh)).toBe(2);
       const half = fresh.raw
         .prepare("SELECT name FROM sqlite_master WHERE name = 'half_done'")
         .all();

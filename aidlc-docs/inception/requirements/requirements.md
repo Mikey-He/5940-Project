@@ -10,6 +10,9 @@
 | 2.2 | 2026-12-15 | NFR-4.4: two Claude Code sessions at once share one data folder; a session never closes or undoes a fill run started in the other | U1 Functional Design change request for run ownership (NFR Requirements plan Q4, Mikey He, Eesha Kamran), `audit.md` |
 | 2.3 | 2026-12-15 | Constraints: Zod 4 instead of Zod 3 (`tech-env.md` changed), because every Zod 3 release has the high-severity advisory GHSA-mrhx-c7xc-m3w5; no functional or non-functional requirement changes | U1 Code Generation CQ1 (Mikey He, Eesha Kamran), `audit.md` |
 | 2.4 | 2026-12-15 | Open Items: the Chrome plus MCP spike item is resolved. It ran in U1 Code Generation on Windows and macOS (works with limits on both); the fallback is not triggered, so browser mode stays the default and FR-2.9's fill sheet stays the fallback. No functional or non-functional requirement changes | U1 Code Generation checkpoint 3 (Mikey He, Eesha Kamran), `construction/u1-foundation-and-contracts/spike-result.md`, `audit.md` |
+| 2.5 | 2026-12-16 | FR-3.3 clarified: the match is on the category (a fixed phrase list per category, exactly one category) and the fixed answer must match exactly one of the field's options; the old wording "only by exact question match" described matching the saved question text, which was not chosen. No change in what is filled when no answer is set | U2 Functional Design Q12 A and clarification CQ3 A (Mikey He, 2026-12-16), `audit.md` |
+| 2.6 | 2026-12-16 | FR-3 rewritten: immigration questions (work authorization, sponsorship, visa, work permit, right to work) are no longer classified into categories. The student saves four immigration facts once; Claude proposes an option from them for each immigration field and the student approves or changes it before anything is typed. Demographic categories keep the fixed answer: gender, race or ethnicity, veteran status, disability, sexual orientation, transgender identity and pronouns. FR-3.4 lets Claude propose immigration answers from the saved facts under the student's approval, for this family only. FR-2.4: the fill batch runs after the student approves the page's immigration answers. FR-7.1: the review list gains the group "approved by you". FR-8.1 names the immigration facts. NFR-1.1 also excludes the approval time. Reason: the real application wordings showed that immigration questions mix work authorization and sponsorship in one sentence, so a classify-and-fill design fails on them | U2 Code Generation change request 1 (Mikey He, 2026-12-16) and its answers Q1-Q8, `construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`, `audit.md` |
+| 2.7 | 2026-12-16 | FR-1.4 clarified: every education entry is its own record, including one without a degree (an exchange semester, study abroad), because forms ask for every school attended; the earlier "each degree" wording let Claude drop b's exchange semester. FR-8.1 clarified: after deletion no deleted value stays readable in the plugin's files, the write-ahead log included; if another Claude Code session keeps that from finishing, the command says the deletion is incomplete; old disk blocks kept by the operating system or an SSD are outside the plugin's control | Mikey He's Windows walkthrough of U2 (2026-12-16): the WAL privacy bug and finding 1 |
 
 ## Intent Analysis Summary
 
@@ -51,7 +54,7 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 - **FR-1.1** The student provides a résumé by dragging the PDF into the Claude Code prompt or typing its file path; the setup skill always mentions typing the path as the fallback.
 - **FR-1.2** Profile extraction accepts PDF only. Uploads accept PDF or DOCX up to 10 MB. (Q13)
 - **FR-1.3** `register_document` stores each document's path, size and SHA-256 hash, never a copy. `get_document` confirms the file exists and is unchanged before every upload; otherwise Claude asks for the file again. (Q6)
-- **FR-1.4** Claude extracts contact details and each degree and job as separate records; they are validated, deduplicated and stored as unconfirmed.
+- **FR-1.4** Claude extracts contact details, each education entry (every school attended, with or without a degree, for example an exchange semester) and each job as separate records; they are validated, deduplicated and stored as unconfirmed. (Clarified in version 2.7.)
 - **FR-1.5** The student reviews and confirms the profile section by section (contact, education, experience). (Q9)
 - **FR-1.6** Unconfirmed records are never used to fill a form.
 - **FR-1.7** Re-running setup on the same résumé creates no duplicate records.
@@ -61,7 +64,7 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 - **FR-2.1** When the student says "fill this application", Claude reads the page structure once and lists every field with its label, section heading, type, options and element reference.
 - **FR-2.2** `plan_fill` matches fields to confirmed profile facts and saved personal rules (by control fingerprint) and returns one planned action per field.
 - **FR-2.3** For an `ask_claude` field, Claude fills it only when the label clearly maps to exactly one confirmed profile fact, marked "decided by Claude"; otherwise it leaves the field blank and flagged. (Q8)
-- **FR-2.4** Claude fills the page in one batch, reads every value back and reports through `record_fill_result`.
+- **FR-2.4** After the student approves any immigration answers on the page (FR-3.4), Claude fills the page in one batch, reads every value back and reports through `record_fill_result`.
 - **FR-2.5** For a file field, Claude calls `get_document` and uploads the registered file.
 - **FR-2.6** On multipage forms, the plugin clicks "Next" only after the student approves the current page. (Q7)
 - **FR-2.7** The plugin never clicks a submit control, never enters a password, never creates an account, and pauses at login pages and CAPTCHAs.
@@ -70,10 +73,10 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 - **FR-2.10** After a fill, the application is logged in the tracker (FR-11.1).
 
 ### FR-3 Sensitive Questions (vision 3)
-- **FR-3.1** Sensitive categories: sponsorship, work authorization, and voluntary demographic questions (gender, race and ethnicity, veteran status, disability). (Q11)
-- **FR-3.2** The student sets a fixed answer once per category, stored in a separate table.
-- **FR-3.3** A sensitive field is filled only by exact question match; with no answer set it is left blank and flagged; the plugin never selects "I prefer not to answer" on its own.
-- **FR-3.4** Sensitive answers are never drafted, inferred, learned into a rule, or used in ranking.
+- **FR-3.1** Sensitive questions form two families: the immigration family (work authorization, sponsorship, visa, work permit, right to work), and voluntary demographic categories (gender, race and ethnicity, veteran status, disability, sexual orientation, transgender identity, pronouns). (Q11; change request 1)
+- **FR-3.2** During setup the student saves four immigration facts once, together: current status in their own words, authorized to work now (yes or no), needs sponsorship now (yes or no), will need sponsorship in the future (yes or no). The student may set a fixed answer once per demographic category. Both are stored apart from the profile.
+- **FR-3.3** A demographic field is filled only when its question matches exactly one demographic category's fixed phrase list and the student's fixed answer for that category matches exactly one of the field's options. A field whose question matches the immigration phrase list and no demographic list is an immigration field (FR-3.4). Any other sensitive field (no saved answer or facts, no exact option match, a question matching more than one list, or a field no list matches) is left blank and flagged. The plugin never selects "I prefer not to answer" on its own.
+- **FR-3.4** Demographic answers are never drafted or inferred. An immigration answer is only proposed by Claude from the student's saved immigration facts and typed only after the student approves or changes it; on a free-text immigration field the proposal is the student's saved status exactly as written, and Claude never composes immigration text. No sensitive answer or immigration fact is learned into a rule, used in ranking, exported or logged with its value.
 
 ### FR-4 Open-Question Answers (vision 4)
 - **FR-4.1** `find_answers` returns saved answers that match the question within their scope (application, company, general) and fit the word limit.
@@ -94,12 +97,12 @@ Job Application Assistant is a Claude Code plugin that helps students **apply, t
 Sharing fixes across students through a public rule folder, CI review and sync is out of scope for the MVP. Requirements formerly numbered FR-6.1 to FR-6.7 are withdrawn; the rule-failure behavior is kept as FR-5.5.
 
 ### FR-7 Review and Undo (vision 6)
-- **FR-7.1** Every run ends with a review list of filled, rule-filled, Claude-decided, flagged and skipped fields, plus a run log.
+- **FR-7.1** Every run ends with a review list of filled, rule-filled, Claude-decided, approved by you (immigration answers, FR-3.4), flagged and skipped fields, plus a run log.
 - **FR-7.2** Undo restores the values the current page had before the run. (Q12)
 - **FR-7.3** The student always reviews and submits the application personally.
 
 ### FR-8 Data Control
-- **FR-8.1** One command deletes the profile, answers, sensitive answers, questionnaire, rules, run history, jobs, rankings and the tracker after an explicit confirmation. (Q14)
+- **FR-8.1** One command deletes the profile, answers, sensitive answers, immigration facts, questionnaire, rules, run history, jobs, rankings and the tracker after an explicit confirmation. (Q14) Afterwards no deleted value is readable in the plugin's files, the write-ahead log included; if another Claude Code session keeps that from finishing, the command says the deletion is incomplete and asks the student to close other sessions and run it again. Old disk blocks kept by the operating system or an SSD are outside the plugin's control. (Clarified in version 2.7.)
 - **FR-8.2** Uninstalling the plugin deletes its data folder unless the student chooses to keep it.
 
 ### FR-9 Fixtures and Test Data
@@ -142,7 +145,7 @@ Sharing fixes across students through a public rule folder, CI review and sync i
 ## Non-Functional Requirements
 
 ### NFR-1 Performance
-- **NFR-1.1** A two-page fixture form completes in under 5 minutes from "fill this application" to the review list, excluding the student's review time. (Q15)
+- **NFR-1.1** A two-page fixture form completes in under 5 minutes from "fill this application" to the review list, excluding the student's review time and the time the student takes to approve immigration answers. (Q15)
 - **NFR-1.2** Each run logs timings (tool names, durations, outcomes) for the demo report.
 
 ### NFR-2 Security and Privacy (Security Baseline enabled, Q21)

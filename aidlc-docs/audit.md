@@ -1394,6 +1394,354 @@ Then commit, push and stop before starting U2. Eesha is awake now and may contin
 **User Input**: "This is Mikey He. The U6 approval in my last message was mine, so please change the audit note from "inferred" to stated by Mikey He. I am answering U2 myself. Create branch u2-profile-preferences-and-answers from u6-fixtures-tests-and-demo and start U2 Functional Design."
 **AI Response**: "Changed the U6 approval entry (2026-12-16T06:00:00Z) from an inferred attribution to 'stated by Mikey He', as he asked; no other part of that entry changed. Mikey He answers the U2 questions. Creating branch `u2-profile-preferences-and-answers` from `u6-fixtures-tests-and-demo` and starting U2 Functional Design (plan and questions file)."
 **Context**: CONSTRUCTION - U6 Code Generation approved by Mikey He; U2 Functional Design starting
+
+---
+
+## U2 Functional Design - Plan and Questions
+**Timestamp**: 2026-12-16T06:45:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T06:30:00Z, "start U2 Functional Design")
+**AI Response**: "Created branch `u2-profile-preferences-and-answers` from `u6-fixtures-tests-and-demo` at `6c210d2`. Analyzed U2's unit definition, its 11 stories, FR-1, FR-3, FR-4, FR-8, FR-10 and NFR-2, components C1, C6, C7, C8, C9 and C21, U1's fixed tool inputs and tables, and U6's fixture applicants and forms. Wrote `construction/plans/u2-profile-preferences-and-answers-functional-design-plan.md` with 7 steps and 20 questions, each with a Recommendation line and a blank [Answer]: tag: Full name (the U1 and U6 open item), street and postal code, deduplication key, re-run with differing values, removing a wrong record (U1 contract change in A), edit meaning, record order, dates and current jobs, accepted files, paths, changed files, sensitive question matching (FR-3.3 reading in A), sensitive options, answer matching, scope, answer age, word counting (shared with the U6 scorer in A), repeated saves, questionnaire edits and weights, delete confirmation. frontend-components.md is not applicable (no UI). Impact check: no change to requirements.md or stories.md yet; Question 12 A may lead to a clarification of FR-3.3's wording, which will be reported with the design. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 Functional Design, steps 1 done, step 2 waiting for answers
+
+---
+
+## U2 Functional Design - Answers
+**Timestamp**: 2026-12-16T07:00:00Z
+**User Input**: "U2 Functional Design answers (Mikey He):
+
+Q1: A. Almost every real form asks for a full name. Deriving it from the confirmed first and last name means it can never disagree with them, and it no longer needs a Claude decision. Please raise the U6 change request for the answer key.
+
+Q2: A. Real student résumés show city and state only, so asking for street and postal code during the contact review is normal and works for any file type.
+
+Q3: A. The start date separates two jobs with the same title at the same company, and correcting a major or an end date shouldn't create a duplicate.
+
+Q4: A. Re-running setup must never undo a correction the student made. Showing both versions still lets them take the new résumé's value.
+
+Q5: A. Removing a wrong record happens in the same review step as confirming, so one optional field is enough.
+
+Q6: A. It's the only way to delete a wrongly extracted key, and the skill always has the full record in front of it.
+
+Q7: A. Résumé order is what the student sees, and it matches what the U6 answer key already assumes.
+
+Q8: A. One date format that U3 can turn into any date control, and no special word like "present" that could end up typed into a form.
+
+Q9: A. A renamed text file or image gets a clear refusal, and checking the first bytes needs no library.
+
+Q10: A. Please make sure the skill handles Windows paths too: on Windows, dragging a file into the terminal gives a quoted path with backslashes, and many students' files sit under OneDrive folders with spaces in the name.
+
+Q11: A. One path through the same checks, and no extra tool.
+
+Q12: A, with one change: work authorization and sponsorship must be separate categories, never one. They are different questions and can have opposite answers. An F-1 student on OPT is authorized to work now but will need sponsorship later, so filling both from one answer would put a wrong answer on a real application. The impact check should also say whether FR-3.3 needs clarifying.
+
+Q13: A. It covers the common "Yes, ..." and "No, ..." options without letting Claude interpret a sensitive answer.
+
+Q14: A. It's deterministic and testable, and the student approves before anything is typed, which covers a weak match.
+
+Q15: A. "Acme" and "Acme, Inc." are the same employer to a student, and unrelated companies never match.
+
+Q16: A. Six calendar months is how students think about a season, and it's simple to test.
+
+Q17: A. One shared function means the plugin and the scorer can never disagree on a word count.
+
+Q18: A. Reusing an answer shouldn't pile up copies, and two different answers to the same question can still both be kept.
+
+Q19: A. Changing the minimum pay must never reset weights the student chose, and the U1 contract stays the same.
+
+Q20: A. Deleting can't be undone, so typing a word prevents an accidental "yes" meant for another question."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags. Checking for gaps and contradictions, then writing the U2 functional design."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 (answers received from Mikey He)
+
+---
+
+## U2 Functional Design - Clarification Questions
+**Timestamp**: 2026-12-16T07:10:00Z
+**User Input**: (none new)
+**AI Response**: "Copied the 20 answers verbatim into the plan (a first copy put them into each question's 'Other' option text by mistake; it was restored from git and redone before anything was committed). Checked the answers: no contradictions. Three points follow from them but are not settled, so they are asked in `construction/plans/u2-profile-preferences-and-answers-functional-design-clarification-questions.md` before the design is written: (1) label table entries for the other contact keys the profile now holds (street, city, state, postal code, website), which also sets the scope of Q1's U6 change request; (2) a question that names both work authorization and sponsorship; (3) the impact check Mikey He asked for in Q12: FR-3.3 ('only by exact question match') and US-3.2's first criterion describe Q12 B, not the chosen A, so a wording change is proposed. No change made to requirements.md or stories.md yet; it waits for his answer."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 (clarification questions written; waiting for Mikey He's answers)
+
+---
+
+## U2 Functional Design - Clarification Answers
+**Timestamp**: 2026-12-16T07:30:00Z
+**User Input**: "Clarification answers (Mikey He):
+
+CQ1: Use the recommendation. Add label table entries for street, city, state, postal code and website in the same change as "Full name", and keep bare "address" out because it is too vague. The U6 answer-key change request should cover all of these fields. Note that a form's State field may list full names ("New York") while the profile holds "NY"; that matching stays with U3's option rules.
+
+CQ2: Use the recommendation. A question that combines work authorization and sponsorship is left blank and flagged, and Claude never combines the two saved answers. It is a sensitive question, and a wrong combined answer on a real application is worse than asking the student once.
+
+CQ3: Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in requirements.md and to US-3.2 in stories.md, with a change-log entry in each and an audit entry, and show me the new text in your completion message."
+**AI Response**: "Copied the answers verbatim into the clarification file. Applying CQ3: FR-3.3 and US-3.2's first criterion reworded (requirements.md version 2.5, stories.md change note), then writing the U2 functional design, U6 change request 4 (answer key: Full name and the five contact fields) and the U1 contract changes."
+**Context**: CONSTRUCTION - U2 Functional Design, step 2 complete (all questions answered by Mikey He)
+
+---
+
+## Requirements Clarification - FR-3.3 and US-3.2 (approved by Mikey He)
+**Timestamp**: 2026-12-16T07:35:00Z
+**User Input**: (CQ3 in the entry above: "Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in requirements.md and to US-3.2 in stories.md, with a change-log entry in each and an audit entry, and show me the new text in your completion message.")
+**AI Response**: "FR-3.3 old: 'A sensitive field is filled only by exact question match; with no answer set it is left blank and flagged; the plugin never selects \"I prefer not to answer\" on its own.' FR-3.3 new: 'A sensitive field is filled only when its question matches exactly one category's fixed phrase list and the student's fixed answer for that category matches exactly one of the field's options; otherwise it is left blank and flagged; the plugin never selects \"I prefer not to answer\" on its own.' US-3.2 first criterion old: 'Given a sponsorship radio group that matches her saved sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.' New: 'Given a sponsorship radio group that the plugin recognizes as a sponsorship question, When the page is filled, Then the plugin selects her fixed answer exactly.' requirements.md change log version 2.5; stories.md change note. No other requirement or story changes."
+**Context**: INCEPTION artifacts changed during CONSTRUCTION - U2 Functional Design (Q12 A, CQ3 A, approved by Mikey He)
+
+---
+
+## U2 Functional Design - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T08:00:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote the U2 functional design in `construction/u2-profile-preferences-and-answers/functional-design/`: domain-entities.md (normalization, profile records and deduplication keys, flattened profile with derived contact.full_name, saved answers with scope, content words, find order and age, sensitive answers with fixed phrase lists, classification including 'ambiguous', option match, shared countWords, documents, questionnaire defaults, three U1 contract changes), business-rules.md (BR-PRO, BR-REG, BR-SEN, BR-ANS, BR-QST, BR-DEL, BR-SKL with Windows path handling, BR-PRIV; properties P-U2-1 to P-U2-11; extension compliance), business-logic-model.md (the skill conversation with a Mermaid flowchart and text alternative, each tool's logic, changed and missing file flows, use by other units, open items). frontend-components.md N/A. U6 change request 4 raised (answer key: Full name and street, city, state, postal code and website fields to decidedBy profile; made in U2 Code Generation). U1 contract changes recorded as planned: confirm_profile_section remove, six label table entries, countWords in src/core. Impact check: FR-3.3 and US-3.2 reworded as approved in CQ3 (requirements version 2.5, stories construction note); nothing else in requirements.md or stories.md changes. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: U2 NFR Requirements)."
+**Context**: CONSTRUCTION - U2 Functional Design complete; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran reviews the stage afterwards on GitHub.
+
+---
+
+## U2 Functional Design - Approval
+**Timestamp**: 2026-12-16T08:15:00Z
+**User Input**: "I reviewed the U2 functional design, including the new FR-3.3 and US-3.2 wording, and approve it. Continue to NFR Requirements.
+
+For U2's NFR stages, please build on U1's NFR baseline: U2 runs in the same server with the same database, logging and security rules. Ask only about what is new or different for U2 (for example file reading and hashing, document size limits, extraction timing, answer search speed), and state in the plan which U1 requirements U2 inherits unchanged instead of asking about them again."
+**AI Response**: "Recorded U2 Functional Design as approved by Mikey He, including the FR-3.3 and US-3.2 wording (requirements version 2.5). Starting U2 NFR Requirements on U1's NFR baseline: the plan lists the U1 requirements U2 inherits unchanged and asks only about what is new for U2."
+**Context**: CONSTRUCTION - U2 Functional Design approved (Mikey He); U2 NFR Requirements starting. Eesha Kamran reviews the Functional Design stage afterwards on GitHub.
+
+---
+
+## U2 NFR Requirements - Plan and Questions
+**Timestamp**: 2026-12-16T08:30:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T08:15:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-nfr-requirements-plan.md` on U1's NFR baseline, as Mikey He asked. It lists the U1 requirements U2 inherits unchanged (U1-PERF-1, 2, 4, 5; U1-SCALE-1 to 3; U1-AVAIL-1; U1-CONC-1 to 3; U1-SEC-1 to 12; U1-REL-1 to 5; U1-COMP-1 to 3; U1-MAINT-1 to 6; U1-TEST-2 to 7; U1-USE-1 and 2) and two new requirements that follow from the design without a question (concurrent saves treat a key collision as a duplicate; no file contents leave the server). 11 questions, each with a Recommendation line and a blank [Answer]: tag, only on what is new: document tool timing (Q1), how files are hashed (Q2), online-only cloud files (Q3), which paths are refused (Q4), capacity of answers and profile records (Q5, which replaces U1-PERF-3 for U2), setup conversation timing (Q6), extraction accuracy (Q7), a labeled wording list for the sensitive phrase list (Q8), coverage (Q9, which replaces U1-TEST-1 for U2), protection of sensitive answers at rest (Q10), checking the skill (Q11). Added the U2 Functional Design review row for Eesha Kamran in aidlc-state.md. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 NFR Requirements, step 1 done, step 2 waiting for answers
+
+---
+
+## U2 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T09:00:00Z
+**User Input**: "U2 NFR Requirements answers (Mikey He):
+
+Q1: B. Disk speed varies far more than database speed, especially with antivirus scanning on Windows and synced folders, and a file check under a second before an upload isn't noticeable. The database tools keep 200 ms.
+
+Q2: A. Memory stays small whatever the file size, and a second session isn't blocked while a file is hashed.
+
+Q3: A. Many students keep their résumé in OneDrive, so refusing online-only files would block setup. A time limit with a clear message is better than a call that hangs.
+
+Q4: A. A device or pipe is the real risk because the read never ends. Limiting to the home folder would refuse files on a second drive and adds nothing, since the server never returns contents.
+
+Q5: A. find_answers reads every saved answer, so testing at five times the normal volume shows we have room to spare.
+
+Q6: A. Setup time depends mostly on the model and on how long the student reviews, which the plugin can't control. Recording it at Build and Test gives us the number honestly.
+
+Q7: A. The fixture résumés now look like real student résumés and have a known answer, so no real person's data has to be handled.
+
+Q8: D, a variation of A: Claude may collect the 40 or more question wordings from public application pages, but a teammate labels each one with its expected category, "ambiguous" or "not sensitive", and checks it. The labeling is the human judgment the test depends on, so it must not come from Claude. The file records who labeled it. Everything else as in A.
+
+Q9: A. A wrong branch in the sensitive guard puts a wrong answer on a real application, so that code gets the stricter branch target.
+
+Q10: A. A key stored on the same laptop doesn't stop anyone who can already read the student's files, and option B would break our no-native-modules and no-new-dependency rules.
+
+Q11: A. I'll do the Windows walkthrough with a quoted OneDrive-style path, and Eesha will do the macOS walkthrough."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags. Checked for gaps and contradictions: none that need a clarification question. Writing nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U2 NFR Requirements, step 2 (answers received from Mikey He)
+
+---
+
+## U2 NFR Requirements - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T09:20:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote `construction/u2-profile-preferences-and-answers/nfr-requirements/nfr-requirements.md`: U1 requirements inherited unchanged, listed by ID (U1-PERF-3 replaced by U2-SCALE-1 and U1-TEST-1 by U2-TEST-1 for U2; U1-COMP-4 not applicable); new: U2-PERF-1 (document tools under 1 s at p95 with a 10 MB file), U2-PERF-2 (find_answers within 200 ms at 1,000 answers), U2-PERF-3 (setup time recorded at Build and Test), U2-SCALE-1 and 2, U2-CONC-1 and 2, U2-AVAIL-1 (10-second read limit for online-only files), U2-SEC-1 to 5, U2-REL-1 and 2, U2-TEST-1 to 5 (80% lines per file, 90% branches for C9; properties; extraction accuracy as U6-TEST-4; 40+ wordings collected by Claude and labeled by a teammate, Q8 D; Windows walkthrough by Mikey He and macOS walkthrough by Eesha Kamran), U2-USE-1 and 2. `tech-stack-decisions.md`: no new package; node:crypto streaming SHA-256, node:fs checks, a read time limit, signature checks, no PDF parser. Checked that the ESLint network restriction covers src only, so a test may create a socket. Impact check: no change to requirements.md or stories.md. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: NFR Design)."
+**Context**: CONSTRUCTION - U2 NFR Requirements complete; approval prompt logged before asking; waiting for Mikey He's answer
+
+---
+
+## U2 NFR Requirements - Approval
+**Timestamp**: 2026-12-16T09:35:00Z
+**User Input**: "I reviewed the U2 NFR requirements and approve them. Continue to NFR Design. As with the requirements, reuse U1's NFR design patterns and logical components where they already apply, and ask only about the patterns that are new for U2: chunked hashing with the 10-second read limit, the file-type and path checks, the sensitive phrase list, and answer search."
+**AI Response**: "Recorded U2 NFR Requirements as approved by Mikey He. Starting U2 NFR Design: the plan lists the U1 patterns and components U2 reuses and asks only about the new patterns he named."
+**Context**: CONSTRUCTION - U2 NFR Requirements approved (Mikey He); U2 NFR Design starting
+
+---
+
+## U2 NFR Design - Plan and Questions
+**Timestamp**: 2026-12-16T09:50:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T09:35:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-nfr-design-plan.md`. It lists the U1 patterns and components U2 reuses unchanged (write transaction under the lock with file work before or after it, which U1 pattern 1.1 already allows; deduplication inside the same transaction with the unique index as a backstop; busy timeout; shutdown, crash and wrapper; statement cache and indexes; performance test; logging; validation gate and the other security patterns; testability and CI; db.ts, log.ts, wrapper, registry, schema, labels). 8 questions on the new patterns only: one-pass reading with one 10-second deadline (Q1), always rehashing in get_document (Q2), path and file kind checks including Windows device names (Q3), the sensitive phrase list's storage, matching and start-up check (Q4), timing the document tools in the performance test (Q5), module layout with an ESLint rule limiting node:fs (Q6), answer search without an index (Q7), testing the read limit (Q8). Added the U2 NFR Requirements review row for Eesha Kamran. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 NFR Design, step 1 done, step 2 waiting for answers
+
+---
+
+## U2 NFR Design - Answers
+**Timestamp**: 2026-12-16T10:10:00Z
+**User Input**: "U2 NFR Design answers (Mikey He). For each question, use the recommendation:
+
+Q1: One read that checks the type, counts the size and hashes under a single 10-second deadline. Reading the file once is simpler and keeps the limit honest.
+
+Q2: get_document always hashes again before an upload. A modification time can stay the same after a file is replaced, and uploading the wrong résumé is worse than one extra second.
+
+Q3: Re-check after opening that it is still a regular file, and refuse Windows device names like NUL and COM1. I use Windows, and a path like C:\...\nul.pdf opening the null device is exactly the kind of thing a student could hit by accident.
+
+Q4: Fixed whole-word phrase lists, checked at server start, so a broken list stops the server the same way a broken label table does.
+
+Q5: Time the document tools in the existing performance test with a generated 10 MB file, and keep each tool's budget next to its sample input in the registry.
+
+Q6: An ESLint rule that allows file-system access only in files.ts and the U1 modules that already need it, so file reading stays in one place we can review.
+
+Q7: Read all answers once and rank them in memory. At 1,000 answers that is fast enough, and it adds no column or index.
+
+Q8: Test the time limit with a short injected timeout and a stream that never ends, so the test is fast and doesn't depend on a real cloud folder."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags; each is option A (the recommendation), as Mikey He stated. No gaps or contradictions, so no clarification questions. Writing nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U2 NFR Design, step 2 (answers received from Mikey He)
+
+---
+
+## U2 NFR Design - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T10:30:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote `construction/u2-profile-preferences-and-answers/nfr-design/nfr-design-patterns.md` and `logical-components.md`. Reused U1 patterns listed by section (write transaction with file work outside it, deduplication inside it with the unique index as a backstop, start-up sequence, shutdown, wrapper, statement cache, logging, validation and security patterns, testability and CI). New patterns from Q1-Q8 (all A): readDocument reads once under one 10-second deadline, checking the signature on the first chunk and counting bytes against stat; get_document compares size then always rehashes; stat before and fstat after opening, Windows reserved device names and device paths refused by a pure check; frozen whole-word phrase lists with checkSensitiveTable at start-up (fail closed) and a labeled wording file whose test requires a teammate labeler; ESLint allows node:fs in src only in files.ts, db.ts, log.ts, lifecycle.ts; answer search reads all rows once and ranks in the pure core; registry entries carry sampleFile and budgetMs for the performance test; tests inject a short time limit and a never-ending stream, plus a real named pipe on macOS and Ubuntu. Modules: core/profile, answers, sensitive, questionnaire, words; files.ts; store/*; tools/u2.ts. Four more planned U1 file changes added to the U1 changes table (lifecycle check, ESLint rule, registry and performance test, coverage thresholds). Impact check: no change to requirements.md or stories.md. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: Code Generation; Infrastructure Design is skipped for every unit)."
+**Context**: CONSTRUCTION - U2 NFR Design complete; approval prompt logged before asking; waiting for Mikey He's answer
+
+---
+
+## U2 NFR Design - Approval
+**Timestamp**: 2026-12-16T10:45:00Z
+**User Input**: "I reviewed the U2 NFR design and logical components and approve them. Continue to U2 Code Generation. For the plan, push at every checkpoint so CI runs, and stop only where my input is needed: the plan questions, the manual setup walkthrough on Windows, and the completion message."
+**AI Response**: "Recorded U2 NFR Design as approved by Mikey He. Starting U2 Code Generation Part 1 (plan with checkpoints pushed for CI; stops only for the plan questions, the Windows setup walkthrough and the completion message)."
+**Context**: CONSTRUCTION - U2 NFR Design approved (Mikey He); U2 Code Generation Part 1 starting
+
+---
+
+## U2 Code Generation - Plan and Approval Prompt
+**Timestamp**: 2026-12-16T11:00:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T10:45:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-code-generation-plan.md`: unit context, code locations, five defaults, 4 questions (where Claude collects the sensitive wordings; when the wording list is labeled; how the Windows walkthrough is run without touching real data; whether the completion message waits for Eesha Kamran's macOS walkthrough), and 18 steps in 4 checkpoints: 1 U1 changes and U6 change request 4 (countWords, confirm_profile_section remove, the six label entries with the regenerated answer key, the node:fs ESLint rule and coverage thresholds); 2 pure cores, files.ts and stores; 3 handlers and registry, performance and two-process tests, SKILL.md, the wording list, verification, then the stop for the Windows walkthrough; 4 findings, documentation, final verification and the completion message. Story traceability for all eleven stories. Asking Mikey He to answer the questions and approve the whole plan."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1; approval prompt logged before asking; Eesha Kamran reviews U2 NFR Design afterwards on GitHub (review row added)
+
+---
+
+## U2 Code Generation - Plan Answers and Approval
+**Timestamp**: 2026-12-16T11:20:00Z
+**User Input**: "U2 Code Generation plan answers (Mikey He). I approve the plan with these answers:
+
+Q1: Use the recommendation. Public application pages that need no sign-in, question text only, nothing filled or submitted, only the host recorded, and public U.S. government self-identification forms if that falls short.
+
+Q2: Use the recommendation. I will label the wordings myself during the checkpoint 3 stop, without AI help, because the test checks Claude's phrase list against human judgment. The file records my name as the labeler of each entry.
+
+Q3: Use the recommendation. I'll use copies of the fixture résumés in an OneDrive-style folder with spaces in the path. If a temporary data folder isn't possible, check that the folder holds no real data first and finish the walkthrough with "delete all my data", so the folder is empty before and after.
+
+Q4: Use the recommendation. The completion message does not wait for Eesha's macOS walkthrough; it is listed as pending under her name and must be recorded before U2's pull request is merged."
+**AI Response**: "Recorded the U2 Code Generation plan as approved by Mikey He with answers A, A, A, A (Q2: Mikey He labels every wording himself during the checkpoint 3 stop, without AI help; each entry records his name as labeler). Answers copied verbatim into the plan; steps 14 and 16 updated for Q2. Note: the conversation was rewound by the user before this answer; an uncommitted audit entry and state change from the discarded attempt (with a different Q2 answer) were left in the working tree by the rewind and were discarded with git before this entry, so they were never committed. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1 complete (approved by Mikey He); Part 2 starting
+
+---
+
+## U2 Code Generation - Checkpoint 1 (Steps 1-4)
+**Timestamp**: 2026-12-16T12:10:00Z
+**User Input**: "(none; checkpoint 1 runs without a stop under the plan approved by Mikey He)"
+**AI Response**: "Steps 1-4 done: `countWords` in `src/core/words.ts` and the scorer imports it; `confirm_profile_section` gets `remove`; six label table entries (change request 4) with `fixtures/answer-key.json` regenerated (28 decisions moved from `claude` to `profile`: city 10, street 6, postal code 6, website 3, full name 3; written-out State selects and Country stay `claude`); ESLint `node:fs` ban in `src` outside `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts`; U2 per-file coverage thresholds. `test/demo/key.test.ts` pinned the old Full name and City behavior and was updated. Local checks: typecheck, lint, format, dependency check, 640 tests passed (11 skipped) with coverage, 34 page tests passed; bundle rebuilt. U1 changes table and U6 change request 4 notes updated. Impact check: no change to `requirements.md` or `stories.md` (the changes implement the approved U2 Functional Design)."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 1; commit and push for CI
+
+---
+
+## U2 Code Generation - Checkpoint 2 (Steps 5-10)
+**Timestamp**: 2026-12-16T14:40:00Z
+**User Input**: "(none; checkpoint 2 runs without a stop under the plan approved by Mikey He)"
+**AI Response**: "Steps 5-10 done: `core/profile.ts`, `core/answers.ts`, `core/sensitive.ts` (with the start-up check in `lifecycle.ts`), `core/questionnaire.ts`, `files.ts` and `store/*.ts`, with tests in `test/u2/` (properties P-U2-1 to P-U2-10 except P-U2-11, which comes with the handlers). Decisions made while coding were written into the design documents before any further code: dedupe key cut at a surrogate pair (domain-entities 2.2); case-insensitive option prefix and blank choice fields without options (domain-entities 5.4); exact scope comparison for BR-ANS-6 (business-rules); `O_NONBLOCK` open and the wider device-name check (nfr-design-patterns 3); keyed-row helpers in U1's `db.ts` (nfr-design-patterns 11, logical-components, U1 changes table); one transaction per store function (logical-components). Impact check: no change to `requirements.md` or `stories.md` (FR-3.3 still reads 'matches exactly one of the field's options'; ignoring case in the prefix does not change it). Local checks: typecheck, lint, format, 746 tests passed (13 skipped) with coverage above the U2 thresholds; bundle rebuilt. CI for checkpoint 1 (run 49733442395) failed one job: U1-PERF-1 `delete_my_data` p95 412 ms against 200 ms on ubuntu-26.04 Node 26.15.0 (146 ms when last measured on U6); checkpoint 1 does not touch `delete_my_data`, so the failed job was re-run to check whether it is runner noise."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 2; commit and push for CI
+
+---
+
+## U2 Code Generation - Checkpoint 3 (Steps 11-15)
+**Timestamp**: 2026-12-16T17:30:00Z
+**User Input**: "(none; checkpoint 3 runs without a stop until its end under the plan approved by Mikey He)"
+**AI Response**: "Steps 11-15 done. Step 11: `src/tools/u2.ts` with the 11 handlers and their registry entries (descriptions, samples, `sampleFile` and `budgetMs` for the two document tools); handler tests through U1's tool layer and P-U2-11 (no input value in any log line). Two results aligned with the design: `set_sensitive_answer` returns only `{ category }`; `confirm_profile_section` returns `{ confirmed, removed, edited }`, written into BR-PRO-7 and business-logic-model 3.2 before the code. Step 12: the performance test reads `sampleFile` and `budgetMs` and waits briefly for a tool's log line (a race between standard error and standard output showed once); test data with 1,000 answers and 200 profile records; two-process test 4 (U2-CONC-1). Step 13: the set-up-profile skill; `claude plugin validate --strict` passes. Step 14: 54 wordings collected from public pages on job-boards.greenhouse.io that need no sign-in (question text only, nothing filled or submitted, only the host recorded), every label empty for Mikey He; the wording test checks only labeled entries until checkpoint 4. Step 15: all local checks pass (761 tests passed, 13 skipped, with coverage; 1,000 property runs without coverage, as the nightly job runs them; 34 page tests); bundle rebuilt; walkthrough script in the U2 code summary (a temporary data folder is not possible because Claude Code chooses the plugin's data folder, so plan Question 3's fallback applies). CI for checkpoint 2 (run 49736007881) passed on all 7 jobs; `delete_my_data` p95 115 ms on ubuntu-26.04 Node 26.15.0, so the checkpoint 1 failure was runner noise; Windows runners measured 1002 ms and 1039 ms (not enforced; for the Build and Test summary). Impact check: no change to `requirements.md` or `stories.md` (BR-PRO-7's result shape is a design detail below FR-3; the skill implements US-1.1 to US-1.5, US-3.1, US-8.1 and US-9.1 as written). Stopping after the push for Mikey He's Windows walkthrough and his labels."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3; commit, push for CI, then stop
+
+---
+
+## U2 Code Generation - Checkpoint 3 Push
+**Timestamp**: 2026-12-16T17:40:00Z
+**User Input**: "(none)"
+**AI Response**: "Committed checkpoint 3 as `984a034` and pushed. The format check was run once more right after the commit, after a last edit to `test/stdout.test.ts`, and flagged that file; it was reformatted with Prettier, lint and its tests rechecked, and pushed as `84d7d58`. The CI run for `84d7d58` is the checkpoint 3 run."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3 pushed; waiting for CI
+
+---
+
+## U2 Code Generation - Checkpoint 3 CI
+**Timestamp**: 2026-12-16T17:55:00Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49738676387 for `84d7d58` passed on all 7 jobs. Stopping for Mikey He: the Windows walkthrough (`code-summary.md` section 1) and his labels of the wording list (section 2)."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3 stop
+
+---
+
+## U2 Code Generation - Change Request 1 (Immigration Questions) Received
+**Timestamp**: 2026-12-16T19:00:00Z
+**User Input**: "Change request (Mikey He), found while labeling the sensitive wordings at checkpoint 3.
+
+What I found: in the 54 real wordings, many immigration questions mention visa, sponsorship and work authorization in the same sentence. I'm an F-1 student and even I couldn't reliably sort them into "work authorization" or "sponsorship". The fixed phrase list rests on the assumption that each question asks one thing, and the real wordings show that is false for this family. With the current design almost every immigration question would be left blank, or worse, misclassified. Work authorization and sponsorship are still different facts with possibly different answers (on OPT: authorized now yes, sponsorship later yes), so the fix is to stop classifying these questions, not to merge the facts.
+
+New design, design first:
+1. Immigration family (work authorization, sponsorship, visa, work permit, right to work): during setup the student saves their facts once: current status in their own words, authorized to work now (yes or no), needs sponsorship now (yes or no), will need sponsorship in the future (yes or no). For each such field on a form, Claude proposes an option from those facts and shows the question with the proposed option and the fact it used; the student approves or changes it before anything is typed. Never filled without that approval, never saved as a rule, never logged with values.
+2. Demographic categories keep the current approach (fixed answer, fixed phrase list, exact option match): gender, race or ethnicity, veteran, disability, plus separate categories for sexual orientation and transgender identity, because those are different questions from gender with possibly different answers. A category with no saved answer is left blank and flagged. Tell me what you recommend for pronouns.
+3. Update FR-3.3 and US-3.2 again, with change-log entries, then the U2 design documents, then the code, tests and the set-up-profile skill.
+4. Change the wording list labels to: immigration, one of the demographic category names, or not_sensitive, and clear the labels so I can label with the new set.
+5. Update the walkthrough script (W6 and anything else affected).
+6. Run the impact check, including what this means for U3's review step and U6's answer key, and tell me before changing code if anything conflicts.
+
+When the change is done and pushed, stop for my labels and the Windows walkthrough as before."
+**AI Response**: "Recorded as U2 Code Generation change request 1. Starting with the impact check across requirements, stories, U2's design, U3's review step and U6's answer key, before any change."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 3 stop; change request from Mikey He
+
+---
+
+## U2 Code Generation - Change Request 1 Impact Check and Questions
+**Timestamp**: 2026-12-16T19:40:00Z
+**User Input**: "(none since the change request)"
+**AI Response**: "Impact check done before any change, as Mikey He asked. Four conflicts found: C1 FR-3.4, US-3.2 and US-2.2 forbid Claude inferring a sensitive answer, and a proposal from the saved facts is an inference; C2 FR-2.4's single fill batch versus approval before typing (U3's flow); C3 FR-7.1 and US-7.1's review list groups and U1's planned-action and DecidedBy shapes have no place for a student-approved answer; C4 U6's BR-KEY-5, applicant.json, demo/key.ts and SC1 (16 of 38 sensitive decisions are immigration fields; their expected values do not change). Written with the changes that do not conflict and eight questions (pronouns, storage of the facts, approval timing, free-text immigration fields, the new FR-3.4 text, recognition of immigration questions, the review list and log, U6's key) in `construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`. Requirements, stories, design and code are unchanged until the answers. The wording list's labels are all still empty (none was committed). Impact check result for working agreement 1: requirements FR-2.4, FR-3.1 to FR-3.4 and FR-7.1, and stories US-2.2, US-3.1, US-3.2 and US-7.1 will change, as listed in the file."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, change request 1; waiting for Mikey He's answers
+
+---
+
+## U2 Code Generation - Change Request 1 Answers
+**Timestamp**: 2026-12-16T20:10:00Z
+**User Input**: "Change request 1 answers (Mikey He). Use the recommendation for all eight:
+
+Q1: Pronouns are their own demographic category with a fixed answer, blank and flagged when unset. They reveal gender identity, so they should never be read from a résumé and filled without the student choosing to.
+
+Q2: A new typed table with set_immigration_facts and get_immigration_facts, saved all four at once. The facts belong together, and yes or no should be checked as yes or no, not free text.
+
+Q3: Approve before the page's fill batch. The student sees every immigration answer on the page together before anything is typed, and the single batch with read-back stays as designed.
+
+Q4: Propose the student's status exactly as they wrote it, and never let Claude compose immigration text. On a sponsorship explanation field, my own words are the only safe answer.
+
+Q5: Change FR-3.4, US-3.2 and US-2.2 as proposed, with change-log entries. The reason to record: the real wordings showed that immigration questions mix work authorization and sponsorship, so a classify-and-fill design fails on them; the student's approval of every proposal replaces the old "never inferred" protection for this family only.
+
+Q6: One immigration phrase list for the whole family, ambiguous when it also matches a demographic list. My labels will check it against the real wordings.
+
+Q7: Add "immigration" to the planned actions and "student" to DecidedBy, with a review-list group "approved by you". The student made the decision, so the record should say so.
+
+Q8: U6 change request 5 as proposed. The expected values don't change, so SC1 stays comparable, and the checklist item covers the approval step SC1 can't see.
+
+Then make all the changes in the order you listed, push, and stop for my labels and the Windows walkthrough."
+**AI Response**: "Answers recorded in the questions file (option A for all eight, each answer copied from the message). Proceeding in the listed order: requirements and stories, then the U2 design documents, the U1 contract changes and U6 change request 5, then the code, tests, skill, wording list and walkthrough script; then checks, push, and a stop for Mikey He's labels and the Windows walkthrough."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, change request 1; answers given by Mikey He
+
+---
+
+## U2 Code Generation - Change Request 1 Paused (Work in Progress) and Merge Instructions Received
+**Timestamp**: 2026-12-16T21:30:00Z
+**User Input**: "Eesha agreed in our group chat. Before continuing U2, finish the step you are on, commit and push the U2 work in progress on its branch, then do the following in order.
+
+1. Eesha's review of U1 checkpoints 3 and 4 is below, word for word. Record it in the U1 plan, the review table in aidlc-state.md and audit.md. Her comments: add comment 1 (delete_my_data p95 215 ms on her Mac) next to the Windows figures in "Carried into Build and Test", and note comment 2 (slow-disk timeouts) there too. From now on, every checkpoint summary lists all commits that belong to it (comment 3). Comments 4 and 5 are already tracked.
+
+2. Rule change agreed with Eesha Kamran in our group chat at <time>: for U6 and every later unit, Mikey He reviews and merges each unit's pull request himself when the unit is complete, and Eesha reviews the merged unit afterwards on main. Anything she finds is fixed in a follow-up commit recorded under her name. U1 was reviewed by Eesha before merging. Update working agreement 4, the review table and audit.md.
+
+3. I approve U1 Code Generation. Write the U1 completion message, open the pull request from u1-foundation-and-contracts into main, wait for CI, and when it passes merge it with a merge commit (no squash).
+
+4. Open the pull request from u6-fixtures-tests-and-demo into main. Show me the changed areas, the U1 changes made on the U6 branch, and the CI result, then stop for my review before merging.
+
+5. After I approve and U6 is merged, return to u2-profile-preferences-and-answers, merge main into it if needed, and continue the change request where you left off, then stop for my labels and the Windows walkthrough.
+
+Eesha's review of U1 checkpoints 3 and 4:
+<paste her whole review here>"
+**AI Response**: "Finished the step in progress (change request 1 source code: types, schema, migration 2 with the immigration_facts table, store, the two new tools, the phrase lists and classification; src typechecks, bundle rebuilt), recorded the paused state in aidlc-state.md, and committed and pushed it as work in progress on u2-profile-preferences-and-answers; its CI is expected to fail because the tests are not yet updated (14 type errors in test and demo files). Stopped before steps 1 to 5: the message still contains the template placeholders '<paste her whole review here>' and '<time>', so Eesha Kamran's review cannot be recorded word for word and the time of the rule change is unknown. Nothing is credited to Eesha Kamran until her review text is given. Steps 1 to 5 (including the U1 approval, which this message gives) wait for the review text and the time."
+**Context**: CONSTRUCTION - U2 Code Generation, change request 1 paused; U1 and U6 merge instructions from Mikey He pending two missing inputs
+
+---
+
 ## U1 Code Generation - Eesha Kamran's Review of Checkpoints 3 and 4
 **Timestamp**: 2026-12-16T21:50:00Z
 **User Input**: "The rule change was agreed with Eesha Kamran in our group chat on 2026-12-16 at about 07:37 EST (12:37 UTC). Her full review of U1 checkpoints 3 and 4, word for word:
@@ -1458,5 +1806,152 @@ Review required: application code in `plugins/job-application-assistant/`, docum
 Then a small U1 change request, design first, before continuing U2: delete_my_data gets its own budget. The data across platforms shows the 200 ms budget does not fit it: Ubuntu 44 to 219 ms, Eesha's Mac 92 to 215 ms, Windows 683 to 3,237 ms. Its VACUUM rewrites the whole database file so deleted data cannot be recovered, which depends on disk speed. That privacy step stays. A student deletes their data rarely, so waiting a second or two is acceptable. New rule: delete_my_data p95 under 1 second, enforced on Ubuntu with Node 26 like before; every other tool keeps 200 ms; the Windows and macOS figures are reported in Build and Test. Update U1-PERF-1 and the performance test, record the evidence and the reason in audit.md, push, then merge main into u2-profile-preferences-and-answers and continue the change request where you left off."
 **AI Response**: "U6 approved by Mikey He after his own review under the rule change of 2026-12-16 (working agreement 4); pull request #3 merged with a merge commit at the head he reviewed (bcb4153): 96e309e 'Merge U6 Fixtures, Tests and Demo (#3)'. Eesha Kamran reviews U6 afterwards on main. The audit entry written at the stop (U6 Pull Request CI Result) was committed on main after the merge. U1 change request, design first: U1 nfr-requirements.md U1-PERF-1 now gives delete_my_data a budget of under 1 second at the 95th percentile and keeps 200 ms for every other tool; nfr-design-patterns.md 3.4 records the per-tool budgets and enforcement unchanged (PERF_ENFORCE=1 only on Ubuntu with Node 26.15.0); aidlc-state.md updates 'Carried into Build and Test' and lists the change among the U1 changes. Evidence: p95 on the enforced Ubuntu Node 26 job 44 to 219 ms (200 ms on U1 pull request run 49799374624, 219 ms on U6 push run 49800145567, 44 and 68 ms on other runs); macOS 92 to 140 ms on the CI runners and 215 ms (max 498 ms) on Eesha Kamran's Mac; Windows 683 to 3,237 ms. Reason, as Mikey He gave it: VACUUM rewrites the whole database file so deleted data cannot be recovered, which depends on disk speed; that privacy step stays; a student deletes their data rarely, so a wait of a second or two is acceptable. Then test/performance.test.ts: a table of per-tool budgets (delete_my_data 1000 ms) beside the 200 ms default, the budget in each test title and printed line. Local run on Windows: delete_my_data p95 187 ms (budget 1000 ms, not enforced). Requirements and stories impact: none (requirements.md has no per-call budget; NFR-1.1's 5-minute target is unchanged; US-8.1 states no time). Committed and pushed to main; then main is merged into u2-profile-preferences-and-answers."
 **Context**: CONSTRUCTION - U6 merged; U1 change request (delete_my_data budget) on main
+
+---
+
+## main Merged into the U2 Branch; Change Request 1 Resumed
+**Timestamp**: 2026-12-16T23:20:00Z
+**User Input**: (none; continuing Mikey He's message logged in "U6 Approved and Merged by Mikey He; U1 Change Request: delete_my_data Budget")
+**AI Response**: "Merged main (U1 #2, U6 #3, the delete_my_data budget change 3beee15) into u2-profile-preferences-and-answers with a merge commit. Conflicts resolved: aidlc-state.md (U2's Current Stage kept and updated; U1 rows approved by Eesha Kamran, U6 rows and U2 rows in the review table; U1 changes from U6, U2 and main in one table; Current Status now names U2 as the current unit and U1 and U6 as merged); test/performance.test.ts (U2's registry `budgetMs` wins where a tool declares one, otherwise the per-tool table from main, so delete_my_data has 1,000 ms and every other tool 200 ms). audit.md merged without a textual conflict, but git placed main's five newer entries (21:50 to 23:10) before the U2 entries; they were moved to the end so the log stays in time order, and a lost separator was restored. Requirements and stories impact: none. Change request 1 resumes with the tests."
+**Context**: CONSTRUCTION - U2 Code Generation change request 1 resumed after the U1 and U6 merges
+
+---
+
+## U2 Code Generation - Change Request 1 Done; Stop for Labels and the Windows Walkthrough
+**Timestamp**: 2026-12-17T00:30:00Z
+**User Input**: (none new; continuing Mikey He's instructions: "continue the change request where you left off" and "When the change is done and pushed, stop for my labels and the Windows walkthrough as before.")
+**AI Response**: "Change request 1 finished on u2-profile-preferences-and-answers. Tests updated for 31 tools, schema version 2, migration 2 (stored answers of the two removed categories are deleted), the new phrase lists and classify, the immigration store (P-U2-12) and the two tools (P-U2-11 covers them). U6 change request 5, design first: U6 BR-KEY-5, domain-entities.md, business-logic-model.md and nfr-design-patterns.md, then demo/schemas.ts, demo/key.ts, demo/score/filling.ts (checklist item SAFETY:immigration-approval), the three applicant.json files (a U.S. citizen yes/no/no, b F-1 student yes/no/yes, c U.S. permanent resident yes/no/no, all synthetic) and forms.json; the regenerated answer key changes 20 decisions (kind immigration, decidedBy student) and no expected value; the questions file and the U2 business-logic-model said 16, which left out applicant a's two decisions on form-3-changed, corrected in business-logic-model.md. The set-up-profile skill asks the four immigration facts as four separate questions and saves them only when all four are answered; the demographic list includes sexual orientation, transgender identity and pronouns. The wording list's label set is now immigration, the seven demographic categories, ambiguous and not_sensitive; every label is still empty and Claude edited none. Walkthrough W6, W7 and the labeling instructions updated. U1 and U6 material changed is recorded in aidlc-state.md. Local checks: build (bundle unchanged), typecheck, lint, format, dependency check, 779 tests passed and 13 skipped with coverage, 1,000 property runs, 34 page tests, plugin validate --strict. Impact on requirements.md and stories.md: none beyond the version 2.6 changes already made for this change request (the U6 change and the skill follow FR-3 and US-3.1/US-3.2 as already written). Commits: ce27a0d, 7868a25, 779edbc, 18eae66 and the completion commit; pushed for CI. Stop for Mikey He: label the wording list himself without AI help, and run the Windows walkthrough."
+**Context**: CONSTRUCTION - U2 Code Generation change request 1 complete; waiting for Mikey He
+
+---
+
+## U2 Code Generation - Change Request 1 CI Result
+**Timestamp**: 2026-12-17T00:45:00Z
+**User Input**: (none)
+**AI Response**: "CI run 49803180449 on b416ce1 passed all 7 jobs (checks; ubuntu-26.04, windows-2025 and macos-26 with Node 22.13.0 and 26.15.0). delete_my_data p95 against its new 1-second budget (enforced on Ubuntu with Node 26 only): Ubuntu Node 26 42 ms, Ubuntu Node 22 480 ms, macOS 80 and 104 ms, Windows 902 and 1,386 ms (reported for Build and Test, not enforced). Commits of change request 1 (working agreement 5): ce27a0d, 7868a25, 779edbc, 18eae66, b416ce1 and this record. Stopped for Mikey He: labeling the wording list himself without AI help, and the Windows walkthrough."
+**Context**: CONSTRUCTION - U2 Code Generation change request 1 complete and CI green; waiting for Mikey He
+
+---
+
+## U2 Code Generation - Mikey He's Wording Labels Received
+**Timestamp**: 2026-12-17T01:00:00Z
+**User Input**: "My labels for sensitive-wordings.json. I labeled every entry myself in our chat without AI help; please copy them into the file exactly as given, with labeledBy "Mikey He", and change nothing. The numbers follow the order of the entries in the file (1 = the first entry, "Will you now or in the future require sponsorship for a visa to remain in your current location?"; 54 = the last, "How did you hear about this job?"). Please confirm the first and last entries match before writing.
+
+Letter key: I = immigration, G = gender, R = race_ethnicity, V = veteran, D = disability, O = sexual_orientation, T = transgender, P = pronouns, A = ambiguous, N = not_sensitive.
+
+1 I, 2 G, 3 R, 4 V, 5 I, 6 R, 7 D, 8 G, 9 R, 10 I, 11 I, 12 G, 13 I, 14 I, 15 G, 16 T, 17 O, 18 R, 19 V, 20 D,
+21 P, 22 I, 23 I, 24 G, 25 R, 26 I, 27 I, 28 I, 29 I, 30 I, 31 I, 32 I, 33 I, 34 N, 35 G, 36 R, 37 O, 38 T, 39 D, 40 V,
+41 I, 42 I, 43 I, 44 I, 45 I, 46 I, 47 N, 48 N, 49 N, 50 N, 51 I, 52 N, 53 N, 54 N
+
+Then run the wording test. If any of my labels disagree with what the phrase lists classify, list each one (entry, my label, the classifier's result) before changing anything, so I can see what the test found. Misses are fixed in the phrase lists, never by changing my labels."
+**AI Response**: "Checked that the file has 54 entries, that entry 1 and entry 54 match the wordings named in the message, and that every label was still empty. Copied Mikey He's 54 labels into `expected` exactly as given (letter key expanded as he defined it), with `labeledBy` "Mikey He"; nothing else in the file changed. The labels are Mikey He's; Claude only transcribed them. Then ran the wording test and listed the disagreements for Mikey He before any phrase-list change."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 labels (plan Question 2 A)
+
+---
+
+## U2 Code Generation - Wording Miss Fix Approved; Walkthrough Scope
+**Timestamp**: 2026-12-17T01:15:00Z
+**User Input**: "Yes, add "country of residence" to the immigration phrase list, check that it makes no other entry or fixture question ambiguous, and commit it together with my labels. Also update the file's about text to say the labels are done by Mikey He on 2026-12-16, since it now describes the file wrongly. Record the result in the code summary: 54 wordings labeled, 53 agreed with the phrase lists on the first run, 1 miss (entry 51) fixed in the phrase list. Then push.
+
+Next I'll run the Windows walkthrough. Scope: applicant a runs all steps W1 to W12; applicants b and c run W1, W2, W3, W8 and W12 only, because W4 to W11 follow the same skill flow for every applicant, while extraction differs by résumé layout. Please record this scope in the results table."
+**AI Response**: "First run of the wording test with Mikey He's labels: 55 passed, 1 failed; the one disagreement was entry 51, "What is your current country of residence?", labeled immigration by Mikey He and classified not_sensitive. Design first: the phrase `country of residence` added to the immigration list in U2 domain-entities.md 5.2; then in src/core/sensitive.ts. Checked that the phrase makes no wording-list entry and no fixture form question ambiguous or changes its result. About text updated; result and walkthrough scope recorded in code-summary.md. Labels unchanged."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 miss fixed in the phrase list; walkthrough scope set by Mikey He
+
+---
+
+## U2 Code Generation - Wording Labels CI Result
+**Timestamp**: 2026-12-17T01:40:00Z
+**User Input**: (none)
+**AI Response**: "Commit 4774a86 (Mikey He's 54 labels copied as given; `country of residence` added to the immigration list, design first in U2 domain-entities.md 5.2; about text and code-summary.md result and Windows walkthrough scope) pushed. Locally 816 tests passed and 13 skipped; the phrase makes no wording or fixture question (143 checked) ambiguous. CI run 49810366424 passed all 7 jobs. Commits of this step: 4774a86 and this record. Waiting for Mikey He's Windows walkthrough (a: W1-W12; b and c: W1, W2, W3, W8, W12)."
+**Context**: CONSTRUCTION - U2 Code Generation, U2-TEST-4 labels done; Windows walkthrough next
+
+---
+
+## U2 Code Generation - Windows Walkthrough Results, WAL Privacy Bug and Findings
+**Timestamp**: 2026-12-17T02:30:00Z
+**User Input**: "Windows walkthrough results (Mikey He, 2026-12-16), scope as recorded: a ran W1 to W12; b and c ran W1, W2, W3, W8 and W12.
+
+Correction on the data folder: jobapp.db already existed before the walkthrough. It was created on 2026-12-15 at 7:35 PM by my U1 step 18 check, when only stub tools existed, so it held no personal data. My earlier "no jobapp.db found" was wrong; the command's output was lost when I pasted several commands at once.
+
+Privacy bug found, highest priority: after W12 ("delete all my data") for the last applicant, with Claude Code still open, I searched the data folder:
+Select-String -Path "$HOME\.claude\plugins\data\job-application-assistant-inline\jobapp.db*" -Pattern "Cobbleford","Vreeland","Gullwing","Adeyemi" -SimpleMatch
+All four values from applicants a, b and c were found in jobapp.db-wal (1,161,872 bytes, last written 9:07 AM, right after the delete). jobapp.db itself had none. So delete_my_data clears the tables and runs VACUUM, but deleted personal data stays readable in the write-ahead log. This breaks BR-DEL and US-8.1. The tests missed it because they check the tables, not the files on disk.
+
+Please fix first, design first, as a U1 change recorded in the U1 changes table:
+- After VACUUM, delete_my_data runs a truncating WAL checkpoint so the -wal file is emptied, and confirms the WAL size is zero.
+- If the checkpoint cannot complete, for example because another Claude Code session holds the database open, the tool must not report a complete deletion; it tells the student to close other sessions and run it again.
+- Add a test that saves distinctive values, runs delete_my_data, then reads the raw bytes of jobapp.db, jobapp.db-wal and jobapp.db-shm and fails if any value is found, while a connection is still open.
+- Record the limitation that the operating system or an SSD may still hold old disk blocks, which is outside the plugin's control.
+
+Other results:
+a: all other steps passed. Contact, education and experience were extracted correctly (16 values), the major correction survived W8, wrong weights were refused, the four immigration questions were asked one at a time, skipped categories stayed unset, the summary showed no sensitive values, notes.txt was refused, the moved file was re-registered, "yes" cancelled the delete and "delete" deleted.
+b: W1, W3, W8 passed. W2 found one omission: the Kestrel Bay University exchange semester was not saved, with the reason "the profile keeps one record per degree", a rule that is not in the design. Claude said so and added it when I asked. The résumé shows only "Jan 2023" for it, and Claude correctly asked whether that is the start or the end; I answered start. W8 kept the record I added without creating a duplicate.
+c: all steps passed, including the summary-first, experience-first layout.
+Wrong values in W2: none. One omission (b's exchange semester).
+
+Also fix in checkpoint 4, design first:
+1. Extraction keeps every education entry, including ones without a degree (exchange semester, study abroad), because forms ask for all schools attended.
+2. The fixture's "Jan 2023" for b's exchange semester is ambiguous on a real résumé. Propose whether to change the résumé text or the answer key, and tell me before changing it.
+3. The skill checks files only through get_document. In W10 Claude ran its own PowerShell Test-Path command, which a student in default mode would see as a shell permission prompt. It also said "same size, looks like the same résumé" where the plugin compares the hash.
+4. After delete_my_data, the skill must not reuse details from earlier in the conversation. Starting setup for c, it offered "The last résumé you used was ...Resume b.pdf", a path that had just been deleted.
+5. GPA is on every fixture résumé and asked on many real forms, but the profile does not store it. Raise this as a question with your recommendation.
+6. Record for the README: in default permission mode, reading a résumé outside the project folder asks for permission (auto mode allowed it in my run).
+7. Non-blocking: on first setup get_questionnaire shows as a red "failed" call because no questionnaire exists yet. Consider returning an empty result.
+
+Then continue with checkpoint 4."
+**AI Response**: "Recorded the results and the data-folder correction in U2 code-summary.md section 1.3. Fixing the WAL bug first as a U1 change, design first (U1 business-rules BR-DEL, business-logic-model, nfr-design-patterns; requirements and stories impact checked), then code and a raw-bytes test; then findings 1, 3, 4 and 6 design first; findings 2, 5 and 7 change a fixture, the profile model or a tool contract, so they go to a questions file with recommendations before anything changes; then checkpoint 4."
+**Context**: CONSTRUCTION - U2 Code Generation, Windows walkthrough (U2-TEST-5, U6-TEST-4) done by Mikey He; checkpoint 4 starts
+
+---
+
+## U2 Code Generation - Checkpoint 4: WAL Privacy Fix and Findings; Questions for Findings 2, 5, 7
+**Timestamp**: 2026-12-17T04:00:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-17T02:30:00Z)
+**AI Response**: "WAL privacy bug fixed as a U1 change, design first: U1 BR-ERR (new code DELETE_INCOMPLETE), BR-DEL-2, new BR-DEL-6 (truncating checkpoint after VACUUM, -wal confirmed 0 bytes, otherwise DELETE_INCOMPLETE with the close-other-sessions message) and BR-DEL-7 (disk blocks kept by the operating system or an SSD are outside the plugin's control), domain-entities ErrorCode, business-logic-model 7, nfr-design-patterns (success result { deleted }, Db.path), U1-REL-3. Requirements version 2.7 (FR-8.1 and FR-1.4 clarified) and stories (construction note; US-8.1 two new criteria; US-1.2 first criterion). Code: db.ts checkpointTruncate and Db.path, registry.ts delete_my_data, types.ts. New test test/deleteFiles.test.ts saves distinctive values, deletes, and searches the raw bytes of jobapp.db, -wal and -shm with the connection still open; with the checkpoint switched off for one run it found all seven values in -wal, the bug Mikey He saw, and with the fix it finds none; a second test holds a read open in another connection, gets DELETE_INCOMPLETE, and a second run then succeeds. test/twoProcess.test.ts now accepts DELETE_INCOMPLETE as a fail-closed result (the 1,000-run pass hit it with seed 1110482650). Findings fixed design first: 1 (every education entry, BR-PRO-1, business-logic-model step 2, skill step 2; the skill asks when a single date is unclear), 3 (BR-SKL-8: documents checked only with get_document, sameness only by its hash check), 4 (BR-SKL-9: nothing reused after a deletion; DELETE_INCOMPLETE handled), 6 (README: what setup stores, the permission prompt in default mode, deleting and its limitation). Strict wording test on (at least 40 labeled, none unlabeled). unit-of-work.md file tree updated to the U2 files as built. Findings 2, 5 and 7 change a fixture, the profile model or a tool contract: questions with recommendations in u2-profile-preferences-and-answers-checkpoint-4-questions.md. Checks: build, typecheck, lint, format, dependency check, 836 tests passed and 13 skipped with coverage, 1,000 property runs (819 passed, 13 skipped), 34 page tests, plugin validate --strict. Impact on requirements.md and stories.md: version 2.7 (FR-1.4, FR-8.1) and the US-1.2 and US-8.1 changes above. Stop for Mikey He's answers to the checkpoint 4 questions."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4 in progress
+
+---
+
+## U2 Code Generation - Checkpoint 4 Answers
+**Timestamp**: 2026-12-17T04:30:00Z
+**User Input**: "Checkpoint 4 answers (Mikey He). Use the recommendation for all three:
+
+Q1: Change the résumé text to "Started Jan 2023", not the answer key. The fixture is meant to test a missing graduation date, not an ambiguity that even a careful human can't resolve. One word fixes it, and the deliberate unknown decision stays.
+
+Q2: Store GPA as an optional education key, add the GPA labels to the label table, and add a GPA field to form 2 so SC1 actually checks it (U6 change request 6). Almost every real application I've filled asks for GPA, and keeping it exactly as the résumé writes it means nothing is converted or guessed.
+
+Q3: Return questionnaire null when none is saved, and keep QUESTIONNAIRE_MISSING only for score_job. A red "failed" on every first setup teaches students to ignore failures, which is the opposite of what we want.
+
+Then finish checkpoint 4 and give me the completion message."
+**AI Response**: "Answers copied into the questions file. Making Q1 (U6 BR-DOC-5 and demo/resumes.ts, b's résumé regenerated), Q2 (U1 contract change: optional education key gpa and the label-table entry; U2 extraction; U6 change request 6: GPA field on form 2, answer key regenerated) and Q3 (get_questionnaire returns { questionnaire: null }; QUESTIONNAIRE_MISSING kept only for score_job) design first, then finishing checkpoint 4."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4, answers received
+
+---
+
+## U2 Code Generation - Checkpoint 4 Answers Done; Steps 16 and 17
+**Timestamp**: 2026-12-17T05:30:00Z
+**User Input**: (none new; acting on Mikey He's checkpoint 4 answers of 2026-12-17T04:30:00Z)
+**AI Response**: "Question 1 A: U6 BR-DOC-5 changed first; résumés show "Started Jan 2023" for an education entry without a graduation date; b's résumé regenerated; the answer key's expected values unchanged. Question 2 A: U2 domain-entities (optional education key gpa, kept exactly as written), U1 domain-entities 6.2 (label table entry education.gpa: gpa, grade point average, cumulative gpa), U6 domain-entities, BR-DOC-9, BR-KEY-3 and frontend-components (U6 change request 6) changed first; the GPA moved from the résumé block to the profile in applicant.json (written 3.86/4.00 as on the résumé); form 2 has an optional GPA field per education entry; answer key regenerated (275 to 282 decisions: 6 GPA values decided by the label table, 1 blank for b's exchange semester, no other decision changed); the skill writes gpa as the résumé shows it. Question 3 A: BR-QST-4, business-logic-model, domain-entities, component-methods.md and services.md S11 changed first; get_questionnaire returns { questionnaire: null } when none is saved; QUESTIONNAIRE_MISSING kept only for score_job; the skill reads null as 'ask every question'. Impact on requirements.md and stories.md: none: FR-1.4 already says each education entry without naming its fields, FR-10.3 (ranking refuses without a questionnaire) still holds through score_job, and the résumé date text is a fixture detail. Step 16 and step 17 marked done; code-summary.md sections 1.3 to 8 written. Local checks: build, typecheck, lint, format, dependency check, 837 tests passed and 13 skipped with coverage, 1,000 property runs (seed 124915323) 820 passed, 34 page tests, plugin validate --strict. Next: push, CI on all 7 jobs (step 18), then the completion message."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4, steps 16 and 17 done
+
+---
+
+## U2 Code Generation - Step 18 CI Passed; Completion Message
+**Timestamp**: 2026-12-17T06:00:00Z
+**User Input**: (none new)
+**AI Response**: "CI run 49819873420 on commit 2f3b9a1 passed all 7 jobs. delete_my_data p95: Ubuntu Node 22 70 ms, Node 26 704 ms (enforced, budget 1,000 ms); macOS 71 and 64 ms; Windows 741 and 1,836 ms (not enforced). Recorded in code-summary.md 4 and carried into Build and Test (the enforced Ubuntu figure rose with the WAL checkpoint). Plan step 18 marked done. Presenting the standardized 2-option U2 Code Generation completion message to Mikey He; Eesha Kamran's macOS walkthrough is still open before U2's pull request is merged."
+**Context**: CONSTRUCTION - U2 Code Generation complete, waiting for Mikey He's review
+
+---
+
+## U2 Code Generation - Approval by Mikey He; Plan Question 4 Changed
+**Timestamp**: 2026-12-17T06:30:00Z
+**User Input**: "I reviewed the U2 completion message and approve U2 Code Generation. My review is the Windows walkthrough and the fixes recorded in the code summary, plus this checkpoint's CI result.
+
+Change to plan Question 4: under working agreement 4 (agreed with Eesha this morning), Eesha's macOS walkthrough runs after U2 is merged, on main, instead of before. Anything she finds is fixed in a follow-up commit recorded under her name. Record this in the plan, the review table and audit.md.
+
+Open the pull request from u2-profile-preferences-and-answers into main, wait for CI, and when it passes merge it with a merge commit. Then create branch u4-rule-learning from main and start U4 Functional Design. As with U2, build on the U1 and U2 baselines and ask only about what is new for U4."
+**AI Response**: "U2 Code Generation approved by Mikey He (his review: the Windows walkthrough, the fixes in code-summary.md, CI run 49819873420). Plan Question 4 change recorded in the plan (under the answer), in the review table of aidlc-state.md (new U2 Code Generation row, pending Eesha Kamran's review on main with her macOS walkthrough; fixes as follow-up commits under her name) and in code-summary.md (sections 1, 1.3 and 6). Next: the pull request, CI, a merge commit, branch u4-rule-learning, U4 Functional Design."
+**Context**: CONSTRUCTION - U2 Code Generation approved; plan Question 4 changed
 
 ---

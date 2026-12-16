@@ -312,6 +312,7 @@ export const plannedActionArb: fc.Arbitrary<PlannedAction> = fc.oneof(
     action: fc.constant("sensitive" as const),
     value: fc.option(textArb(0, 200), { nil: null }),
   }),
+  fc.record({ ref: refArb, action: fc.constant("immigration" as const) }),
   fc.record({
     ref: refArb,
     action: fc.constant("upload" as const),
@@ -349,6 +350,7 @@ export const readBackArb: fc.Arbitrary<ReadBack> = fc.record({
     "profile",
     "rule",
     "sensitive",
+    "student",
     "claude",
     "answer",
     "upload",
@@ -488,6 +490,7 @@ export const fitResultArb: fc.Arbitrary<FitResult> = fc.record({
 // at generated parents and whose unique columns do not collide, for P2 and P11 (BR-DB, BR-DEL).
 
 const bitArb = fc.constantFrom(0 as const, 1 as const);
+export const yesNoArb = fc.constantFrom("yes" as const, "no" as const);
 const nullable = <T>(arb: fc.Arbitrary<T>) => fc.option(arb, { nil: null });
 const hex = (n: number) =>
   fc
@@ -520,6 +523,7 @@ const actionKindArb = fc.constantFrom(
   "fill" as const,
   "rule" as const,
   "sensitive" as const,
+  "immigration" as const,
   "upload" as const,
   "answer" as const,
   "ask_claude" as const,
@@ -529,6 +533,7 @@ const decidedByArb = fc.constantFrom(
   "profile" as const,
   "rule" as const,
   "sensitive" as const,
+  "student" as const,
   "claude" as const,
   "answer" as const,
   "upload" as const,
@@ -582,12 +587,13 @@ export const rowArbs = {
     .map(([base, scope]) => ({ ...base, ...scope })),
   sensitive_answers: fc.record({
     category: fc.constantFrom(
-      "sponsorship" as const,
-      "work_authorization" as const,
       "gender" as const,
       "race_ethnicity" as const,
       "veteran" as const,
       "disability" as const,
+      "sexual_orientation" as const,
+      "transgender" as const,
+      "pronouns" as const,
     ),
     id: idArb("sensitive"),
     question: textArb(1, 300),
@@ -597,6 +603,14 @@ export const rowArbs = {
   questionnaire: fc.record({
     id: fc.constant(1 as const),
     data: questionnaireArb,
+    saved_at: timestampArb,
+  }),
+  immigration_facts: fc.record({
+    id: fc.constant(1 as const),
+    status: textArb(1, 200),
+    authorized_now: yesNoArb,
+    sponsorship_now: yesNoArb,
+    sponsorship_future: yesNoArb,
     saved_at: timestampArb,
   }),
   rules: fc.record({
@@ -762,6 +776,9 @@ export function datasetArb(max = 4): fc.Arbitrary<Dataset> {
         (r) => r.id,
       ]),
       questionnaire: uniqueRows(rowArbs.questionnaire, 1, [(r) => r.id]),
+      immigration_facts: uniqueRows(rowArbs.immigration_facts, 1, [
+        (r) => r.id,
+      ]),
       rules: uniqueRows(rowArbs.rules, max, [(r) => r.id]),
       runs: uniqueRows(rowArbs.runs, max, [(r) => r.id]),
       run_pages: n(fc.tuple(rowArbs.run_pages, choice)),
@@ -858,6 +875,7 @@ export function datasetArb(max = 4): fc.Arbitrary<Dataset> {
         answers: g.answers,
         sensitive_answers: g.sensitive_answers,
         questionnaire: g.questionnaire,
+        immigration_facts: g.immigration_facts,
         rules: g.rules,
         runs: g.runs,
         run_pages: runPages,
@@ -880,6 +898,7 @@ export const INSERT_ORDER: readonly TableName[] = [
   "answers",
   "sensitive_answers",
   "questionnaire",
+  "immigration_facts",
   "rules",
   "runs",
   "run_pages",
@@ -929,12 +948,19 @@ const FIXTURE_SECTIONS = [
   "availability",
 ] as const;
 const SENSITIVE = [
-  "sponsorship",
-  "work_authorization",
   "gender",
   "race_ethnicity",
   "veteran",
   "disability",
+  "sexual_orientation",
+  "transgender",
+  "pronouns",
+] as const;
+const IMMIGRATION_QUESTIONS = [
+  "authorized_now",
+  "sponsorship_now_or_future",
+  "sponsorship_now",
+  "sponsorship_future",
 ] as const;
 const FORM_IDS = ["form-1", "form-2", "form-3", "form-3-changed"] as const;
 
@@ -963,12 +989,17 @@ export const fixtureFieldArb = fc
     repeat: fc.boolean(),
     wordLimit: boundedInt(1, 1000),
     sensitive: fc.option(fc.constantFrom(...SENSITIVE), { nil: undefined }),
+    immigration: fc.option(fc.constantFrom(...IMMIGRATION_QUESTIONS), {
+      nil: undefined,
+    }),
     react: fc.option(fc.boolean(), { nil: undefined }),
     behavior: fc.boolean(),
   })
   .map(({ behavior, ...f }) =>
     compact({
       ...f,
+      // U6 change request 5: a field is demographic or immigration, never both.
+      immigration: f.sensitive === undefined ? f.immigration : undefined,
       // Change request 3: a behavior only on the control it belongs to.
       behavior: !behavior
         ? undefined
@@ -1053,12 +1084,7 @@ const shortListArb = (max: number) => listArb(textArb(1, 100), 1, max);
 const resumeEducationArb = fc
   .record({
     location: textArb(1, 100),
-    gpa: fc.option(
-      fc
-        .record({ i: boundedInt(0, 4), d: boundedInt(0, 99) })
-        .map(({ i, d }) => `${i}.${String(d).padStart(2, "0")}`),
-      { nil: undefined },
-    ),
+    // The GPA is a profile value since U6 change request 6.
     coursework: shortListArb(8),
   })
   .map(compact);
@@ -1131,6 +1157,12 @@ export const applicantArb = fc
       10,
     ),
     sensitive: sensitiveAnswersArb,
+    immigration: fc.record({
+      status: textArb(1, 200),
+      authorizedNow: yesNoArb,
+      sponsorshipNow: yesNoArb,
+      sponsorshipFuture: yesNoArb,
+    }),
     questionnaire: questionnaireArb,
     savedAnswers: listArb(
       fc.record({ question: textArb(1, 500), answer: textArb(1, 5000) }),
@@ -1163,6 +1195,7 @@ export const fieldDecisionArb = fc
       "draft" as const,
       "file" as const,
       "sensitive" as const,
+      "immigration" as const,
     ),
     valueCompare: fc.constantFrom(
       "text" as const,
@@ -1202,7 +1235,8 @@ export const fieldDecisionArb = fc
       kind: d.kind,
       expected,
       compare,
-      decidedBy: d.decidedBy,
+      // U6 change request 5: an immigration decision is the student's approval.
+      decidedBy: d.kind === "immigration" ? ("student" as const) : d.decidedBy,
       note: d.note,
     });
   });

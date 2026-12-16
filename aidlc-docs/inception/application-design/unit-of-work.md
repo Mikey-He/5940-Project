@@ -26,7 +26,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - `server/src/core/fingerprint.ts`: control and page fingerprints.
 - `server/src/core/labels.ts`: label normalization and the synonym table that maps a label to a profile key; one table shared by the C10 planner (U3), the fingerprints and the C17 replay (U4).
 - `server/src/core/runOwner.ts`: run ownership (`ownerStatus`) used by startup cleanup and clean shutdown (U1) and by C5 (U3), so two Claude Code sessions can share one database without closing each other's runs (change request 2026-12-15).
-- C4 registration pattern and global error handler; all 29 tools registered with input schemas and `NOT_IMPLEMENTED` stubs. From U1 NFR Design: `src/index.ts` only calls `main()`; startup, cleanup and shutdown live in `src/lifecycle.ts`, the validation and result pipeline in `src/tools/wrapper.ts`, and the table of 29 tools (schema, owning unit, stub flag, sample input, handler) in `src/tools/registry.ts`, where later units replace stubs (`construction/u1-foundation-and-contracts/nfr-design/logical-components.md`).
+- C4 registration pattern and global error handler; all 29 tools registered with input schemas (31 since U2 Code Generation change request 1) and `NOT_IMPLEMENTED` stubs. From U1 NFR Design: `src/index.ts` only calls `main()`; startup, cleanup and shutdown live in `src/lifecycle.ts`, the validation and result pipeline in `src/tools/wrapper.ts`, and the table of 29 tools (schema, owning unit, stub flag, sample input, handler) in `src/tools/registry.ts`, where later units replace stubs (`construction/u1-foundation-and-contracts/nfr-design/logical-components.md`).
 - C14 repository: database open, migrations for every table, parameterized helpers, `deleteAll`.
 - C15 logger with an allowlist.
 - CI skeleton: `npm ci`, build, tests with coverage, `npm audit`, `claude plugin validate --strict`; from U1 NFR Requirements also a 6-job matrix (Node 22.13.0 and 26.15.0 on Windows, macOS and Ubuntu), type, lint and format gates, the bundle-in-sync check, the runtime dependency allowlist, an SBOM artifact, the two-process and performance tests, and a nightly property run (`construction/u1-foundation-and-contracts/nfr-requirements/`).
@@ -42,7 +42,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 
 **Open items carried into U2** (decide in U2)
 - From U6 NFR Requirements (Mikey He, 2026-12-15, U6-TEST-4): a teammate confirms once by hand that Claude reads every value of each generated fixture résumé correctly, and records it in U2's Code Generation summary. A CI check already proves every value is in each PDF's text.
-- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it).
+- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it). Decided in U2 Functional Design (Q1 A, CQ1 A, Mikey He, 2026-12-16): yes, as a derived `contact.full_name`, together with entries for street, city, state, postal code and website; U6 change request 4 updates the answer key in U2 Code Generation.
 
 ## U3 - Fill Planner and Skills
 
@@ -115,7 +115,7 @@ plugins/job-application-assistant/
     src/index.ts                      U1 (entry, calls main())
     src/lifecycle.ts                  U1
     src/tools/wrapper.ts              U1
-    src/tools/registry.ts             U1 (all 29 tools), units replace stub handlers
+    src/tools/registry.ts             U1 (all 31 tools), units replace stub handlers
     src/types.ts                      U1
     src/core/schema.ts                U1
     src/core/fingerprint.ts           U1
@@ -125,11 +125,18 @@ plugins/job-application-assistant/
     src/core/sanitize.ts              U4
     src/db.ts                         U1
     src/log.ts                        U1
-    src/profile.ts                    U2
-    src/documents.ts                  U2
-    src/answers.ts                    U2
-    src/sensitive.ts                  U2
-    src/questionnaire.ts              U2
+    src/core/words.ts                 U2 (countWords, shared with the U6 scorer)
+    src/core/profile.ts               U2 (C6 pure core)
+    src/core/answers.ts               U2 (C8 pure core)
+    src/core/sensitive.ts             U2 (C9 phrase lists, classify, answerFor)
+    src/core/questionnaire.ts         U2 (C21 pure core)
+    src/files.ts                      U2 (C7 document reads)
+    src/store/profile.ts              U2 (as built in U2 Code Generation: one store per
+    src/store/documents.ts            U2  table group, through db.ts helpers)
+    src/store/answers.ts              U2
+    src/store/sensitive.ts            U2 (sensitive answers and immigration facts)
+    src/store/questionnaire.ts        U2
+    src/tools/u2.ts                   U2 (the 13 U2 handlers)
     src/plan.ts                       U3
     src/run.ts                        U3
     src/rules.ts                      U4

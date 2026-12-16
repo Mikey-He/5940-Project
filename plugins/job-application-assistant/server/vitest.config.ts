@@ -1,6 +1,8 @@
 // Test runner configuration (U1-TEST-1): 70% line coverage for src/ and for each U1 module.
 // U6-TEST-1: demo/ is covered too; each scorer file needs 80% lines, the fixture server, run
 // store, copy helper and PDF generator 70% lines, each file on its own (perFile).
+// U2-TEST-1 and U2-TEST-2 (U2 NFR Design section 9): each U2 file needs 80% lines on its own, and
+// core/sensitive.ts 90% branches, since a wrong branch there fills a sensitive answer wrongly.
 // Stub handlers in src/tools/registry.ts are run by test/registry.test.ts, so nothing is excluded.
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -55,6 +57,13 @@ export default defineConfig({
           lines: 70,
           perFile: true,
         },
+        "src/{files,tools/u2}.ts": { lines: 80, perFile: true },
+        "src/store/*.ts": { lines: 80, perFile: true },
+        "src/core/{profile,answers,questionnaire,words}.ts": {
+          lines: 80,
+          perFile: true,
+        },
+        "src/core/sensitive.ts": { lines: 80, branches: 90 },
       },
     },
   },

@@ -1,7 +1,9 @@
 // Test data through the repository (U1-PERF-3, U1-TEST-5; nfr-design-patterns.md section 6).
 // The heavy season copies one generated row per table (fixed seed) with new IDs and unique keys,
 // so every row still passes the row schemas on insert (BR-VAL-6), and inserts it all in one
-// transaction.
+// transaction. U2 (U2-SCALE-1, nfr-design-patterns.md 7): 1,000 answers with real question wordings,
+// 200 profile records (a quarter confirmed) and a questionnaire, so U2's tools are timed on the
+// data a full season would hold.
 import fc from "fast-check";
 import { insert, withWrite, type Db } from "../../src/db.js";
 import {
@@ -11,13 +13,39 @@ import {
   type TableName,
 } from "../../src/core/schema.js";
 import { rowArbs } from "../arbitraries.js";
+import { dedupeKey } from "../../src/core/profile.js";
+import { countWords } from "../../src/core/words.js";
+
+/** Open-question wordings of the kind students save answers for (U2-PERF-2). */
+const QUESTIONS = [
+  "Why do you want to work here?",
+  "Why are you interested in this role?",
+  "Describe a project you are proud of.",
+  "Tell us about a time you worked on a team.",
+  "What are your career goals?",
+  "Describe a challenge you overcame.",
+  "What makes you a good fit for this position?",
+  "Tell us about your experience with data analysis.",
+];
+const ANSWER_TEXTS = [
+  "I enjoy turning messy data into decisions people can act on.",
+  "In my capstone I built a dashboard that a local nonprofit still uses every week to plan its volunteers.",
+  "I want to grow as an analyst on a team that values clear communication.",
+];
+const COMPANIES = [
+  "Acme",
+  "Northwind Analytics",
+  "Contoso LLC",
+  "Fabrikam Inc.",
+];
 
 /** The U1-PERF-3 volumes: one heavy job-search season. */
 export const SEASON = {
   applications: 500,
   statusChangesPerApplication: 5,
   jobs: 300,
-  answers: 200,
+  answers: 1000,
+  profileRecords: 200,
   rules: 50,
   runs: 1000,
   fieldsPerRun: 30,
@@ -38,6 +66,8 @@ export type SeasonCounts = Record<
   | "jobs"
   | "rankings"
   | "answers"
+  | "profile_records"
+  | "questionnaire"
   | "rules"
   | "runs"
   | "run_pages"
@@ -65,6 +95,8 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     jobs: 0,
     rankings: 0,
     answers: 0,
+    profile_records: 0,
+    questionnaire: 0,
     rules: 0,
     runs: 0,
     run_pages: 0,
@@ -114,13 +146,68 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
       }
     }
     for (let i = 0; i < SEASON.answers; i += 1) {
+      const text = ANSWER_TEXTS[i % ANSWER_TEXTS.length] ?? "Yes.";
+      const company = COMPANIES[i % COMPANIES.length] ?? "Acme";
       insert(db, "answers", {
-        ...t.answers,
         id: newId("answer"),
+        question: QUESTIONS[i % QUESTIONS.length] ?? "Why us?",
+        text,
+        ...(i % 3 === 0
+          ? { scope_kind: "general" as const, scope_value: null }
+          : { scope_kind: "company" as const, scope_value: company }),
+        word_count: countWords(text),
         saved_at: ts,
       });
       counts.answers += 1;
     }
+    for (let i = 0; i < SEASON.profileRecords; i += 1) {
+      const section =
+        i === 0 ? "contact" : i % 2 === 0 ? "education" : "experience";
+      const fields: Record<string, string> =
+        section === "contact"
+          ? {
+              first_name: "Alex",
+              last_name: "Rivera",
+              email: "alex@example.com",
+            }
+          : section === "education"
+            ? {
+                school: `Example University ${i}`,
+                degree: "BS",
+                start_date: "2020-08",
+              }
+            : {
+                company: `Example Company ${i}`,
+                title: "Analyst",
+                start_date: "2023-06",
+              };
+      insert(db, "profile_records", {
+        id: newId("record"),
+        section,
+        fields,
+        confirmed: i % 4 === 0 ? 1 : 0,
+        dedupe_key: dedupeKey(section, fields),
+        created_at: ts,
+        updated_at: ts,
+      });
+      counts.profile_records += 1;
+    }
+    insert(db, "questionnaire", {
+      id: 1,
+      data: {
+        roles: ["Data analyst"],
+        industries: ["Technology"],
+        locations: ["New York"],
+        arrangements: ["hybrid"],
+        minPay: 80000,
+        mustHaves: [],
+        niceToHaves: ["Mentoring"],
+        weights: { skills: 0.5, interest: 0.3, niceToHaves: 0.2 },
+        noResponseDays: 21,
+      },
+      saved_at: ts,
+    });
+    counts.questionnaire += 1;
     for (let i = 0; i < SEASON.rules; i += 1) {
       insert(db, "rules", {
         ...t.rules,

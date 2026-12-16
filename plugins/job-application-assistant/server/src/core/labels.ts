@@ -48,6 +48,20 @@ export const SYNONYM_TABLE: readonly SynonymRow[] = [
   { key: "contact.last_name", labels: ["last name", "family name", "surname"] },
   { key: "contact.email", labels: ["email", "e mail", "email address"] },
   { key: "contact.phone", labels: ["phone", "mobile", "phone number"] },
+  // U2 Functional Design Q1 A and CQ1 A (Mikey He, 2026-12-16), U6 change request 4. Full name
+  // is derived from the first and last name, never stored (BR-PRO-12); a bare "address" stays out.
+  { key: "contact.full_name", labels: ["full name"] },
+  {
+    key: "contact.street",
+    labels: ["street", "street address", "address line 1"],
+  },
+  { key: "contact.city", labels: ["city"] },
+  { key: "contact.state", labels: ["state", "state province"] },
+  {
+    key: "contact.postal_code",
+    labels: ["zip", "zip code", "postal code", "zip postal code"],
+  },
+  { key: "contact.website", labels: ["website", "personal website"] },
   {
     key: "education.school",
     labels: ["school", "university", "institution", "school name"],
@@ -58,6 +72,11 @@ export const SYNONYM_TABLE: readonly SynonymRow[] = [
   {
     key: "education.graduation_date",
     labels: ["graduation date", "expected graduation", "end date"],
+  },
+  // U2 checkpoint 4 Question 2 A (Mikey He, 2026-12-16).
+  {
+    key: "education.gpa",
+    labels: ["gpa", "grade point average", "cumulative gpa"],
   },
   {
     key: "experience.company",

@@ -113,14 +113,14 @@
               "label": "Will you now or in the future require visa sponsorship? *",
               "section": "questions",
               "control": "sponsorship_radio",
-              "sensitive": "sponsorship"
+              "immigration": "sponsorship_now_or_future"
             },
             {
               "fieldId": "eligibility.work_authorization",
               "label": "Are you legally authorized to work in the United States? *",
               "section": "questions",
               "control": "plain_select",
-              "sensitive": "work_authorization"
+              "immigration": "authorized_now"
             },
             {
               "fieldId": "availability.start_date",
@@ -322,6 +322,13 @@
               "repeat": "education"
             },
             {
+              "fieldId": "education[0].gpa",
+              "label": "GPA",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
               "fieldId": "documents.resume",
               "label": "Resume/CV *",
               "section": "documents",
@@ -344,7 +351,7 @@
               "label": "Will you now or in the future require sponsorship for employment visa status? *",
               "section": "questions",
               "control": "custom_dropdown",
-              "sensitive": "sponsorship",
+              "immigration": "sponsorship_now_or_future",
               "behavior": "list_at_body_end"
             },
             {
@@ -352,7 +359,7 @@
               "label": "Are you legally authorized to work in the United States? *",
               "section": "questions",
               "control": "custom_dropdown",
-              "sensitive": "work_authorization",
+              "immigration": "authorized_now",
               "behavior": "list_at_body_end"
             },
             {
@@ -505,14 +512,14 @@
               "label": "Will you now or in the future require visa sponsorship? *",
               "section": "questions",
               "control": "sponsorship_radio",
-              "sensitive": "sponsorship"
+              "immigration": "sponsorship_now_or_future"
             },
             {
               "fieldId": "eligibility.work_authorization",
               "label": "Are you legally authorized to work in the United States? *",
               "section": "questions",
               "control": "plain_select",
-              "sensitive": "work_authorization"
+              "immigration": "authorized_now"
             },
             {
               "fieldId": "availability.location",
@@ -637,14 +644,14 @@
               "label": "Will you now or in the future require visa sponsorship? *",
               "section": "questions",
               "control": "sponsorship_radio",
-              "sensitive": "sponsorship"
+              "immigration": "sponsorship_now_or_future"
             },
             {
               "fieldId": "eligibility.work_authorization",
               "label": "Are you legally authorized to work in the United States? *",
               "section": "questions",
               "control": "plain_select",
-              "sensitive": "work_authorization"
+              "immigration": "authorized_now"
             },
             {
               "fieldId": "availability.location",

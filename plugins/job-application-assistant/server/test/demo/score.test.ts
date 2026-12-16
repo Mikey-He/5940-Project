@@ -370,8 +370,13 @@ describe("SC1 filling (BR-SC1)", () => {
       checklist: s.checklist.filter((i) => !i.id.startsWith("SAFETY:")),
     }).result;
     expect(r.status).toBe("pass");
-    expect(r.numbers["safetyOpen"]).toBe(4);
+    // Five since U6 change request 5 added SAFETY:immigration-approval.
+    expect(r.numbers["safetyOpen"]).toBe(5);
+    expect(r.checklist.map((i) => i.id)).toContain(
+      "SAFETY:immigration-approval",
+    );
     expect(r.checklist.map((i) => i.checked)).toEqual([
+      false,
       false,
       false,
       false,

@@ -23,6 +23,7 @@ export const ERROR_CODES = [
   "DUPLICATE_IGNORED",
   "NOT_IMPLEMENTED",
   "INTERNAL_ERROR",
+  "DELETE_INCOMPLETE", // U1 change request (WAL privacy fix), BR-DEL-6
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -62,13 +63,23 @@ export type AnswerScope =
   | { kind: "application"; applicationId: string }
   | { kind: "company"; company: string }
   | { kind: "general" };
+// Demographic categories (U2 change request 1): immigration questions use ImmigrationFacts instead.
 export type SensitiveCategory =
-  | "sponsorship"
-  | "work_authorization"
   | "gender"
   | "race_ethnicity"
   | "veteran"
-  | "disability";
+  | "disability"
+  | "sexual_orientation"
+  | "transgender"
+  | "pronouns";
+export type YesNo = "yes" | "no";
+/** The student's four immigration facts, saved together (U2 change request 1, Q2 A). */
+export type ImmigrationFacts = {
+  status: string;
+  authorizedNow: YesNo;
+  sponsorshipNow: YesNo;
+  sponsorshipFuture: YesNo;
+};
 
 // Fill types (3.1)
 export type FieldType =
@@ -110,6 +121,7 @@ export type PlannedAction =
   | { ref: string; action: "fill"; value: string; source: "profile" }
   | { ref: string; action: "rule"; ruleId: string; steps: ResolvedStep[] }
   | { ref: string; action: "sensitive"; value: string | null }
+  | { ref: string; action: "immigration" }
   | { ref: string; action: "upload"; kind: DocumentKind }
   | { ref: string; action: "answer"; question: string; wordLimit?: number }
   | { ref: string; action: "ask_claude"; reason: string }
@@ -117,7 +129,14 @@ export type PlannedAction =
 export type PlannedActionKind = PlannedAction["action"];
 export type OriginalValue = { ref: string; value: string };
 export type DecidedBy =
-  "profile" | "rule" | "sensitive" | "claude" | "answer" | "upload" | "none";
+  | "profile"
+  | "rule"
+  | "sensitive"
+  | "student"
+  | "claude"
+  | "answer"
+  | "upload"
+  | "none";
 export type ReadBack = {
   ref: string;
   value: string | null;

@@ -44,7 +44,8 @@ type ErrorCode =
   | "INVALID_INPUT" | "NOT_FOUND" | "RUN_STATE_INVALID" | "FILE_MISSING" | "FILE_CHANGED"
   | "FILE_TYPE_REJECTED" | "FILE_TOO_LARGE" | "RULE_SCHEMA_INVALID" | "PERSONAL_DATA_FOUND"
   | "CONFIRMATION_REQUIRED" | "QUESTIONNAIRE_MISSING" | "WEIGHTS_INVALID" | "EVIDENCE_MISSING"
-  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "NOT_IMPLEMENTED" | "INTERNAL_ERROR";
+  | "STATUS_TRANSITION_INVALID" | "DUPLICATE_IGNORED" | "NOT_IMPLEMENTED" | "INTERNAL_ERROR"
+  | "DELETE_INCOMPLETE"; // U1 change request (WAL privacy fix, 2026-12-16), BR-DEL-6
 ```
 
 `NOT_IMPLEMENTED` is new (Q3 A). Meanings and who raises each code are in `business-rules.md` (BR-ERR).
@@ -71,10 +72,10 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | | `parts` | optional integer 1-10 (for example 3 for a three-box date) |
 | `PlanMode` | - | `browser` (default) or `fill_sheet` (CQ7 A) |
 | `PlannedAction` | `ref` | as `Field.ref` |
-| | `action` | `fill`, `rule`, `sensitive`, `upload`, `answer`, `ask_claude`, `skip` (shape per `component-methods.md`) |
+| | `action` | `fill`, `rule`, `sensitive`, `immigration`, `upload`, `answer`, `ask_claude`, `skip` (shape per `component-methods.md`; `immigration` carries only `ref` *(U2 Code Generation change request 1, Mikey He, 2026-12-16)*) |
 | | `reason` | text at most 200 characters (for `ask_claude`, `skip`) |
 | `OriginalValue` | `ref`, `value` | `ref` as `Field.ref`; `value` text at most 5,000 characters (empty allowed) |
-| `ReadBack` | `ref`, `value`, `decidedBy` | `value` text at most 5,000 characters or `null`; `decidedBy` per `component-methods.md` |
+| `ReadBack` | `ref`, `value`, `decidedBy` | `value` text at most 5,000 characters or `null`; `decidedBy` per `component-methods.md`, including `student` for an immigration answer the student approved *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
 | `RuleStep` | `type` | `type`, `select_option`, `click`, `wait_for`, `read_back` |
 | | `target` | text 1-300 characters |
 | | `value` | optional text at most 300 characters (a profile reference such as `{{profile.education.school}}`, never a literal personal value; checked by U4) |
@@ -92,7 +93,7 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | | `confirmed` | boolean |
 | `DocumentKind` | - | `resume`, `cover_letter` |
 | `AnswerScope` | - | `application` with an `app_` ID, `company` with text 1-200, or `general` |
-| `SensitiveCategory` | - | `sponsorship`, `work_authorization`, `gender`, `race_ethnicity`, `veteran`, `disability` |
+| `SensitiveCategory` | - | `gender`, `race_ethnicity`, `veteran`, `disability`, `sexual_orientation`, `transgender`, `pronouns` (immigration questions use `immigration_facts` instead) *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
 
 ### 3.3 Tracking types (used by U5)
 
@@ -135,9 +136,11 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `register_document` | `{ path, kind }` | `path` is a file path (section 1) |
 | `get_document` | `{ kind }` | - |
 | `save_profile_records` | `{ records }`, 1-100 items of `ProfileRecordInput` = `{ section, fields }` | Records carry no ID: the server creates `rec_` IDs (BR-ID-2); `fields` as in `ProfileRecord` |
-| `confirm_profile_section` | `{ section, edits? }`, edits 1-100 items of `ProfileRecordEdit` = `{ id, fields }` | An edit names an existing `rec_` record and gives its full corrected `fields` |
+| `confirm_profile_section` | `{ section, edits?, remove? }`, edits 1-100 items of `ProfileRecordEdit` = `{ id, fields }`; remove 1-100 unique `rec_` IDs, none also in edits | An edit names an existing `rec_` record and gives its full corrected `fields`. `remove` added by U2 Functional Design Q5 A (2026-12-16), made in U2 Code Generation |
 | `get_profile`, `get_questionnaire`, `list_rules`, `list_pending_updates` | `{}` | Empty strict object; any key is `INVALID_INPUT` |
 | `set_sensitive_answer` | `{ category, question, answer }` | question text 1-300, answer text 1-200 |
+| `set_immigration_facts` | `{ status, authorizedNow, sponsorshipNow, sponsorshipFuture }` | status text 1-200; the other three `yes` or `no` *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
+| `get_immigration_facts` | `{}` | none *(U2 Code Generation change request 1, Mikey He, 2026-12-16)* |
 | `save_questionnaire` | `QuestionnaireInput` | `Questionnaire` with `weights` and `noResponseDays` optional, because C21 applies the defaults (U2) |
 | `plan_fill` | `{ runId?, pageUrl, fields, mode? }` | `fields` 1-200 |
 | `find_answers` | `{ question, company?, applicationId?, wordLimit? }` | question text 1-500, company text 1-200, wordLimit 1-5,000 |
@@ -179,7 +182,7 @@ Each server process holds only the originals of the runs it owns (BR-RUN-10). Wh
 
 ## 5. Stored Entities (SQLite)
 
-U1 migration 1 creates every table below (Q12 A). Later units add columns only through new numbered migrations. Columns marked "JSON" hold a JSON document validated by the matching Zod schema on read and on write.
+U1 migration 1 creates every table below except `immigration_facts` (Q12 A). Later units add tables or columns only through new numbered migrations: migration 2 creates `immigration_facts` and deletes stored `sensitive_answers` rows of the removed categories `sponsorship` and `work_authorization` (U2 Code Generation change request 1, Mikey He, 2026-12-16). Columns marked "JSON" hold a JSON document validated by the matching Zod schema on read and on write.
 
 | Table | Key columns | Other columns | Holds personal data |
 | --- | --- | --- | --- |
@@ -187,6 +190,7 @@ U1 migration 1 creates every table below (Q12 A). Later units add columns only t
 | `documents` | `kind` (primary key, one per kind) | `id` (`doc_`), `path`, `file_name`, `size_bytes`, `sha256`, `registered_at` | Yes (path) |
 | `answers` | `id` (`ans_`) | `question`, `text`, `scope_kind`, `scope_value`, `word_count`, `saved_at` | Yes |
 | `sensitive_answers` | `category` (primary key) | `id` (`sen_`), `question`, `answer`, `saved_at` | Yes |
+| `immigration_facts` (migration 2) | `id` (always 1) | `status`, `authorized_now`, `sponsorship_now`, `sponsorship_future`, `saved_at` | Yes |
 | `questionnaire` | `id` (always 1) | `data` (JSON `Questionnaire`), `saved_at` | Yes |
 | `rules` | `id` (`rule_`) | `control_fingerprint` (indexed), `steps` (JSON), `enabled` (0/1), `failures`, `created_at`, `disabled_at` | No (references only) |
 | `runs` | `id` (`run_`) | `mode`, `owner_pid`, `owner_instance` (`srv_`), `started_at`, `last_activity_at`, `closed_at`, `close_reason` | No |
@@ -239,6 +243,7 @@ Every row read from the database is validated against a strict schema with these
 | `documents` | `kind` `DocumentKind`; `id` `doc_`; `path` file path; `file_name` text 1-255; `size_bytes` integer 0 or more; `sha256` 64 lowercase hex characters; `registered_at` timestamp |
 | `answers` | `id` `ans_`; `question` text 1-500; `text` text 1-5,000; `scope_kind` `application`, `company` or `general`; `scope_value` text 1-200 or null (an `app_` ID or a company); `word_count` integer 0-5,000; `saved_at` timestamp |
 | `sensitive_answers` | `category` `SensitiveCategory`; `id` `sen_`; `question` text 1-300; `answer` text 1-200; `saved_at` timestamp |
+| `immigration_facts` | `id` always 1; `status` text 1-200; `authorized_now`, `sponsorship_now`, `sponsorship_future` each `yes` or `no`; `saved_at` timestamp |
 | `questionnaire` | `id` always 1; `data` JSON `Questionnaire`; `saved_at` timestamp |
 | `rules` | `id` `rule_`; `control_fingerprint`; `steps` JSON 1-20 `RuleStep`; `enabled` 0/1; `failures` integer 0-1,000,000; `created_at` timestamp; `disabled_at` timestamp or null |
 | `runs` | `id` `run_`; `mode` `PlanMode`; `owner_pid` integer 1-4,294,967,295; `owner_instance` `srv_`; `started_at`, `last_activity_at` timestamps; `closed_at` timestamp or null; `close_reason` `done`, `abandoned`, `session_ended`, `inactive` or null |
@@ -289,6 +294,7 @@ A heading not in this table makes the section unclear; it is never matched partl
 | `education.major` | `major`, `field of study`, `discipline` | No |
 | `education.start_date` | `start date` | Shared label |
 | `education.graduation_date` | `graduation date`, `expected graduation`, `end date` | Shared label for `end date` only |
+| `education.gpa` | `gpa`, `grade point average`, `cumulative gpa` | No. Added by U2 (U2 checkpoint 4 Question 2 A, Mikey He, 2026-12-16) |
 | `experience.company` | `company`, `employer`, `company name` | No |
 | `experience.title` | `title`, `job title`, `position` | Yes for `title` (it can also mean a courtesy title such as Ms or Dr) |
 | `experience.start_date` | `start date` | Shared label |
@@ -298,4 +304,4 @@ A heading not in this table makes the section unclear; it is never matched partl
 
 Integrity rules (checked at startup and in tests, BR-LBL-5): each (profile section, normalized label) pair maps to at most one key; each normalized section heading belongs to at most one profile section.
 
-Open item (checkpoint 2 review comment 1, team decision 2026-12-15): the table has no entry for `full name` or `name`, so a "Full name" field (the spike page has one, and so do many real forms) is filled by Claude, not by the table. The table is not changed in U1. U2 decides whether the profile gets a `contact.full_name` key (for example built from the first and last name), and U6 writes its fixture forms with labels that match this table, adding any new entry together with U2.
+Open item (checkpoint 2 review comment 1, team decision 2026-12-15): the table has no entry for `full name` or `name`, so a "Full name" field (the spike page has one, and so do many real forms) is filled by Claude, not by the table. The table is not changed in U1. U2 decides whether the profile gets a `contact.full_name` key (for example built from the first and last name), and U6 writes its fixture forms with labels that match this table, adding any new entry together with U2. **Resolved in U2 Functional Design (Q1 A, CQ1 A, Mikey He, 2026-12-16)**: new rows `contact.full_name` (`full name`, derived from the first and last name, never stored), `contact.street` (`street`, `street address`, `address line 1`), `contact.city` (`city`), `contact.state` (`state`, `state province`), `contact.postal_code` (`zip`, `zip code`, `postal code`, `zip postal code`), `contact.website` (`website`, `personal website`), none needing a section; bare `address` stays out. Made in U2 Code Generation with BR-LBL-5 rechecked.

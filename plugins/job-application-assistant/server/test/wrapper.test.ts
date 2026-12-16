@@ -260,7 +260,8 @@ describe("the wrapper pipeline (BR-TOOL-2, BR-TOOL-3)", () => {
       code: "NOT_FOUND",
       message: UNKNOWN_TOOL_MESSAGE,
     });
-    const empty = await layer().callTool("get_profile", undefined);
+    // list_rules takes no arguments and is still a stub (U4); get_profile was until U2 built it.
+    const empty = await layer().callTool("list_rules", undefined);
     expect(empty.structuredContent.code).toBe("NOT_IMPLEMENTED");
     expect(lines.filter((l) => l.event === "tool_call")[0]).not.toHaveProperty(
       "tool",
@@ -282,7 +283,7 @@ describe("the wrapper pipeline (BR-TOOL-2, BR-TOOL-3)", () => {
 });
 
 describe("tools/list and tools/call over MCP (C1, 5.1)", () => {
-  it("lists 29 strict JSON Schemas and calls through the low-level handlers", async () => {
+  it("lists 31 strict JSON Schemas and calls through the low-level handlers", async () => {
     const server = new Server(
       { name: "job-apply", version: "0.1.0" },
       { capabilities: { tools: {} } },

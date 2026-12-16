@@ -424,7 +424,7 @@ describe("main (startup steps 1-9, U1-USE-2)", () => {
     const s = await start({ JOBAPP_DB: dbPath });
     expect(s.exit).not.toHaveBeenCalled();
     const log = readFileSync(join(dir, "ok", "jobapp.log"), "utf8");
-    expect(log).toContain('"event":"server_started","migration":1');
+    expect(log).toContain('"event":"server_started","migration":2');
     expect(log).toContain('"event":"runs_closed"');
     s.stdin.end();
     await vi.waitFor(() => expect(s.exit).toHaveBeenCalledWith(0));

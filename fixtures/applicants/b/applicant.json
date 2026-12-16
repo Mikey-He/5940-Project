@@ -16,6 +16,7 @@
     "education": [
       {
         "school": "Calloway Institute of Technology",
+        "gpa": "3.86/4.00",
         "degree": "Master of Science",
         "major": "Autonomous Systems",
         "start_date": "2025-08",
@@ -23,6 +24,7 @@
       },
       {
         "school": "Nordhaven Polytechnic",
+        "gpa": "3.62/4.00",
         "degree": "Bachelor of Engineering",
         "major": "Mechatronics",
         "start_date": "2020-09",
@@ -51,11 +53,15 @@
     }
   ],
   "sensitive": {
-    "sponsorship": "Yes",
-    "work_authorization": "Yes",
     "gender": "Decline to answer",
     "veteran": "Decline to answer",
     "disability": "Decline to answer"
+  },
+  "immigration": {
+    "status": "F-1 student",
+    "authorizedNow": "yes",
+    "sponsorshipNow": "no",
+    "sponsorshipFuture": "yes"
   },
   "questionnaire": {
     "roles": [
@@ -100,7 +106,6 @@
     "education": [
       {
         "location": "Boston, MA",
-        "gpa": "3.86",
         "coursework": [
           "Robot Motion Planning",
           "State Estimation",
@@ -110,7 +115,6 @@
       },
       {
         "location": "Trondheim, Norway",
-        "gpa": "3.62",
         "coursework": [
           "Digital Signal Processing",
           "Electric Drives",

@@ -1,4 +1,4 @@
-// Contracts (U1 plan step 6): P1, P3 and P4 (business-logic-model.md section 8), the 29 tool
+// Contracts (U1 plan step 6): P1, P3 and P4 (business-logic-model.md section 8), the 31 tool
 // input schemas (domain-entities.md 3.5) and the stored-row schemas (5.2).
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -73,6 +73,7 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
   confirm_profile_section: {
     section: "education",
     edits: [{ id: id("record"), fields: { school: "Cornell" } }],
+    remove: [id("record")],
   },
   get_profile: {},
   set_sensitive_answer: {
@@ -80,6 +81,13 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
     question: "Are you a veteran?",
     answer: "No",
   },
+  set_immigration_facts: {
+    status: "F-1 student on OPT",
+    authorizedNow: "yes",
+    sponsorshipNow: "no",
+    sponsorshipFuture: "yes",
+  },
+  get_immigration_facts: {},
   save_questionnaire: {
     roles: ["Data analyst"],
     industries: [],
@@ -145,9 +153,9 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
 };
 
 describe("tool input schemas", () => {
-  it("defines exactly the 29 tools", () => {
-    expect(TOOL_NAMES).toHaveLength(29);
-    expect(new Set(TOOL_NAMES).size).toBe(29);
+  it("defines exactly the 31 tools (two added by U2 change request 1)", () => {
+    expect(TOOL_NAMES).toHaveLength(31);
+    expect(new Set(TOOL_NAMES).size).toBe(31);
     expect(Object.keys(toolInputSchemas).sort()).toEqual(
       [...TOOL_NAMES].sort(),
     );
@@ -254,6 +262,48 @@ describe("tool input schemas", () => {
     expect(
       toolInputSchemas.delete_my_data.safeParse({ confirm: "true" }).success,
     ).toBe(false);
+  });
+});
+
+describe("confirm_profile_section remove (U2 Functional Design Q5 A)", () => {
+  const schema = toolInputSchemas.confirm_profile_section;
+  const issues = (input: unknown) => {
+    const r = schema.safeParse(input);
+    return r.success ? [] : r.error.issues.map((i) => i.path.join("."));
+  };
+
+  it("accepts removals alone and with edits of other records", () => {
+    const a = id("record");
+    const b = id("record");
+    expect(issues({ section: "experience", remove: [a] })).toEqual([]);
+    expect(
+      issues({
+        section: "experience",
+        edits: [{ id: a, fields: { title: "Analyst" } }],
+        remove: [b],
+      }),
+    ).toEqual([]);
+  });
+
+  it("refuses an empty list, a repeated ID, another ID kind and an ID also edited", () => {
+    const a = id("record");
+    expect(issues({ section: "contact", remove: [] })).toEqual(["remove"]);
+    expect(issues({ section: "contact", remove: [a, a] })).toEqual(["remove"]);
+    expect(issues({ section: "contact", remove: [id("answer")] })).toEqual([
+      "remove.0",
+    ]);
+    expect(
+      issues({
+        section: "contact",
+        edits: [{ id: a, fields: { email: "a@b.c" } }],
+        remove: [a],
+      }),
+    ).toEqual(["remove.0"]);
+  });
+
+  it("refuses more than 100 removals", () => {
+    const ids = Array.from({ length: 101 }, () => id("record"));
+    expect(issues({ section: "education", remove: ids })).toEqual(["remove"]);
   });
 });
 
@@ -382,6 +432,14 @@ describe("P4: values just over a bound are rejected without echoing the value", 
       build: (m) => ({
         ...SAMPLES.set_sensitive_answer,
         answer: sized(m, 201),
+      }),
+    },
+    {
+      name: "status 201",
+      tool: "set_immigration_facts",
+      build: (m) => ({
+        ...SAMPLES.set_immigration_facts,
+        status: sized(m, 201),
       }),
     },
     {
@@ -547,8 +605,8 @@ describe("P4: values just over a bound are rejected without echoing the value", 
 });
 
 describe("stored rows", () => {
-  it("has a strict schema for each of the 15 tables", () => {
-    expect(TABLE_NAMES).toHaveLength(15);
+  it("has a strict schema for each of the 16 tables", () => {
+    expect(TABLE_NAMES).toHaveLength(16);
   });
 
   it("validates a run row with its owner and rejects an unknown column", () => {

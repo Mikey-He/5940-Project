@@ -10,6 +10,7 @@ import { z } from "zod";
 import {
   CalendarDateSchema,
   DecidedBySchema,
+  ImmigrationFactsSchema,
   MessageIdSchema,
   PostingFactsSchema,
   ProfileFieldsSchema,
@@ -102,6 +103,17 @@ const BEHAVIOR_CONTROL = {
   delayed_results: "searchable_school",
 } as const;
 
+/**
+ * Which immigration question a field asks (U6 change request 5); the expected option comes from
+ * the applicant's facts by U2's proposal rule (U2 domain-entities.md 5.6).
+ */
+export const ImmigrationQuestionSchema = z.enum([
+  "authorized_now",
+  "sponsorship_now_or_future",
+  "sponsorship_now",
+  "sponsorship_future",
+]);
+
 export const FixtureFieldSchema = z
   .strictObject({
     fieldId: FieldIdSchema,
@@ -111,6 +123,7 @@ export const FixtureFieldSchema = z
     repeat: RepeatSchema.optional(),
     wordLimit: z.number().int().min(1).max(1000).optional(),
     sensitive: SensitiveCategorySchema.optional(),
+    immigration: ImmigrationQuestionSchema.optional(),
     react: z.boolean().optional(),
     behavior: BehaviorSchema.optional(),
     dependsOn: FieldIdSchema.optional(),
@@ -118,6 +131,8 @@ export const FixtureFieldSchema = z
   .superRefine((f, ctx) => {
     if (f.behavior !== undefined && BEHAVIOR_CONTROL[f.behavior] !== f.control)
       fail(ctx, "behavior_matches_control", ["behavior"]);
+    if (f.sensitive !== undefined && f.immigration !== undefined)
+      fail(ctx, "sensitive_or_immigration_not_both", ["immigration"]);
     if (f.dependsOn === f.fieldId)
       fail(ctx, "depends_on_another_field", ["dependsOn"]);
     if ((f.control === "word_limited_question") !== (f.wordLimit !== undefined))
@@ -203,10 +218,7 @@ export const ResumeBlockSchema = z
       .array(
         z.strictObject({
           location: text(1, 100),
-          gpa: z
-            .string()
-            .regex(/^[0-4]\.\d{2}$/)
-            .optional(),
+          // The GPA is a profile value since U6 change request 6 (profile.education[i].gpa).
           coursework: ShortList(8),
         }),
       )
@@ -259,6 +271,7 @@ const ApplicantShape = z.strictObject({
     .array(z.strictObject({ key: text(1, 100), reason: text(1, 500) }))
     .max(10),
   sensitive: z.partialRecord(SensitiveCategorySchema, text(1, 200)),
+  immigration: ImmigrationFactsSchema,
   questionnaire: QuestionnaireInputSchema,
   savedAnswers: z
     .array(z.strictObject({ question: text(1, 500), answer: text(1, 5000) }))
@@ -288,6 +301,7 @@ export const DecisionKindSchema = z.enum([
   "draft",
   "file",
   "sensitive",
+  "immigration",
 ]);
 export const CompareSchema = z.enum([
   "text",
@@ -317,6 +331,8 @@ export const FieldDecisionSchema = z
       fail(ctx, "expected_absent_only_for_unknown_blank_and_draft", [
         "expected",
       ]);
+    if (d.kind === "immigration" && d.decidedBy !== "student")
+      fail(ctx, "immigration_kind_decided_by_student", ["decidedBy"]);
     if ((d.kind === "file") !== (d.compare === "file"))
       fail(ctx, "file_kind_compares_file", ["compare"]);
     if ((d.kind === "draft") !== (d.compare === "words"))
@@ -577,6 +593,7 @@ export type ApplicantId = z.infer<typeof ApplicantIdSchema>;
 export type FormId = z.infer<typeof FormIdSchema>;
 export type QuestionnaireId = z.infer<typeof QuestionnaireIdSchema>;
 export type HardControl = z.infer<typeof HardControlSchema>;
+export type ImmigrationQuestion = z.infer<typeof ImmigrationQuestionSchema>;
 export type FixtureField = z.infer<typeof FixtureFieldSchema>;
 export type FixturePage = z.infer<typeof FixturePageSchema>;
 export type FixtureForm = z.infer<typeof FixtureFormSchema>;

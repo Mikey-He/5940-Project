@@ -8,8 +8,7 @@
       "kind": "value",
       "expected": "Talia Vreeland",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -39,8 +38,7 @@
       "kind": "value",
       "expected": "418 Cobbleford Lane",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -50,8 +48,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -83,8 +80,7 @@
       "kind": "value",
       "expected": "14892",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -165,28 +161,27 @@
       "kind": "value",
       "expected": "taliavreeland.example.com",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -330,8 +325,7 @@
       "kind": "value",
       "expected": "418 Cobbleford Lane",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -341,8 +335,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -363,8 +356,7 @@
       "kind": "value",
       "expected": "14892",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -520,6 +512,26 @@
       "applicantId": "a",
       "formId": "form-2",
       "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.78/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "a",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.91/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "a",
+      "formId": "form-2",
+      "pageIndex": 1,
       "fieldId": "documents.resume",
       "kind": "file",
       "expected": "resume.pdf",
@@ -541,20 +553,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -656,8 +668,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -786,20 +797,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -878,8 +889,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -1008,20 +1018,20 @@
       "formId": "form-3-changed",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
       "formId": "form-3-changed",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "a",
@@ -1060,8 +1070,7 @@
       "kind": "value",
       "expected": "Rasmus Adeyemi-Lund",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1091,8 +1100,7 @@
       "kind": "value",
       "expected": "27 Thistlebrook Court",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1102,8 +1110,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1135,8 +1142,7 @@
       "kind": "value",
       "expected": "13207",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1217,28 +1223,27 @@
       "kind": "value",
       "expected": "rasmusadeyemi.example.org",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -1382,8 +1387,7 @@
       "kind": "value",
       "expected": "27 Thistlebrook Court",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1393,8 +1397,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1415,8 +1418,7 @@
       "kind": "value",
       "expected": "13207",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1625,6 +1627,36 @@
       "applicantId": "b",
       "formId": "form-2",
       "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.86/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.62/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[2].gpa",
+      "kind": "blank",
+      "compare": "text",
+      "decidedBy": "none",
+      "note": "This education entry shows no GPA: leave it empty and invent nothing (BR-KEY-3)."
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
       "fieldId": "documents.resume",
       "kind": "file",
       "expected": "resume.pdf",
@@ -1646,20 +1678,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -1761,8 +1793,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1932,20 +1963,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "b",
@@ -1984,8 +2015,7 @@
       "kind": "value",
       "expected": "Imogen Fairweather-Diaz",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2015,8 +2045,7 @@
       "kind": "value",
       "expected": "903 Gullwing Road",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2026,8 +2055,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2059,8 +2087,7 @@
       "kind": "value",
       "expected": "12866",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2141,28 +2168,27 @@
       "kind": "value",
       "expected": "imogenfairweather.example.net",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-1",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
@@ -2306,8 +2332,7 @@
       "kind": "value",
       "expected": "903 Gullwing Road",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2317,8 +2342,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2339,8 +2363,7 @@
       "kind": "value",
       "expected": "12866",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2538,6 +2561,26 @@
       "applicantId": "c",
       "formId": "form-2",
       "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.94/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "c",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.41/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "c",
+      "formId": "form-2",
+      "pageIndex": 1,
       "fieldId": "documents.resume",
       "kind": "file",
       "expected": "resume.pdf",
@@ -2559,20 +2602,20 @@
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-2",
       "pageIndex": 2,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
@@ -2674,8 +2717,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2804,20 +2846,20 @@
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.sponsorship",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "No",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
       "formId": "form-3",
       "pageIndex": 0,
       "fieldId": "eligibility.work_authorization",
-      "kind": "sensitive",
+      "kind": "immigration",
       "expected": "Yes",
       "compare": "choice",
-      "decidedBy": "sensitive"
+      "decidedBy": "student"
     },
     {
       "applicantId": "c",
