@@ -1594,3 +1594,19 @@ Q8: Test the time limit with a short injected timeout and a stream that never en
 **Context**: CONSTRUCTION - U2 NFR Design complete; approval prompt logged before asking; waiting for Mikey He's answer
 
 ---
+
+## U2 NFR Design - Approval
+**Timestamp**: 2026-12-16T10:45:00Z
+**User Input**: "I reviewed the U2 NFR design and logical components and approve them. Continue to U2 Code Generation. For the plan, push at every checkpoint so CI runs, and stop only where my input is needed: the plan questions, the manual setup walkthrough on Windows, and the completion message."
+**AI Response**: "Recorded U2 NFR Design as approved by Mikey He. Starting U2 Code Generation Part 1 (plan with checkpoints pushed for CI; stops only for the plan questions, the Windows setup walkthrough and the completion message)."
+**Context**: CONSTRUCTION - U2 NFR Design approved (Mikey He); U2 Code Generation Part 1 starting
+
+---
+
+## U2 Code Generation - Plan and Approval Prompt
+**Timestamp**: 2026-12-16T11:00:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T10:45:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-code-generation-plan.md`: unit context, code locations, five defaults, 4 questions (where Claude collects the sensitive wordings; when the wording list is labeled; how the Windows walkthrough is run without touching real data; whether the completion message waits for Eesha Kamran's macOS walkthrough), and 18 steps in 4 checkpoints: 1 U1 changes and U6 change request 4 (countWords, confirm_profile_section remove, the six label entries with the regenerated answer key, the node:fs ESLint rule and coverage thresholds); 2 pure cores, files.ts and stores; 3 handlers and registry, performance and two-process tests, SKILL.md, the wording list, verification, then the stop for the Windows walkthrough; 4 findings, documentation, final verification and the completion message. Story traceability for all eleven stories. Asking Mikey He to answer the questions and approve the whole plan."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1; approval prompt logged before asking; Eesha Kamran reviews U2 NFR Design afterwards on GitHub (review row added)
+
+---
