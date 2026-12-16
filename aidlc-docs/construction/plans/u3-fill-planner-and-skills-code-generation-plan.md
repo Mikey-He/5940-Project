@@ -215,12 +215,12 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 4 - Read-back script, fill test, performance, concurrency
 
-- [ ] Step 8 - `skills/fill-application/read-back.js` (`nfr-design-patterns.md` 4):
+- [x] Step 8 - `skills/fill-application/read-back.js` (`nfr-design-patterns.md` 4):
   - the static read-only test (U3-SEC-3) in `test/u3/readBackScript.test.ts`;
   - `test/pages/readBack.spec.ts` on every fixture form, including a 5,001-character text area (U3-TEST-4).
 
   U3-SEC-2, U3-COMP-1.
-- [ ] Step 9 - `test/replay/fill.spec.ts`, the scripted fill test (U3-TEST-3), with `readField.ts` extended with `entryHeading`. It covers applicants `a`, `b` and `c` on forms 1 to 3 and `form-3-changed`. It checks:
+- [x] Step 9 - `test/replay/fill.spec.ts`, the scripted fill test (U3-TEST-3), with `readField.ts` extended with `entryHeading`. It covers applicants `a`, `b` and `c` on forms 1 to 3 and `form-3-changed`. It checks:
   - planned values against the answer key;
   - the outcomes, and the disabled rule on `form-3-changed`;
   - the "Add" sections;
@@ -228,13 +228,18 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
   - Claude's decisions as `claude_undecided`, flagged.
 
   SC1, SC2 and SC4 in CI.
-- [ ] Step 10 - Performance and concurrency:
+- [x] Step 10 - Performance and concurrency:
   - `test/helpers/seed.ts` with U3-SCALE-1's data and the 200-field page;
   - `test/performance.test.ts` runs `setup` calls and named variants (6.1);
   - parts 4 and 5 in `test/twoProcess.test.ts`.
 
   U3-PERF-1, U3-CONC-1.
   - Checkpoint 4: local checks, including 1,000 property runs; commit and push; CI on all jobs.
+  - Done 2026-12-16 (steps 8 to 10):
+    - Step 8: `read-back.js`, one read-only expression with no input; it reads by teach-a-fix's rules plus the entry heading. What it reads for date groups, checkboxes and controls the page does not show was written into `nfr-design-patterns.md` 4 before the commit. `test/u3/readBackScript.test.ts` (29 tests): the static check of U3-SEC-3 walks the TypeScript tree, and the same checker is run on 26 bad scripts so a check that stopped working would be seen. `test/pages/readBack.spec.ts` (7 tests): every value filled on each fixture form comes back (custom dropdowns, the school search, React-style inputs, dates, uploads); 5,001 characters come back `long`, 5,000 whole; password and hidden inputs and hidden steps are never returned; the page is unchanged.
+    - Step 9: `test/replay/fill.spec.ts` (12 tests, applicants a, b and c on forms 1 to 3 and form-3-changed); `readField` takes an `entryHeading` option, off by default, so the fields in `fixtures/rules.json` are unchanged. It checks every planned value against the answer key, profile values planned by a fill or rule, outcomes `ok` (the changed school `readback_mismatch`, its rule disabled in the same call), Claude's decisions `flagged`, the "Add" sections (asked for, added, none left), a second fill (no entry added, typed values `alreadyFilled`), no profile value in a log line, nothing submitted.
+    - Step 10: `test/helpers/seed.ts` gains `U3_PAGE` (200 fields: profile, 10 repeated entries, choices, sensitive, immigration, uploads, open questions, 20 rule controls, unmatched) and the season's first 20 rules become enabled rules for its rule controls. `test/performance.test.ts` times six named U3 variants on that page; their inputs are built from the plan the server returned, since a fixed `record_fill_result` input could not match a computed plan. Locally p95: new plan 19 ms, re-plan 18, filled 5, verified 6, undo 3, close 4. `test/twoProcess.test.ts` parts 4 (another live server is refused on all four tools; nothing changes; the owner continues) and 5 (after a hard kill the next start closes the run and its page as `session_ended`; undo is refused; the original value appears nowhere).
+    - Local checks: build, `build:demo`, typecheck, lint, format, audit (0), `check:deps`, 1,216 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests, U3 properties at 1,000 runs (110 tests). Checkpoint 3 CI passed on all jobs.
 
 ### Checkpoint 5 - Skill, README; Windows walkthrough
 

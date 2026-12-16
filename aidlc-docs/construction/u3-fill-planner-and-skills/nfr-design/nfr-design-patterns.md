@@ -84,8 +84,9 @@ kept: Map<runId, {
 - **Source of truth:** `skills/fill-application/read-back.js`. It is one expression with no imports and no input, and it returns an array of `{ label, section, entryHeading, type, value, long? }`.
 - **What it reads:**
   - It reads controls by teach-a-fix's rules: the control element, its label (`for` or `aria-labelledby`, never `aria-label`), the `h2` section, the nearest entry heading inside it, and the type.
-  - Values: the value of a text input or text area; a `select`'s chosen option text; for a custom dropdown, the text of its shown choice; for a checkbox or radio group, the checked option's label; for a file input, the file name the page shows.
-  - It skips hidden inputs and password fields.
+  - Values: the value of a text input or text area; a `select`'s chosen option text (blank while its empty first option is chosen); for a custom dropdown, the text of its shown choice; for a radio group, the checked option's label; for a group of checkboxes, the checked options' labels joined with ", "; for a single checkbox, "Yes" or "No"; for a file input, the names of its chosen files.
+  - A date group (boxes labelled Month, Day and Year, by label or placeholder) is read as `YYYY-MM` or `YYYY-MM-DD`, the form U4's read-back comparison takes; a group whose boxes it cannot name is read as its parts joined with "/". (Code Generation step 8.)
+  - It skips hidden inputs, password fields, buttons, and controls the page does not show (a hidden step of a multi-step form, a hidden paste box), so it returns only what the student can see.
 - **Long values:** a value over 5,000 characters is returned as `null` with `long: true` (Q4 A), so it never reaches the server.
 - **The copy Claude runs:** `SKILL.md` carries the script in one fenced `javascript` block, which Claude passes unchanged to the page script tool. The skill reads no file (BR-PRM-3).
 - **Checks:**

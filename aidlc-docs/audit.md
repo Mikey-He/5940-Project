@@ -2980,3 +2980,11 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 3
 
 ---
+
+## U3 Code Generation - Checkpoint 4
+**Timestamp**: 2026-12-16T21:16:04Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 8 to 10 done: read-back.js with its static read-only test and page tests on every fixture form; the scripted fill test for applicants a, b and c on forms 1 to 3 and form-3-changed (planned values against the answer key, outcomes, the disabled rule, Add sections, second fill, Claude's decisions flagged, nothing submitted); the 200-field U3 page with 20 matching rules in the season, six timed U3 variants (p95 3 to 19 ms), and two-process parts 4 and 5. Design note added before the commit: nfr-design-patterns.md 4 now says how read-back.js reads date groups, checkboxes and controls the page does not show. Checked against requirements.md and stories.md: no change needed (FR-2 read-back, US-6.x). Local checks passed (1,216 tests, 44 page, 27 replay, U3 properties at 1,000 runs). Checkpoint 3 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 4
+
+---

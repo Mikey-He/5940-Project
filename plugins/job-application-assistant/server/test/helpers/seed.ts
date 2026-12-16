@@ -10,6 +10,8 @@
 // the sample's quotes.
 // U5-SCALE-1 (step 13): 2,000 processed messages, 100 open pending proposals, and a sample posting
 // of 20,000 characters holding the 30 quotes of the heavy score_job call (U5-PERF-1).
+// U3-SCALE-1 (U3 nfr-design-patterns.md 6.1): U3_PAGE, a 200-field page of mixed kinds with 10
+// repeated entries; the season's first 20 rules are enabled rules for 20 of its fields.
 import fc from "fast-check";
 import { all, insert, withWrite, type Db } from "../../src/db.js";
 import {
@@ -20,6 +22,8 @@ import {
 } from "../../src/core/schema.js";
 import { rowArbs } from "../arbitraries.js";
 import { dedupeKey } from "../../src/core/profile.js";
+import { controlFingerprint } from "../../src/core/fingerprint.js";
+import type { Field } from "../../src/types.js";
 import { countWords } from "../../src/core/words.js";
 import { SAMPLE_IDS } from "../../src/tools/registry.js";
 
@@ -83,7 +87,84 @@ export const SEASON = {
   fieldsPerRun: 30,
   processedMessages: 2000, // U5-SCALE-1
   pendingProposals: 100, // U5-SCALE-1, all open
+  ruleFieldsOnPage: 20, // U3-SCALE-1
 } as const;
+
+/**
+ * U3-SCALE-1's test page, 200 fields: contact fields the profile holds, 10 repeated entries (5
+ * education, 5 experience; the season confirms some education records and no experience record),
+ * choices, sensitive and immigration questions, uploads, open questions, 20 controls with enabled
+ * rules (U3_RULE_FIELDS) and fields no profile value matches.
+ */
+function u3Page(): { page: Field[]; ruleFields: Field[] } {
+  const page: Field[] = [];
+  const add = (f: Omit<Field, "ref">) =>
+    page.push({ ref: `f${String(page.length).padStart(3, "0")}`, ...f });
+  const contact = { section: "Contact information" };
+  for (const label of ["First name", "Last name", "Email *"])
+    add({ label, type: "text", ...contact });
+  for (let e = 1; e <= 5; e += 1) {
+    const entry = { section: "Education", entryHeading: `Education ${e}` };
+    add({ label: "School", type: "text", ...entry });
+    add({
+      label: "Degree",
+      type: "select",
+      options: ["BA", "BS", "MS"],
+      ...entry,
+    });
+    add({ label: "Start date", type: "date", ...entry });
+  }
+  for (let e = 1; e <= 5; e += 1) {
+    const entry = {
+      section: "Work Experience",
+      entryHeading: `Work Experience ${e}`,
+    };
+    add({ label: "Company", type: "text", ...entry });
+    add({ label: "Job title", type: "text", ...entry });
+    add({ label: "Start date", type: "date", ...entry });
+  }
+  for (const label of ["Gender", "Veteran status", "Disability status"])
+    add({ label, type: "select", options: ["Woman", "Man", "Decline"] });
+  add({
+    label: "Will you require visa sponsorship?",
+    type: "radio",
+    options: ["Yes", "No"],
+  });
+  add({
+    label: "Are you authorized to work in the United States?",
+    type: "radio",
+    options: ["Yes", "No"],
+  });
+  add({ label: "Resume/CV", type: "file" });
+  add({ label: "Cover letter", type: "file" });
+  for (let q = 1; q <= 10; q += 1)
+    add({ label: `Why are you interested in project ${q}?`, type: "textarea" });
+  const ruleFields: Field[] = [];
+  for (let r = 1; r <= SEASON.ruleFieldsOnPage; r += 1) {
+    add({
+      label: `Preferred campus ${r}`,
+      type: "combobox",
+      structure: { role: "combobox", tag: "input" },
+    });
+    const last = page[page.length - 1];
+    if (last !== undefined) ruleFields.push(last);
+  }
+  for (let c = 1; page.length < 200; c += 1)
+    add({
+      label: `Preferred office ${c}`,
+      type: "select",
+      options: Array.from({ length: 20 }, (_, i) => `Office ${i + 1}`),
+    });
+  return { page, ruleFields };
+}
+const PAGE = u3Page();
+export const U3_PAGE: readonly Field[] = PAGE.page;
+export const U3_RULE_FIELDS: readonly Field[] = PAGE.ruleFields;
+const U3_RULE_STEPS = [
+  { type: "click", target: "control" },
+  { type: "type", target: "control", value: "{{field.value}}" },
+  { type: "read_back", target: "control" },
+] as const;
 
 function template<T extends TableName>(table: T): Row<T> {
   const arb = rowArbs[table] as unknown as fc.Arbitrary<Row<T>>;
@@ -287,10 +368,24 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     });
     counts.questionnaire += 1;
     for (let i = 0; i < SEASON.rules; i += 1) {
+      const pageField = U3_RULE_FIELDS[i];
       insert(db, "rules", {
         ...t.rules,
         id: newId("rule"),
-        control_fingerprint: `cf_${hex16(i)}`,
+        control_fingerprint:
+          pageField === undefined
+            ? `cf_${hex16(i)}`
+            : controlFingerprint(pageField),
+        ...(pageField === undefined
+          ? {}
+          : {
+              label: pageField.label,
+              field_type: pageField.type,
+              steps: U3_RULE_STEPS.map((step) => ({ ...step })),
+              enabled: 1 as const,
+              failures: 0,
+              disabled_at: null,
+            }),
         created_at: ts,
       });
       counts.rules += 1;
