@@ -111,7 +111,7 @@ Skill: `skills/set-up-profile/SKILL.md`. Fixtures (U6 change requests 4 to 6): `
 
 ## 4. Verification (step 18, 2026-12-16)
 
-Local (Windows 11, Node 24): build, typecheck, lint, format check and dependency check pass; `test:coverage` 39 files, 837 passed and 13 skipped, coverage thresholds met; 1,000 property runs (seed 124915323) 820 passed and 13 skipped; 34 page tests; `claude plugin validate --strict` passes. `delete_my_data` p95 173 ms locally (budget 1,000 ms). CI on all 7 jobs: recorded below after the push.
+Local (Windows 11, Node 24): build, typecheck, lint, format check and dependency check pass; `test:coverage` 39 files, 837 passed and 13 skipped, coverage thresholds met; 1,000 property runs (seed 124915323) 820 passed and 13 skipped; 34 page tests; `claude plugin validate --strict` passes. `delete_my_data` p95 173 ms locally (budget 1,000 ms). CI run 49819873420 (commit `2f3b9a1`): all 7 jobs passed (checks; tests on Ubuntu 26.04, Windows 2025 and macOS 26 with Node 22.13.0 and 26.15.0).
 
 Earlier CI runs on this branch, all 7 jobs passed: 49803180449 (change request 1), 49810366424 (labels), 49817846797 (checkpoint 4, WAL fix).
 
@@ -122,6 +122,9 @@ Earlier CI runs on this branch, all 7 jobs passed: 49803180449 (change request 1
 | Run | Ubuntu Node 22 / 26 | macOS Node 22 / 26 | Windows Node 22 / 26 |
 | --- | --- | --- | --- |
 | 49817846797 (WAL checkpoint added) | 101 ms / 367 ms | 162 ms / 73 ms | 3,789 ms / 954 ms |
+| 49819873420 (final) | 70 ms / 704 ms | 71 ms / 64 ms | 741 ms / 1,836 ms |
+
+The Ubuntu Node 26 figure varies widely between runs (42 to 704 ms in the last four runs); it stays under the 1,000 ms budget, and Build and Test reports it with the Windows figures.
 
 ## 5. Decisions Made During Code Generation
 
