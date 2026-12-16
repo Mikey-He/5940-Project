@@ -179,9 +179,9 @@ Local (Windows 11), on the checkpoint 6 changes:
 - `claude plugin validate --strict` passes.
 
 CI runs on this branch (7 jobs each):
-- passed: 49926696537 (`06e8dd1`, last before this checkpoint), 49910893360 (`14688e3`), 49908962307 (checkpoint 5), 49906847010 (checkpoint 4), 49902814924 (checkpoint 3), 49900161073 (checkpoint 2), 49897380208 (checkpoint 1), and the design commits 49895306451, 49891113202, 49889428413;
+- passed: 49931525033 (`3d8b900`, final), 49926696537 (`06e8dd1`), 49910893360 (`14688e3`), 49908962307 (checkpoint 5), 49906847010 (checkpoint 4), 49902814924 (checkpoint 3), 49900161073 (checkpoint 2), 49897380208 (checkpoint 1), and the design commits 49895306451, 49891113202, 49889428413;
 - cancelled because the next push replaced them: 49926339849 (`e9112b4`), 49925445198 (`eb9d90d`), and the design commits 49894809238, 49894038265, 49893587304, 49892697293;
-- the checkpoint 6 commit's run is reported in the completion message.
+- final: 49931525033 (`3d8b900`, checkpoint 6 and the SC7 records) passed on all 7 jobs; 49931280307 (`0e100c5`, checkpoint 6) was cancelled by that push.
 
 ### CI timings
 
