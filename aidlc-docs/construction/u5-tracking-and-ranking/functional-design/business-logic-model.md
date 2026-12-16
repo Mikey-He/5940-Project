@@ -86,11 +86,12 @@
 1. **Questionnaire and profile**:
    1. `get_questionnaire`; if `null`, Claude asks the student to complete it.
    2. `get_profile`; if nothing is confirmed, Claude asks the student to set it up (BR-SKL-7).
+   3. `get_document` for the résumé; when it returns the path, Claude reads the PDF. When none is registered or it is refused, ranking goes on from the profile alone, and Claude says the skills score may be low because the résumé could not be read (BR-SKL-7).
 2. **Save**:
    1. From the open page (its address and text through Claude in Chrome), or from pasted text.
    2. Claude takes the company and role from the posting and calls `save_job`. No job-board search or scraping (FR-13.1).
 3. **Extract**: the facts as stated, including one answer per must-have with its quote (BR-SKL-6).
-4. **Judge**: skills, interest and nice-to-have fit, 0-100 each, each with quotes copied from the posting.
+4. **Judge**: skills, interest and nice-to-have fit, 0-100 each, each with quotes copied from the posting. Skills fit is judged against the confirmed profile and the résumé read in step 1; every statement about the student comes from one of them (BR-SKL-6, claim rule).
 5. **Score**:
    1. `score_job`.
    2. On `EVIDENCE_MISSING`, Claude re-reads the posting, fixes the named place and calls again.
@@ -118,7 +119,7 @@ Because of U6 change request 10 (DE 15), approving or rejecting proposals before
 1. In a fresh data folder per questionnaire: set up the profile from a résumé (applicant `a` for `q1`, applicant `b` for `q2`, profile only; CQ4 A, U6 change request 11), save the questionnaire, then for each of the 13 postings `save_job` and `score_job`, then `compare_jobs`.
 2. Expected violations and unknowns: all 26 pairs match these rules (fixture check).
 3. Each deal-breaker contains the word item 8 of U6 `business-logic-model.md` 4.10 matches, so `demo/score/ranking.ts` stays as it is (Q17 A).
-4. The profile gives the skills judgement something to judge (BR-SKL-7). The teammates propose each top-3 for that applicant (U6 BR-SC7-9).
+4. The profile and the résumé registered in step 9 give the skills judgement something to judge (BR-SKL-6, BR-SKL-7). The teammates propose each top-3 for that applicant (U6 BR-SC7-9).
 
 **Top-3**: the team agrees each questionnaire's top-3 before U5 tunes any weight (U6 BR-SC7-6), and Claude never proposes one (BR-CMP-2).
 

@@ -172,6 +172,8 @@ Each key then applies its own rule from the functional design (DE 2, DE 4, DE 10
 | `demo/score/tracking.ts` and its test (U6) | Change request 10 | U6 change request 10 |
 | `vitest.config.ts` | U5's coverage thresholds | U5-TEST-1 |
 | `.gitignore` | `*.csv` (NFR-2.5) | Functional design open item |
+| `skills/set-up-profile/SKILL.md`, U2 `business-rules.md` and `business-logic-model.md`, `requirements.md` 2.11 (U2) | The degree is the résumé's credential line; the questionnaire is shown back before saving (BR-QST-6) | Walkthrough Clarification Questions 2 and 3 A (Mikey He, 2026-12-16) |
+| U4 `code/code-summary.md` | The walkthrough script gives the résumé's full path | Walkthrough finding 2 (Mikey He, 2026-12-16) |
 
 ## 11. Extension Compliance Summary (U5 NFR Design)
 

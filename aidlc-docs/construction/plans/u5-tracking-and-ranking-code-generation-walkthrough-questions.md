@@ -2,6 +2,7 @@
 
 **Stage**: CONSTRUCTION - U5 Code Generation, checkpoint 5 walkthrough findings (U5-TEST-6, Mikey He, 2026-12-16)
 **Why these questions**: Mikey He's Windows walkthrough passed every line, but it found two points the U5 and U2 designs do not settle, plus one that is a U2 design gap. Findings 2, 5 and 6 are already fixed design first (BR-SKL-8, BR-SKL-9, `business-logic-model.md` 4, the track-applications skill and the walkthrough script). Nothing below is changed until it is answered.
+**Answers**: Mikey He, 2026-12-16 (Question 1 A with one change: a résumé is not required; Questions 2 and 3 A). No gap or contradiction between the answers.
 
 Please write the letter and your reason after each `[Answer]:` tag. If no option fits, choose the last option (Other) and describe your choice. The "Recommendation:" line is only a suggestion.
 
@@ -39,7 +40,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - Claude judges from the same résumé the video group reads, no new data is stored, no merged unit changes, and the new claim rule closes the evidence gap Mikey He found in R3.
 
-[Answer]:
+[Answer]: A, with one change. Ranking must still work without a usable résumé. If no résumé is registered, or get_document refuses it because the file changed, Claude judges skills fit from the confirmed profile alone and tells the student that the skills score may be low because the résumé could not be read. So BR-SKL-7 should not make a résumé required. Reason: Claude then judges from the same résumé the video group reads, which keeps SC7 fair, nothing new is stored, and no merged unit has to be reopened. The new claim rule fixes the unsupported claim I found in R3. B would reopen U1 and U2 and their walkthroughs, which costs too much today, and C leaves the SC7 risk in place. (Mikey He, 2026-12-16)
 
 ## Clarification Question 2 (finding 3: Kestrel Bay's degree read as none)
 
@@ -63,7 +64,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fixture, the answer key and the résumé agree on `Exchange Semester`, and only the wording sends Claude the other way. A student should not have to catch this by hand.
 
-[Answer]:
+[Answer]: A. Reason: the résumé, the fixture and the answer key all say "Exchange Semester", and only our wording sent Claude the other way. Without the fix, U3 would leave that Degree field blank and lose a point in SC1. (Mikey He, 2026-12-16)
 
 ## Clarification Question 3 (finding 4: preferences saved without being shown back first)
 
@@ -90,4 +91,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the questionnaire decides every deal-breaker, and a misheard location or minimum pay silently caps scores at 35. Showing it back costs one message, and it matches how U5 names the student's own news back before saving.
 
-[Answer]:
+[Answer]: A. Reason: the questionnaire decides every deal-breaker, so a misheard location or minimum pay would quietly cap scores at 35. One read-back message is worth it. (Mikey He, 2026-12-16)

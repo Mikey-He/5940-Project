@@ -243,7 +243,8 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 ### Checkpoint 6 - Findings, documentation, completion
 
 - [ ] Step 17 - Fix the walkthrough findings design first.
-  - In progress 2026-12-16: the Windows walkthrough (Mikey He, on `bcb6993`) passed every line; results in `code-summary.md` 1.3, findings in 1.4. Findings 2, 5 and 6 fixed design first (BR-SKL-8, BR-SKL-9, `business-logic-model.md` 4.5 and 4.8, then the skill, its test and the script). Findings 1, 3 and 4 wait for `u5-tracking-and-ranking-code-generation-walkthrough-questions.md` (Clarification Questions 1 to 3).
+  - In progress 2026-12-16: the Windows walkthrough (Mikey He, on `bcb6993`) passed every line; results in `code-summary.md` 1.3, findings in 1.4. Findings 2, 5 and 6 fixed design first (BR-SKL-8, BR-SKL-9, `business-logic-model.md` 4.5 and 4.8, then the skill, its test and the script). Findings 1, 3 and 4 waited for `u5-tracking-and-ranking-code-generation-walkthrough-questions.md`.
+  - 2026-12-16: answered by Mikey He (Question 1 A with one change: the résumé is optional; Questions 2 and 3 A). Fixed design first: U5 BR-SKL-6 (the résumé and the claim rule), BR-SKL-7 (optional résumé with a notice), `business-logic-model.md` 6, `logical-components.md`; requirements 2.11, U2 BR-PRO-1, BR-QST-6 and `business-logic-model.md` 2.2 and 2.6; then the rank-this-job and set-up-profile skills and `test/u5/skills.test.ts`. U4's script path corrected (his request). Script: R6 added and section 1.5 lists the Windows re-run. Checks: typecheck, lint, format, 1,084 tests passed with coverage, plugin validation. Waiting for the Windows re-run.
 - [ ] Step 18 - Documentation:
   - root `README.md` (U5): tracking applications, pasting replies, review and undo, exporting (where it may be written), ranking jobs; the location-matching limit and the advice to list every spelling (U5-USE-3);
   - the `unit-of-work.md` file tree;

@@ -15,7 +15,7 @@ Mikey He runs it on Windows before the completion message. Eesha Kamran repeats 
 2. **The data folder.** As in U2: list it before starting (`Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -Filter jobapp.db*`). If a `jobapp.db` exists, confirm it holds no real data. The walkthrough ends with "delete all my data", so the folder holds no data before or after.
 3. **The pages.** In a separate terminal, in `plugins/job-application-assistant/server`, run `npm run demo:serve -- --new-run` and leave it running. It serves the fixture pages on `http://127.0.0.1:5940` in a new demo run (it prints the run's name, for example `run-002`) and records a submission only if someone clicks Submit.
 4. **Claude Code.** From the repository root, start `claude --plugin-dir plugins/job-application-assistant`, with Claude in Chrome connected.
-5. **Applicant `a`.** Say "Set up my job application profile." Give `fixtures\applicants\a\resume.pdf`, check the records against `fixtures/applicants/a/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, preferences, immigration facts and sensitive questions.
+5. **Applicant `a`.** Say "Set up my job application profile." Give the résumé's full path, for example `C:\github\5940-Project\fixtures\applicants\a\resume.pdf` (the plugin needs a full path; on macOS, the repository's full path followed by `/fixtures/applicants/a/resume.pdf`; corrected from U5 Code Generation walkthrough finding 2, 2026-12-16), check the records against `fixtures/applicants/a/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, preferences, immigration facts and sensitive questions.
 
 ### 1.2 Steps
 

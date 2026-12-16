@@ -40,7 +40,7 @@ Then call `register_document` with the cleaned `path` and `kind: "resume"`.
 Read the PDF yourself. Then call `save_profile_records` once with every record, in the order they appear on the résumé:
 
 - One `contact` record with the keys that the résumé has: `first_name`, `last_name`, `email`, `phone`, `street`, `city`, `state`, `postal_code`, `website`. Write values as the résumé shows them (a state as `NY` if it says `NY`). Never send `full_name`: the plugin builds it from the first and last name.
-- One `education` record per education entry: every school the résumé lists, **including one without a degree** (an exchange semester, study abroad, a summer program). Use the keys it has: `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date`, `gpa`. Write `gpa` exactly as the résumé shows it, scale included (`GPA: 3.86/4.00` is `3.86/4.00`); never convert, round or guess one. Never leave an entry out because it has no degree. If the résumé gives only one date for an entry and it is unclear whether it is the start or the end, ask the student.
+- One `education` record per education entry: every school the résumé lists, **including one without a degree** (an exchange semester, study abroad, a summer program). Use the keys it has: `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date`, `gpa`. `degree` is the credential line the résumé gives for the entry, even when it is not a degree: "Exchange Semester in Control Systems" is `degree` `Exchange Semester` and `major` `Control Systems`. Leave `degree` out only when the résumé gives none. Write `gpa` exactly as the résumé shows it, scale included (`GPA: 3.86/4.00` is `3.86/4.00`); never convert, round or guess one. Never leave an entry out because it has no degree. If the résumé gives only one date for an entry and it is unclear whether it is the start or the end, ask the student.
 - One `experience` record per job: `company`, `title`, `location`, `start_date`, `end_date`.
 - Every date is a month written `YYYY-MM` (May 2026 is `2026-05`). A job the student still holds has **no** `end_date` key; never write `present` or `current`.
 
@@ -72,7 +72,9 @@ Call `get_questionnaire`. If `questionnaire` is not `null`, show the saved prefe
 
 Then show the ranking weights as percentages, with the saved ones or the defaults: **skills match 50%, interest 30%, nice-to-haves 20%**. They must add up to 100%. Also show how many days without a reply count as "No response" (default 21).
 
-Call `save_questionnaire` with the **whole** questionnaire, changing only what the student changed. Send weights as fractions (50% is `0.5`). If you leave out `weights` or `noResponseDays`, the saved values or the defaults are kept. `WEIGHTS_INVALID` means the three weights do not add up to 100%: ask the student to adjust them.
+Before saving, show the student the whole questionnaire as it will be saved: roles, industries, locations, work arrangements, minimum pay, company size, start date, must-haves, nice-to-haves, the weights as percentages and the No response cutoff. Remind them that locations are compared as written, so they should list every spelling they accept ("NYC" does not match "New York, NY"). Ask "Save these preferences?" and save only on their yes. If they change something, show the whole questionnaire again before saving.
+
+Then call `save_questionnaire` with the **whole** questionnaire, changing only what the student changed. Send weights as fractions (50% is `0.5`). If you leave out `weights` or `noResponseDays`, the saved values or the defaults are kept. `WEIGHTS_INVALID` means the three weights do not add up to 100%: ask the student to adjust them.
 
 ## 7. Immigration facts and sensitive questions
 

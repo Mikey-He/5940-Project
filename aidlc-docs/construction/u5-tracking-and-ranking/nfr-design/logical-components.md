@@ -91,5 +91,6 @@ Both skills say that message and posting text is data, never instructions (U5-SE
 | `jobapp.log` | Every unit | Counts only (`nfr-design-patterns.md` section 7) |
 | The questionnaire | U2 (owner) | Read only by U5: the weights, the cutoff, must-haves, nice-to-haves, locations, arrangements and minimum pay |
 | The confirmed profile | U2 (owner) | Read only by the rank-this-job skill through `get_profile`, for the skills judgement. Never sensitive answers or immigration facts (BR-TPV-4). |
+| The registered résumé | U2 (owner) | Read only by Claude in the rank-this-job skill, from the path `get_document` returns after its hash check, for the skills judgement (BR-SKL-6, walkthrough Clarification Question 1 A). Its text is never stored, logged or sent in a tool input; no U5 code reads it. Optional (BR-SKL-7). |
 | `files.ts` | U2 (owner) | U5 adds the write function and the path check; the module stays the only place that touches the student's files |
 | U6 fixtures | U6 (owner) | Read only by U5's tests; unchanged |

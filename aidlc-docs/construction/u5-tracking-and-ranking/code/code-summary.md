@@ -15,7 +15,7 @@ The four applications are three fixture applications and one with a company name
 
 1. **Build.** In `plugins/job-application-assistant/server`, run `npm run build`.
 2. **The data folder.** As in U2 and U4: list it before starting (`Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -Filter jobapp.db*`). If a `jobapp.db` exists, confirm it holds no real data. The walkthrough ends with "delete all my data", so the folder holds no data before or after.
-3. **The export folder.** Create a new folder outside the repository: `New-Item -ItemType Directory "$HOME\Documents\u5-walkthrough"`.
+3. **The walkthrough folder.** Create a new folder outside the repository and copy applicant `b`'s résumé into it (R6 moves the copy, never the fixture): `New-Item -ItemType Directory "$HOME\Documents\u5-walkthrough"; Copy-Item fixtures\applicants\b\resume.pdf "$HOME\Documents\u5-walkthrough\Resume b.pdf"`.
 4. **The copy helpers.** In a PowerShell window at the repository root, define these two functions. Each puts one fixture message or posting on the clipboard the way a student would copy it (a message with its From, Date and Subject lines and no Message-ID; a posting with its link and text):
 
    ```powershell
@@ -27,7 +27,7 @@ The four applications are three fixture applications and one with a company name
    ```
 
 5. **Claude Code.** From the repository root, start `claude --plugin-dir plugins/job-application-assistant`.
-6. **Applicant `b` and questionnaire `q2`** (the demo's step 9, U6 change request 11). Say "Set up my job application profile." Give the résumé's full path, for example `C:\github\5940-Project\fixtures\applicants\b\resume.pdf` (the plugin needs a full path; on macOS, the repository's full path followed by `/fixtures/applicants/b/resume.pdf`), check the records against `fixtures/applicants/b/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, immigration facts and sensitive questions. For the preferences, give `q2` from `fixtures/postings/questionnaires.json`, not applicant `b`'s own questionnaire: roles Robotics Software Engineer; industries Robotics; locations Boston, MA and Pittsburgh, PA; arrangements on-site and hybrid; minimum pay 70,000; start date 2027-06-07; must-have Visa sponsorship; nice-to-haves ROS and Work with real hardware.
+6. **Applicant `b` and questionnaire `q2`** (the demo's step 9, U6 change request 11). Say "Set up my job application profile." Give the copy's full path, `C:\Users\<you>\Documents\u5-walkthrough\Resume b.pdf` (the plugin needs a full path; on macOS `/Users/<you>/Documents/u5-walkthrough/Resume b.pdf`). Check the records against `fixtures/applicants/b/applicant.json`: Kestrel Bay University's degree is `Exchange Semester` with major `Control Systems` (U2 BR-PRO-1, walkthrough Clarification Question 2 A). Confirm contact, education and experience. Say "skip" for the cover letter, immigration facts and sensitive questions. For the preferences, give `q2` from `fixtures/postings/questionnaires.json`, not applicant `b`'s own questionnaire: roles Robotics Software Engineer; industries Robotics; locations Boston, MA and Pittsburgh, PA; arrangements on-site and hybrid; minimum pay 70,000; start date 2027-06-07; must-have Visa sponsorship; nice-to-haves ROS and Work with real hardware. Before saving, Claude shows the whole questionnaire back, with the reminder to list every spelling of a location, and asks "Save these preferences?" (U2 BR-QST-6, Clarification Question 3 A); it saves only after your yes.
 
 ### 1.2 Steps
 
@@ -51,15 +51,15 @@ Give Claude the instructions in quotes, one at a time, and wait for each step. "
 | T12 | Paste message 27 (Cinderpath offer) | `applied`: Offer |
 | T13 | Paste message 5 again | Claude says the tracker already had it (`DUPLICATE_IGNORED`, or no call because Cinderpath is already past Interview invited). Nothing changes |
 | T14 | Say "What is pending?" | `list_pending_updates`: Larkspur Submitted (message 1) and the message 20 proposals, shown with company, role, proposed status and evidence; message 20's shown together |
-| T15 | Say "Approve the Larkspur submission." | `resolve_pending_update` approve: Larkspur is Submitted, applied on 2026-11-02 (the message's date) |
+| T15 | Say "Approve the Larkspur submission." | `resolve_pending_update` approve, then `list_applications` for Larkspur: Claude says it is Submitted with date applied 2026-11-02, the message's date (BR-SKL-9) |
 | T16 | Say "Reject the interview proposals from the recruiter message." | `resolve_pending_update` reject, once per proposal. "What is pending?" then shows nothing |
 | T17 | Say "Ferncastle didn't reject me, undo that." | `undo_last_change` on Ferncastle: back to In progress, and Claude names it |
 | T18 | Say "Show my applications." | A table of company, role, status and date applied, in the returned order (newest date applied first, then the newest added): Larkspur Submitted (2026-11-02), Cinderpath Offer (2026-10-15), Ferncastle In progress, `=Quillmoor Insurance` In progress. No "more" line (4 of 4) |
 | T19 | Say "Show the history of my Cinderpath application." | Its timeline: In progress (you), Submitted (you), Interview invited, Interview scheduled and Offer (automatic, each with its evidence sentence) |
-| T20 | Say "Export my tracker to" followed by the full path `C:\Users\<you>\Documents\u5-walkthrough\tracker.csv` | `export_tracker_csv`; Claude shows the path and 4 rows |
+| T20 | Say "Export my tracker to" followed by the full path `C:\Users\<you>\Documents\u5-walkthrough\tracker.csv` | Claude calls `export_tracker_csv` straight away, with no file listing, search or shell command of its own first (BR-SKL-8); it shows the path and 4 rows |
 | T21 | Open `tracker.csv` in Excel | Four rows; `=Quillmoor Insurance` shows as text (with a leading `'`), never as a formula result; no evidence or message text in any column |
-| T22 | Say "Export it again to the same file." | Refused: the file exists; Claude asks for another name or folder. The file is unchanged |
-| T23 | Say "Export my tracker to" followed by the repository's path, for example `C:\github\5940-Project\tracker.csv` | Refused (`PATH_NOT_ALLOWED`); Claude asks for another folder. No file appears in the repository (`git status` shows nothing new) |
+| T22 | Say "Export it again to the same file." | Claude calls `export_tracker_csv` without checking the file itself, and the plugin refuses (`FILE_EXISTS`); Claude asks for another name or folder. The file is unchanged |
+| T23 | Say "Export my tracker to" followed by the repository's path, for example `C:\github\5940-Project\tracker.csv` | Claude calls `export_tracker_csv` without refusing on its own, and the plugin refuses (`PATH_NOT_ALLOWED`); Claude asks for another folder. No file appears in the repository (`git status` shows nothing new) |
 
 **Ranking** (applicant `b`, questionnaire `q2`). "Paste posting N" means: run `Copy-Posting N`, then paste into Claude with "Rank this job:" before it.
 
@@ -67,11 +67,12 @@ Give Claude the instructions in quotes, one at a time, and wait for each step. "
 | --- | --- | --- |
 | R1 | Paste posting 2 (Copperfield Health Analytics) | `get_questionnaire`, `get_profile`, `save_job`, then `score_job`. Deal-breakers exactly: `arrangement: remote`, `pay: up to 64,000, below your minimum of 70,000`, `must-have: Visa sponsorship (the posting says no)`; no unknowns; score at most 35. Every judgement quotes the posting word for word. Claude says the job is now in the tracker as Ranked |
 | R2 | Paste posting 4 (Kingsbridge Retail Analytics) | Deal-breaker `location: New York, NY` and Claude's reminder to list every spelling of a location; unknown `must-have: Visa sponsorship`; score at most 35 |
-| R3 | Paste posting 3 (Harrowgate Robotics) | No deal-breakers, no unknowns; the must-have answer is yes, quoting "Visa sponsorship is available." Score above 35 |
+| R3 | Paste posting 3 (Harrowgate Robotics) | `get_document` returns the résumé's path and Claude reads it. No deal-breakers, no unknowns; the must-have answer is yes, quoting "Visa sponsorship is available." Score above 35. Skills fit counts C++ and ROS 2 from the résumé, and every statement about you (a skill, a job) is one the résumé or the confirmed profile shows (BR-SKL-6) |
 | R4 | Say "Compare my saved jobs." | `compare_jobs`: a table in the returned order, Harrowgate first; scores, deal-breakers and top reasons. Claude does not pick a top three |
 | R5 | Say "Show my applications." | Seven rows: Larkspur and Cinderpath first (they have dates applied), then the three Ranked entries Harrowgate, Kingsbridge and Copperfield (newest first), then Ferncastle and `=Quillmoor Insurance` |
+| R6 | Move the résumé copy away: `Rename-Item "$HOME\Documents\u5-walkthrough\Resume b.pdf" "Resume b moved.pdf"`. Paste posting 8 (Stonecrop Motion Systems). Then rename the file back | `get_document` refuses (`FILE_MISSING`); Claude still ranks the job from the confirmed profile alone and says the skills score may be low because the résumé could not be read (BR-SKL-7). No deal-breakers, no unknowns (Boston, hybrid, 88,000, sponsorship yes) |
 
-**Finish.** Say "Delete all my data" and type `delete`. List the data folder again (1.1 step 2). Then search it for the walkthrough's values, for example `Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -File | Select-String -Pattern "Rasmus","Adeyemi","Larkspur","Quillmoor","Cinderpath","Ferncastle","Harrowgate","Copperfield","Kingsbridge" -List`. Nothing is found. Delete `$HOME\Documents\u5-walkthrough`.
+**Finish.** Say "Delete all my data" and type `delete`. List the data folder again (1.1 step 2). Then search it for the walkthrough's values, for example `Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -File | Select-String -Pattern "Rasmus","Adeyemi","Larkspur","Quillmoor","Cinderpath","Ferncastle","Harrowgate","Copperfield","Kingsbridge","Stonecrop","Thistlebrook" -List`. Nothing is found. Delete `$HOME\Documents\u5-walkthrough`.
 
 ### 1.3 Results
 
@@ -107,6 +108,7 @@ Windows: run by Mikey He on 2026-12-16 with applicant `b` and questionnaire `q2`
 | R3 | Pass. No deal-breakers or unknowns, must-have yes with the quote, score 86. See finding 1. | |
 | R4 | Pass. Harrowgate first, then Kingsbridge before Copperfield at the same score. Claude did not propose a top three. | |
 | R5 | Pass. Seven rows in the expected order. | |
+| R6 | Added after the walkthrough (Clarification Question 1 A); see 1.5 | |
 | Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, and a search of the data folder for Rasmus, Adeyemi, Larkspur, Quillmoor, Cinderpath, Ferncastle, Harrowgate, Copperfield, Kingsbridge and Thistlebrook finds nothing. | |
 
 ### 1.4 Findings and how they were handled (step 17)
@@ -115,11 +117,25 @@ Findings from Mikey He's Windows walkthrough, 2026-12-16:
 
 | # | Finding | Handling |
 | --- | --- | --- |
-| 1 | Skills fit cannot see the student's skills: U2's profile has no skills and no job bullets, so R3 could not count C++ or ROS 2, and Claude made a claim about a job that the profile does not show | Open: Clarification Question 1 in `plans/u5-tracking-and-ranking-code-generation-walkthrough-questions.md`. Nothing changed yet |
+| 1 | Skills fit cannot see the student's skills: U2's profile has no skills and no job bullets, so R3 could not count C++ or ROS 2, and Claude made a claim about a job that the profile does not show | Clarification Question 1 A with one change (Mikey He): skills fit is judged against the confirmed profile and the registered résumé, which Claude reads from the path `get_document` returns; a claim rule; the résumé is optional, with a plain notice when it cannot be read. Fixed design first: BR-SKL-6, BR-SKL-7, `business-logic-model.md` 6, `logical-components.md`, then the rank-this-job skill, its test and new line R6 |
 | 2 | Step 1.1.6 gave the résumé as a relative path; the plugin needs a full path | Fixed in the script (1.1 step 6 gives the full path) |
-| 3 | The set-up-profile skill read Kestrel Bay's degree as none instead of "Exchange Semester" | A U2 skill wording issue, not code: FR-1.4, BR-PRO-1 and the skill call an exchange semester an entry "without a degree". The answer key expects `Exchange Semester` (form 3). Open: Clarification Question 2 |
-| 4 | The set-up-profile skill saved the preferences without showing them back first | Matches U2's design (`business-logic-model.md` 2.6 and the skill have no read-back step); the gap is in the design. Open: Clarification Question 3 |
+| 3 | The set-up-profile skill read Kestrel Bay's degree as none instead of "Exchange Semester" | A U2 skill wording issue, not code: FR-1.4, BR-PRO-1 and the skill call an exchange semester an entry "without a degree". The answer key expects `Exchange Semester` (form 3). Clarification Question 2 A: requirements 2.11 note on FR-1.4, U2 BR-PRO-1 and `business-logic-model.md` 2.2, then the set-up-profile skill |
+| 4 | The set-up-profile skill saved the preferences without showing them back first | Matches U2's design (`business-logic-model.md` 2.6 and the skill have no read-back step); the gap is in the design. Clarification Question 3 A: new U2 BR-QST-6 and `business-logic-model.md` 2.6, then the set-up-profile skill section 6 |
 | 5 | Claude searched the file system itself before exporting (T20, T23) and refused without calling the tool (T22, T23) | Fixed design first: BR-SKL-8 and `business-logic-model.md` 4.8, then the track-applications skill section 8 ("Let the plugin decide") and `test/u5/skills.test.ts` |
 | 6 | After approving a submission, Claude did not say the date applied (T15) | Fixed design first: BR-SKL-9 and `business-logic-model.md` 4.5, then the track-applications skill section 5 step 5 and its test |
 
-T15 and T20 to T23 are re-run after the fixes, together with R3 once Question 1 is answered.
+The U4 walkthrough script had the same relative résumé path as finding 2; it is corrected on this branch (Mikey He, 2026-12-16), so Eesha Kamran's macOS run uses a full path.
+
+### 1.5 Re-run on Windows after the fixes
+
+A fresh data folder, as in 1.1 (steps 1 to 6 in full, with the new résumé copy), then only these lines. The other lines' results stand.
+
+| Line | Why | Windows re-run (Mikey He) |
+| --- | --- | --- |
+| 1.1 step 6 | Kestrel Bay degree `Exchange Semester` (finding 3); questionnaire shown back before saving (finding 4) | |
+| T1, T5 | Set up the pending Larkspur submission for T14 and T15 | |
+| T14, T15 | T14 shows one proposal (T10 is skipped); after approving, Claude says the date applied 2026-11-02 (finding 6) | |
+| T20, T22, T23 | Claude calls `export_tracker_csv` every time, with no file system check of its own; the plugin refuses T22 and T23 (finding 5) | |
+| R1 to R5 | Skills fit now reads the résumé; deal-breakers and unknowns as before, scores may change; R3 has no claim the résumé or profile does not show (finding 1) | |
+| R6 | New: ranking without a readable résumé (Clarification Question 1's change) | |
+| Finish | The data folder is empty and the walkthrough folder deleted | |

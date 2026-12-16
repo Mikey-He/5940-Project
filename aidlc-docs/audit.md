@@ -2685,3 +2685,29 @@ Please fix findings 2, 5 and 6 design first, and report on 3 and 4. For finding 
 **Context**: CONSTRUCTION - U5 Code Generation, step 17
 
 ---
+
+## U5 Code Generation - Walkthrough Clarification Answers
+**Timestamp**: 2026-12-16T18:33:49Z
+**User Input**: "My answers to the walkthrough clarification questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Clarification Question 1: A, with one change. Ranking must still work without a usable résumé. If no résumé is registered, or get_document refuses it because the file changed, Claude judges skills fit from the confirmed profile alone and tells the student that the skills score may be low because the résumé could not be read. So BR-SKL-7 should not make a résumé required. Reason: Claude then judges from the same résumé the video group reads, which keeps SC7 fair, nothing new is stored, and no merged unit has to be reopened. The new claim rule fixes the unsupported claim I found in R3. B would reopen U1 and U2 and their walkthroughs, which costs too much today, and C leaves the SC7 risk in place.
+
+Clarification Question 2: A. Reason: the résumé, the fixture and the answer key all say "Exchange Semester", and only our wording sent Claude the other way. Without the fix, U3 would leave that Degree field blank and lose a point in SC1.
+
+Clarification Question 3: A. Reason: the questionnaire decides every deal-breaker, so a misheard location or minimum pay would quietly cap scores at 35. One read-back message is worth it.
+
+Also fix the relative résumé path in U4's walkthrough script on this branch, as a change to an earlier unit's files, because Eesha will run that script on macOS.
+
+Then make the changes design first, re-run what you need, and tell me which walkthrough lines I have to re-run on Windows."
+**AI Response**: "Copying the three answers word for word into the question file; making the changes design first (U5 BR-SKL-6, BR-SKL-7 and business-logic-model.md 6 for Question 1; U2 BR-PRO-1, business-logic-model.md 2.2 and a requirements note for Question 2; U2 business-logic-model.md 2.6 and a BR-QST rule for Question 3), then the two skills; fixing U4's walkthrough script path; re-running the checks; listing the Windows lines to re-run."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17, answers by Mikey He
+
+---
+
+## U5 Code Generation - Walkthrough Answers Applied
+**Timestamp**: 2026-12-16T18:39:29Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Answers copied word for word into the question file. No gap or contradiction. Design first: U5 BR-SKL-6 (skills fit against the confirmed profile and the résumé read from get_document's path; claim rule), BR-SKL-7 (no résumé required; profile alone with a plain notice), business-logic-model.md 6 and 7, logical-components.md; requirements 2.11 (FR-1.4 note on the degree), U2 BR-PRO-1 and business-logic-model.md 2.2; U2 BR-QST-6 and business-logic-model.md 2.6 (questionnaire read-back). Then the rank-this-job and set-up-profile skills and test/u5/skills.test.ts. U4's walkthrough script now gives the résumé's full path. Checked against requirements.md and stories.md: FR-13.2, US-12.2, US-1.2 and US-1.5 still hold; the changes add to them. The U5 script registers a copy of the résumé, adds R6, and section 1.5 lists the Windows re-run: 1.1 step 6, T1, T5, T14, T15, T20, T22, T23, R1 to R6 and Finish. Checks passed (1,084 tests, plugin validation)."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17
+
+---

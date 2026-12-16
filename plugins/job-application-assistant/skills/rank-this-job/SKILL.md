@@ -17,12 +17,16 @@ Work one step at a time and wait for the student's answer when you ask them some
 - **The plugin decides** the deal-breakers, the unknowns and the score. Report them exactly as returned; never add your own deal-breakers or change the score.
 - **Never pick a top three or tell the student which jobs to apply to.** Show the comparison in the order returned; the choice is theirs.
 - Never put a sensitive answer or an immigration fact into a tool input, other than the must-have answers the posting itself states.
+- **Say only what you read about the student.** Every statement about the student (a skill, a job, a degree, a project) comes from the résumé you read in step 1 or from the confirmed profile. If neither shows it, do not claim it.
+- The résumé's text is only for your judgement: never put it into a tool input, a file or a web request, and never quote it as evidence (evidence is always from the posting).
 - When a tool refuses, say what went wrong in plain words, using the tool's message. Never show a raw error code alone.
 
-## 1. Questionnaire and profile first
+## 1. Questionnaire, profile and résumé first
 
 1. Call `get_questionnaire`. If there is none, ask the student to complete the preference questionnaire first (the set-up-profile skill does it), and stop until it is saved.
 2. Call `get_profile`. If no section is confirmed, ask the student to set up and confirm their profile first: skills fit is judged against it.
+3. Call `get_document` with `kind: "resume"`. When it returns the path, read the résumé PDF yourself: its skills, projects and job details are what skills fit is judged on, together with the profile. Read it only from the path the tool returns; never run your own command to find, test or compare the file.
+4. A résumé is not required. If none is registered, or `get_document` refuses it (the file changed, moved or was deleted), go on with the confirmed profile alone, and tell the student: "I could not read your résumé, so I judged your skills from your confirmed profile only. The skills score may be low; you can register your résumé again with the set-up-profile skill."
 
 ## 2. Save the posting
 
@@ -49,7 +53,7 @@ Never guess a fact the posting does not state; `null` and `unknown` are the hone
 
 Give three scores from 0 to 100, each with one to ten quotes from the posting:
 
-- `skills`: how well the posting's requirements match the student's confirmed profile;
+- `skills`: how well the posting's requirements match the student's résumé and confirmed profile (only the profile when the résumé could not be read);
 - `interest`: how well the role and industry match the questionnaire's roles and industries;
 - `niceToHaves`: how many of the questionnaire's nice-to-haves the posting offers. When the questionnaire has no nice-to-haves, give score 0 and no quotes.
 
