@@ -243,6 +243,7 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 ### Checkpoint 6 - Findings, documentation, completion
 
 - [ ] Step 17 - Fix the walkthrough findings design first.
+  - In progress 2026-12-16: the Windows walkthrough (Mikey He, on `bcb6993`) passed every line; results in `code-summary.md` 1.3, findings in 1.4. Findings 2, 5 and 6 fixed design first (BR-SKL-8, BR-SKL-9, `business-logic-model.md` 4.5 and 4.8, then the skill, its test and the script). Findings 1, 3 and 4 wait for `u5-tracking-and-ranking-code-generation-walkthrough-questions.md` (Clarification Questions 1 to 3).
 - [ ] Step 18 - Documentation:
   - root `README.md` (U5): tracking applications, pasting replies, review and undo, exporting (where it may be written), ranking jobs; the location-matching limit and the advice to list every spelling (U5-USE-3);
   - the `unit-of-work.md` file tree;

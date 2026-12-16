@@ -2626,3 +2626,62 @@ I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, st
 **Context**: CONSTRUCTION - U5 Code Generation, checkpoint 5
 
 ---
+
+## U5 Code Generation - Windows Walkthrough Results
+**Timestamp**: 2026-12-16T18:28:57Z
+**User Input**: "U5 Windows walkthrough is done (applicant b, questionnaire q2). Please record these results in section 1.3 of the U5 code summary, Windows column, and leave the macOS column for Eesha.
+
+| # | Windows (Mikey He) |
+| --- | --- |
+| T1 | Pass |
+| T2 | Pass. Claude first asked whether the leading "=" was a typo and warned about formulas in a spreadsheet. I said keep it, and it saved =Quillmoor Insurance as typed. |
+| T3 | Pass. Submitted on 2026-10-15. Claude also noted it would show as No response. |
+| T4 | Pass. Claude dropped a stray quote mark I typed after the link. |
+| T5 | Pass. Pending, with the evidence sentence and the date 2026-11-02. |
+| T6 | Pass |
+| T7 | Pass. In progress to Rejected, skipping Submitted as designed. |
+| T8 | Pass. No tool call. |
+| T9 | Pass |
+| T10 | Pass. Two pending proposals, one for Larkspur and one for =Quillmoor Insurance. Nothing applied. |
+| T11 | Pass. No tool call, and Claude pointed out the text addressed to an AI assistant. |
+| T12 | Pass |
+| T13 | Pass. The plugin returned DUPLICATE_IGNORED and Cinderpath stayed at Offer. |
+| T14 | Pass. Three proposals, the two from message 20 shown together. |
+| T15 | Pass. Claude did not say the date applied, but T18 shows 2026-11-02. |
+| T16 | Pass. Nothing pending afterwards. |
+| T17 | Pass |
+| T18 | Pass. =Quillmoor Insurance is listed before Ferncastle Bank. That is correct, because Quillmoor was saved after Ferncastle once I answered the "=" question in T2. |
+| T19 | Pass. Five changes, mine and automatic ones told apart, an evidence sentence on each automatic one, no extra entry from T13. |
+| T20 | Pass |
+| T21 | Pass. =Quillmoor Insurance shows as text in Excel. Ferncastle shows 1 status change, so the undone rejection is not counted. |
+| T22 | Pass after a retest. Claude refused on its own without calling the tool. When I asked it to call the tool anyway, the plugin returned FILE_EXISTS. |
+| T23 | Pass after a retest. Same as T22. The plugin returned PATH_NOT_ALLOWED, and git status shows nothing new. |
+| R1 | Pass. Exactly the three expected deal-breakers, no unknowns, score 19. Location extracted as "anywhere in the United States", which is the posting's own text. |
+| R2 | Pass. Deal-breaker location: New York, NY, unknown must-have: Visa sponsorship, score 19, and the reminder to list every spelling. Pay up to 70,000 correctly did not count as below the minimum. |
+| R3 | Pass. No deal-breakers or unknowns, must-have yes with the quote, score 86. See finding 1. |
+| R4 | Pass. Harrowgate first, then Kingsbridge before Copperfield at the same score. Claude did not propose a top three. |
+| R5 | Pass. Seven rows in the expected order. |
+| Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, and a search of the data folder for Rasmus, Adeyemi, Larkspur, Quillmoor, Cinderpath, Ferncastle, Harrowgate, Copperfield, Kingsbridge and Thistlebrook finds nothing. |
+
+Findings:
+
+1. Skills fit cannot see the student's skills. In R3 Claude said my confirmed profile has degrees and jobs but no skills list, so C++ and ROS 2 from the résumé could not count, and it held the skills score at 75. Q16 A judges skills against the confirmed profile, but U2's profile stores no skills and no experience details. This matters for SC7, because the video group will judge their top-3 from the full résumé while the plugin cannot. Also in R3 Claude said my research assistant job matches "Write and test motion-planning and navigation software in C++", but the profile only holds the company, title and dates, so that claim is not backed by evidence. Do not change anything yet. Please write a clarification question with options and a recommendation, including what each option changes in U2 and U5, and stop for my answer.
+2. The walkthrough script gives the résumé as a relative path in step 1.1.6. The plugin needs a full path. Please fix the script.
+3. The set-up-profile skill read Kestrel Bay's degree as none instead of "Exchange Semester", and I corrected it by hand. Please check whether this is a U2 extraction or skill issue and tell me.
+4. The set-up-profile skill saved my job preferences without showing them back to me first. I only saw them when I asked. Please check this against the U2 design and tell me whether it differs.
+5. In T20 and T23 Claude searched the file system itself before exporting, and in T22 and T23 it refused without calling the tool. Please change the track-applications skill so Claude calls export_tracker_csv and lets the plugin decide, instead of checking the student's file system with its own tools. The plugin's check is the one we test and rely on.
+6. In T15, please have Claude say the date applied when it approves a submission.
+
+Please fix findings 2, 5 and 6 design first, and report on 3 and 4. For finding 1, stop with the clarification question before changing anything."
+**AI Response**: "Recording the Windows column of code-summary.md 1.3; fixing findings 2, 5 and 6 design first (business-logic-model.md 4 before the skill and the script); checking findings 3 and 4 against U2's design; writing the finding 1 clarification question and stopping for Mikey He's answer."
+**Context**: CONSTRUCTION - U5 Code Generation, checkpoint 5 walkthrough (U5-TEST-6), run by Mikey He
+
+---
+
+## U5 Code Generation - Walkthrough Findings Handled, Questions Asked
+**Timestamp**: 2026-12-16T18:32:02Z
+**User Input**: (none; continues the walkthrough results entry above)
+**AI Response**: "Recorded the Windows column of code-summary.md 1.3 (all lines passed; T22 and T23 on a retest) and the findings table 1.4. Fixed design first: finding 5 as BR-SKL-8 and business-logic-model.md 4.8 (Claude sends the path to export_tracker_csv and lets the plugin decide; it never checks the file system itself or refuses a path), finding 6 as BR-SKL-9 and 4.5 (after approving a submission, Claude reads the application back and says the date applied); then the track-applications skill and test/u5/skills.test.ts. Finding 2: the script now gives the résumé's full path. Checked against requirements.md and stories.md: US-11.4 and US-11.6 still hold; the changes only add to them. Finding 3: a U2 skill wording issue inherited from FR-1.4 and BR-PRO-1 ('without a degree'), not code; the answer key expects Exchange Semester. Finding 4: matches U2's design, which has no read-back step. Asked Clarification Questions 1 (finding 1, recommendation A: judge skills against the registered résumé too, no U2 change), 2 (finding 3, recommendation A: U2 wording) and 3 (finding 4, recommendation A: U2 read-back) in u5-tracking-and-ranking-code-generation-walkthrough-questions.md. Stopped for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Code Generation, step 17
+
+---

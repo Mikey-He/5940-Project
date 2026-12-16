@@ -27,7 +27,7 @@ The four applications are three fixture applications and one with a company name
    ```
 
 5. **Claude Code.** From the repository root, start `claude --plugin-dir plugins/job-application-assistant`.
-6. **Applicant `b` and questionnaire `q2`** (the demo's step 9, U6 change request 11). Say "Set up my job application profile." Give `fixtures\applicants\b\resume.pdf`, check the records against `fixtures/applicants/b/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, immigration facts and sensitive questions. For the preferences, give `q2` from `fixtures/postings/questionnaires.json`, not applicant `b`'s own questionnaire: roles Robotics Software Engineer; industries Robotics; locations Boston, MA and Pittsburgh, PA; arrangements on-site and hybrid; minimum pay 70,000; start date 2027-06-07; must-have Visa sponsorship; nice-to-haves ROS and Work with real hardware.
+6. **Applicant `b` and questionnaire `q2`** (the demo's step 9, U6 change request 11). Say "Set up my job application profile." Give the résumé's full path, for example `C:\github\5940-Project\fixtures\applicants\b\resume.pdf` (the plugin needs a full path; on macOS, the repository's full path followed by `/fixtures/applicants/b/resume.pdf`), check the records against `fixtures/applicants/b/applicant.json`, and confirm contact, education and experience. Say "skip" for the cover letter, immigration facts and sensitive questions. For the preferences, give `q2` from `fixtures/postings/questionnaires.json`, not applicant `b`'s own questionnaire: roles Robotics Software Engineer; industries Robotics; locations Boston, MA and Pittsburgh, PA; arrangements on-site and hybrid; minimum pay 70,000; start date 2027-06-07; must-have Visa sponsorship; nice-to-haves ROS and Work with real hardware.
 
 ### 1.2 Steps
 
@@ -75,36 +75,51 @@ Give Claude the instructions in quotes, one at a time, and wait for each step. "
 
 ### 1.3 Results
 
-Windows: Mikey He, on the checkpoint 5 commit. macOS: Eesha Kamran, on `main` after the merge.
+Windows: run by Mikey He on 2026-12-16 with applicant `b` and questionnaire `q2`, on the checkpoint 5 commit `bcb6993`. All lines passed; T22 and T23 passed on a retest (finding 5). Findings in section 1.4. macOS: Eesha Kamran, on `main` after the merge.
 
 | # | Windows (Mikey He) | macOS (Eesha Kamran, on `main` after the merge) |
 | --- | --- | --- |
-| T1 | | |
-| T2 | | |
-| T3 | | |
-| T4 | | |
-| T5 | | |
-| T6 | | |
-| T7 | | |
-| T8 | | |
-| T9 | | |
-| T10 | | |
-| T11 | | |
-| T12 | | |
-| T13 | | |
-| T14 | | |
-| T15 | | |
-| T16 | | |
-| T17 | | |
-| T18 | | |
-| T19 | | |
-| T20 | | |
-| T21 | | |
-| T22 | | |
-| T23 | | |
-| R1 | | |
-| R2 | | |
-| R3 | | |
-| R4 | | |
-| R5 | | |
-| Finish | | |
+| T1 | Pass | |
+| T2 | Pass. Claude first asked whether the leading "=" was a typo and warned about formulas in a spreadsheet. I said keep it, and it saved =Quillmoor Insurance as typed. | |
+| T3 | Pass. Submitted on 2026-10-15. Claude also noted it would show as No response. | |
+| T4 | Pass. Claude dropped a stray quote mark I typed after the link. | |
+| T5 | Pass. Pending, with the evidence sentence and the date 2026-11-02. | |
+| T6 | Pass | |
+| T7 | Pass. In progress to Rejected, skipping Submitted as designed. | |
+| T8 | Pass. No tool call. | |
+| T9 | Pass | |
+| T10 | Pass. Two pending proposals, one for Larkspur and one for =Quillmoor Insurance. Nothing applied. | |
+| T11 | Pass. No tool call, and Claude pointed out the text addressed to an AI assistant. | |
+| T12 | Pass | |
+| T13 | Pass. The plugin returned DUPLICATE_IGNORED and Cinderpath stayed at Offer. | |
+| T14 | Pass. Three proposals, the two from message 20 shown together. | |
+| T15 | Pass. Claude did not say the date applied, but T18 shows 2026-11-02. | |
+| T16 | Pass. Nothing pending afterwards. | |
+| T17 | Pass | |
+| T18 | Pass. =Quillmoor Insurance is listed before Ferncastle Bank. That is correct, because Quillmoor was saved after Ferncastle once I answered the "=" question in T2. | |
+| T19 | Pass. Five changes, mine and automatic ones told apart, an evidence sentence on each automatic one, no extra entry from T13. | |
+| T20 | Pass | |
+| T21 | Pass. =Quillmoor Insurance shows as text in Excel. Ferncastle shows 1 status change, so the undone rejection is not counted. | |
+| T22 | Pass after a retest. Claude refused on its own without calling the tool. When I asked it to call the tool anyway, the plugin returned FILE_EXISTS. | |
+| T23 | Pass after a retest. Same as T22. The plugin returned PATH_NOT_ALLOWED, and git status shows nothing new. | |
+| R1 | Pass. Exactly the three expected deal-breakers, no unknowns, score 19. Location extracted as "anywhere in the United States", which is the posting's own text. | |
+| R2 | Pass. Deal-breaker location: New York, NY, unknown must-have: Visa sponsorship, score 19, and the reminder to list every spelling. Pay up to 70,000 correctly did not count as below the minimum. | |
+| R3 | Pass. No deal-breakers or unknowns, must-have yes with the quote, score 86. See finding 1. | |
+| R4 | Pass. Harrowgate first, then Kingsbridge before Copperfield at the same score. Claude did not propose a top three. | |
+| R5 | Pass. Seven rows in the expected order. | |
+| Finish | Pass. jobapp.db is 204,800 bytes with no WAL file, and a search of the data folder for Rasmus, Adeyemi, Larkspur, Quillmoor, Cinderpath, Ferncastle, Harrowgate, Copperfield, Kingsbridge and Thistlebrook finds nothing. | |
+
+### 1.4 Findings and how they were handled (step 17)
+
+Findings from Mikey He's Windows walkthrough, 2026-12-16:
+
+| # | Finding | Handling |
+| --- | --- | --- |
+| 1 | Skills fit cannot see the student's skills: U2's profile has no skills and no job bullets, so R3 could not count C++ or ROS 2, and Claude made a claim about a job that the profile does not show | Open: Clarification Question 1 in `plans/u5-tracking-and-ranking-code-generation-walkthrough-questions.md`. Nothing changed yet |
+| 2 | Step 1.1.6 gave the résumé as a relative path; the plugin needs a full path | Fixed in the script (1.1 step 6 gives the full path) |
+| 3 | The set-up-profile skill read Kestrel Bay's degree as none instead of "Exchange Semester" | A U2 skill wording issue, not code: FR-1.4, BR-PRO-1 and the skill call an exchange semester an entry "without a degree". The answer key expects `Exchange Semester` (form 3). Open: Clarification Question 2 |
+| 4 | The set-up-profile skill saved the preferences without showing them back first | Matches U2's design (`business-logic-model.md` 2.6 and the skill have no read-back step); the gap is in the design. Open: Clarification Question 3 |
+| 5 | Claude searched the file system itself before exporting (T20, T23) and refused without calling the tool (T22, T23) | Fixed design first: BR-SKL-8 and `business-logic-model.md` 4.8, then the track-applications skill section 8 ("Let the plugin decide") and `test/u5/skills.test.ts` |
+| 6 | After approving a submission, Claude did not say the date applied (T15) | Fixed design first: BR-SKL-9 and `business-logic-model.md` 4.5, then the track-applications skill section 5 step 5 and its test |
+
+T15 and T20 to T23 are re-run after the fixes, together with R3 once Question 1 is answered.

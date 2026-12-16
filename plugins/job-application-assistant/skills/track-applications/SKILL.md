@@ -77,6 +77,7 @@ When the student asks "what is pending?":
 2. Show each proposal: company and role, the proposed status, and the evidence sentence. Show the proposals of one message together, and say that approving one rejects the others of that message.
 3. If `total` is more than the proposals shown, say how many more there are and that they appear once these are resolved.
 4. For each proposal, ask the student to approve or reject it, then call `resolve_pending_update` with its `proposalId` and `decision` `approve` or `reject`. Tell them the application's status afterwards.
+5. When an approved proposal makes an application Submitted, call `list_applications` with its `applicationId` and tell the student the date applied that was recorded (the message's date, or today when the message had none).
 
 ## 6. Undo
 
@@ -91,10 +92,11 @@ When the student says "undo that", call `undo_last_change` for the application j
 
 ## 8. Exporting the tracker
 
-1. Ask for the full path of the new file, ending in `.csv`. It must be in a folder that exists, outside any code repository, and outside the plugin's own folders. Suggest their Documents or Desktop folder.
+1. Ask for the full path of the new file, ending in `.csv`. Tell the student it must be a new file in a folder that exists, outside any code repository and outside the plugin's own folders, and suggest their Documents or Desktop folder.
 2. Clean the path as the set-up-profile skill does: remove one pair of surrounding quotes; on Windows keep the backslashes and spaces exactly; on macOS and Linux turn `\ ` into a space and a leading `~` into the home folder.
-3. Call `export_tracker_csv` with the `path` (and a `status` filter if the student wants only some applications), and show the path and the number of rows written. The file opens in Excel or Google Sheets.
-4. If the file already exists, the folder is not allowed, or the folder cannot be written (for example an online-only cloud folder), say so in plain words and ask for another place. The plugin never replaces an existing file.
+3. **Let the plugin decide.** Call `export_tracker_csv` with the cleaned `path` (and a `status` filter if the student wants only some applications) every time the student gives a path. Do not look at the folder or the file yourself first (no file listing, search or shell command), and do not refuse a path yourself, even one you expect to be refused: the plugin checks the folder, the repository and the existing file, and its check is the one that counts.
+4. On success, show the path and the number of rows written. The file opens in Excel or Google Sheets.
+5. If the plugin refuses because the file already exists, the folder is not allowed (a code repository or the plugin's folders), or the folder cannot be written (it does not exist, or it is an online-only cloud folder), say so in plain words and ask for another place. The plugin never replaces an existing file.
 
 ## 9. Gmail (only when the student asks)
 

@@ -1,6 +1,6 @@
 // The two U5 skills (steps 14 and 15): every tool they name exists, each names the tools of its
 // conversation (business-logic-model.md 4 and 6), and the rules the tests cannot see in the server
-// are written down (BR-SKL-1 to BR-SKL-7).
+// are written down (BR-SKL-1 to BR-SKL-9).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TOOL_NAMES } from "../../src/core/schema.js";
@@ -55,6 +55,9 @@ describe("the U5 skills", () => {
     expect(TRACK).toMatch(
       /Never send, reply, label, move, archive or delete mail/,
     );
+    expect(TRACK).toContain("Let the plugin decide"); // BR-SKL-8 (walkthrough finding 5)
+    expect(TRACK).toContain("do not refuse a path yourself");
+    expect(TRACK).toContain("the date applied that was recorded"); // BR-SKL-9 (finding 6)
     expect(TRACK).not.toContain("not built yet");
   });
 
