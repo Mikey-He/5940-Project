@@ -132,6 +132,16 @@ describe("the fill-application skill", () => {
       "a field the script returned is never sent as `null`",
     );
     expect(SKILL).toContain("never suggest pressing Enter or another key"); // BR-TOF-3
+    // FR-4.3 version 2.14, BR-APR-12: drafts from the profile and the registered résumé.
+    expect(SKILL).toContain(
+      'call `get_document` with `kind: "resume"` once in this fill',
+    );
+    expect(SKILL).toContain("**Every claim about the student**");
+    expect(SKILL).toContain("must be shown by the profile or the résumé");
+    expect(SKILL).toContain("put the résumé's text into any tool input");
+    expect(SKILL).toContain(
+      "Otherwise draft nothing: the question stays blank and flagged",
+    );
     // FR-2.3 version 2.13, BR-APR-10: a saved answer for an ask_claude field, approved first.
     expect(SKILL).toContain(
       "call `find_answers` with the label as the question",

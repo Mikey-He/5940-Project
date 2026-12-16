@@ -70,4 +70,4 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it reuses the rule you already approved for ranking, needs no server or schema change, and keeps the same protections: the draft is shown in full and typed only after you approve it, and the résumé text is never stored, logged or sent to a tool. B is better long term but reopens U1 and U2 this late. C would cost 4 misses, more than the 3 SC1 allows.
 
-[Answer]:
+[Answer]: A. Reason: ranking already reads the registered résumé under the rule I approved in U5, so drafting should do the same. C would cost 4 misses in SC1, more than the 3 allowed, and B would reopen U1 and U2. Keep the same fallback as U5: if the résumé cannot be read, the question stays blank and flagged, and nothing is drafted from nothing. Every claim in a draft must be shown by the résumé or the confirmed profile. (Mikey He, 2026-12-16)

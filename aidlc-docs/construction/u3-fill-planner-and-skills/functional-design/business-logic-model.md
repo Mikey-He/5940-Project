@@ -46,7 +46,12 @@ U3 has three parts:
         else leave blank and flagged;
       - rule steps with {{field.value}}: decide the value the same way;
       - immigration: get_immigration_facts, propose by U2's table;
-      - answers: find_answers; reuse one or draft one; check_answer;
+      - answers: find_answers; reuse one, or draft one from the job description
+        and the student's facts: the confirmed profile and the registered
+        résumé (get_document, then read the PDF; claim rule; résumé text never
+        stored, logged or sent to a tool); check_answer. Without a readable
+        résumé and with no profile fact for the question: blank and flagged
+        (BR-APR-12, FR-4.3 version 2.14, Clarification Question 2 A);
       - uploads: note the registered file's name (get_document is called
         right before the upload).
    d. Show the approval list (BR-APR-1), starting with any page text addressed

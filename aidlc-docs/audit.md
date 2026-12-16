@@ -3070,3 +3070,21 @@ Please fix findings 1, 2, 3, 7, 8 and 9 design first, check 4 and 5, and record 
 **Context**: CONSTRUCTION - U3 Code Generation, walkthrough findings; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md (Question 2)
 
 ---
+
+## U3 Code Generation - Clarification Question 2 Answer
+**Timestamp**: 2026-12-16T22:53:47Z
+**User Input**: "Clarification Question 2: A. Reason: ranking already reads the registered résumé under the rule I approved in U5, so drafting should do the same. C would cost 4 misses in SC1, more than the 3 allowed, and B would reopen U1 and U2. Keep the same fallback as U5: if the résumé cannot be read, the question stays blank and flagged, and nothing is drafted from nothing. Every claim in a draft must be shown by the résumé or the confirmed profile.
+
+I accept your checks on findings 4 and 5. Please make the change design first, then the skill, then give me the re-run steps including the form 3 fill."
+**AI Response**: "Recorded the answer (A) in the question file, and the acceptance of the checks on findings 4 and 5. Changing FR-4.3 first (requirements 2.14) and checking the stories, then U3's design, then the fill skill and its test, then the re-run steps with a form 3 fill."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 answered A (Mikey He); findings 4 and 5 checks accepted
+
+---
+
+## U3 Code Generation - Clarification Question 2 Made
+**Timestamp**: 2026-12-16T22:57:28Z
+**User Input**: (none; continues the Clarification Question 2 answer)
+**AI Response**: "Made in the order asked. Requirements 2.14: FR-4.3 lets a draft use the registered résumé as well as the confirmed profile, with the claim rule and the fallback Mikey He gave (résumé unreadable and no profile fact for the question: blank and flagged, nothing drafted from nothing). Stories check: US-4.2 said drafts come 'from the job description', so it is reworded and gains two criteria. Design: BR-APR-12, BR-PRM-3, business-logic-model.md 2c. Skill: the answer step reads the résumé from the path get_document returns, once per fill; claim rule; 'uses your résumé' in the approval list; résumé text never stored, logged or put in a tool input; skill test updated. No server change. Re-run steps in code-summary.md 1.5: R1 to R5 with a form 3 fill for applicant a. Unit tests passed (1,222). Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 2 A applied
+
+---

@@ -275,9 +275,9 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
     - Fixed design first, then code and skill: findings 1 (BR-APR-11, BR-ENT-6), 2 (BR-APR-8), 3 and 7 (BR-PRM-1), 8 (BR-TOF-1; `core/review.ts` and its test), 9 (BR-TOF-3). Skill sections 1, 3, 4, 5, 7, 8 and 9 and the skill test; README.
     - Checked: 4 (no change; note on BR-OPT-2) and 5 (the script reads Website; skill section 8 now checks every typed field carries its read-back).
     - Recorded: 6 (BR-PGE-4 known limit, README), 10 (observation), 12 (`aidlc-state.md` "Carried into Build and Test").
-    - Finding 11: Clarification Question 2, not changed, waiting for Mikey He's answer.
+    - Finding 11: Clarification Question 2 answered A (Mikey He, 2026-12-16), made in this order: requirements 2.14 (FR-4.3) with US-4.2 reworded and two criteria (stories check); BR-APR-12, BR-PRM-3 and `business-logic-model.md` 2c; the skill's `answer` step, its rules and the approval list line; the skill test. No server change. Mikey He accepted the checks on findings 4 and 5.
     - Requirements and stories check: no change (FR-2.3 covers Country from a confirmed US state; the teach offer narrowing returns to Functional Design Q16 A).
-    - Re-run set in `code/code-summary.md` 1.5 (R1 to R4: applicant `a`, form 1 in auto mode, one stop page, delete).
+    - Re-run set in `code/code-summary.md` 1.5 (R1 to R5: applicant `a` in auto mode: form 1, one stop page, form 3 with the drafted project answer, delete).
     - Local checks: build, typecheck, lint, format, `check:deps`, audit 0, 1,222 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests.
 
 ### Checkpoint 6 - Summary and completion

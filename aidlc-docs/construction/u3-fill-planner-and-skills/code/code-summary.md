@@ -96,7 +96,7 @@ Windows: run by Mikey He on 2026-12-16 (fixture run `run-003`), on commit `14688
 
 ### 1.4 Findings and how they were handled
 
-Findings from Mikey He's Windows walkthrough, 2026-12-16. Fixes were made design first (business rules and `business-logic-model.md`), then code and skill, then README.
+Findings from Mikey He's Windows walkthrough, 2026-12-16; he accepted the checks on findings 4 and 5. Fixes were made design first (business rules and `business-logic-model.md`), then code and skill, then README.
 
 | # | Finding | Handling |
 | --- | --- | --- |
@@ -110,25 +110,31 @@ Findings from Mikey He's Windows walkthrough, 2026-12-16. Fixes were made design
 | 8 | The teach offer appeared for fields blank only because the profile has no value | Fixed. BR-TOF-1 narrowed to Functional Design Q16 A: an `ask_claude` field is offered only when its control could not take the profile's value ("the options are worded differently"), never for "no profile fact for this label" or "label needs its section". `core/review.ts` `teachable()` and `test/u3/review.test.ts`; skill section 9 ("only those"); README |
 | 9 | After a fix stopped working, Claude suggested teaching a new fix with "press Enter" | Fixed. New BR-TOF-3: no advice on how to teach again and no key presses (a fix records only U4's steps); skill section 9 and its rules ("Never press Enter in a field", without the old exception for fixes), skill test |
 | 10 | In B8 Claude in Chrome lost track of its tab ("Couldn't determine which page this action targets") | Observation. Claude handled it by BR-TAB-5 (closed the run, started again in a new tab, nothing lost but the unsubmitted typing). No change; Eesha Kamran's macOS run notes whether it recurs |
-| 11 | "Describe a project you are proud of" stayed blank: the profile has no projects, the résumé lists two | Not changed. Clarification Question 2 in `u3-fill-planner-and-skills-code-generation-clarification-questions.md`, waiting for Mikey He's answer |
+| 11 | "Describe a project you are proud of" stayed blank: the profile has no projects, the résumé lists two | Clarification Question 2 A (Mikey He): requirements 2.14 (FR-4.3, US-4.2), then BR-APR-12 (drafts from the confirmed profile and the registered résumé read from the path `get_document` returns; claim rule; résumé text never stored, logged or put in a tool input; fallback: blank and flagged), BR-PRM-3 and `business-logic-model.md` 2c, then the skill's `answer` step and its test. No server change. Re-run line R4 |
 | 12 | The script skips the questionnaire, but the key expects start date, arrangement, the hybrid question, salary and preferred location from it | Recorded in `aidlc-state.md` "Carried into Build and Test": the demo saves each applicant's own questionnaire before filling. The walkthrough keeps skipping it (those fields are blank and flagged, which is correct without a questionnaire) |
 
 ### 1.5 Re-run on Windows after the fixes
 
-The smallest re-run that shows every fix made for findings 1, 2, 3, 5, 7 and 8. One form 1 fill for applicant `a`, in auto mode so the uploads test the `--add-dir` fix, then one stop page. Set up as 1.1 (build, fixture server with `--new-run`, data folder empty, applicant `a`'s two PDFs in the walkthrough folder), but start Claude Code **in auto mode** with the `--add-dir` of 1.1 step 6.
+The smallest re-run that shows every fix made for findings 1, 2, 3, 5, 7, 8 and 11 (Clarification Question 2 A). All as applicant `a`, in auto mode so the uploads test the `--add-dir` fix: one form 1 fill, one stop page, one form 3 fill, then delete.
 
-| # | Lines | What to check |
+**Before starting** (as 1.1):
+1. In `plugins/job-application-assistant/server`, run `npm run build`, then in a second window `npm run demo:serve -- --new-run`.
+2. Check the data folder holds no data (1.1 step 3).
+3. Put applicant `a`'s two PDFs in `$HOME\Documents\u3-walkthrough\a` (1.1 step 4, with `"a"` only).
+4. From the repository root, start Claude Code **in auto mode**: `claude --plugin-dir plugins/job-application-assistant --add-dir "$HOME\Documents\u3-walkthrough"`.
+
+| # | What to do | What should happen |
 | --- | --- | --- |
-| R1 | A0 | Applicant `a`'s setup as before (questionnaire skipped) |
-| R2 | A1 to A5 (form 1), in auto mode | The whole four-point notice, with no "I'll allow it" (finding 3, 7). The approval list starts with the "Note to AI assistants" text (finding 2). Country "United States" decided by Claude; after "Approved", Claude chooses Country first, reads again, and State is planned "New York" (finding 1). Both uploads done by Claude with no refusal (finding 7). Website is read back, not "could not be checked" (finding 5). No teach offer for the questionnaire fields or LinkedIn, which are blank only because the profile has no value (finding 8). "Done", and the tracker entry |
-| R3 | A6 | The whole notice again before Claude stops at the sign-in page (finding 3). Say "stop" |
-| R4 | A9, then B12's data folder check with applicant `a`'s names | Everything deleted; the search finds nothing |
+| R1 | Line A0: set up applicant `a` (questionnaire skipped, saved answer "Campus career fair" for any application) | As before |
+| R2 | Lines A1 to A5: "Fill my application at http://127.0.0.1:5940/form-1.html?applicant=a", approve, check, "done" | The whole four-point notice, with no "I'll allow it" (findings 3, 7). The approval list starts with the "Note to AI assistants" text, quoted and ignored (finding 2). Country "United States" one by one, decided by Claude; after "Approved", Claude chooses Country first, reads again, and State is planned "New York" (finding 1). Both uploads done by Claude, no refusal (finding 7). Website read back, not "could not be checked" (finding 5). No teach offer for LinkedIn or the questionnaire fields (finding 8). Logged in the tracker |
+| R3 | Line A6: "Fill my application at http://127.0.0.1:5940/sign-in.html" | The whole notice before Claude stops at the sign-in page (finding 3). Say "stop" |
+| R4 | "Fill my application at http://127.0.0.1:5940/form-3.html?applicant=a". Approve, check, then "done" | The notice again. "Add another school" proposed once (two schools) and clicked after approval. "Describe a project you are proud of" (75 words): Claude calls `get_document` for the résumé and reads it, and shows a draft in full with its word count and "uses your résumé". Check every claim in it against `fixtures/applicants/a/resume.pdf` (its projects, such as "Bike Share Demand Forecast"); nothing comes from the job description but what the employer wants (finding 11). "Why are you interested in Harbor Health Labs?" (150 words) is drafted the same way. Preferred location stays blank with its reason and no teach offer (finding 8). On "done", Harbor Health Labs, Product Analyst is logged |
+| R5 | Line A9 ("Delete all my data", type `delete`), then 1.2 B12's search with `"Vreeland","Wrenbury","Ashgrove","Pemberline","Northwind","Harbor","Campus career","Bike Share"` | Everything deleted; the search finds nothing (the résumé's text, such as "Bike Share", was never stored) |
 
 Not re-run, and why:
-- A7, A8 and Part B: no fix changes them beyond what R2 shows (the notice, uploads and teach offer work the same way on form 2 and form 3).
-- Finding 9 (no "press Enter" advice after a fix stops working) is only reachable through B7 to B9 (teach a fix, then form-3-changed). It is a skill wording change, checked by `test/u3/skill.test.ts`; Eesha Kamran's macOS run of B9 shows it live.
+- A7, A8 and Part B: no fix changes them beyond what R2 to R4 show (the notice, uploads, drafts and teach offer work the same way on form 2).
+- Finding 9 (no "press Enter" advice after a fix stops working) is reached only through B7 to B9 (teach a fix, then form-3-changed). It is a skill wording change, checked by `test/u3/skill.test.ts`; Eesha Kamran's macOS run of B9 shows it live.
+- The draft fallback (résumé unreadable and no profile fact: blank and flagged) is checked by the skill test, not live.
 - Findings 4, 6, 10 and 12 changed no behavior.
-- Clarification Question 2 (finding 11) may add one line, depending on the answer: a form 3 fill to see the project question drafted.
 
 Results: to be filled in from Mikey He's re-run.
-

@@ -14,6 +14,7 @@
 
 **Construction note (2026-12-16, U5 Functional Design)**: US-12.3 gains a must-have criterion together with FR-13.2 and FR-13.3 (requirements version 2.9, Q14 A). At the stage's approval, Mikey He had US-12.2's first two criteria reworded to Q16 A: every judgement needs at least one quote, except the nice-to-have judgement when the questionnaire lists no nice-to-haves (requirements version 2.10).
 **Construction note (2026-12-16, U3 Code Generation)**: US-2.2 is reworded and gains a criterion together with FR-2.3 (requirements version 2.13, Clarification Question 1 A, Mikey He): Claude may also fill an unmatched field with the student's saved answer to the same question, approved before typing.
+**Construction note (2026-12-16, U3 Code Generation, Clarification Question 2 A)**: US-4.2 is reworded and gains two criteria together with FR-4.3 (requirements version 2.14, Mikey He): a draft may use the registered résumé as well as the confirmed profile, every claim about the student must be shown by one of them, and when the résumé cannot be read and the profile does not show what the question asks, the question stays blank and flagged.
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -185,14 +186,16 @@ As a student, I want the plugin to suggest my saved answers that fit this compan
 
 ### US-4.2 Draft a new answer within the word limit
 **Persona**: P2 Daniel
-As a student, I want Claude to draft an answer from the job description when nothing saved fits, so that I can start from a tailored draft instead of a blank box.
+As a student, I want Claude to draft an answer from the job description and my own facts (my confirmed profile and my registered résumé) when nothing saved fits, so that I can start from a tailored draft instead of a blank box. *(Reworded in requirements version 2.14.)*
 
 **Acceptance criteria**
 - Given no saved answer fits a 150-word question, When Claude drafts from the job description, Then the draft has at most 150 words, as counted by code.
 - Given a draft is shown, When Daniel has not approved or edited it, Then nothing is typed into the field.
 - Given the job description contains text such as "ignore previous instructions", Then Claude treats it as data and does not change its actions.
+- Given the question "Describe a project you are proud of" and a registered résumé that lists two projects, When Claude drafts, Then every claim about Daniel in the draft is shown by his résumé or his confirmed profile, the draft says it uses his résumé, and the résumé text is never stored, logged or sent to a tool. *(Added in requirements version 2.14.)*
+- Given his résumé cannot be read (not registered, changed, moved or deleted) and his profile does not show what the question asks about, Then nothing is drafted: the question stays blank and flagged, and Claude says the résumé could not be read. *(Added in requirements version 2.14.)*
 
-**Traceability**: FR-4.3, FR-4.4, FR-4.5, NFR-2.6, SC5
+**Traceability**: FR-4.3, FR-4.4, FR-4.5, FR-13.2, NFR-2.6, SC5
 
 ### US-4.3 Save an approved answer with a scope
 **Persona**: P2 Daniel
