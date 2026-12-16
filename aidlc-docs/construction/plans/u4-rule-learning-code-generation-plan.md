@@ -282,4 +282,6 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 ## Approval
 
-Approved by Mikey He 2026-12-16 with answers A, A, A (`audit.md`, 2026-12-16T14:59:13Z). He asked for checkpoints 1 to 3 without stopping, and a stop at checkpoint 4 for his walkthrough. At its end he also searches the data folder for applicant `a`'s values, as for U2 (added to the script).
+Approved by Mikey He 2026-12-16 with answers A, A, A (`audit.md`, 2026-12-16T14:59:13Z). He asked for checkpoints 1 to 3 without stopping, and a stop at checkpoint 4 for his walkthrough.
+
+Code Generation approved by Mikey He 2026-12-16 ("Approve & Continue"). His review: the Windows walkthrough, the four fixes in the teach-a-fix skill and the checkpoint 5 CI run (49843600356). Eesha Kamran reviews U4 on `main` after the merge and repeats the walkthrough on macOS (working agreement 4). At its end he also searches the data folder for applicant `a`'s values, as for U2 (added to the script).

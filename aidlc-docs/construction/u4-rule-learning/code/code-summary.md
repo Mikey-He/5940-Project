@@ -3,7 +3,7 @@
 **Unit**: U4 Rule Learning (owner Mikey He, reviewer Eesha Kamran)
 **Plan**: `aidlc-docs/construction/plans/u4-rule-learning-code-generation-plan.md`
 **Branch**: `u4-rule-learning` (from `main` after U2's merge)
-**Status**: written at checkpoint 4 (step 15, 2026-12-16) with the walkthrough script; completed in checkpoint 5 (steps 16 to 18, 2026-12-16) with the walkthrough results, the fixes for its findings, files, verification, decisions, open items and extension compliance.
+**Status**: written at checkpoint 4 (step 15, 2026-12-16) with the walkthrough script; completed in checkpoint 5 (steps 16 to 18, 2026-12-16) with the walkthrough results, the fixes for its findings, files, verification, decisions, open items and extension compliance. Approved by Mikey He 2026-12-16.
 
 ## 1. Teach-a-Fix Walkthrough Script (U4-TEST-5; plan Question 3 A)
 
