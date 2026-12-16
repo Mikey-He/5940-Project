@@ -78,10 +78,11 @@ U6 changes some U1 files on branch `u6-fixtures-tests-and-demo`. U1's pull reque
 | Done in U2 Code Generation step 2 (U2 Functional Design Q5 A): `confirm_profile_section` gets an optional `remove` list of `rec_` IDs | `server/src/core/schema.ts`, U1 `domain-entities.md` 3.5 (updated) | U2 Code Generation |
 | Done in U2 Code Generation step 3, answer key regenerated (U2 Functional Design Q1 A, CQ1 A): label table entries `contact.full_name`, `contact.street`, `contact.city`, `contact.state`, `contact.postal_code`, `contact.website` | `server/src/core/labels.ts`, U1 `domain-entities.md` 6.2 open item (updated) | U2 Code Generation |
 | Done in U2 Code Generation step 1 (U2 Functional Design Q17 A): `countWords` in `src/core/words.ts`, used by U2 and imported by the U6 scorer instead of its own `wordCount` | `server/src/core/words.ts`, `server/demo/score/normalize.ts` | U2 Code Generation |
-| Planned (U2 NFR Design Q4 A): start-up check of the sensitive phrase table after the label table check | `server/src/lifecycle.ts` | U2 Code Generation |
+| Done in U2 Code Generation step 7 (U2 NFR Design Q4 A): start-up check of the sensitive phrase table after the label table check | `server/src/lifecycle.ts` | U2 Code Generation |
 | Done in U2 Code Generation step 4 (U2 NFR Design Q6 A): ESLint ban of `node:fs` in `src` outside `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts` | `server/eslint.config.mjs` | U2 Code Generation |
 | Planned (U2 NFR Design Q5 A): registry entries may declare `sampleFile` and `budgetMs`; the performance test generates the file and reads the budget; test data grows to 1,000 answers and 200 profile records | `server/src/tools/registry.ts`, `server/test/performance.test.ts`, `server/test/helpers/seed.ts` | U2 Code Generation |
 | Done in U2 Code Generation step 4 (U2 NFR Requirements U2-TEST-1): per-file coverage thresholds for U2's files | `server/vitest.config.ts` | U2 Code Generation |
+| Done in U2 Code Generation step 10 (decided there, recorded in U2 `nfr-design-patterns.md` 11 and `logical-components.md`): keyed-row helpers `getBy`, `deleteBy`, `updateBy` and `isUniqueViolation` for U2's stores | `server/src/db.ts` | U2 Code Generation |
 
 ## Carried into Build and Test
 Items to report in the Build and Test summary, whatever the outcome.

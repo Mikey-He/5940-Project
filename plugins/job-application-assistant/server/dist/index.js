@@ -30502,6 +30502,66 @@ function checkTables(sections = SECTION_TABLE, synonyms = SYNONYM_TABLE) {
   return problems;
 }
 
+// src/core/sensitive.ts
+function phrases(...list) {
+  return Object.freeze(list.map((p) => Object.freeze(p.split(" "))));
+}
+var SENSITIVE_PHRASES = Object.freeze({
+  sponsorship: phrases(
+    "sponsorship",
+    "sponsor",
+    "visa sponsorship",
+    "h 1b",
+    "h1b",
+    "employment visa"
+  ),
+  work_authorization: phrases(
+    "authorized to work",
+    "authorised to work",
+    "authorization to work",
+    "work authorization",
+    "legally eligible to work",
+    "eligible to work",
+    "right to work"
+  ),
+  gender: phrases("gender", "sex"),
+  race_ethnicity: phrases(
+    "race",
+    "ethnicity",
+    "ethnic",
+    "hispanic or latino",
+    "hispanic latino"
+  ),
+  veteran: phrases("veteran", "protected veteran", "military service"),
+  disability: phrases("disability", "disabled")
+});
+var SENSITIVE_CATEGORIES = Object.freeze(
+  Object.keys(SENSITIVE_PHRASES)
+);
+function checkSensitiveTable(table = SENSITIVE_PHRASES) {
+  const problems = [];
+  const owner = /* @__PURE__ */ new Map();
+  for (const category of Object.keys(table)) {
+    for (const phrase of table[category]) {
+      const joined = phrase.join(" ");
+      if (phrase.length === 0 || phrase.some((w) => w === "")) {
+        problems.push(`empty phrase in ${category}`);
+        continue;
+      }
+      if (normalizeLabel(joined) !== joined) {
+        problems.push(`phrase not normalized in ${category}: ${joined}`);
+      }
+      const first = owner.get(joined);
+      if (first !== void 0 && first !== category) {
+        problems.push(`phrase in two categories: ${joined}`);
+      }
+      owner.set(joined, category);
+    }
+  }
+  return problems;
+}
+var SENSITIVE_TABLE_INVALID_MESSAGE = "The plugin's sensitive question list is invalid. Reinstall the plugin.";
+
 // src/core/runOwner.ts
 var INACTIVE_AFTER_MS = 24 * 60 * 60 * 1e3;
 function ownerStatus(run, self, now, processExists2) {
@@ -32188,6 +32248,8 @@ var STARTUP_SENTENCES = {
   tooNew: "The plugin is older than its data. Update the plugin, then restart Claude Code.",
   migration: "The plugin's database could not be updated. Restart Claude Code; if it keeps happening, reinstall the plugin.",
   labels: "The plugin's label tables are inconsistent. Reinstall the plugin.",
+  // U2 NFR Design 4.3: the sensitive phrase lists are checked right after the label tables.
+  sensitive: SENSITIVE_TABLE_INVALID_MESSAGE,
   other: "The plugin could not start. Restart Claude Code; if it keeps happening, reinstall the plugin."
 };
 var SHUTDOWN_TIMEOUT_MS = 3e3;
@@ -32387,6 +32449,9 @@ async function main(options = {}) {
     startupCleanup(db, self, now(), exists);
     if (checkTables().length > 0) {
       return fail(STARTUP_SENTENCES.labels, new Error("label tables"));
+    }
+    if (checkSensitiveTable().length > 0) {
+      return fail(STARTUP_SENTENCES.sensitive, new Error("sensitive table"));
     }
     const layer = createToolLayer({ db, clearKeptOriginals, now });
     const server = new Server(

@@ -76,13 +76,13 @@ The modification time is never trusted: copy and sync tools can keep it while th
 
 ### 3.1 Regular file before and after opening
 
-`stat` follows a symbolic link and must report a regular file before `open`; `fstat` on the opened handle must report a regular file again. A path swapped between the two calls (for example replaced by a named pipe) is caught by the second check before any byte is read. Folders, devices, named pipes and sockets are `FILE_TYPE_REJECTED`. There is no folder restriction (Q4 A of NFR Requirements).
+`stat` follows a symbolic link and must report a regular file before `open`; `fstat` on the opened handle must report a regular file again. The file is opened read-only, and with `O_NONBLOCK` where the platform has it (macOS and Linux), so even a pipe that slipped past `stat` cannot make `open` wait (Code Generation step 9, 2026-12-16). A path swapped between the two calls (for example replaced by a named pipe) is caught by the second check before any byte is read. Folders, devices, named pipes and sockets are `FILE_TYPE_REJECTED`. There is no folder restriction (Q4 A of NFR Requirements).
 
 ### 3.2 Windows device names
 
 On Windows, before any file call, the path is refused (`FILE_TYPE_REJECTED`) when:
-- it starts with `\\.\` or `\\?\` (device and raw paths), or
-- its last part, without its extension and trailing dots or spaces, is a reserved device name, compared without regard to case: `CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9` (and the superscript forms `COM¹`, `COM²`, `COM³`, `LPT¹`, `LPT²`, `LPT³`).
+- it starts with `\\.\` or `\\?\`, or the same with forward slashes (device and raw paths), or
+- its last part, cut at its first dot or colon (an extension or a stream name) and without trailing spaces, is a reserved device name, compared without regard to case: `CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9` (and the superscript forms `COM¹`, `COM²`, `COM³`, `LPT¹`, `LPT²`, `LPT³`).
 
 So `C:\Users\maya\nul.pdf`, which Windows opens as the null device, is refused by name. The check is a pure function (`isWindowsDevicePath`) tested on every platform; it runs only when `process.platform` is `win32`. UNC paths to a share (`\\server\share\resume.pdf`) are allowed.
 
@@ -184,6 +184,7 @@ Satisfies: U2-AVAIL-1, U2-SEC-2, U2-TEST-1.
 | --- | --- |
 | Start-up check of the sensitive phrase table after the label table check | `src/lifecycle.ts` |
 | ESLint ban of `node:fs` in `src` outside `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts` | `eslint.config.mjs` |
+| Generic keyed-row helpers `getBy`, `deleteBy`, `updateBy` and `isUniqueViolation`, used by `src/store/*.ts` (decided in Code Generation step 10, 2026-12-16: the stores may not import `node:sqlite`, and U1's `db.ts` had only `insert`, `all` and `count`; the key column must be a column of the row schema, so statements are still built from schema names only) | `src/db.ts` |
 | Registry entries may declare `sampleFile` and `budgetMs`; the performance test generates the file and reads the budget; the test data grows to 1,000 answers and 200 profile records | `src/tools/registry.ts`, `test/performance.test.ts`, `test/helpers/seed.ts` |
 | Per-file coverage thresholds for U2's files | `vitest.config.ts` |
 

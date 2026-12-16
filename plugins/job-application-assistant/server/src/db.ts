@@ -501,6 +501,66 @@ export function count(db: Db, table: TableName): number {
   return row.n;
 }
 
+// ---------- Keyed rows (U2 Code Generation step 10) ----------
+// Generic helpers for the stores in src/store/: the key column is a column of the table's row
+// schema, checked here, so every statement is still built only from schema names and runs with
+// ? parameters. A store calls them inside its own withWrite or withRead (1.1).
+
+function keyColumn<T extends TableName>(table: T, column: string): string {
+  if (!columnsOf(table).includes(column)) {
+    throw new RowInvalidError(table);
+  }
+  return quote(column);
+}
+
+/** The first row (in insertion order) whose key column equals `value`, validated. */
+export function getBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  value: string | number,
+): Row<T> | undefined {
+  const sql = `SELECT ${columnsOf(table).map(quote).join(", ")} FROM ${quote(table)} WHERE ${keyColumn(table, column)} = ? ORDER BY rowid LIMIT 1`;
+  const row = statement(db, sql).get(value) as
+    Record<string, unknown> | undefined;
+  return row === undefined ? undefined : decode(table, row);
+}
+
+/** Deletes the rows whose key column equals `value`; returns how many were deleted. */
+export function deleteBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  value: string | number,
+): number {
+  const sql = `DELETE FROM ${quote(table)} WHERE ${keyColumn(table, column)} = ?`;
+  return Number(statement(db, sql).run(value).changes);
+}
+
+/**
+ * Writes every column of the validated row into the row whose key column equals the row's own
+ * value of that column; returns how many rows changed (0 when there is none).
+ */
+export function updateBy<T extends TableName>(
+  db: Db,
+  table: T,
+  column: keyof Row<T> & string,
+  row: Row<T>,
+): number {
+  const cols = columnsOf(table);
+  const sql = `UPDATE ${quote(table)} SET ${cols.map((c) => `${quote(c)} = ?`).join(", ")} WHERE ${keyColumn(table, column)} = ?`;
+  const values = encode(table, row);
+  const key = values[cols.indexOf(column)] ?? null;
+  return Number(statement(db, sql).run(...values, key).changes);
+}
+
+/** SQLite's unique-constraint error (SQLITE_CONSTRAINT_UNIQUE, 2067), by its code (U2-CONC-1). */
+export function isUniqueViolation(err: unknown): boolean {
+  if (err === null || typeof err !== "object") return false;
+  const code = (err as { errcode?: unknown }).errcode;
+  return code === 2067 || code === 1555;
+}
+
 // ---------- Runs (BR-RUN-9, BR-RUN-12) ----------
 
 export type RunCloseCause = "session_ended" | "inactive";

@@ -16,6 +16,10 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { Result } from "./types.js";
 import { checkTables } from "./core/labels.js";
 import {
+  SENSITIVE_TABLE_INVALID_MESSAGE,
+  checkSensitiveTable,
+} from "./core/sensitive.js";
+import {
   closeReasonFor,
   ownerStatus,
   type ServerSelf,
@@ -58,6 +62,8 @@ export const STARTUP_SENTENCES = {
   migration:
     "The plugin's database could not be updated. Restart Claude Code; if it keeps happening, reinstall the plugin.",
   labels: "The plugin's label tables are inconsistent. Reinstall the plugin.",
+  // U2 NFR Design 4.3: the sensitive phrase lists are checked right after the label tables.
+  sensitive: SENSITIVE_TABLE_INVALID_MESSAGE,
   other:
     "The plugin could not start. Restart Claude Code; if it keeps happening, reinstall the plugin.",
 } as const;
@@ -358,6 +364,11 @@ export async function main(options: MainOptions = {}): Promise<void> {
     // 6. Label tables (BR-LBL-5).
     if (checkTables().length > 0) {
       return fail(STARTUP_SENTENCES.labels, new Error("label tables"));
+    }
+
+    // 6a. Sensitive phrase lists, fail closed (U2-SEC-4; U2 nfr-design-patterns.md 4.3).
+    if (checkSensitiveTable().length > 0) {
+      return fail(STARTUP_SENTENCES.sensitive, new Error("sensitive table"));
     }
 
     // 8. Tool list through the wrapper.

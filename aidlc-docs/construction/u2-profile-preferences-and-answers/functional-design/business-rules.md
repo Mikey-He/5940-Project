@@ -57,7 +57,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-ANS-3 | An answer saved more than 6 calendar months ago is still returned, marked `old` ("old, please review", FR-4.2, Q16 A). |
 | BR-ANS-4 | The server only suggests; no answer is typed until the student approves or edits it (FR-4.4). Claude suggests only answers that answer the same question. |
 | BR-ANS-5 | `save_answer(text, scope, question)` is called only after the student approved the text and chose to save it with a scope (US-4.3); declining to save stores nothing. |
-| BR-ANS-6 | Saving an answer whose normalized question, scope and exact text equal a stored answer refreshes that answer's `saved_at` and creates no new row; any difference creates a new answer (Q18 A). The result is the answer's `id`. |
+| BR-ANS-6 | Saving an answer whose normalized question, scope and exact text equal a stored answer refreshes that answer's `saved_at` and creates no new row; any difference creates a new answer (Q18 A). The scope is equal when its kind and its value are equal as given (a company name is compared exactly, not by `companyKey`; Code Generation step 6, 2026-12-16, the literal reading of Q18 A). The result is the answer's `id`. |
 | BR-ANS-7 | An `application` scope must name an existing application; otherwise `NOT_FOUND`. (Applications are created by U5; until then only company and general scopes are used.) |
 | BR-ANS-8 | `check_answer` and `find_answers` count words with the shared `countWords` (Q17 A), the same function the U6 scorer uses for SC5. |
 | BR-ANS-9 | Saved answer text is personal data: it is never logged, never put in an error message and never stored in a rule (NFR-2.4). |

@@ -1634,3 +1634,11 @@ Q4: Use the recommendation. The completion message does not wait for Eesha's mac
 **Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 1; commit and push for CI
 
 ---
+
+## U2 Code Generation - Checkpoint 2 (Steps 5-10)
+**Timestamp**: 2026-12-16T14:40:00Z
+**User Input**: "(none; checkpoint 2 runs without a stop under the plan approved by Mikey He)"
+**AI Response**: "Steps 5-10 done: `core/profile.ts`, `core/answers.ts`, `core/sensitive.ts` (with the start-up check in `lifecycle.ts`), `core/questionnaire.ts`, `files.ts` and `store/*.ts`, with tests in `test/u2/` (properties P-U2-1 to P-U2-10 except P-U2-11, which comes with the handlers). Decisions made while coding were written into the design documents before any further code: dedupe key cut at a surrogate pair (domain-entities 2.2); case-insensitive option prefix and blank choice fields without options (domain-entities 5.4); exact scope comparison for BR-ANS-6 (business-rules); `O_NONBLOCK` open and the wider device-name check (nfr-design-patterns 3); keyed-row helpers in U1's `db.ts` (nfr-design-patterns 11, logical-components, U1 changes table); one transaction per store function (logical-components). Impact check: no change to `requirements.md` or `stories.md` (FR-3.3 still reads 'matches exactly one of the field's options'; ignoring case in the prefix does not change it). Local checks: typecheck, lint, format, 746 tests passed (13 skipped) with coverage above the U2 thresholds; bundle rebuilt. CI for checkpoint 1 (run 49733442395) failed one job: U1-PERF-1 `delete_my_data` p95 412 ms against 200 ms on ubuntu-26.04 Node 26.15.0 (146 ms when last measured on U6); checkpoint 1 does not touch `delete_my_data`, so the failed job was re-run to check whether it is runner noise."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 2; commit and push for CI
+
+---

@@ -4,7 +4,7 @@
 **Stage**: CONSTRUCTION - NFR Design
 **Sources**: NFR Design plan Q6 A (module layout and the file-system rule), `nfr-design-patterns.md`, U1 `logical-components.md` (the baseline)
 
-U2 runs inside U1's server process. It adds no process, queue, cache, service or store: the logical components are modules in `server/src`, one skill file, and test files. U1's components are reused unchanged except for the four small changes in `nfr-design-patterns.md` section 11.
+U2 runs inside U1's server process. It adds no process, queue, cache, service or store: the logical components are modules in `server/src`, one skill file, and test files. U1's components are reused unchanged except for the small changes in `nfr-design-patterns.md` section 11 (four designed in NFR Design, and the keyed-row helpers in `db.ts` added in Code Generation step 10).
 
 ## 1. Component Diagram
 
@@ -41,7 +41,7 @@ Text alternative: the set-up-profile skill calls MCP tools through U1's wrapper 
 | `core/questionnaire.ts` (C21, pure) | Weight sum check and defaults | `checkWeights`, `applyQuestionnaireDefaults` | `types.ts` | BR-QST; P-U2-8 |
 | `core/words.ts` (shared) | Word count used by U2 and the U6 scorer | `countWords` | none | BR-ANS-8 |
 | `files.ts` (C7, the only U2 module with file access) | Windows device names, regular-file checks before and after opening, one-pass read with signature, size count and SHA-256 under one deadline | `readDocument`, `isWindowsDevicePath` | `node:fs/promises`, `node:crypto`, `node:path`, `types.ts` | U2-SCALE-2, U2-CONC-2, U2-AVAIL-1, U2-SEC-1, U2-SEC-2, U2-REL-1 |
-| `store/profile.ts`, `store/documents.ts`, `store/answers.ts`, `store/sensitive.ts`, `store/questionnaire.ts` | Parameterized reads and writes of U2's tables through `db.ts` helpers; run inside the caller's `withWrite` or `withRead`; map the `dedupe_key` constraint backstop to a duplicate | one function per query (outline: `findByKey`, `insertRecord`, `confirmSection`, `allAnswers`, `upsertSensitive`, ...) | `db.ts`, `core/schema.ts`, `types.ts` | U1-SEC-3, U2-CONC-1, U2-REL-2 |
+| `store/profile.ts`, `store/documents.ts`, `store/answers.ts`, `store/sensitive.ts`, `store/questionnaire.ts` | Parameterized reads and writes of U2's tables through `db.ts` helpers (`insert`, `all`, `getBy`, `deleteBy`, `updateBy`); each function is one `withWrite` or `withRead`, so a tool call is one transaction (Code Generation step 10, 2026-12-16: the plan and the writes run in the same transaction, which is what U2-CONC-1 needs); map the `dedupe_key` constraint backstop to a duplicate or differing record | `saveProfileRecords`, `confirmProfileSection`, `getProfile`, `putDocument`, `getDocumentRow`, `findAnswers`, `saveAnswer`, `setSensitiveAnswer`, `sensitiveAnswers`, `saveQuestionnaire`, `getQuestionnaire` | `db.ts`, `core/schema.ts`, `types.ts` | U1-SEC-3, U2-CONC-1, U2-REL-2 |
 | `tools/u2.ts` | U2's 11 handlers: validate business rules, call cores, files and stores, one transaction per write, build results; registry entries replace U1's stubs | one handler per tool | the modules above, `db.ts` helpers | BR-PRO, BR-REG, BR-SEN, BR-ANS, BR-QST |
 
 Unchanged U1 modules used by U2: `tools/wrapper.ts`, `tools/registry.ts` (entries gain `sampleFile` and `budgetMs`), `core/schema.ts` (the `remove` field), `core/labels.ts` (six new entries), `db.ts`, `log.ts`, `lifecycle.ts` (one more start-up check), `types.ts`.

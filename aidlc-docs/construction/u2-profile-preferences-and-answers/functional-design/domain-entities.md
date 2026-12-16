@@ -36,7 +36,7 @@ Field keys per section. Claude sends these keys; any other key is kept as given 
 | `education` | `education\|` + `normalizeKeyText(school)` + `\|` + `normalizeKeyText(degree)` + `\|` + `start_date` |
 | `experience` | `experience\|` + `normalizeKeyText(company)` + `\|` + `normalizeKeyText(title)` + `\|` + `start_date` |
 
-A missing part is the empty string, so an education record without a start date still has a key. The key is at most 512 characters (U1 5.2); a longer one is cut at 512 characters (the parts are bounded, so this only happens with very long names).
+A missing part is the empty string, so an education record without a start date still has a key. The key is at most 512 characters (U1 5.2); a longer one is cut at 512 characters (the parts are bounded, so this only happens with very long names), or at 511 when the 512th character would split a surrogate pair, so the key stays valid text (Code Generation step 5, 2026-12-16).
 
 ### 2.3 Save result (`save_profile_records`)
 
@@ -128,9 +128,9 @@ A field's question (its label, normalized with `normalizeLabel`) belongs to a ca
 ### 5.4 Option match (Q13 A)
 
 `answerFor(field, category)` with saved answer `s` (normalized `n(s)`) and the field's options:
-- An option `o` matches when `n(o) = n(s)`, or the original option text starts with the saved answer's text followed by a comma, and `n(s)` is a whole-word prefix of `n(o)` ("Yes" matches "Yes, I have a disability"; "No" does not match "None of the above").
+- An option `o` matches when `n(o) = n(s)`, or the original option text starts with the saved answer's text followed by a comma (both trimmed, ignoring case), and `n(s)` is a whole-word prefix of `n(o)` ("Yes" matches "Yes, I have a disability"; "No" does not match "None of the above"). Ignoring case here was decided in Code Generation step 7 (2026-12-16): `n` already ignores case, so a saved "yes" is treated like "Yes".
 - Exactly one option must match; the result is that option's original text. Zero or two or more matches give `null` (blank and flagged).
-- A field with no options (a text box) is filled with the saved answer's text as is.
+- A text box (field type `text` or `textarea`) with no options is filled with the saved answer's text as is. A choice field (select, radio, combobox, checkbox) whose options are unknown is left blank and flagged (Code Generation step 7, 2026-12-16: filling it could only guess).
 - No saved answer gives `null`. "I prefer not to answer" or "Decline to answer" is chosen only when that is the student's saved answer (FR-3.3).
 
 ## 6. Word Count (shared, Q17 A)
