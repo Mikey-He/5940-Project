@@ -12,6 +12,15 @@ import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
 
 const ENFORCE = process.env.PERF_ENFORCE === "1";
 const TOOL_P95_BUDGET_MS = 200; // U1-PERF-1
+/**
+ * U1-PERF-1 exceptions (U1 change request, Mikey He, 2026-12-16): delete_my_data's VACUUM rewrites
+ * the whole database file, which depends on disk speed, so it has 1 second.
+ */
+const OWN_BUDGETS_MS: Readonly<Record<string, number>> = {
+  delete_my_data: 1000,
+};
+const budgetOf = (tool: string): number =>
+  OWN_BUDGETS_MS[tool] ?? TOOL_P95_BUDGET_MS;
 const STARTUP_BUDGET_MS = 2000; // U1-PERF-2
 const SEED_BUDGET_MS = 10_000; // U1-PERF-3
 const TIMEOUT_MS = 300_000;
@@ -98,7 +107,7 @@ describe("performance (U1-TEST-6)", () => {
 
   for (const tool of timed) {
     it(
-      `${tool.name}: p95 under ${TOOL_P95_BUDGET_MS} ms on the season data (U1-PERF-1)`,
+      `${tool.name}: p95 under ${budgetOf(tool.name)} ms on the season data (U1-PERF-1)`,
       async () => {
         const path = dbPathFor(`tool-${tool.name}`);
         const server: Server = startServer(path);
@@ -126,9 +135,9 @@ describe("performance (U1-TEST-6)", () => {
           }
           const p95 = percentile(durations, 0.95);
           report(
-            `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms)`,
+            `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms; budget ${budgetOf(tool.name)} ms${ENFORCE ? "" : ", not enforced"})`,
           );
-          if (ENFORCE) expect(p95, tool.name).toBeLessThan(TOOL_P95_BUDGET_MS);
+          if (ENFORCE) expect(p95, tool.name).toBeLessThan(budgetOf(tool.name));
         } finally {
           if (db !== undefined) close(db);
           server.closeStdin();
