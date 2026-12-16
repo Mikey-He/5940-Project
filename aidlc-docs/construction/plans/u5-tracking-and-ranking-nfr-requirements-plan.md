@@ -50,8 +50,9 @@
   - 2026-12-16: all 7 answered A by Mikey He; Q7 adds an application whose company name starts with `=` because no fixture company does (checked). No vague answer or contradiction; no clarification questions.
 - [x] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U5 performance, scale, concurrency, reliability, security, test and usability requirements, each with how it is verified; traceability; extension compliance
 - [x] Step 4 - `tech-stack-decisions.md`: no new runtime package; where the tracker and fit cores and services live; the CSV writer and the round-trip test; any CI change
-- [ ] Step 5 - Design changes the answers need, made design first (for example Q2's result shape), each recorded as usual; requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
-  - 2026-12-16: design changes made first: Q2 A in U5 `domain-entities.md` 5, 7, 14, `business-rules.md` BR-NR-4, `business-logic-model.md` 3 and 4, U1 `domain-entities.md` 3.5, `component-methods.md` and the U1 changes table; Q4 A as BR-CSV-7 and BR-CSV-8. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
+- [x] Step 5 - Design changes the answers need, made design first (for example Q2's result shape), each recorded as usual; requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: design changes made first: Q2 A in U5 `domain-entities.md` 5, 7, 14, `business-rules.md` BR-NR-4, `business-logic-model.md` 3 and 4, U1 `domain-entities.md` 3.5, `component-methods.md` and the U1 changes table; Q4 A as BR-CSV-7 and BR-CSV-8. `nfr-requirements.md` and `tech-stack-decisions.md` written. Impact check: no change to `requirements.md` or `stories.md`.
+  - 2026-12-16: approved by Mikey He (his review: the Q2 design change made before the documents, the Q7 addition applies, no new package).
 
 ## Questions
 
