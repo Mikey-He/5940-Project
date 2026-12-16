@@ -71,12 +71,14 @@ Run the three applicants through the three forms (SC1, SC2, SC4, SC5), scan rule
 ## S10 - Status Update Service (new)
 **Driver**: C19. **Server**: C22. **Stories**: US-11.3, US-11.4, US-11.7
 
-Decision order inside `update_status` (C22):
+Decision order inside `update_status` for a message (C22; replaced in U5 Functional Design, 2026-12-16, so that every doubtful case goes to review instead of failing; full rules in U5 `business-rules.md` BR-AUTO):
 
 1. Duplicate message ID: return `DUPLICATE_IGNORED`, no change.
-2. Transition not allowed (Submitted without the student, or an automatic backwards move): return `STATUS_TRANSITION_INVALID`.
-3. High confidence, exactly one matching application, and no conflict with an earlier student edit: apply, write status history and an undo entry.
-4. Otherwise: store a pending proposal for the student.
+2. Collect the candidates: the target, any other applications Claude names, and every open application at the same company.
+3. Exactly one candidate, high confidence, a forward move that is not to Submitted and not out of Offer or Rejected, and no earlier student edit or undo on the current status: apply, write status history and an undo entry.
+4. Otherwise: store a pending proposal per candidate for the student.
+
+The student's own statement (source `student`) is the student's edit and is applied at once, in any direction except to Submitted, which only `confirm_submission` or the student's approval sets (U5 Q4 A, Q8 A).
 
 1. The student states a reply or pastes an employer message (stretch goal: asks Claude to check Gmail through the read-only connector).
 2. Claude classifies it and calls `update_status`; message text is data and cannot widen the action beyond one proposal.

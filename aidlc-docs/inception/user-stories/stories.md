@@ -11,6 +11,8 @@
 **Construction note (2026-12-16, change request 1)**: U2 Code Generation change request 1 (Mikey He) rewrote US-3.1 and US-3.2 together with FR-3 (requirements version 2.6): immigration questions are no longer sorted into work authorization or sponsorship; the student saves four immigration facts, Claude proposes an option from them, and the student approves or changes it before anything is typed. Demographic categories keep the fixed answer and gain sexual orientation, transgender identity and pronouns. US-2.2's last criterion, US-2.1's batch criterion, US-7.1's groups, US-8.1's list and US-9.4's fill-sheet criterion changed to match. Reason: the real wordings mix work authorization and sponsorship in one sentence. See `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-change-request-1-questions.md`.
 **Construction note (2026-12-16, U2 Windows walkthrough)**: Mikey He's walkthrough found that `delete_my_data` left deleted values readable in the database's write-ahead log, and that extraction dropped an education entry without a degree. US-8.1 gained a criterion for the files on disk and for an incomplete deletion, and US-1.2's first criterion now says every education entry, together with FR-1.4 and FR-8.1 (requirements version 2.7).
 **Construction note (2026-12-16, U4 Functional Design)**: US-5.1's first two criteria are reworded together with FR-5.2 and FR-5.3 (requirements version 2.8): Maya types the whole name (no partial typing, Q4 A), and the reference has no entry index (`{{profile.education.school}}`, Q1 A), so one rule serves every education entry.
+
+**Construction note (2026-12-16, U5 Functional Design)**: US-12.3 gains a must-have criterion together with FR-13.2 and FR-13.3 (requirements version 2.9, Q14 A).
 **Size rule**: each story is one user-visible capability that one owner can deliver in one pull request with one reviewer.
 
 ---
@@ -481,6 +483,7 @@ As a student, I want postings that break my hard constraints to be clearly marke
 **Acceptance criteria**
 - Given Maya accepts only remote or hybrid work in New York, When a posting is on-site in Austin, Then the deal-breakers "arrangement: onsite" and "location: Austin, TX" are listed and the score is at most 35.
 - Given a posting does not state pay, Then pay is listed as unknown, not as a deal-breaker.
+- Given Maya's questionnaire has the must-have "Visa sponsorship" and the posting says "We cannot sponsor visas", Then "must-have: Visa sponsorship (the posting says no)" is a deal-breaker; a posting that does not mention sponsorship lists "must-have: Visa sponsorship" as unknown. *(added in U5 Functional Design, Q14 A)*
 - Then hard constraints are checked by code, not by Claude's judgement.
 
 **Traceability**: FR-13.3, SC7

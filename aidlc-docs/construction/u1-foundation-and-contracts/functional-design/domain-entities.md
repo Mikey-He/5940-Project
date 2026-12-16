@@ -107,8 +107,8 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | | `appliedAt` | optional calendar date |
 | | `status` | `Status` |
 | | `updatedAt` | timestamp |
-| `StatusSource` | - | `student`, or `message` with `messageId` 1-256 printable characters without spaces |
-| `StatusProposal` | `applicationId`, `newStatus`, `evidence`, `source`, `confidence` | `app_` ID; `Status`; text 1-500 characters; `StatusSource`; `high` or `low` |
+| `StatusSource` | - | `student`, or `message` with exactly one of `messageId` (1-256 printable characters without spaces) and `messageText` (text 1-20,000, input only, hashed to a `txt-` ID by U5), and an optional `sentOn` calendar date; stored as `message` with `messageId` and optional `sentOn` (changed in U5 Functional Design, 2026-12-16) |
+| `StatusProposal` | `applicationId`, `newStatus`, `evidence`, `source`, `confidence`, `alsoMatches` | `app_` ID; `Status`; text 1-500 characters; `StatusSource`; `high` or `low`; optional 1-5 distinct `app_` IDs other than `applicationId`, message source only (added in U5 Functional Design) |
 
 ### 3.4 Ranking types (used by U2 and U5)
 
@@ -124,8 +124,9 @@ Strings are stored exactly as given unless a rule says otherwise. "Text" means a
 | `PostingFacts` | `location` | text 1-200 characters or `null` |
 | | `arrangement` | `remote`, `hybrid`, `onsite` or `null` |
 | | `payMax` | integer 0-10,000,000 or `null` |
+| | `mustHaves` | 0-20 entries `{ item, answer, quote? }`: item text 1-200; answer `yes`, `no` or `unknown`; quote text 1-500, required for `yes` and `no` and absent for `unknown` (added in U5 Functional Design, Q14 A) |
 | `Judgement` | `score`, `evidence` | integer 0-100; 0-10 quotes, each text 1-500 characters (an empty list is rejected by C23 in U5 as `EVIDENCE_MISSING`) |
-| `FitResult` | `score`, `dealBreakers`, `unknowns` | integer 0-100; lists of text at most 200 characters each |
+| `FitResult` | `score`, `dealBreakers`, `unknowns` | integer 0-100; lists of text at most 300 characters each (200 before U5 Functional Design) |
 
 ### 3.5 Tool input shapes (fixed in Code Generation step 6, 2026-12-15)
 
@@ -206,7 +207,7 @@ U1 migration 1 creates every table below except `immigration_facts` (Q12 A). Lat
 Notes:
 - `runs.owner_pid` is the operating-system process ID of the server that created the run, and `owner_instance` is that server's `srv_` instance ID. The instance ID decides ownership (BR-RUN-10); the PID is used only to ask whether the owner process still exists (BR-RUN-9). `last_activity_at` is updated by every accepted run call (`plan_fill`, `record_fill_result`, `undo_page`, `close_run`). Open runs (`closed_at` null) are indexed for the startup check.
 - `run_pages` stores the page fingerprint and the URL host only. The full URL, its path and its query string are never stored (Q6 A).
-- `link_key` is the deduplication key for a link; how it is derived (for example lowercase host and path) is defined by U5. U1 only provides the unique column.
+- `link_key` is the deduplication key for a link; how it is derived is defined by U5 (`domain-entities.md` section 1 of U5: host without `www.` and path without a trailing `/`, scheme dropped, tracking parameters and fragment dropped, other parameters sorted). U1 only provides the unique column.
 - `deleteAll` empties every table in this list (Q13 A); the schema and `PRAGMA user_version` stay.
 
 ### 5.1 Relationships
@@ -250,11 +251,11 @@ Every row read from the database is validated against a strict schema with these
 | `run_pages` | `run_id` `run_`; `page_index` integer 0-999; `page_fingerprint`; `url_host` 1-253 characters of lowercase letters, digits, `.`, `-`, `:`, `[`, `]`; `state` `RunState`; `field_count` integer 1-200; `planned_at` timestamp; `filled_at`, `verified_at`, `closed_at` timestamps or null; `close_reason` any `RunCloseReason` or null |
 | `run_fields` | `run_id`; `page_index`; `ref` as `Field.ref`; `label` text 0-300; `action` a `PlannedAction` kind; `rule_id` `rule_` or null; `decided_by` a `ReadBack.decidedBy` value or null; `outcome` 1-50 characters `[a-z_]` or null (values defined by U3) |
 | `jobs` | `id` `job_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `posting_text` text 1-20,000; `saved_at` timestamp |
-| `rankings` | `id` `rank_`; `job_id` `job_`; `score` integer 0-100; `deal_breakers`, `unknowns` JSON 0-20 texts of 1-200; `facts` JSON `PostingFacts`; `judgements` JSON `{ skills, interest, niceToHaves }` of `Judgement`; `weights` JSON `{ skills, interest, niceToHaves }` each 0-1; `ranked_at` timestamp |
+| `rankings` | `id` `rank_`; `job_id` `job_`; `score` integer 0-100; `deal_breakers`, `unknowns` JSON 0-20 texts of 1-300 (changed in U5 Functional Design); `facts` JSON `PostingFacts`; `judgements` JSON `{ skills, interest, niceToHaves }` of `Judgement`; `weights` JSON `{ skills, interest, niceToHaves }` each 0-1; `ranked_at` timestamp |
 | `applications` | `id` `app_`; `company`, `role` text 1-200; `link` web link or null; `link_key` text 1-2,048 or null; `job_id` `job_` or null; `applied_at` date or null; `status` `Status`; `student_edited_at` timestamp or null; `created_at`, `updated_at` timestamps |
 | `status_changes` | `id` `chg_`; `application_id` `app_`; `from_status` `Status` or null (first entry); `to_status` `Status`; `actor` `student` or `auto`; `source_kind` `student` or `message`; `message_id` as `StatusSource.messageId` or null; `evidence` text 1-500 or null; `changed_at` timestamp; `undone_at` timestamp or null |
 | `pending_updates` | `id` `prop_`; `application_id` `app_`; `new_status` `Status`; `evidence` text 1-500; `source` JSON `StatusSource`; `confidence` `high` or `low`; `created_at` timestamp; `decision` `approve`, `reject` or null; `resolved_at` timestamp or null |
-| `processed_messages` | `message_id` as `StatusSource.messageId`; `processed_at` timestamp; `outcome` 1-50 characters `[a-z_]` (values defined by U5) |
+| `processed_messages` | `message_id` as `StatusSource.messageId`; `processed_at` timestamp; `outcome` 1-50 characters `[a-z_]`: `applied`, `pending` or `no_change` (defined in U5 Functional Design) |
 
 `StatusSource.messageId` is 1-256 printable ASCII characters without spaces.
 

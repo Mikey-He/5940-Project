@@ -86,7 +86,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - Tools: `log_application`, `confirm_submission`, `update_status`, `list_pending_updates`, `resolve_pending_update`, `undo_last_change`, `list_applications`, `export_tracker_csv`, `save_job`, `score_job`, `compare_jobs`.
 
 **Open items carried into U5** (decide in U5 Functional Design)
-- From U6 Code Generation step 15 (2026-12-16): the wording of a ranking's `deal_breakers`. The demo scorer counts an expected violation as flagged when a deal-breaker mentions it (`location`, `arrangement`, pay or salary, or the must-have item; U6 `business-logic-model.md` section 4.10 item 8). U5 confirms this or changes the matching in `server/demo/score/ranking.ts`.
+- From U6 Code Generation step 15 (2026-12-16): the wording of a ranking's `deal_breakers`. The demo scorer counts an expected violation as flagged when a deal-breaker mentions it (`location`, `arrangement`, pay or salary, or the must-have item; U6 `business-logic-model.md` section 4.10 item 8). U5 confirms this or changes the matching in `server/demo/score/ranking.ts`. **Resolved in U5 Functional Design (Mikey He, 2026-12-16, Q17 A)**: deal-breakers read "arrangement: onsite", "location: Austin, TX", "pay: up to 55,000, below your minimum of 60,000" and "must-have: Visa sponsorship (the posting says no)"; each contains the word the scorer matches, so `ranking.ts` stays as it is.
 
 ## U6 - Fixtures, Tests and Demo
 

@@ -72,11 +72,11 @@
 ## Plan
 
 - [x] Step 1 - Analyze unit context (done above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed
-- [ ] Step 3 - `domain-entities.md`: link key, application and job identity, status order and allowed moves, proposal and pending entities, processed messages, undo entries, display status, CSV row, posting facts (with any must-have change), judgement and evidence, fit result, deal-breaker and unknown wording, comparison row; any U1 contract change, recorded in the U1 changes table of `aidlc-state.md`
-- [ ] Step 4 - `business-rules.md`: tracker rules (identity, transitions, auto-apply versus pending, conflicts, duplicates, undo, No response, list and export) and ranking rules (hard constraints, unknowns, evidence, cap, weights, Ranked entry, comparison), privacy rules for logs and errors, testable properties (PBT-02, PBT-03)
-- [ ] Step 5 - `business-logic-model.md`: each tool step by step; the track-applications conversation (classifying a pasted message, the pending review, undo, the table, export, Gmail on request); the rank-this-job conversation (save, extract, judge with quotes, score, explain, compare); how the U6 scenario steps 8 and 9 run and what SC6 and SC7 read
-- [ ] Step 6 - `frontend-components.md`: not applicable (U5 has no page; the tracker table and the comparison are shown in chat); recorded as N/A in the completion message
+- [x] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed (done 2026-12-16: Q1-Q19 A; checked against the U6 fixtures; CQ1-CQ3 A; CQ4, found while writing the design, open)
+- [x] Step 3 - `domain-entities.md`: link key, application and job identity, status order and allowed moves, proposal and pending entities, processed messages, undo entries, display status, CSV row, posting facts (with any must-have change), judgement and evidence, fit result, deal-breaker and unknown wording, comparison row; any U1 contract change, recorded in the U1 changes table of `aidlc-state.md`
+- [x] Step 4 - `business-rules.md`: tracker rules (identity, transitions, auto-apply versus pending, conflicts, duplicates, undo, No response, list and export) and ranking rules (hard constraints, unknowns, evidence, cap, weights, Ranked entry, comparison), privacy rules for logs and errors, testable properties (PBT-02, PBT-03)
+- [x] Step 5 - `business-logic-model.md`: each tool step by step; the track-applications conversation (classifying a pasted message, the pending review, undo, the table, export, Gmail on request); the rank-this-job conversation (save, extract, judge with quotes, score, explain, compare); how the U6 scenario steps 8 and 9 run and what SC6 and SC7 read
+- [x] Step 6 - `frontend-components.md`: not applicable (U5 has no page; the tracker table and the comparison are shown in chat); recorded as N/A in the completion message
 - [ ] Step 7 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
 
 ## Questions

@@ -2426,3 +2426,27 @@ One check before you write the design documents. Run these answers against the U
 **Context**: CONSTRUCTION - U5 Functional Design, step 2, clarification questions
 
 ---
+
+## U5 Functional Design - Clarification Answers
+**Timestamp**: 2026-12-16T16:38:32Z
+**User Input**: "My answers to the U5 Functional Design clarification questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Clarification Question 1: A. Reason: a remote posting's location is never checked, so a quote for it proves nothing, and changing the merged U6 fixtures for this is not worth it. The evidence check still covers every location that can cause a deal-breaker.
+
+Clarification Question 2: A. Reason: a Ranked entry is a job I never applied to, so no employer message can be about it. Counting it would send every invite from that company to review for no reason.
+
+Clarification Question 3: A. Reason: "applied" should mean applied without me, which is what the actor records. The score should not depend on a teammate remembering not to click approve. Please handle the scorer change as a U6 change request, design first, and record it like the earlier ones.
+
+With these answered, please write the U5 Functional Design documents."
+**AI Response**: "Answers copied into the clarification file word for word with Mikey He's name. Writing the U5 Functional Design documents, with the FR-13.3 and US-12.3 rewording, the U1 contract changes and U6 change request 10 (SC6 scorer counts applied only for actor auto), design first."
+**Context**: CONSTRUCTION - U5 Functional Design, clarification answers received
+
+---
+
+## U5 Functional Design - Documents Written
+**Timestamp**: 2026-12-16T16:46:55Z
+**User Input**: (Mikey He's request in "U5 Functional Design - Clarification Answers": "With these answered, please write the U5 Functional Design documents.")
+**AI Response**: "Wrote domain-entities.md, business-rules.md and business-logic-model.md in construction/u5-tracking-and-ranking/functional-design/ (frontend-components.md N/A: no page). Recorded: requirements version 2.9 (FR-13.2 and FR-13.3 must-haves, Q14 A; FR-12.1 and FR-12.4 clarified from Q4 A and Q10 A); US-12.3 must-have criterion and a construction note in stories.md; U1 contract changes (StatusSource, alsoMatches, update_status result, PostingFacts.mustHaves, 300-character deal-breaker texts, compare_jobs rows, processed_messages outcomes, FILE_EXISTS and PATH_NOT_ALLOWED, link_key) in U1 domain-entities.md, component-methods.md, services.md S10 and the U1 changes table; U6 change request 10 (SC6 counts applied only for actor auto) in U6 business-logic-model.md 4.10 item 7; the U5 open item on deal-breaker wording resolved in unit-of-work.md and U6 4.10 item 8 (scorer unchanged). Found while writing: demo step 9's data folders have no profile for the skills judgement (Q16 A); added clarification question 4 with a recommendation. Plan steps 2 to 6 marked done. Waiting for Mikey He's answer to clarification question 4 and his review."
+**Context**: CONSTRUCTION - U5 Functional Design, documents written
+
+---
