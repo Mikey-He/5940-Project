@@ -96,9 +96,9 @@ Skill: `skills/teach-a-fix/SKILL.md`. Fixtures (U6 change requests 7 to 9): `fix
 
 ## 3. Verification (step 18, 2026-12-16)
 
-Local (Windows 11, Node 24): build (bundle rebuilt for the new message), typecheck, lint, format check, dependency check and `npm audit` (0 vulnerabilities) pass; `test:coverage` 43 files, 888 passed and 13 skipped, thresholds met (`core/ruleSafety.ts` 98.97% lines, 96.92% branches); 1,000 property runs (seed 1406788473) 888 passed and 13 skipped; 37 page tests; 15 replay tests; `claude plugin validate --strict` passes. The CI run for the checkpoint 5 commit is reported in the completion message.
+Local (Windows 11, Node 24): build (bundle rebuilt for the new message), typecheck, lint, format check, dependency check and `npm audit` (0 vulnerabilities) pass; `test:coverage` 43 files, 888 passed and 13 skipped, thresholds met (`core/ruleSafety.ts` 98.97% lines, 96.92% branches); 1,000 property runs (seed 1406788473) 888 passed and 13 skipped; 37 page tests; 15 replay tests; `claude plugin validate --strict` passes. 
 
-CI runs on this branch, all 7 jobs passed: 49828378734 (checkpoint 1), 49830385913 (checkpoint 2), 49834899848 (checkpoint 3), 49836198159 (checkpoint 4).
+CI runs on this branch, all 7 jobs passed: 49828378734 (checkpoint 1), 49830385913 (checkpoint 2), 49834899848 (checkpoint 3), 49836198159 (checkpoint 4), 49843600356 (checkpoint 5, `73f2f71`; replay 13 s / 15 s on Ubuntu, 21 s / 27 s on macOS, 15 s / 17 s on Windows, Node 22 / 26).
 
 ### CI timings
 

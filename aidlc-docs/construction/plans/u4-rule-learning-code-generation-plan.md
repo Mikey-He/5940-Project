@@ -263,7 +263,7 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
   - `code-summary.md`: files, verification, CI timings, walkthrough results with the name of whoever ran each, open items, U1 and U6 changes, and the extension compliance summary.
 - [x] Step 18 - Final verification as in step 15, plus CI on all jobs.
 
-  Done 2026-12-16: all local checks pass (code summary 3); CI on all jobs for the checkpoint 5 commit is reported in the completion message.
+  Done 2026-12-16: all local checks pass (code summary 3); CI run 49843600356 for the checkpoint 5 commit passed on all 7 jobs.
   - Checkpoint 5: commit and push; completion message for Mikey He's approval. Eesha Kamran's macOS walkthrough runs on `main` after the merge (working agreement 4).
 
 ## Story Traceability
