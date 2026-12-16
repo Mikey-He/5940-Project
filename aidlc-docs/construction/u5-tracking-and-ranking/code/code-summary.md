@@ -169,14 +169,14 @@ Skills: `skills/track-applications/SKILL.md`, `skills/rank-this-job/SKILL.md`, a
 Local (Windows 11, Node 24), on the checkpoint 6 changes:
 - build (bundle unchanged), `build:demo`, typecheck, lint, format check, dependency check and `npm audit` (0 vulnerabilities) pass;
 - `test:coverage`: 53 files, 1,084 passed and 14 skipped, thresholds met. Branch coverage: `core/fit.ts` 98.8%, `core/tracker.ts` 95.5%, `core/linkKey.ts` and `core/csv.ts` 100%, `tools/u5.ts` 91.1% (lines 98.5%), `files.ts` 92.2%;
-- 1,000 property runs (seed 1140611559): 1,052 passed and 14 skipped;
+- 1,000 property runs (seeds 1140611559 and, on the final code, 1854789041): 1,052 passed and 14 skipped each time;
 - 37 page tests, 15 replay tests, 32 performance cases;
 - `claude plugin validate --strict` passes.
 
 CI runs on this branch (7 jobs each):
-- passed: 49855948276 (checkpoint 1), 49859020916 (checkpoint 2), 49864323345 (checkpoint 3), 49865955057 (checkpoint 4), 49867345407 (checkpoint 5), 49874520298 (`f920fd6`);
+- passed: 49884537877 (`c0c9ea9`, final), 49881278800 (`62dcc3e`, diagnostic), 49855948276 (checkpoint 1), 49859020916 (checkpoint 2), 49864323345 (checkpoint 3), 49865955057 (checkpoint 4), 49867345407 (checkpoint 5), 49874520298 (`f920fd6`);
 - 49855879407 (`146ad9f`) was cancelled, because the next push replaced it;
-- 49872988738 (`4764b70`) failed one job. On Ubuntu with Node 26, `update_status` took 224 ms at the 95th percentile, against an enforced budget of 200 ms (see CI timings).
+- 49872988738 (`4764b70`), 49879125871 (`c3fad91`) and 49883197302 (`c342f0f`) each failed one job on Ubuntu Node 26 against the enforced 200 ms: `update_status` 224 ms, `resolve_pending_update` 225 ms and `undo_last_change` 236 ms at the 95th percentile (CI timings below).
 
 ### CI timings
 
@@ -189,8 +189,12 @@ On Ubuntu, the three U5 tools that are timed on a freshly reseeded season swung 
 | 49867345407 | 20 / 8 | 2 / 1 | 2 / 1 |
 | 49872988738 | 11 / 224 (failed) | 1 / 166 | 1 / 1 |
 | 49874520298 | 14 / 7 | 1 / 114 | 1 / 1 |
+| 49879125871 (log truncated) | 226 / 9 | 4 / 225 (failed) | 17 / 2 |
+| 49881278800 (diagnostic) | 10 / 111 | 2 / 1 | 2 / 1 |
+| 49883197302 (target per call) | 15 / 17 | 1 / 1 | 1 / 236 (failed) |
+| 49884537877 (final, re-measure rule) | 210 / 9 | 2 / 129 | 2 / 2 |
 
-Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms. `resolve_pending_update` writes a single change and is 1 ms in other runs, so the tool code is not the cause.
+Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms with the original measurement. The target-per-call variant, which was reverted, measured `update_status` at 237 to 262 ms on Windows (not enforced). `resolve_pending_update` writes a single change and is 1 ms in other runs, so the tool code is not the cause.
 
 Two measurement changes did not remove it:
 - truncating the write-ahead log after each reseed (`c3fad91`; run 49879125871, `resolve_pending_update` 225 ms);
@@ -202,7 +206,9 @@ The diagnostic run 49881278800 (`62dcc3e`) found two things:
 
 So each commit's fsync (`synchronous = FULL`, unchanged) waits on the shared runner's disk.
 
-Following Mikey He's timebox, the two changes and the diagnostic were reverted. In their place is the measurement rule for shared CI runners (`nfr-design-patterns.md` 8): where budgets are enforced, a tool that misses its budget is measured once more on a freshly seeded season, and the test fails only if the second measurement also misses. Both measurements are reported, and the budgets and the product are unchanged. The rule was checked locally with a temporary 1 ms budget: two measurements, then a failure. The final CI run is in the audit entry. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
+Following Mikey He's timebox, the two changes and the diagnostic were reverted. In their place is the measurement rule for shared CI runners (`nfr-design-patterns.md` 8): where budgets are enforced, a tool that misses its budget is measured once more on a freshly seeded season, and the test fails only if the second measurement also misses. Both measurements are reported, and the budgets and the product are unchanged. The rule was checked locally with a temporary 1 ms budget: two measurements, then a failure.
+
+Final CI run 49884537877 (`c0c9ea9`): all 7 jobs passed. No second measurement was needed, so CI has not exercised the rule yet. The slowdown was still visible, with `update_status` at 210 ms on Ubuntu Node 22 (not enforced) and `resolve_pending_update` at 129 ms on Node 26. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
 
 ## 4. Decisions Made During Code Generation
 
