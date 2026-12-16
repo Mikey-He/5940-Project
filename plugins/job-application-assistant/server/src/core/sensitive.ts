@@ -67,10 +67,7 @@ export const SENSITIVE_CATEGORIES = Object.freeze(
 );
 
 export type Classification =
-  | ListName
-  | "ambiguous"
-  | "sensitive_unknown"
-  | null;
+  ListName | "ambiguous" | "sensitive_unknown" | null;
 
 function wordsOf(text: string): string[] {
   return normalizeLabel(text)
