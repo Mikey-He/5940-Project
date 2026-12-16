@@ -1287,3 +1287,19 @@ Please update the design documents first, then rebuild the pages, forms.json, th
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, change request 3 done; continuing to step 12.
 
 ---
+
+## Code Generation (U6) - Checkpoint 3 (Steps 12-14)
+**Timestamp**: 2026-12-16T03:25:52Z
+**User Input**: "(none since the change request 3 answers)"
+**AI Response**: "Step 12: demo/runs.ts (numbered run folders, created exclusively, never deleted) and demo/serve.ts (127.0.0.1 only, files from memory through an allowlist, the four security headers on every response, POST /submit with the 64 KB limit, content type, schema check and exclusive file names, busy port stops with the message, method-path-status log lines); 18 tests in test/demo/serve.test.ts. Step 13: decided from the step 1 result and written into nfr-design-patterns.md 1.2 step 3 first: demo:save checks that the VACUUM INTO copy is in rollback journal mode through openReadOnly instead of setting it, so src/db.ts needs no writable non-WAL handle; demo/save.ts with 9 tests (one, file permissions, runs on macOS and Linux only). Step 14: playwright.config.ts (Chromium only, retries 0, traces on failure), a worker fixture that imports demo/serve.ts directly (recorded in patterns 5.2 and section 6), and 32 page tests including the three React-style cases and one test or more per change request 3 behavior; 32 passed on three runs in a row. Impact check: requirements.md and stories.md unchanged. Local checks: bundle unchanged; build:demo, typecheck, lint, format:check, check:deps pass; npm audit 0 vulnerabilities; test:coverage 25 files, 554 passed, 11 skipped (platform skips); demo/runs.ts 88.6%, save.ts 95.5%, serve.ts 92.7% lines. The CI workflow does not run the page tests until step 17."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3. Pushed; stopping for Mikey He's manual check in Chrome (plan Question 4 A, with the change request 3 dropdowns).
+
+---
+
+## Code Generation (U6) - Checkpoint 3 Manual Check Prompt
+**Timestamp**: 2026-12-16T03:25:52Z
+**User Input**: "(none)"
+**AI Response**: "Prompt to Mikey He: Checkpoint 3 is pushed. Please run the manual check in Chrome: start the server with npm run demo:serve -- --new-run, open http://127.0.0.1:5940/form-2.html?applicant=a, have Claude in Chrome read the page and fill two React-style fields on page 1, and try one of each new dropdown (form 2 State, whose list is added at the end of the page; form 1 School, whose results appear after about half a second; form 1 Degree and State, worded differently from the résumé; form 1 Country then State). Tell me what Claude in Chrome filled, flagged or missed, and whether the React-style fields kept their values."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, checkpoint 3, waiting for Mikey He.
+
+---

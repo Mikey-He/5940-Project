@@ -30,7 +30,7 @@ demo-results/
 
 1. Opens the live database with `openReadOnly` (section 4.1). Claude Code may still be running.
 2. Writes `db/<name>.db` in the latest run with `VACUUM INTO ?`, the target path bound as a parameter. SQLite writes a complete, consistent copy that includes changes still in the write-ahead log. The target must not exist; the helper refuses to overwrite.
-3. Opens the new copy (its own file, not yet an input) and sets `PRAGMA journal_mode = DELETE`, so the scorer can later open it read-only without `-wal` or `-shm` side files. Closes it.
+3. Opens the new copy read-only (section 4.1) and checks that `PRAGMA journal_mode` is `delete`, so the scorer can later open it read-only without `-wal` or `-shm` side files. SQLite writes a `VACUUM INTO` copy in rollback mode (confirmed in Code Generation step 1); if the check ever fails, `demo:save` removes the copy it has just made and stops with a message. No handle that writes is opened on the copy, so `src/db.ts` needs no writable handle outside WAL mode (changed in Code Generation, 2026-12-16: check instead of set). Closes it.
 4. Copies `jobapp.log` and, if present, `jobapp.log.1` from the database's folder to `db/<name>.jobapp.log` and `db/<name>.jobapp.log.1` (the log lives beside the database, BR-LOG).
 5. Applies U1's file protection to the copies (owner-only on macOS and Linux, BR-DB-2), although the data is synthetic.
 
@@ -147,7 +147,7 @@ So, as with React: typing is kept; `el.value = "x"` (with or without an `input` 
 
 ### 5.2 Page tests
 
-- A Playwright worker fixture starts the fixture server on port 0 with a temporary run folder and gives its address as `baseURL`; the test then reads the submission files from that folder. Whether the fixture imports `demo/serve.ts` directly or the built `.build/demo/serve.js` is settled in Code Generation.
+- A Playwright worker fixture starts the fixture server on port 0 with a temporary run folder and gives its address as `baseURL`; the test then reads the submission files from that folder. The fixture imports `demo/serve.ts` directly: Playwright's own TypeScript loader runs it, so `test:pages` needs no `build:demo` first (settled in Code Generation step 14, 2026-12-16).
 - Every test listens for the page's `securitypolicyviolation` events and console errors and fails if any occur (U6-SEC-2, BR-FORM-12).
 - The accessibility test reads each page's accessibility tree and checks every catalog field's accessible name and section heading (U6-USE-1).
 
@@ -166,7 +166,7 @@ So, as with React: typing is kept; `el.value = "x"` (with or without an `input` 
 | `npm run demo:save -- <name> <database path>` | Builds, then copies a data folder into the latest run (section 1.2) |
 | `npm run demo:score` | Builds, then scores every run and writes the reports and the summary |
 | `npm run demo:resumes` | Builds, then writes the résumé and cover-letter PDFs into `fixtures/applicants/` |
-| `npm run test:pages` | Playwright tests (needs `build:demo` first if the built server is used) |
+| `npm run test:pages` | Playwright tests (the worker fixture imports `demo/serve.ts` directly; no build needed) |
 
 `demo:save` is a fourth entry point added by Q2 A; `tech-stack-decisions.md` is updated to list it.
 

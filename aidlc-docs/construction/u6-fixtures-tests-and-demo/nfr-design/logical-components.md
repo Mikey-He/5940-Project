@@ -54,7 +54,7 @@ Text alternative: Chrome loads the fixture pages from the fixture server and pos
 | L2 | Fixture pages and page runtime | `fixtures/forms/*.html`, `controls.js`, `style.css` | Browser events | `POST /submit` with the page's own state | React-style tracking (patterns 5.1); no inline script or style (4.2) |
 | L3 | Fixture server | `demo/serve.ts` | HTTP requests on 127.0.0.1 | Pages from memory; submission files via L4 | Allowlist and headers (4.2); failure table (1.4) |
 | L4 | Run store | `demo/runs.ts` | `--new-run` or none | Run folder paths; next or latest run number | Exclusive folder creation (1.1) |
-| L5 | Copy helper | `demo/save.ts` | Name and live database path | `db/<name>.db` and logs in the latest run | `VACUUM INTO` through L6, then rollback journal mode (1.2) |
+| L5 | Copy helper | `demo/save.ts` | Name and live database path | `db/<name>.db` and logs in the latest run | `VACUUM INTO` through L6, then a read-only check of rollback journal mode (1.2) |
 | L6 | Read-only database handle | `src/db.ts` `openReadOnly` (U1 file, U6 change) | Database path | Read-only `Db` | Version check, no writes (4.1) |
 | L7 | Résumé generator | `demo/resumes.ts`, `demo/pdf.ts` | `applicant.json` | `resume.pdf`, `cover-letter.pdf` | Fixed bytes, uncompressed text (U6-REL-4) |
 | L8 | Schemas | `demo/schemas.ts` | - | Zod schemas and types for every file | One validation style; value-free errors (4.3) |
