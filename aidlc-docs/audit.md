@@ -1490,3 +1490,21 @@ CQ3: Yes, clarify the wording. Please apply your proposed wording to FR-3.3 in r
 **Context**: CONSTRUCTION - U2 Functional Design complete; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran reviews the stage afterwards on GitHub.
 
 ---
+
+## U2 Functional Design - Approval
+**Timestamp**: 2026-12-16T08:15:00Z
+**User Input**: "I reviewed the U2 functional design, including the new FR-3.3 and US-3.2 wording, and approve it. Continue to NFR Requirements.
+
+For U2's NFR stages, please build on U1's NFR baseline: U2 runs in the same server with the same database, logging and security rules. Ask only about what is new or different for U2 (for example file reading and hashing, document size limits, extraction timing, answer search speed), and state in the plan which U1 requirements U2 inherits unchanged instead of asking about them again."
+**AI Response**: "Recorded U2 Functional Design as approved by Mikey He, including the FR-3.3 and US-3.2 wording (requirements version 2.5). Starting U2 NFR Requirements on U1's NFR baseline: the plan lists the U1 requirements U2 inherits unchanged and asks only about what is new for U2."
+**Context**: CONSTRUCTION - U2 Functional Design approved (Mikey He); U2 NFR Requirements starting. Eesha Kamran reviews the Functional Design stage afterwards on GitHub.
+
+---
+
+## U2 NFR Requirements - Plan and Questions
+**Timestamp**: 2026-12-16T08:30:00Z
+**User Input**: (none new; acting on Mikey He's message of 2026-12-16T08:15:00Z)
+**AI Response**: "Wrote `construction/plans/u2-profile-preferences-and-answers-nfr-requirements-plan.md` on U1's NFR baseline, as Mikey He asked. It lists the U1 requirements U2 inherits unchanged (U1-PERF-1, 2, 4, 5; U1-SCALE-1 to 3; U1-AVAIL-1; U1-CONC-1 to 3; U1-SEC-1 to 12; U1-REL-1 to 5; U1-COMP-1 to 3; U1-MAINT-1 to 6; U1-TEST-2 to 7; U1-USE-1 and 2) and two new requirements that follow from the design without a question (concurrent saves treat a key collision as a duplicate; no file contents leave the server). 11 questions, each with a Recommendation line and a blank [Answer]: tag, only on what is new: document tool timing (Q1), how files are hashed (Q2), online-only cloud files (Q3), which paths are refused (Q4), capacity of answers and profile records (Q5, which replaces U1-PERF-3 for U2), setup conversation timing (Q6), extraction accuracy (Q7), a labeled wording list for the sensitive phrase list (Q8), coverage (Q9, which replaces U1-TEST-1 for U2), protection of sensitive answers at rest (Q10), checking the skill (Q11). Added the U2 Functional Design review row for Eesha Kamran in aidlc-state.md. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U2 NFR Requirements, step 1 done, step 2 waiting for answers
+
+---
