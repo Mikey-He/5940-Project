@@ -37,6 +37,7 @@ import {
   type Db,
 } from "./db.js";
 import { errorMeta, log, openLog } from "./log.js";
+import { clearKeptOriginals as clearKeptPages } from "./store/runs.js";
 import {
   createToolLayer,
   registerAll,
@@ -285,7 +286,7 @@ export type MainOptions = {
   platform?: NodeJS.Platform;
   now?: () => Date;
   processExists?: (pid: number) => boolean;
-  /** Discards this process's kept originals (BR-MEM-2); U3 provides the real store. */
+  /** Discards this process's kept pages (BR-MEM-2); the real store is U3's `store/runs.ts`. */
   clearKeptOriginals?: () => void;
   /** Install the process-level crash handlers and signal listeners (off in unit tests). */
   installProcessHandlers?: boolean;
@@ -303,7 +304,7 @@ export async function main(options: MainOptions = {}): Promise<void> {
   const platform = options.platform ?? process.platform;
   const now = options.now ?? (() => new Date());
   const exists = options.processExists ?? processExists;
-  const clearKeptOriginals = options.clearKeptOriginals ?? (() => undefined);
+  const clearKeptOriginals = options.clearKeptOriginals ?? clearKeptPages;
   const install = options.installProcessHandlers ?? true;
 
   let db: Db | undefined;

@@ -2972,3 +2972,11 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 2
 
 ---
+
+## U3 Code Generation - Checkpoint 3
+**Timestamp**: 2026-12-16T20:56:04Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Step 7 done: store/runs.ts (one withWrite per call, the ownership guard, the re-plan transition, the kept store changed only after commit, noteReadBack in the verified transaction, the fill-sheet close, count-only logs) and tools/u3.ts replace the four stubs; db.ts gains the run helpers and the json_each rule lookup; lifecycle passes the real clearKeptOriginals. plan_fill refuses a duplicate ref. The performance test's setup calls were brought forward from step 10 so CI stays green (variants and season data stay in step 10). 32 tool tests including P-U3-8 and P-U3-9; stub tests replaced. No requirement, story or design change. Local checks passed (1,179 tests, 37 page, 15 replay). Checkpoint 2 CI passed. Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 3
+
+---

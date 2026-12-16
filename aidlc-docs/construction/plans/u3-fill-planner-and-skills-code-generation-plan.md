@@ -188,7 +188,7 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 3 - Run store and tools
 
-- [ ] Step 7 - `src/store/runs.ts` and `src/tools/u3.ts`, replacing the four stubs:
+- [x] Step 7 - `src/store/runs.ts` and `src/tools/u3.ts`, replacing the four stubs:
   - each tool's transaction (`nfr-design-patterns.md` 2), with fresh reads and the `json_each` rule lookup in `db.ts`;
   - the ownership check through `ToolContext`;
   - the re-plan transition;
@@ -203,6 +203,15 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
   Stories: US-2.1 to US-2.5, US-7.1, US-7.2, US-9.2, US-9.4.
   - Checkpoint 3: local checks; bundle rebuilt; commit and push; CI on all jobs.
+  - Done 2026-12-16 (step 7):
+    - `store/runs.ts`: `planFill`, `recordFilled`, `recordVerified`, `undoPage`, `closeRun`, each one `withWrite` through `runCall` (the guard, the work, and `after`, which changes the kept store only after the commit); the kept store (`clearKeptOriginals`, and `keptPageOf`/`keptRunCount` for tests); the RUN_STATE_INVALID and INVALID_INPUT messages in `runMessages`.
+    - `db.ts`: `enabledRulesFor` (one `json_each` statement), `lastPage`, `pageCount`, `updatePage`, `deletePageFields`, `setFieldResult`, `clearFieldResults`.
+    - `tools/u3.ts`: the four handlers, logging counts only (events `fill_planned`, `fill_recorded`, `fill_verified`, `run_closed`).
+    - Registry: the four U3 entries with samples and `setup`; `stubTool` exported for the test-only stub. `lifecycle.ts` passes the real `clearKeptOriginals`.
+    - `plan_fill` refuses a ref listed twice with INVALID_INPUT (DE 1: refs are unique on the page; the field rows' key needs it).
+    - Brought forward from step 10 so CI stays green: `test/performance.test.ts` sends each entry's `setup` calls first and puts the returned `runId` into the measured input. The named variants and U3's season data stay in step 10. Locally: `plan_fill` p95 8 ms, `record_fill_result` 5 ms, `undo_page` 3 ms, `close_run` 4 ms.
+    - Tests: `test/u3/tools.test.ts` (32 tests: every run rule through the tool layer, ownership, the kept store, the all-or-nothing writes for each tool, result sizes, P-U3-8 model-based and P-U3-9). Stub tests replaced (default 3): `registry.test.ts` checks that no tool is a stub and covers the stub path with a test-only entry; `stdout.test.ts` expects NOT_FOUND from `undo_page` on an unknown run.
+    - Local checks: build (bundle rebuilt), `build:demo`, typecheck, lint, format, audit (0), `check:deps`, 1,179 tests passed and 14 skipped with coverage, 37 page tests, 15 replay tests. Checkpoint 2 CI passed on all jobs.
 
 ### Checkpoint 4 - Read-back script, fill test, performance, concurrency
 

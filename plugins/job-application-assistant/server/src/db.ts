@@ -695,6 +695,101 @@ export function closeRuns(
   return { runs, pages };
 }
 
+// ---------- Fill runs (U3 nfr-design-patterns.md 2) ----------
+// Called inside the caller's withWrite (1.1). Every lookup uses a primary key or an index of
+// migration 1; the rule lookup is one cached statement for any number of fingerprints.
+
+const ENABLED_RULES_FOR = `SELECT ${RULE_COLUMNS} FROM "rules" WHERE "enabled" = 1 AND "control_fingerprint" IN (SELECT value FROM json_each(?)) ORDER BY rowid`;
+const LAST_PAGE = `SELECT ${columnsOf("run_pages").map(quote).join(", ")} FROM "run_pages" WHERE "run_id" = ? ORDER BY "page_index" DESC LIMIT 1`;
+const PAGE_COUNT = `SELECT COUNT(*) AS n FROM "run_pages" WHERE "run_id" = ?`;
+const UPDATE_PAGE = `UPDATE "run_pages" SET ${columnsOf("run_pages")
+  .map((c) => `${quote(c)} = ?`)
+  .join(", ")} WHERE "run_id" = ? AND "page_index" = ?`;
+const DELETE_PAGE_FIELDS = `DELETE FROM "run_fields" WHERE "run_id" = ? AND "page_index" = ?`;
+const SET_FIELD_RESULT = `UPDATE "run_fields" SET "decided_by" = ?, "outcome" = ? WHERE "run_id" = ? AND "page_index" = ? AND "ref" = ?`;
+const CLEAR_FIELD_RESULTS = `UPDATE "run_fields" SET "decided_by" = NULL, "outcome" = NULL WHERE "run_id" = ? AND "page_index" = ?`;
+
+/** The enabled rules whose control fingerprint is one of `fingerprints` (U3 Q2 A: read fresh). */
+export function enabledRulesFor(
+  db: Db,
+  fingerprints: readonly string[],
+): Row<"rules">[] {
+  const rows = statement(db, ENABLED_RULES_FOR).all(
+    JSON.stringify(fingerprints),
+  ) as Record<string, unknown>[];
+  return rows.map((r) => decode("rules", r));
+}
+
+/** The run's last page (its current page), if it has any. */
+export function lastPage(db: Db, runId: string): Row<"run_pages"> | undefined {
+  const row = statement(db, LAST_PAGE).get(runId) as
+    Record<string, unknown> | undefined;
+  return row === undefined ? undefined : decode("run_pages", row);
+}
+
+/** The number of pages of a run. */
+export function pageCount(db: Db, runId: string): number {
+  const row = statement(db, PAGE_COUNT).get(runId) as { n: number };
+  return row.n;
+}
+
+/** Writes every column of a validated page row into the page with the same run and index. */
+export function updatePage(db: Db, row: Row<"run_pages">): number {
+  return Number(
+    statement(db, UPDATE_PAGE).run(
+      ...encode("run_pages", row),
+      row.run_id,
+      row.page_index,
+    ).changes,
+  );
+}
+
+/** Deletes a page's field rows (a re-plan replaces them, U3 BR-ENT-5). */
+export function deletePageFields(
+  db: Db,
+  runId: string,
+  pageIndex: number,
+): number {
+  return Number(
+    statement(db, DELETE_PAGE_FIELDS).run(runId, pageIndex).changes,
+  );
+}
+
+/** Sets one field's `decided_by` and `outcome`; both are checked by the run_fields row schema. */
+export function setFieldResult(
+  db: Db,
+  key: { runId: string; pageIndex: number; ref: string },
+  decidedBy: Row<"run_fields">["decided_by"],
+  outcome: Row<"run_fields">["outcome"],
+): number {
+  const check = rowSchemas.run_fields.shape;
+  if (
+    !check.decided_by.safeParse(decidedBy).success ||
+    !check.outcome.safeParse(outcome).success
+  )
+    throw new RowInvalidError("run_fields");
+  return Number(
+    statement(db, SET_FIELD_RESULT).run(
+      decidedBy,
+      outcome,
+      key.runId,
+      key.pageIndex,
+      key.ref,
+    ).changes,
+  );
+}
+
+/** Clears the page's decisions and outcomes (undo returns the page to planned, U1 BR-RUN-4). */
+export function clearFieldResults(
+  db: Db,
+  runId: string,
+  pageIndex: number,
+): number {
+  return Number(
+    statement(db, CLEAR_FIELD_RESULTS).run(runId, pageIndex).changes,
+  );
+}
+
 // ---------- Tracker and jobs (U5 nfr-design-patterns.md 2, 4, 5) ----------
 // Called inside the caller's withWrite or withRead (1.1). Every lookup uses an index of migration 1.
 

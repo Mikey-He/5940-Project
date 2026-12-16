@@ -176,14 +176,31 @@ describe("performance (U1-TEST-6)", () => {
                   expect(registered.ok, JSON.stringify(registered)).toBe(true);
                 }
               }
-              const before = server.logLines().length;
               // U5: the export never replaces a file, so each call writes a new one, outside the
               // data folder (U5-PERF-2).
               const args =
                 tool.name === "export_tracker_csv"
                   ? { ...base, path: exportPath(attempt * 1000 + i) }
                   : sample;
-              const result = await server.callTool(tool.name, args);
+              // U3 NFR Design Q1 A: the setup calls go first to the same server, untimed, and the
+              // runId the first returns goes into the later calls and the measured input.
+              let runId: string | undefined;
+              const withRun = (input: unknown): unknown =>
+                runId === undefined
+                  ? input
+                  : { ...(input as Record<string, unknown>), runId };
+              for (const call of tool.setup ?? []) {
+                const done = await server.callTool(
+                  call.tool,
+                  withRun(call.input),
+                );
+                expect(done.ok, JSON.stringify(done)).toBe(true);
+                const got = (done as { data?: { runId?: unknown } }).data
+                  ?.runId;
+                if (typeof got === "string") runId = got;
+              }
+              const before = server.logLines().length;
+              const result = await server.callTool(tool.name, withRun(args));
               expect(result.ok, JSON.stringify(result)).toBe(true);
               // The log line comes on standard error, which can be read after the answer on
               // standard output: wait up to 2 seconds for it.

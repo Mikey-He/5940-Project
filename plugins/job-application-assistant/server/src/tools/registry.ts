@@ -9,6 +9,7 @@ import { checkpointTruncate, deleteAll, vacuum, type Db } from "../db.js";
 import type { ServerSelf } from "../core/runOwner.js";
 import { log } from "../log.js";
 import * as u2 from "./u2.js";
+import * as u3 from "./u3.js";
 import * as u4 from "./u4.js";
 import * as u5 from "./u5.js";
 
@@ -80,7 +81,11 @@ const stubHandler = (unit: Unit) => (): Result<never> => ({
   message: notImplementedMessage(unit),
 });
 
-function stubTool<N extends ToolName>(
+/**
+ * U1's stub (BR-ERR-4). Since U3 no registered tool is a stub; tests build one with it to keep the
+ * NOT_IMPLEMENTED path covered (U3 Code Generation plan, default 3).
+ */
+export function stubTool<N extends ToolName>(
   name: N,
   unit: Unit,
   purpose: string,
@@ -116,6 +121,30 @@ function u2Tool<N extends ToolName>(
     reseed: false,
     handler,
     ...perf,
+  };
+}
+
+/**
+ * A built U3 tool. `setup` lists the calls the performance test sends first to the same server,
+ * putting the returned runId into the next calls (U3 nfr-design-patterns.md 6.1).
+ */
+function u3Tool<N extends ToolName>(
+  name: N,
+  purpose: string,
+  sample: z.input<(typeof toolInputSchemas)[N]>,
+  handler: ToolEntry<N>["handler"],
+  setup?: readonly SetupCall[],
+): ToolEntry<N> {
+  return {
+    name,
+    description: `${purpose} ${DATA_NOT_INSTRUCTIONS}`,
+    input: toolInputSchemas[name],
+    unit: "U3",
+    stub: false,
+    sample,
+    reseed: false,
+    handler,
+    ...(setup === undefined ? {} : { setup }),
   };
 }
 
@@ -211,6 +240,12 @@ const deleteMyData: ToolEntry<"delete_my_data"> = {
 // season (test/helpers/seed.ts) has an application, a pending proposal and a job with these IDs.
 const RUN = "run_1b4e28ba-2fa1-4d3b-9a7c-2b9f1c6e8d01";
 const APP = "app_0d9c8b7a-6f5e-4d3c-9b2a-1f0e9d8c7b6a";
+/** U3: a page of one field, planned on the season data (the 200-field variant is step 10's). */
+const U3_PLAN_SAMPLE = {
+  pageUrl: "https://jobs.example.com/apply/1",
+  fields: [{ ref: "f1", label: "Email", type: "text" as const }],
+  mode: "browser" as const,
+};
 const PROP = "prop_3c2b1a09-8f7e-4d6c-a5b4-93827160fedc";
 const JOB = "job_7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d";
 export const SAMPLE_IDS = {
@@ -329,34 +364,76 @@ const entries: AnyToolEntry[] = [
     },
     u2.saveAnswerTool,
   ),
-  // ----- U3: fill runs -----
-  stubTool(
+  // ----- U3: fill runs (built in U3 Code Generation step 7) -----
+  u3Tool(
     "plan_fill",
-    "U3",
-    "Plans one action per field for a page of an application form and starts or continues a fill run.",
-    {
-      pageUrl: "https://jobs.example.com/apply/1",
-      fields: [{ ref: "f1", label: "Email", type: "text" }],
-      mode: "browser",
-    },
+    "Plans one action per field of the page Claude read in its own tab, and starts a fill run or continues one with runId: the next page after close_run next_page, or the same page again while it is planned (after adding a section). Returns the plan, the page fingerprint and the sections to add. Read every control by the teach-a-fix rules, with entryHeading; leave out password, hidden and disabled controls; set markedSensitive on a sensitive question the plan might miss.",
+    U3_PLAN_SAMPLE,
+    u3.planFillTool,
   ),
-  stubTool(
+  u3Tool(
     "record_fill_result",
-    "U3",
-    "Records the page's values before filling (phase filled) or the values read back after filling (phase verified).",
-    { runId: RUN, phase: "filled", originalValues: [{ ref: "f1", value: "" }] },
+    "Phase filled, before typing anything: the page's current values (originalValues), the values Claude will type that the plan did not give (approvedValues) and the planned fields left alone (notTyped); returns alreadyFilled, the refs not to type. Phase verified, after the batch: every planned field's read-back from the fixed read-back script; returns the review list (labels and reasons, never values).",
+    {
+      runId: RUN,
+      phase: "filled",
+      originalValues: [{ ref: "f1", value: "" }],
+      approvedValues: [
+        { ref: "f1", value: "student@example.com", decidedBy: "student" },
+      ],
+    },
+    u3.recordFillResultTool,
+    [{ tool: "plan_fill", input: U3_PLAN_SAMPLE }],
   ),
-  stubTool(
+  u3Tool(
     "undo_page",
-    "U3",
-    "Returns the original values of the current page so Claude can put them back.",
+    "Returns the original values of the current page, so Claude can put them back, and returns the page to planned. Only the current page can be undone.",
     { runId: RUN },
+    u3.undoPageTool,
+    [
+      { tool: "plan_fill", input: U3_PLAN_SAMPLE },
+      {
+        tool: "record_fill_result",
+        input: {
+          runId: RUN,
+          phase: "filled",
+          originalValues: [{ ref: "f1", value: "" }],
+          approvedValues: [
+            { ref: "f1", value: "student@example.com", decidedBy: "student" },
+          ],
+        },
+      },
+    ],
   ),
-  stubTool(
+  u3Tool(
     "close_run",
-    "U3",
-    "Closes the current page or the whole fill run.",
+    "Closes the current verified page (next_page), or the page and the run (done, or abandoned from any state, for example when Claude's tab was closed). Never submits anything: the student checks and submits the form.",
     { runId: RUN, reason: "done" },
+    u3.closeRunTool,
+    [
+      { tool: "plan_fill", input: U3_PLAN_SAMPLE },
+      {
+        tool: "record_fill_result",
+        input: {
+          runId: RUN,
+          phase: "filled",
+          originalValues: [{ ref: "f1", value: "" }],
+          approvedValues: [
+            { ref: "f1", value: "student@example.com", decidedBy: "student" },
+          ],
+        },
+      },
+      {
+        tool: "record_fill_result",
+        input: {
+          runId: RUN,
+          phase: "verified",
+          readBacks: [
+            { ref: "f1", value: "student@example.com", decidedBy: "student" },
+          ],
+        },
+      },
+    ],
   ),
   // ----- U4: rules -----
   u4Tool(
