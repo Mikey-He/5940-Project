@@ -39,9 +39,10 @@
 ## Plan
 
 - [x] Step 1 - Analyze the U5 NFR requirements and the U1, U2 and U4 patterns (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below. Check the answers for vague answers and contradictions, and ask clarification questions if needed.
-- [ ] Step 3 - Update the requirements and design first if an answer changes them (working agreement 2)
-- [ ] Step 4 - Write `nfr-design-patterns.md`:
+- [x] Step 2 - Mikey He answers the questions below. Check the answers for vague answers and contradictions, and ask clarification questions if needed.
+  - 2026-12-16: all 6 answered A by Mikey He. No vague answer or contradiction.
+- [x] Step 3 - Update the requirements and design first if an answer changes them (working agreement 2)
+- [x] Step 4 - Write `nfr-design-patterns.md`:
   - the reused patterns
   - the message decision under the lock
   - the export pipeline and its file access
@@ -50,12 +51,13 @@
   - result bounds
   - tests and CI (fixture tests, two-process cases, performance, sizes)
   - traceability and extension compliance
-- [ ] Step 5 - Write `logical-components.md`:
+- [x] Step 5 - Write `logical-components.md`:
   - server modules (the C22 and C23 cores in `src/core/`, storage in `src/store/`, the tools in `src/tools/u5.ts`, the export's file access)
   - the two skills
   - test components (fixture tests, CSV parser and example files, generators)
   - shared resources
-- [ ] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
+- [x] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
+  - 2026-12-16: Q5 A applied to the functional design first: the shared normalization (NFKC, `toLowerCase()`, Unicode white space) in `domain-entities.md` section 2, the message ID (section 4) and `evidenceKey` (section 10), and properties P-U5-5 and P-U5-11 in `business-rules.md`. `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md` (neither states how text is compared). Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -80,7 +82,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - 1 MB fits in memory easily, and a write to a slow cloud folder never holds the database. The exclusive create is the overwrite guard, and removing the file on failure meets U5-REL-2. A crash between create and remove can leave a partial file, but in a folder the student chose and under a name they gave, so they can see it.
 
-[Answer]:
+[Answer]: A. Reason: 1 MB fits in memory easily, and a slow cloud folder must never hold the database. I accept that a crash in the middle of the write can leave a partial file, because it sits in a folder I chose under a name I gave. (Mikey He, 2026-12-16)
 
 ## Question 2
 Where does the export's file access live? U2's ESLint rule allows `node:fs` only in `src/files.ts` (documents), `src/db.ts`, `src/log.ts` and `src/lifecycle.ts`.
@@ -93,7 +95,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - U2 made `files.ts` the single place that reads a student's files so it can be reviewed and tested as one; writing them belongs there too, and no lint rule changes.
 
-[Answer]:
+[Answer]: A. Reason: files.ts is already the one place that touches my own files, so writing them belongs there too and the lint rule stays as it is. (Mikey He, 2026-12-16)
 
 ## Question 3
 The company count (BR-AUTO-3) and the identity match without a link (BR-IDN-2, 3) compare `identityKey(company)` and `identityKey(role)`, which are not stored columns. How are they found?
@@ -111,7 +113,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the volume is small, the comparison stays one pure function that the properties test, and U5 keeps its "no migration" property. B is only worth it at volumes no student reaches.
 
-[Answer]:
+[Answer]: A. Reason: at 500 applications the comparison takes far under a millisecond, so a migration is not worth it, and the rule stays one function the properties test. (Mikey He, 2026-12-16)
 
 ## Question 4
 How does `list_applications` compute display status, sort and page (DE 7, BR-NR-4)?
@@ -128,7 +130,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - No response depends on `now` and the cutoff, and the sort puts applications without a date applied last. Keeping both in the pure core means the properties (P-U5-12) test exactly what students get, and 500 rows sort in well under the budget.
 
-[Answer]:
+[Answer]: A. Reason: No response and the order then live in one place, and the tests check exactly what I will see. (Mikey He, 2026-12-16)
 
 ## Question 5
 How is text normalized for the keys (`identityKey`, `messageKey` for the message hash, `evidenceKey`), so that the same text gives the same key whatever it was copied from?
@@ -150,7 +152,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - postings and emails copied from browsers and PDFs often carry non-breaking spaces, ligatures and decomposed accents. Without NFKC a correct quote can be refused as `EVIDENCE_MISSING`, or the same message pasted twice can get two IDs.
 
-[Answer]:
+[Answer]: A. Reason: I paste postings and emails from PDFs and web pages all the time. A correct quote must not be refused, and the same message pasted twice must get one ID. (Mikey He, 2026-12-16)
 
 ## Question 6
 U5-TEST-5 replays all 28 U6 messages through `update_status` "with the expected Claude classifications". The fixture holds the label, the expected status and mode, and the application for clear messages, but not the exact call Claude would make for an uncertain or instruction message (for example message 20's `alsoMatches`, or no call at all for message 24). Where do those calls come from?
@@ -163,4 +165,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the calls are an assumption about Claude, not a fact about the messages, so they belong with the test that relies on them. The demo (step 8) is where Claude's real classifications are measured.
 
-[Answer]:
+[Answer]: A. Reason: how Claude calls the tools for an uncertain message is an assumption about Claude, not a fact about the message, so it belongs with the test. The demo measures Claude's real calls. (Mikey He, 2026-12-16)

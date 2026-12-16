@@ -2528,3 +2528,31 @@ Q7: A, with one addition. If none of the fixture applications has a company name
 **Context**: CONSTRUCTION - U5 NFR Design, plan and questions
 
 ---
+
+## U5 NFR Design - Answers
+**Timestamp**: 2026-12-16T16:57:30Z
+**User Input**: "My answers to the U5 NFR Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: 1 MB fits in memory easily, and a slow cloud folder must never hold the database. I accept that a crash in the middle of the write can leave a partial file, because it sits in a folder I chose under a name I gave.
+
+Q2: A. Reason: files.ts is already the one place that touches my own files, so writing them belongs there too and the lint rule stays as it is.
+
+Q3: A. Reason: at 500 applications the comparison takes far under a millisecond, so a migration is not worth it, and the rule stays one function the properties test.
+
+Q4: A. Reason: No response and the order then live in one place, and the tests check exactly what I will see.
+
+Q5: A. Reason: I paste postings and emails from PDFs and web pages all the time. A correct quote must not be refused, and the same message pasted twice must get one ID.
+
+Q6: A. Reason: how Claude calls the tools for an uncertain message is an assumption about Claude, not a fact about the message, so it belongs with the test. The demo measures Claude's real calls."
+**AI Response**: "Answers Q1-Q6 copied into the plan word for word with Mikey He's name. No vague answer or contradiction. Updating the functional design first for Q5 (NFKC, locale-independent lowercasing and Unicode white space in identityKey, messageKey and evidenceKey), then writing nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U5 NFR Design, answers received
+
+---
+
+## U5 NFR Design - Documents Written
+**Timestamp**: 2026-12-16T16:59:24Z
+**User Input**: (Mikey He's answers logged in "U5 NFR Design - Answers".)
+**AI Response**: "Design first: Q5 A added the shared normalization (NFKC, toLowerCase(), Unicode white space) for identityKey, messageKey and evidenceKey to U5 domain-entities.md sections 2, 4 and 10, and widened properties P-U5-5 and P-U5-11 in business-rules.md. Wrote nfr-design-patterns.md (reused patterns; decisions under the write lock; the export pipeline in four phases with writeNewFile in files.ts under one 10-second deadline; lookups without stored keys; the tracker list read once and computed in the pure core; text normalization; result bounds and log counts; tests and CI including the expected-call table for the 28 fixture messages; changes to earlier files) and logical-components.md (four pure cores, two stores, tools/u5.ts, files.ts extended, the two skills, test components, shared resources). Impact check: no change to requirements.md or stories.md. Waiting for Mikey He's approval."
+**Context**: CONSTRUCTION - U5 NFR Design, documents written
+
+---

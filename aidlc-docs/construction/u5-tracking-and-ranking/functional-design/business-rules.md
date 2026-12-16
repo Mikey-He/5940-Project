@@ -157,13 +157,13 @@ Entities are in `domain-entities.md` (DE sections); flows are in `business-logic
 | P-U5-2 | `linkKey` is idempotent: `linkKey("https://" + linkKey(x)) = linkKey(x)` | Idempotence (PBT-03) |
 | P-U5-3 | CSV round trip: exporting any list of applications (any Unicode text, commas, quotes, line breaks, leading `= + - @ ' `, tab or CR) and reading the file back with the test parser gives the same cells (NFR-5.3) | Round trip (PBT-02) |
 | P-U5-4 | Every exported cell that starts with `= + - @`, tab or CR starts with `'` in the file | Invariant (PBT-03) |
-| P-U5-5 | Message ID from text: changing case or white space gives the same ID; the ID matches U1's message ID bound | Invariant (PBT-03) |
+| P-U5-5 | Message ID from text: changing case or white space, or replacing text with an NFKC-equivalent form (a non-breaking space, a decomposed accent), gives the same ID; the ID matches U1's message ID bound | Invariant (PBT-03) |
 | P-U5-6 | After any sequence of message proposals: no application moved backwards, to Submitted, or out of Offer or Rejected; no `low` proposal or proposal with more than one candidate was applied; no application with `student_edited_at` set was changed by a message | Invariant (PBT-03) |
 | P-U5-7 | Recording the same message twice: the second call is `DUPLICATE_IGNORED` and the database is unchanged | Idempotence (PBT-03) |
 | P-U5-8 | Undo round trip: an applied change followed by `undo_last_change` restores the status, and `applied_at` when the change was to Submitted | Round trip (PBT-02) |
 | P-U5-9 | Score: always 0-100; at most 35 with a deal-breaker; never lower when one judgement score rises; unchanged by adding unknowns | Invariant (PBT-03) |
 | P-U5-10 | Hard constraints: the deal-breakers and unknowns equal a reference derivation from the facts and questionnaire (the rule of U6 `domain-entities.md` 7). Every deal-breaker contains the word U6's scorer matches. | Invariant (PBT-03) |
-| P-U5-11 | Evidence: any substring of the posting text, with its case, spacing or quote marks changed, is found; a quote containing a word absent from the text is not | Invariant (PBT-03) |
+| P-U5-11 | Evidence: any substring of the posting text, with its case, spacing or quote marks changed or with NFKC-equivalent characters, is found; a quote containing a word absent from the text is not | Invariant (PBT-03) |
 | P-U5-12 | No response: the display status is `no_response` exactly when the status is Submitted and the last change is at least the cutoff in days old | Invariant (PBT-03) |
 | P-U5-13 | No log line written by a U5 tool contains a company, role, link, evidence or posting text from its input | Invariant (PBT-03) |
 | P-U5-14 | `compare_jobs` order: scores never increase down the list; every unranked job comes after every ranked one | Invariant (PBT-03) |

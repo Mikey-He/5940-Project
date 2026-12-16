@@ -37,7 +37,8 @@ The key is the host, then the path, then `?` and the parameters when any remain.
 | With a link | The existing entry has the same `link_key` |
 | Without a link | The existing entry also has no link, and the same `identityKey(company)` and `identityKey(role)` |
 
-- `identityKey(text)`: lowercase; every run of characters that are not letters or digits becomes one space; trimmed. "Globex, Inc." and "globex inc" are the same.
+- `identityKey(text)`: normalized (below); every run of characters that are not Unicode letters or digits becomes one space; trimmed. "Globex, Inc." and "globex inc" are the same.
+- **Normalization** shared by `identityKey`, `messageKey` and `evidenceKey` (U5 NFR Design Q5 A, Mikey He, 2026-12-16): Unicode NFKC first (a non-breaking space, full-width letters, ligatures and composed or decomposed accents become one form), then `toLowerCase()` (independent of the computer's language setting); every Unicode white space character counts as white space. So text copied from a PDF or a web page gives the same key as the same text typed.
 - An entry with a link never merges with one without a link.
 - Applications and jobs follow the same rule, each table on its own.
 
@@ -79,7 +80,7 @@ Every status change is one `status_changes` row (U1). The kinds of change:
 | `confidence` | `high` or `low` (ignored for source `student`) |
 | `alsoMatches` | optional list of 1-5 distinct `app_` IDs, not including `applicationId`: other applications the message could belong to (message source only) |
 
-**Message ID**: `messageId` as given; or `txt-` followed by the lowercase hexadecimal SHA-256 of the message text after `messageKey` normalization (lowercase, every run of white space becomes one space, trimmed). This is 68 characters, within U1's bound. The same message pasted twice, with different spacing or case, gives the same ID.
+**Message ID**: `messageId` as given; or `txt-` followed by the lowercase hexadecimal SHA-256 of the message text after `messageKey` normalization (the shared normalization of section 2, then every run of white space becomes one space, trimmed). This is 68 characters, within U1's bound. The same message pasted twice, with different spacing or case, gives the same ID.
 
 **Stored source** (`pending_updates.source`, JSON): `{ kind: "message", messageId, sentOn? }`. The text is never stored.
 
@@ -169,7 +170,7 @@ The file format:
 
 ## 10. Evidence (Q15 A, CQ1 A)
 
-`evidenceKey(text)`: lowercase; quote marks removed (`"`, `'`, and the typographic quotes and apostrophes); every run of white space becomes one space; trimmed.
+`evidenceKey(text)`: the shared normalization of section 2; quote marks removed (`"`, `'`, and the typographic quotes and apostrophes); every run of white space becomes one space; trimmed.
 
 A quote is found when its `evidenceKey` is a substring of the posting text's `evidenceKey`.
 
