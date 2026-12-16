@@ -2073,3 +2073,29 @@ Q6: A scripted walkthrough before the completion message: I teach the school com
 **Context**: CONSTRUCTION - U4 NFR Design plan, waiting for answers
 
 ---
+
+## U4 NFR Design - Answers
+**Timestamp**: 2026-12-17T12:30:00Z
+**User Input**: "U4 NFR Design answers (Mikey He). Use the recommendation for all five:
+
+Q1: Agreed. For Claude, count only page-waiting time toward the 5-second step and 20-second rule limits; the replay keeps real time. Otherwise a correct rule could be disabled just because the model took a few seconds to think, and the student's teaching would be wasted. Reword U4-PERF-2 and BR-RSH-4 first, and record that this changes what I approved in NFR Requirements.
+
+Q2: Build the scan terms on every call. A cache could miss a value another session just saved, and the scan is fast enough without one.
+
+Q3: A temporary SQLite trigger in the test database, so the shipped code has no test hook.
+
+Q4: Limits passed in as parameters, with one place defining the numbers, so the tests don't wait for real.
+
+Q5: Look again 250 ms after the first new list appears, so a second list that is still opening is caught instead of guessed past."
+**AI Response**: "Answers copied into the plan with Mikey He's name; no vague answer or contradiction. U4-PERF-2 and BR-RSH-4 reworded first (Q1), with a note that this changes the NFR Requirements Mikey He approved; then nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U4 NFR Design, answers received
+
+---
+
+## U4 NFR Design - Written; Approval Prompt
+**Timestamp**: 2026-12-17T13:00:00Z
+**User Input**: (none new; acting on Mikey He's answers of 2026-12-17T12:30:00Z)
+**AI Response**: "Changed first: U4-PERF-2 and BR-RSH-4 (wall-clock limits for the executor, page-waiting time only for Claude), recorded in the U1/U4 changes table as a change to the NFR Requirements Mikey He approved; BR-RPL-6 corrected (the replay uses U6's per-worker fixture server, as the page tests do; it said port 5940, the demo server). Written: construction/u4-rule-learning/nfr-design/nfr-design-patterns.md (reused patterns; migration 3 with the partial unique index; propose_rule in one withWrite with the scan inside it; conditional disable; scan terms per call; the limit constants in core/rules.ts; executor deadline; Claude's waiting budget; list fallback with the 250 ms second look; replay as a second Playwright project; temporary-trigger test; short-limit tests; two-process, performance, property and coverage tests; safety functions in core/ruleSafety.ts so the 90% branch threshold applies per file) and logical-components.md. Impact on requirements.md and stories.md: none. Presenting the standardized 2-option completion message to Mikey He."
+**Context**: CONSTRUCTION - U4 NFR Design complete, waiting for approval
+
+---

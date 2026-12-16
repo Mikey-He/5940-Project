@@ -40,9 +40,10 @@
 ## Plan
 
 - [x] Step 1 - Analyze the U4 NFR requirements and the U1 and U2 patterns (above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below. Check the answers for vague answers and contradictions, and ask clarification questions if needed.
-- [ ] Step 3 - Update the requirements and design first if an answer changes them (working agreement 2)
-- [ ] Step 4 - Write `nfr-design-patterns.md`:
+- [x] Step 2 - Mikey He answers the questions below. Check the answers for vague answers and contradictions, and ask clarification questions if needed.
+  - 2026-12-16: all 5 answered A by Mikey He. No vague answer or contradiction.
+- [x] Step 3 - Update the requirements and design first if an answer changes them (working agreement 2)
+- [x] Step 4 - Write `nfr-design-patterns.md`:
   - the reused patterns
   - the rule write and disable
   - the scan
@@ -51,12 +52,13 @@
   - the replay and executor
   - tests and CI
   - traceability and extension compliance
-- [ ] Step 5 - Write `logical-components.md`:
+- [x] Step 5 - Write `logical-components.md`:
   - server modules (C11 in `src/store/rules.ts`, C12 in `src/core/rules.ts`, the tools in `src/tools/u4.ts`, migration 3 in `db.ts`)
   - the teach-a-fix skill
   - test components (executor, replay, fixtures)
   - shared resources
 - [ ] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
+  - 2026-12-16: U4-PERF-2 and BR-RSH-4 reworded first (Q1), recorded as a change to the approved NFR Requirements; BR-RPL-6 corrected (the replay uses the per-worker fixture server, not port 5940). `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -81,7 +83,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the limit exists to stop a stuck page, not a slow model. B would disable correct rules because of model latency. A still stops a page that keeps Claude waiting, and keeps the replay's strict wall-clock check.
 
-[Answer]:
+[Answer]: A. Agreed. For Claude, count only page-waiting time toward the 5-second step and 20-second rule limits; the replay keeps real time. Otherwise a correct rule could be disabled just because the model took a few seconds to think, and the student's teaching would be wasted. Reword U4-PERF-2 and BR-RSH-4 first, and record that this changes what I approved in NFR Requirements. (Mikey He, 2026-12-16)
 
 ## Question 2
 How does `propose_rule` get the terms the scan looks for (BR-SCN)?
@@ -97,7 +99,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is the same pattern as U2's answer search and fits the 200 ms budget. A cache in one server process would not see changes made by another session (U1-CONC-1), so it could miss a value that was just saved.
 
-[Answer]:
+[Answer]: A. Build the scan terms on every call. A cache could miss a value another session just saved, and the scan is fast enough without one. (Mikey He, 2026-12-16)
 
 ## Question 3
 How does the test for U4-REL-1 (`propose_rule` is all or nothing) make the second write fail?
@@ -112,7 +114,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it tests the real transaction and the real SQL, and keeps test seams out of the shipped bundle.
 
-[Answer]:
+[Answer]: A. A temporary SQLite trigger in the test database, so the shipped code has no test hook. (Mikey He, 2026-12-16)
 
 ## Question 4
 How do the executor tests check the 5-second and 20-second limits?
@@ -128,7 +130,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - same behavior, fast tests, and one source for the numbers. That keeps the skill text and the replay from drifting apart.
 
-[Answer]:
+[Answer]: A. Limits passed in as parameters, with one place defining the numbers, so the tests don't wait for real. (Mikey He, 2026-12-16)
 
 ## Question 5
 When does the list fallback (BR-RSH-6) decide that exactly one new list appeared?
@@ -143,4 +145,4 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - B can pick one list while another is still opening, which is the guess the fallback must not make. C would make every unlinked dropdown take 5 seconds. A short second look catches lists that open together at a small cost.
 
-[Answer]:
+[Answer]: A. Look again 250 ms after the first new list appears, so a second list that is still opening is caught instead of guessed past. (Mikey He, 2026-12-16)
