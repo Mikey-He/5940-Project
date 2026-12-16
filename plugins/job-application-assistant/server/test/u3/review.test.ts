@@ -444,6 +444,14 @@ describe("the rules that ran (BR-RB-5)", () => {
   });
 });
 
+/** PAGE with the ask_claude field planned for another reason. */
+const withAsk = (reason: string): KeptPlan => ({
+  ...PAGE,
+  plan: PAGE.plan.map((x) =>
+    x.ref === "ask" ? { ref: "ask", action: "ask_claude", reason } : x,
+  ),
+});
+
 describe("the review list (domain-entities.md 9)", () => {
   it("groups the fields by how their value was decided, with no values", () => {
     const fill = fillOf(APPROVED, [], ["fill"]);
@@ -522,22 +530,36 @@ describe("the review list (domain-entities.md 9)", () => {
     expect(review.teachOffer).toEqual(["Email", "School"]);
   });
 
-  it("offers to teach an ask_claude field left blank, never a sensitive one", () => {
+  it("offers to teach an ask_claude field left blank only when its control could not take the profile value (BR-TOF-1)", () => {
     const fill = fillOf(
       APPROVED.filter((a) => a.ref !== "ask"),
       [["ask", "claude_undecided"]],
     );
-    const review = reviewList(
+    // "no profile fact for this label": a fix cannot supply a missing fact (walkthrough finding 8).
+    const missing = reviewList(
       PAGE,
       fill,
       outcomes(PAGE, fill, goodReads()),
       [],
     );
-    expect(review.teachOffer).toEqual(["Middle name"]);
-    expect(review.groups.flagged).toContainEqual({
+    expect(missing.teachOffer).toEqual([]);
+    expect(missing.groups.flagged).toContainEqual({
       label: "Middle name",
       reason: REASON_TEXT.no_match,
     });
+    for (const code of ["needs_section", "no_match"] as const) {
+      const page = withAsk(REASON_TEXT[code]);
+      expect(
+        reviewList(page, fill, outcomes(page, fill, goodReads()), [])
+          .teachOffer,
+      ).toEqual([]);
+    }
+    // "the options are worded differently": the control could not take the value.
+    const differ = withAsk(REASON_TEXT.options_differ);
+    expect(
+      reviewList(differ, fill, outcomes(differ, fill, goodReads()), [])
+        .teachOffer,
+    ).toEqual(["Middle name"]);
   });
 
   it("is ready when every field is ok or skipped", () => {

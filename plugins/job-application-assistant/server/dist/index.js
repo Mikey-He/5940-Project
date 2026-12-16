@@ -33126,7 +33126,9 @@ var NEVER_TAUGHT = /* @__PURE__ */ new Set([
 ]);
 function teachable(field, action, outcome) {
   if (NEVER_TAUGHT.has(action.action)) return false;
-  const offered = outcome === "failed" || outcome === "readback_mismatch" || action.action === "ask_claude" && outcome === "flagged";
+  const offered = outcome === "failed" || outcome === "readback_mismatch" || // Only a control that could not take the profile's value; never a field blank because the
+  // profile has no value for it (BR-TOF-1, walkthrough finding 8).
+  action.action === "ask_claude" && action.reason === REASON_TEXT.options_differ && outcome === "flagged";
   return offered && checkEligible(field).ok;
 }
 function reviewList(page, fill, results, disabledRules) {

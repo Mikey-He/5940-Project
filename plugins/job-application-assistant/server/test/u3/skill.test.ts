@@ -112,6 +112,26 @@ describe("the fill-application skill", () => {
     expect(SKILL).toContain("and N more (ask to see them)"); // BR-APR-9
     expect(SKILL).toContain("never judge a match yourself"); // BR-RB-4
     expect(SKILL).toContain("Never continue the old run in another tab"); // BR-TAB-5
+    // Walkthrough findings 1, 2, 3, 5, 7 and 9 (2026-12-16).
+    expect(SKILL).toContain(
+      "Give this notice at the start of every fill, in every permission mode",
+    ); // BR-PRM-1
+    expect(SKILL).toContain(
+      "Never say you will allow, answer or skip a permission prompt",
+    );
+    expect(SKILL).toContain(
+      "`/add-dir <folder>`, or start Claude Code with `--add-dir <folder>`",
+    );
+    expect(SKILL).toContain("**Country of the address.**"); // BR-APR-11
+    expect(SKILL).toContain(
+      "Never do this for a question about citizenship, nationality or the right to work.",
+    );
+    expect(SKILL).toContain("A disabled control that waits for another field"); // BR-ENT-6
+    expect(SKILL).toContain("start the list with it: quote its first words"); // BR-APR-8
+    expect(SKILL).toContain(
+      "a field the script returned is never sent as `null`",
+    );
+    expect(SKILL).toContain("never suggest pressing Enter or another key"); // BR-TOF-3
     // FR-2.3 version 2.13, BR-APR-10: a saved answer for an ask_claude field, approved first.
     expect(SKILL).toContain(
       "call `find_answers` with the label as the question",

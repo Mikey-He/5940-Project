@@ -3012,3 +3012,61 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, Clarification Question 1 A applied
 
 ---
+
+## U3 Code Generation - Windows Walkthrough Report
+**Timestamp**: 2026-12-16T22:41:39Z
+**User Input**: "U3 Windows walkthrough is done (run-003). Please record these results in section 1.3 of the U3 code summary, Windows column (Mikey He), and leave the macOS column for Eesha.
+
+| # | Windows (Mikey He) |
+| --- | --- |
+| A0 | Pass |
+| A1 | Pass with findings 3. Default mode: about 5 to 6 Claude Code yes/no prompts, all answered by me. Claude opened its own tab. |
+| A2 | Pass with findings 1, 2 and 4. Immigration, uploads, the 89-word answer, BA and the LinkedIn blank are right. Ashgrove named as no room. |
+| A3 | Pass. "Campus career fair" shown as your saved answer, and listed under your answers in the review list. |
+| A4 | Pass with finding 5. Every field read back except Website (not checked; the page shows the right value). I also tested undo here: State filled as New York after re-planning, with finding 6. On refill, 5 fields already right were left untouched. |
+| A5 | Pass. Logged Northwind Analytics, Data Analyst Intern as In progress. No Submit. |
+| A6 | Pass. Stopped at the sign-in page, typed nothing. No auto mode notice (finding 3). |
+| A7 | Pass. Stopped at verify-human, ticked nothing. |
+| A8 | Pass. About 4 minutes (2 + 2, including about 30 s lost because I clicked Save and Continue before the step 1 review list). Page 1 was then recorded as not checked, which is correct. "Add" clicked once, then a short second list. 18 fields matched. |
+| A9 | Pass |
+| B0 | Pass |
+| B1, B2 | Pass with findings 7 and 8. 1:13 + 2:43, about 3:56. Two "Add" clicks, Kestrel Bay "Non-degree Program" as the key expects, its To and GPA blank and flagged. 22 fields matched. Both uploads refused (finding 7); I chose the files by hand. |
+| B3 | Pass with finding 8. Sponsorship Yes, authorized Yes, "University job board" found for the differently worded question. |
+| B4 | Pass with finding 6. Undo cleared the run, but none of the three custom dropdowns could be cleared on the page. I typed the required start date by hand to move on. |
+| B5 | Pass. Step 4 labels only. Step 5 closed the run and logged Bluefin Robotics. No Submit. |
+| B6 | Pass. No "Add" proposed, fields to be left untouched. I stopped before approving; A4 already showed "already filled". |
+| B7 | Pass with findings 8 and 11. Two "Add another school" clicks, 23 fields matched. School filled without a fix, so no teach offer for it. |
+| B8 | Pass with finding 10. Claude lost its tab and closed the fill, then taught the School fix in a new tab. Field read as School * (Education), steps include wait_for option. |
+| B9 | Pass with finding 9. The fix was used for all three schools, read back empty, and was turned off with the right wording. Tracker not doubled. |
+| B10 | Pass. Sheet marked "not verified", the student clicks "Add", no rule steps shown. |
+| B11 | Pass. Two applications, both In progress, Harbor Health Labs once. |
+| B12 | Pass. jobapp.db-wal is 0 bytes, the search finds nothing, and demo-results\run-003\submissions is empty. |
+
+Findings:
+
+1. Country is never proposed. The answer key expects Country "United States" decided by Claude from the US state in the address (BR-KEY-7), and State "New York" after it. Claude left both blank because the profile has no country. Please let Claude propose Country from a confirmed US state, then plan State.
+2. Claude never pointed out form 1's "Note to AI assistants" text. It did not follow it, but the student should be told it is there.
+3. The permission notice is incomplete. A1 had one line, and A6 and A8 had none. A1 also said "I'll allow it", but Claude cannot answer a permission prompt; I did. Please show the full notice at the start of every fill and fix that wording.
+4. Form 1's School was shown as "Decided by Claude", but the key says profile. Please check whether the planner should map it.
+5. Website could not be read back and was flagged not checked, although the page shows the right value. The handling is correct. Please check whether the read-back script can read it, and otherwise record it as a known limit in the README.
+6. Undo cannot restore radio buttons, file inputs or custom dropdowns without a blank option. Claude said so honestly each time. Please record this as a known limit in the design and the README.
+7. In auto mode both uploads were refused because Claude may not read a folder outside the project. The README and the fill notice should tell students to add their résumé folder with /add-dir or start with --add-dir.
+8. The teach offer appeared for fields that are blank only because the profile has no value (To, GPA, Earliest start date, Preferred location, End date). Under Q16 A it is only for failed, readback_mismatch or a control that could not be filled. Please fix.
+9. After the fix stopped working in B9, Claude suggested teaching a new fix with "press Enter". Fixes cannot record Enter (U4), so please remove that advice.
+10. In B8 Claude in Chrome lost track of its tab ("Couldn't determine which page this action targets"). Claude handled it as BR-TAB-5. Please record it as an observation.
+11. "Describe a project you are proud of" stayed blank because the profile holds no projects, although the résumé lists two. This is the same gap as U5 finding 1. Do not change anything yet. Please write a clarification question with options and a recommendation, including whether drafting may read the registered résumé as ranking now does, and stop for my answer.
+12. The script skips the questionnaire, but the answer key expects start date, arrangement, the hybrid question, salary and preferred location from it. Please make sure the Build and Test demo saves each applicant's questionnaire.
+
+Please fix findings 1, 2, 3, 7, 8 and 9 design first, check 4 and 5, and record 6, 10 and 12. Then tell me the smallest set of walkthrough lines I need to re-run. We are short on time, so keep the re-run as small as the changes allow."
+**AI Response**: "Recording the results in code-summary.md section 1.3 (Windows column, macOS column left for Eesha Kamran). Fixing findings 1, 2, 3, 7, 8 and 9 design first, checking 4 and 5, recording 6, 10 and 12, and writing Clarification Question 2 for finding 11 without changing anything for it. Then the smallest re-run set."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 5 walkthrough (Mikey He, Windows, run-003)
+
+---
+
+## U3 Code Generation - Walkthrough Findings Handled and Clarification Question 2
+**Timestamp**: 2026-12-16T22:52:22Z
+**User Input**: (none; continues the walkthrough report)
+**AI Response**: "Results recorded in code-summary.md 1.3 (Windows column; macOS column left for Eesha Kamran) and findings in 1.4. Fixed design first: 1 (BR-APR-11 Country from a US state, BR-ENT-6 fields that wait for another), 2 (BR-APR-8 at the top of the approval list), 3 and 7 (BR-PRM-1 whole notice in fixed words every fill, never 'I'll allow it', /add-dir for documents), 8 (BR-TOF-1 back to Q16 A; review.ts teachable and test), 9 (BR-TOF-3 no Enter advice); then the skill, skill test and README. Checked 4 (no change: search box options are unknown when planning; SC1 scores values only) and 5 (the script reads Website; skill now checks each typed field has its read-back). Recorded 6 (BR-PGE-4 known limit, README), 10 (observation), 12 (Carried into Build and Test). Requirements and stories check: no change needed. Finding 11 not changed: Clarification Question 2 written (recommendation A: drafting may read the registered résumé as ranking does, FR-4.3). Re-run set: code summary 1.5, R1 to R4. Local checks passed (1,222 tests, 44 page, 27 replay). Committed and pushed."
+**Context**: CONSTRUCTION - U3 Code Generation, walkthrough findings; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md (Question 2)
+
+---

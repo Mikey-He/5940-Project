@@ -271,6 +271,14 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
     - Skill: the `ask_claude` step calls `find_answers` and proposes a saved answer that is exactly one option, as "your saved answer"; the approval list, the `decidedBy` sources and the review group name follow. The skill test checks the new lines.
     - Walkthrough lines A3 and B3, and the README's approval-list line, updated.
     - Local checks: build, typecheck, lint, format, `check:deps`, 1,222 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests.
+  - Step 13 walkthrough run by Mikey He on Windows (run-003, commit `14688e3`): every line passed, 12 findings; results in `code/code-summary.md` 1.3 and 1.4. Handled the same day:
+    - Fixed design first, then code and skill: findings 1 (BR-APR-11, BR-ENT-6), 2 (BR-APR-8), 3 and 7 (BR-PRM-1), 8 (BR-TOF-1; `core/review.ts` and its test), 9 (BR-TOF-3). Skill sections 1, 3, 4, 5, 7, 8 and 9 and the skill test; README.
+    - Checked: 4 (no change; note on BR-OPT-2) and 5 (the script reads Website; skill section 8 now checks every typed field carries its read-back).
+    - Recorded: 6 (BR-PGE-4 known limit, README), 10 (observation), 12 (`aidlc-state.md` "Carried into Build and Test").
+    - Finding 11: Clarification Question 2, not changed, waiting for Mikey He's answer.
+    - Requirements and stories check: no change (FR-2.3 covers Country from a confirmed US state; the teach offer narrowing returns to Functional Design Q16 A).
+    - Re-run set in `code/code-summary.md` 1.5 (R1 to R4: applicant `a`, form 1 in auto mode, one stop page, delete).
+    - Local checks: build, typecheck, lint, format, `check:deps`, audit 0, 1,222 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests.
 
 ### Checkpoint 6 - Summary and completion
 

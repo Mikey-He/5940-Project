@@ -32,3 +32,42 @@ C) Other (please describe after [Answer]: tag below)
 Recommendation: A - the student saved that answer to reuse it, U6's approved key already expects it, and the value still goes through the approval list before typing (FR-4.4), so nothing is typed that the student did not see. Option B would make the demo show a saved answer that the plugin never uses.
 
 [Answer]: A. Reason: I saved that answer so it would be reused, U6's approved key already expects it, and it still goes through the approval list before anything is typed. B would change the key to hide a gap in the plugin. Please make the FR-2.3 change and the design changes first, then the skill, and then give me the walkthrough to run. (Mikey He, 2026-12-16)
+
+---
+
+## Clarification Question 2 (walkthrough finding 11)
+
+**Raised**: 2026-12-16, from Mikey He's Windows walkthrough (run-003), line B7
+
+### What was found
+
+On form 3, "Describe a project you are proud of" stayed blank and flagged for applicant `b`, although the résumé lists two projects. The answer key expects a draft there (`kind: draft`, `decidedBy: claude`) for every applicant: 4 decisions with form-3-changed. SC1 counts a blank draft as incorrect (U6 BR-SC1-3, BR-SC1-4).
+
+The cause is the same as U5 walkthrough finding 1:
+- U2's profile holds contact, education and experience entries; it has no projects, skills or job bullets.
+- The fill skill drafts only from the confirmed profile, and may read no file except to upload it ("No shell and no files"). FR-4.3 says Claude drafts "from the job description".
+- U5 solved its case (skills fit) by letting the rank skill read the registered résumé from the path `get_document` returns (U5 BR-SKL-6, Clarification Question 1 A). The résumé text is used only for the judgement and never stored, logged or put in a tool input.
+
+Nothing has been changed for this finding.
+
+### Question
+Where may a drafted answer get the student's facts, such as a project?
+
+A) **From the confirmed profile and the registered résumé, as ranking does:**
+- For an `answer` field with no fitting saved answer, Claude may call `get_document` with `kind: "resume"` and read the PDF at the path it returns. The fill skill's "no files" rule gets this one exception, the same as U5 BR-SKL-6.
+- Claim rule, as in U5: every statement about the student in the draft comes from the confirmed profile or the résumé. Nothing is invented, and the job description is used only for what the employer wants.
+- The draft is shown in full in the approval list with its word count, and says it uses the résumé. It is typed only after approval (FR-4.4), and saved only if the student asks (`save_answer`).
+- The résumé text itself is never stored, logged or put in a tool input. Only the approved draft is sent (`check_answer`, `record_fill_result`, and `save_answer` on request), as for any written answer.
+- With no registered résumé, or when `get_document` refuses it, Claude drafts from the profile alone or leaves the field blank and flagged, and says why.
+- Changes, design first: FR-4.3 (requirements 2.14); US-4.x checked; U3 business-logic-model.md 2c and a new BR for drafts; then the fill skill and its test. No server code changes.
+- Re-run: one form 3 fill (the project question).
+
+B) **Add projects to the profile:** U2 extracts projects (name and one line) from the résumé, and the student confirms them like the other entries. Drafts use only confirmed facts. This changes U1's profile schema, U2's tools, the set-up-profile skill and their tests, then U3's skill. It is the cleaner model, but it reopens two merged units, and the re-run would include profile setup.
+
+C) **Keep it:** the field stays blank and flagged; the student writes it, or saves an answer to that question first with `save_answer`. Record it as a known limit in the README. The 4 draft decisions count against SC1, which allows only 3 misses in at least 60.
+
+D) Other (please describe after [Answer]: tag below)
+
+Recommendation: A - it reuses the rule you already approved for ranking, needs no server or schema change, and keeps the same protections: the draft is shown in full and typed only after you approve it, and the résumé text is never stored, logged or sent to a tool. B is better long term but reopens U1 and U2 this late. C would cost 4 misses, more than the 3 SC1 allows.
+
+[Answer]:
