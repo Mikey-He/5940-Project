@@ -1971,3 +1971,43 @@ Open the pull request from u2-profile-preferences-and-answers into main, wait fo
 **Context**: CONSTRUCTION - U4 Functional Design, step 1 done, waiting for answers
 
 ---
+
+## U4 Functional Design - Answers
+**Timestamp**: 2026-12-17T08:00:00Z
+**User Input**: "U4 Functional Design answers (Mikey He). Use the recommendation for all twelve:
+
+Q1: Index-free references. The fingerprint ignores the entry index on purpose, so a rule taught on my first school must not type that school into my second school's field.
+
+Q2: Profile references, {{field.value}}, or a literal that is one of the proposal's options. A rule should record how to operate a control, not which answer to pick, so the degree dropdown rule works for every applicant.
+
+Q3: Fixed words: control, list, option. In my checkpoint 3 manual check the dropdown's list was rendered at the end of the page body, so the target must find the list wherever the page puts it, not rely on one page's selectors.
+
+Q4: Always type the whole value. It works on every fixture control and needs no extra syntax to check.
+
+Q5: Replace exact profile matches with references, then scan with the same terms SC3 uses, so a rule that passes the scan also passes SC3.
+
+Q6: No rules for sensitive, immigration, upload or open-question fields. A rule fills without asking, and those answers must stay the student's decision every time.
+
+Q7: At least one type or select step and one read-back step last, with the normalized comparison shared with U3. A rule that never reads back could fail silently.
+
+Q8: One enabled rule per fingerprint, disabled on the first failed read-back and never re-enabled. That matches FR-5.5 and keeps the evidence SC4 checks.
+
+Q9: Show the label, type, dates and failure count, with migration 3. A fingerprint means nothing to a student; "your fix for School, disabled yesterday" does.
+
+Q10: The student guides, Claude acts one step at a time and records only what it actually did, then reads back and asks before saving. Claude can't see the student's own clicks, so this is the only way the saved steps are proven to work.
+
+Q11: A committed fixtures/rules.json replayed in CI for all three applicants (U6 change request 7). For the demo video we will also teach one rule live, because that is the feature we want to show.
+
+Q12: Safety actions first, then a matching enabled rule when every reference resolves; an unresolved reference plans the field as if there were no rule and keeps the rule enabled."
+**AI Response**: "Answers copied into the plan with Mikey He's name. Checked for vague answers and contradictions: none, so no clarification questions. Generating domain-entities.md, business-rules.md and business-logic-model.md, then the impact check (FR-5.3, US-5.1), the U1 contract changes and U6 change request 7."
+**Context**: CONSTRUCTION - U4 Functional Design, answers received
+
+---
+
+## U4 Functional Design - Design Written; Approval Prompt
+**Timestamp**: 2026-12-17T09:00:00Z
+**User Input**: (none new; acting on Mikey He's answers of 2026-12-17T08:00:00Z)
+**AI Response**: "Written in construction/u4-rule-learning/functional-design/: domain-entities.md (index-free profile references, the three step value kinds, the targets control, list and option, the allowed step shapes, resolved steps and the expected read-back value, the stored rule with migration 3, valuesMatch, the propose_rule and list_rules results, fixtures/rules.json, the U1 contract changes), business-rules.md (BR-RSH rule shape, BR-STV step values, BR-ELG eligible fields, BR-SAN sanitizer, BR-SCN scan with SC3's terms, BR-LIFE lifecycle, BR-USE the U3 contract, BR-TCH the skill, BR-RPL the replay, BR-RPV privacy, properties P-U4-1 to P-U4-8, extension compliance), business-logic-model.md (teaching conversation with the two example rules, propose_rule order, list_rules, rules across a fill run, the replay, consumers, open items). frontend-components.md N/A (no UI). Impact check: requirements version 2.8 (FR-5.2 targets, FR-5.3 value kinds); stories US-5.1 criteria 1 and 2 reworded with a construction note; no other change. Also updated: U1 domain-entities.md (RuleStep, rules table, results), component-methods.md (propose_rule, list_rules, C11, C12), services.md S4, unit-of-work.md U4, U6 domain-entities.md and business-logic-model.md (change request 7), aidlc-state.md (U1 changes table rows, status). Presenting the standardized 2-option completion message to Mikey He."
+**Context**: CONSTRUCTION - U4 Functional Design complete, waiting for approval
+
+---

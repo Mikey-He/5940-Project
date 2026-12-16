@@ -45,8 +45,8 @@ The student pastes or describes the fields; `plan_fill` runs as in S2; Claude pr
 
 ## S4 - Teach a Fix
 **Driver**: C3. **Server**: C11, C12. **Stories**: US-5.1, US-5.2, US-9.2
-1. A control fails in S2; the student demonstrates the steps.
-2. Claude describes them with the five step types and profile values; `propose_rule` validates, fingerprints, sanitizes and scans, then stores a personal rule.
+1. A control fails in S2 (or the student asks); the student guides and Claude performs each step in the browser, recording only steps it performed (U4 Functional Design Q10 A).
+2. After a matching read-back and the student's yes, Claude sends the steps with the five step types, the targets `control`, `list` and `option`, and profile references or `{{field.value}}`; `propose_rule` validates, checks the field may have a rule, fingerprints, sanitizes and scans, then stores a personal rule, replacing an earlier rule for the same control (U4 `business-rules.md`).
 3. Later runs use the rule through S2; a read-back mismatch disables it and flags the field.
 
 ## S5 - Rule Review and Publication - REMOVED in version 2

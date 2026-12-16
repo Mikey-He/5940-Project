@@ -21,6 +21,7 @@ fixtures/                                   repository root, outside the plugin 
     a/applicant.json, b/..., c/...          applicant data (section 3)
     a/resume.pdf, a/cover-letter.pdf, ...   generated from applicant.json (business-logic-model.md section 5, BR-CHK-7)
   answer-key.json                           expected field decisions (section 4)
+  rules.json                                applicant a's two example taught rules for U4's replay (U6 change request 7, from U4 Functional Design Q11 A, Mikey He, 2026-12-16); shape in U4 domain-entities.md section 9
   messages/messages.json                    labeled messages (section 6)
   postings/postings.json                    postings (section 7)
   postings/questionnaires.json              the two questionnaires

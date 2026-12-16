@@ -41,12 +41,14 @@
 ## Plan
 
 - [x] Step 1 - Analyze unit context (done above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed
-- [ ] Step 3 - `domain-entities.md`: reference format, step value kinds, target vocabulary, stored rule (with any U1 contract change, recorded in the U1 changes table of `aidlc-state.md`), the `list_rules` view, the example rule file
-- [ ] Step 4 - `business-rules.md`: rule shape, field eligibility, sanitizer and personal-data scan, uniqueness and re-teaching, read-back judgment and disabling, rule choice in planning, privacy rules for logs and errors, testable properties (PBT-02, PBT-03)
-- [ ] Step 5 - `business-logic-model.md`: the teach-a-fix conversation step by step, `propose_rule` and `list_rules` logic, rule use and disabling across a fill run (the U3 contract), the replay harness for applicants A, B and C and the changed control
-- [ ] Step 6 - `frontend-components.md`: not applicable (U4 has no page or UI component; the skill is a conversation in Claude Code); recorded as N/A in the completion message
+- [x] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed
+  - 2026-12-16: all 12 answered A by Mikey He, each with a reason; no vague answer and no contradiction, so no clarification questions. Q11 adds a note: the demo video also teaches one rule live.
+- [x] Step 3 - `domain-entities.md`: reference format, step value kinds, target vocabulary, stored rule (with any U1 contract change, recorded in the U1 changes table of `aidlc-state.md`), the `list_rules` view, the example rule file
+- [x] Step 4 - `business-rules.md`: rule shape, field eligibility, sanitizer and personal-data scan, uniqueness and re-teaching, read-back judgment and disabling, rule choice in planning, privacy rules for logs and errors, testable properties (PBT-02, PBT-03)
+- [x] Step 5 - `business-logic-model.md`: the teach-a-fix conversation step by step, `propose_rule` and `list_rules` logic, rule use and disabling across a fill run (the U3 contract), the replay harness for applicants A, B and C and the changed control
+- [x] Step 6 - `frontend-components.md`: not applicable (U4 has no page or UI component; the skill is a conversation in Claude Code); recorded as N/A in the completion message
 - [ ] Step 7 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `domain-entities.md`, `business-rules.md` and `business-logic-model.md` written in `construction/u4-rule-learning/functional-design/`; `frontend-components.md` N/A (no UI). Impact check: requirements version 2.8 (FR-5.2 targets, FR-5.3 value kinds) and US-5.1's first two criteria reworded (whole name, no entry index), with a construction note; no other change to `requirements.md` or `stories.md`. U1 contract changes recorded in U1 `domain-entities.md`, `component-methods.md` and the U1 changes table; `services.md` S4 and `unit-of-work.md` U4 updated; U6 change request 7 recorded in U6 `domain-entities.md` and `business-logic-model.md`. Compliance summary in `business-rules.md` section 12. Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -65,7 +67,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fingerprint deliberately ignores the entry index, so the reference must too; otherwise a rule taught on the first school types that school into the second school's field.
 
-[Answer]:
+[Answer]: A. Index-free references. The fingerprint ignores the entry index on purpose, so a rule taught on my first school must not type that school into my second school's field. (Mikey He, 2026-12-16)
 
 ## Question 2
 What may a step's `value` be?
@@ -80,7 +82,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a rule should record how to operate a control, not which answer to choose; `{{field.value}}` keeps the degree dropdown rule working for every applicant without storing anything personal, and requiring a literal to be one of the proposal's options proves it came from the page.
 
-[Answer]:
+[Answer]: A. Profile references, {{field.value}}, or a literal that is one of the proposal's options. A rule should record how to operate a control, not which answer to pick, so the degree dropdown rule works for every applicant. (Mikey He, 2026-12-16)
 
 ## Question 3
 What does a step's `target` name?
@@ -95,7 +97,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fingerprint matches the same kind of control on different forms, so the target must not depend on one page; three fixed words can hold no personal data, and the replay can run exactly what Claude runs.
 
-[Answer]:
+[Answer]: A. Fixed words: control, list, option. In my checkpoint 3 manual check the dropdown's list was rendered at the end of the page body, so the target must find the list wherever the page puts it, not rely on one page's selectors. (Mikey He, 2026-12-16)
 
 ## Question 4
 US-5.1 has Maya type part of her school's name before choosing it. How is a partial value stored?
@@ -108,7 +110,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - typing the whole value works on every fixture control, needs no extra syntax to check and sanitize, and SC4 does not depend on it.
 
-[Answer]:
+[Answer]: A. Always type the whole value. It works on every fixture control and needs no extra syntax to check. (Mikey He, 2026-12-16)
 
 ## Question 5
 What do the sanitizer and the personal-data scan do?
@@ -123,7 +125,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - replacing exact matches saves a round trip when Claude writes "Cornell University" instead of the reference, and scanning for the same terms SC3 uses means a rule that passes the scan also passes SC3.
 
-[Answer]:
+[Answer]: A. Replace exact profile matches with references, then scan with the same terms SC3 uses, so a rule that passes the scan also passes SC3. (Mikey He, 2026-12-16)
 
 ## Question 6
 Which fields may get a rule?
@@ -138,7 +140,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a rule fills a field without asking, so it must never cover a question that needs the student's approval or a written answer; uploads already have their own action.
 
-[Answer]:
+[Answer]: A. No rules for sensitive, immigration, upload or open-question fields. A rule fills without asking, and those answers must stay the student's decision every time. (Mikey He, 2026-12-16)
 
 ## Question 7
 What must a valid rule contain, and how is its read-back judged?
@@ -153,7 +155,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a rule that never reads back could fail silently, which US-9.2 forbids; the normalized comparison ignores harmless display differences without letting a different school pass, and one shared function keeps rule and non-rule fields judged alike.
 
-[Answer]:
+[Answer]: A. At least one type or select step and one read-back step last, with the normalized comparison shared with U3. A rule that never reads back could fail silently. (Mikey He, 2026-12-16)
 
 ## Question 8
 What happens on re-teaching, on a repeated proposal and on a failed read-back?
@@ -168,7 +170,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one active rule per control makes plan_fill's choice certain, keeping the disabled rule leaves the evidence SC4 checks, and disabling on the first failure is what FR-5.5 and US-9.2 ask.
 
-[Answer]:
+[Answer]: A. One enabled rule per fingerprint, disabled on the first failed read-back and never re-enabled. That matches FR-5.5 and keeps the evidence SC4 checks. (Mikey He, 2026-12-16)
 
 ## Question 9
 What does `list_rules` show?
@@ -183,7 +185,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a fingerprint means nothing to a student; the label and dates let Claude say "your fix for School, disabled yesterday after the form changed" (US-9.2), while the steps stay with the skill's own explanation.
 
-[Answer]:
+[Answer]: A. Show the label, type, dates and failure count, with migration 3. A fingerprint means nothing to a student; "your fix for School, disabled yesterday" does. (Mikey He, 2026-12-16)
 
 ## Question 10
 How does Claude capture the student's demonstration, and when is teaching offered?
@@ -198,7 +200,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - Claude cannot see the student's clicks, so the steps it records must be ones it performed; acting step by step also proves the rule works before it is saved, and nothing is saved without the student's yes.
 
-[Answer]:
+[Answer]: A. The student guides, Claude acts one step at a time and records only what it actually did, then reads back and asks before saving. Claude can't see the student's own clicks, so this is the only way the saved steps are proven to work. (Mikey He, 2026-12-16)
 
 ## Question 11
 Where do the "example taught rules" for the CI replay (US-10.3, NFR-5.4) come from?
@@ -213,7 +215,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a committed file can be checked and reviewed like the other fixtures, and running it for all three applicants proves the references and `{{field.value}}` (Question 2) work beyond the student who taught them.
 
-[Answer]:
+[Answer]: A. A committed fixtures/rules.json replayed in CI for all three applicants (U6 change request 7). For the demo video we will also teach one rule live, because that is the feature we want to show. (Mikey He, 2026-12-16)
 
 ## Question 12
 How does `plan_fill` (built in U3) choose a rule for a field?
@@ -226,4 +228,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-5.2 asks for a `rule` action whenever the fingerprint matches, the safety actions must always win, and a missing profile value is not the rule's fault, so it should not disable it.
 
-[Answer]:
+[Answer]: A. Safety actions first, then a matching enabled rule when every reference resolves; an unresolved reference plans the field as if there were no rule and keeps the rule enabled. (Mikey He, 2026-12-16)

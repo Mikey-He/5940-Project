@@ -72,6 +72,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C3 Teach-a-Fix Skill.
 - C17 replay job: Playwright step executor using C12; replay of example taught rules on the fixture forms for applicants A, B, C.
 - Tools: `propose_rule`, `list_rules`.
+- Decided in U4 Functional Design (Mikey He, 2026-12-16): index-free references and `{{field.value}}`; targets `control`, `list`, `option`; one enabled rule per control; `list_rules` with label and dates (migration 3, a U1 contract change); the example rules in `fixtures/rules.json` (U6 change request 7). Details in `construction/u4-rule-learning/functional-design/`.
 
 ## U5 - Tracking and Ranking
 
