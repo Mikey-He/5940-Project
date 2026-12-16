@@ -1562,3 +1562,35 @@ Q11: A. I'll do the Windows walkthrough with a quoted OneDrive-style path, and E
 **Context**: CONSTRUCTION - U2 NFR Design, step 1 done, step 2 waiting for answers
 
 ---
+
+## U2 NFR Design - Answers
+**Timestamp**: 2026-12-16T10:10:00Z
+**User Input**: "U2 NFR Design answers (Mikey He). For each question, use the recommendation:
+
+Q1: One read that checks the type, counts the size and hashes under a single 10-second deadline. Reading the file once is simpler and keeps the limit honest.
+
+Q2: get_document always hashes again before an upload. A modification time can stay the same after a file is replaced, and uploading the wrong résumé is worse than one extra second.
+
+Q3: Re-check after opening that it is still a regular file, and refuse Windows device names like NUL and COM1. I use Windows, and a path like C:\...\nul.pdf opening the null device is exactly the kind of thing a student could hit by accident.
+
+Q4: Fixed whole-word phrase lists, checked at server start, so a broken list stops the server the same way a broken label table does.
+
+Q5: Time the document tools in the existing performance test with a generated 10 MB file, and keep each tool's budget next to its sample input in the registry.
+
+Q6: An ESLint rule that allows file-system access only in files.ts and the U1 modules that already need it, so file reading stays in one place we can review.
+
+Q7: Read all answers once and rank them in memory. At 1,000 answers that is fast enough, and it adds no column or index.
+
+Q8: Test the time limit with a short injected timeout and a stream that never ends, so the test is fast and doesn't depend on a real cloud folder."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags; each is option A (the recommendation), as Mikey He stated. No gaps or contradictions, so no clarification questions. Writing nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U2 NFR Design, step 2 (answers received from Mikey He)
+
+---
+
+## U2 NFR Design - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T10:30:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote `construction/u2-profile-preferences-and-answers/nfr-design/nfr-design-patterns.md` and `logical-components.md`. Reused U1 patterns listed by section (write transaction with file work outside it, deduplication inside it with the unique index as a backstop, start-up sequence, shutdown, wrapper, statement cache, logging, validation and security patterns, testability and CI). New patterns from Q1-Q8 (all A): readDocument reads once under one 10-second deadline, checking the signature on the first chunk and counting bytes against stat; get_document compares size then always rehashes; stat before and fstat after opening, Windows reserved device names and device paths refused by a pure check; frozen whole-word phrase lists with checkSensitiveTable at start-up (fail closed) and a labeled wording file whose test requires a teammate labeler; ESLint allows node:fs in src only in files.ts, db.ts, log.ts, lifecycle.ts; answer search reads all rows once and ranks in the pure core; registry entries carry sampleFile and budgetMs for the performance test; tests inject a short time limit and a never-ending stream, plus a real named pipe on macOS and Ubuntu. Modules: core/profile, answers, sensitive, questionnaire, words; files.ts; store/*; tools/u2.ts. Four more planned U1 file changes added to the U1 changes table (lifecycle check, ESLint rule, registry and performance test, coverage thresholds). Impact check: no change to requirements.md or stories.md. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: Code Generation; Infrastructure Design is skipped for every unit)."
+**Context**: CONSTRUCTION - U2 NFR Design complete; approval prompt logged before asking; waiting for Mikey He's answer
+
+---

@@ -26,10 +26,12 @@
 ## Plan
 
 - [x] Step 1 - Analyze U2's NFR requirements against U1's patterns (done above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps; clarification questions if needed
-- [ ] Step 3 - `nfr-design-patterns.md`: the reused U1 patterns by section, and U2's new patterns (file reading with the time limit, type and path checks, sensitive phrase matching, answer search, the performance test for documents), each with the requirements it satisfies
-- [ ] Step 4 - `logical-components.md`: U2's modules, what each may import, and how they connect to U1's components
-- [ ] Step 5 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 2 - Mikey He answers the questions below; answers checked for gaps; clarification questions if needed
+  - 2026-12-16: all 8 answered by Mikey He with "For each question, use the recommendation", so every answer is option A; his reasons are copied verbatim below. No gaps or contradictions; no clarification questions.
+- [x] Step 3 - `nfr-design-patterns.md`: the reused U1 patterns by section, and U2's new patterns (file reading with the time limit, type and path checks, sensitive phrase matching, answer search, the performance test for documents), each with the requirements it satisfies
+- [x] Step 4 - `logical-components.md`: U2's modules, what each may import, and how they connect to U1's components
+- [x] Step 5 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `nfr-design-patterns.md` (reused U1 patterns by section; one-pass read under one deadline; always rehash; regular-file checks before and after opening and Windows device names; frozen phrase lists with a start-up check and the labeled wording file with a required labeler; the `node:fs` ESLint rule; answer search in memory; document timing in the performance test; injected time limit in tests; coverage thresholds; four more U1 file changes) and `logical-components.md` (U2 modules, import rules, skill, tests) written. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -48,7 +50,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - one pass means the bytes checked are the bytes hashed, one deadline is easy to test, and an online-only file usually blocks on its first read until the whole download finishes, so a per-chunk limit would protect no better.
 
-[Answer]:
+[Answer]: One read that checks the type, counts the size and hashes under a single 10-second deadline. Reading the file once is simpler and keeps the limit honest.
 
 ## Question 2
 Does `get_document` hash the file again before every upload, or may it skip the hash when the file looks unchanged?
@@ -61,7 +63,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - FR-1.3 says the file is confirmed unchanged before every upload, and a modification time can be kept by copy and sync tools, so skipping the hash could upload a changed résumé.
 
-[Answer]:
+[Answer]: get_document always hashes again before an upload. A modification time can stay the same after a file is replaced, and uploading the wrong résumé is worse than one extra second.
 
 ## Question 3
 How are path and file kinds checked (U2-SEC-2)?
@@ -74,7 +76,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the second check closes the gap between checking and opening, and on Windows a device name can look like a normal file name (`C:\Users\maya\nul.pdf` opens the null device), which `stat` alone does not always reveal.
 
-[Answer]:
+[Answer]: Re-check after opening that it is still a regular file, and refuse Windows device names like NUL and COM1. I use Windows, and a path like C:\...\nul.pdf opening the null device is exactly the kind of thing a student could hit by accident.
 
 ## Question 4
 How is the sensitive phrase list stored and matched (U2-SEC-4, BR-SEN-3)?
@@ -89,7 +91,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - word lists match exactly what BR-SEN-3 says (whole words), and a start-up check means a bad edit to the list can never run silently, the same protection the label table already has.
 
-[Answer]:
+[Answer]: Fixed whole-word phrase lists, checked at server start, so a broken list stops the server the same way a broken label table does.
 
 ## Question 5
 How does the performance test (U1 pattern 3.4) time `register_document` and `get_document`, which need a real file?
@@ -102,7 +104,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it keeps U1's rule that tools join the performance test from the registry without editing the test, and puts each tool's budget next to its sample.
 
-[Answer]:
+[Answer]: Time the document tools in the existing performance test with a generated 10 MB file, and keep each tool's budget next to its sample input in the registry.
 
 ## Question 6
 How are U2's modules laid out, and who may touch the file system?
@@ -117,7 +119,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - pure cores keep the properties easy to test, and the ESLint rule turns "only the registry reads documents" into something CI enforces, like U1's rule for `node:sqlite`.
 
-[Answer]:
+[Answer]: An ESLint rule that allows file-system access only in files.ts and the U1 modules that already need it, so file reading stays in one place we can review.
 
 ## Question 7
 How does `find_answers` search (U2-PERF-2: within 200 ms at 1,000 answers)?
@@ -132,7 +134,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - 1,000 short questions are tiny for one process, the scope rule for company names cannot be expressed in SQL anyway, and A needs no migration; the performance test proves the budget at 1,000 answers.
 
-[Answer]:
+[Answer]: Read all answers once and rank them in memory. At 1,000 answers that is fast enough, and it adds no column or index.
 
 ## Question 8
 How are the 10-second limit and the slow-read behavior tested without making the tests slow or depending on a real cloud folder?
@@ -145,4 +147,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - fast and deterministic, and it tests the same code path the online-only case takes; the Windows walkthrough (U2-TEST-5) covers a real OneDrive path by hand.
 
-[Answer]:
+[Answer]: Test the time limit with a short injected timeout and a stream that never ends, so the test is fast and doesn't depend on a real cloud folder.
