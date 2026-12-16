@@ -2,13 +2,9 @@
 // is parsed with the TypeScript compiler API in JavaScript mode and the tree is walked; the
 // checker is also run on small bad scripts, so a check that stopped working would be seen.
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-
-export const READ_BACK_PATH = fileURLToPath(
-  new URL("../../../skills/fill-application/read-back.js", import.meta.url),
-);
+import { READ_BACK_PATH } from "./readBackFile.js";
 
 const FORBIDDEN_CALLS = new Set([
   "click",
@@ -49,7 +45,7 @@ const nameOf = (e: ts.Expression): string | undefined =>
         : undefined;
 
 /** Every way `source` could change the page or send data, as messages; empty when read-only. */
-export function problemsOf(source: string): string[] {
+function problemsOf(source: string): string[] {
   const file = ts.createSourceFile(
     "read-back.js",
     source,

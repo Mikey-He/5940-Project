@@ -243,7 +243,7 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
 
 ### Checkpoint 5 - Skill, README; Windows walkthrough
 
-- [ ] Step 11 - `skills/fill-application/SKILL.md`, the conversation of `business-logic-model.md` 2:
+- [x] Step 11 - `skills/fill-application/SKILL.md`, the conversation of `business-logic-model.md` 2:
   - the address and own tab, the permission notice, stop pages and a closed tab;
   - reading fields by teach-a-fix's rules plus `entryHeading`;
   - Claude's decisions (FR-2.3), immigration proposals and written answers;
@@ -255,9 +255,15 @@ Recommendation: A - these are the parts of U3 that only a real browser can prove
   - page text as data.
 
   The identity test (the block equals `read-back.js`) and a skill test of the front matter and of the forbidden instructions (no navigation, save or submit click). The description is fixed (default 4). Stories: all U3 stories.
-- [ ] Step 12 - Root `README.md`, "Filling an application (U3)" (U3-USE-3); `unit-of-work.md` tree updated with the U3 files.
+- [x] Step 12 - Root `README.md`, "Filling an application (U3)" (U3-USE-3); `unit-of-work.md` tree updated with the U3 files.
 - [ ] Step 13 - The walkthrough script written into `code-summary.md` (Question 1). Mikey He runs it on Windows and reports. Findings are handled as Question 2 says.
   - Checkpoint 5: local checks; commit and push before the walkthrough; CI on all jobs.
+  - Done 2026-12-16 (steps 11 and 12; step 13's script written, the walkthrough not yet run):
+    - Step 11: `SKILL.md` follows `business-logic-model.md` 2: own tab and address, the three-part permission notice, stop pages, reading by teach-a-fix's rules plus `entryHeading` and `markedSensitive`, Claude's decisions under FR-2.3, the immigration table, written answers, the approval list with the 25-label limit, "Add" sections, the batch with `originalValues`, `approvedValues` and `notTyped`, read-back and `readBacks`, the review list and teach offer, next page, done, undo, stop and a closed tab, `log_application`, the fill sheet, and the read-back script in one block. Its description says Claude opens the full address in its own tab (default 4). `test/u3/skill.test.ts` (5 tests): the block is byte for byte `read-back.js`, and the skill never names that file; the front matter; only existing tools, and every tool and value of the conversation; no click instruction on a navigation, save or submit control; the written-down rules. `test/u3/readBackFile.ts` holds the script's path for both tests.
+    - Design note added before the commit: BR-ENT-4 now says what happens when a section has no "Add" control (form 1): Claude adds nothing and names the entries the form has no room for, in the approval list.
+    - Step 12: README "Filling an application (U3)" (U3-USE-3), and the line that said the fill tools are not built yet; `unit-of-work.md` tree with the U3 files as built.
+    - Step 13: the walkthrough script is section 1 of `code/code-summary.md`. Writing its expected results against the answer key found a gap: the key expects each applicant's saved answer in "How did you hear about us?" (a custom dropdown, 6 decisions), which U3's design leaves to `ask_claude` under FR-2.3, so it stays blank. Raised as Clarification Question 1 in `u3-fill-planner-and-skills-code-generation-clarification-questions.md`; the walkthrough waits for the answer.
+    - Local checks: build (bundle unchanged), typecheck, lint, format, `check:deps`, 1,221 tests passed and 14 skipped with coverage, 44 page tests, 27 replay tests. Checkpoint 4 CI: see the next entry.
 
 ### Checkpoint 6 - Summary and completion
 

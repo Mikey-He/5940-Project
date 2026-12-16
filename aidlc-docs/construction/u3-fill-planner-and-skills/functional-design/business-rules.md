@@ -40,7 +40,7 @@ Functional Design, 2026-12-16. Answers: plan Q1-Q16, all A (Mikey He, 2026-12-16
 | BR-ENT-1 | A field's entry number is the trailing number of its `entryHeading` minus 1. Without one, it is counted in page order among fields of the same kind: a key already seen on the page starts the next entry. The `section` is never used for the entry, and `entryHeading` is never used in a fingerprint (corrected by NFR Requirements Q1 A). |
 | BR-ENT-2 | Entries follow the profile's order (U2: confirmed records in résumé order, from 0). An entry number with no profile entry gives `skip`, "no such entry in your profile". |
 | BR-ENT-3 | `sectionsToAdd` is the number of profile entries of a kind (education, experience) that have no section on the page. Claude adds them only after approval (BR-APR-3). |
-| BR-ENT-4 | Claude may click only a control inside that section whose name starts with "Add" (form 2's "Add", form 3's "Add another school"), once per entry to add. It never clicks any other button (Q2 A). |
+| BR-ENT-4 | Claude may click only a control inside that section whose name starts with "Add" (form 2's "Add", form 3's "Add another school"), once per entry to add. It never clicks any other button (Q2 A). When the section has no such control (form 1 has one school field), the form has no room for the entry: Claude adds nothing and tells the student which entries will not be on this form, in the approval list *(Code Generation step 11, 2026-12-16)*. |
 | BR-ENT-5 | After adding, Claude reads the page again and calls `plan_fill` with the same `runId` while the page is `planned`. The new plan replaces the old one for the same page (U1 contract change). |
 
 ## 5. Option Matching (BR-OPT)

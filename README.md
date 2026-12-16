@@ -79,7 +79,7 @@ npm run check:deps      # pins, runtime allowlist, prohibited packages, workflow
 
 - Rebuild and commit `dist/index.js` whenever `src/` or the lock file changes: CI rebuilds it on every job and fails if the committed file differs.
 - Property tests print their seed. Replay a failure with `PBT_SEED=<seed> npm test`; `PBT_RUNS=1000` runs the nightly depth.
-- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). The profile, document, preference and answer tools (U2), the fix tools (U4), the tracking and ranking tools (U5) and `delete_my_data` work; the fill tools (U3) answer that they are not built yet.
+- To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). Every tool works: profile, documents, preferences and answers (U2), filling (U3), fixes (U4), tracking and ranking (U5), and `delete_my_data`.
 - Check the plugin manifest with `npx claude plugin validate --strict ..` from `server/`.
 
 ### Setting up a profile (U2)
@@ -89,6 +89,20 @@ In Claude Code, say "Set up my job application profile." The `set-up-profile` sk
 - **What is stored**, only in the plugin's data folder on this computer: the profile records, the path, size and SHA-256 hash of the résumé and cover letter (never a copy), the questionnaire, the immigration facts, demographic answers and saved answers. Logs never hold these values.
 - **Permission prompt**: in Claude Code's default permission mode, reading a résumé stored outside the project folder (for example in OneDrive or Documents) asks you for permission first; allow it to let Claude read the file. Auto mode allowed it without asking in the Windows walkthrough (Mikey He, 2026-12-16).
 - **Deleting your data**: say "Delete all my data" and type `delete` to confirm. The plugin empties every table, rewrites the database file and empties its write-ahead log, so no deleted value stays readable in `jobapp.db`, `jobapp.db-wal` or `jobapp.db-shm`. If another Claude Code session is using the plugin's data, the plugin says the deletion is not complete; close the other sessions and ask again. Your résumé and cover letter files are not touched. The operating system or an SSD may keep old disk blocks that once held the data until the device reuses them; that is outside the plugin's control.
+
+### Filling an application (U3)
+
+Say, for example, "Fill my application at https://...", **with the form's full address**. Claude in Chrome acts only in tabs Claude opens, so Claude opens the address in a new tab of its own and works only there. That tab has your Chrome sign-ins; if the form does not open where you left it, move it to the right page in Claude's tab. At a sign-in page, a CAPTCHA or a "verify you are human" check, Claude stops and asks you to finish it, then say "continue". It never enters a password, creates an account or solves a CAPTCHA.
+
+- **Permission prompts**: in Claude Code's default permission mode, Claude in Chrome asks to read, click, type and run a read-only script on the site; choose the option that allows the site for the fill. In auto mode these prompts may not appear. Either way, a prompt is never your approval: Claude asks every checkpoint in chat.
+- **The approval list**: before typing anything on a page, Claude shows one list. Values Claude decided, written answers, uploads, immigration answers and sections to add are shown one by one; fields filled from your profile, a saved fix or a saved demographic answer are listed by label (ask to see any value); fields left blank are listed with the reason. Change or skip any item, then answer once. Immigration answers are proposed only from your saved facts.
+- **Filling and checking**: Claude records the values the page shows first, fills the approved values in one batch, then reads every field back with a fixed read-only script and lets the plugin compare. The review list shows what was filled from where, what is flagged and why, fixes that stopped working (they are turned off at once), and fields that were already filled.
+- **Moving on**: check the page in Claude's tab, then click the form's own Next or Save and Continue yourself and say "next page". On the last page, say "done". Claude never clicks Next, Save, Submit or any other navigation button; the one button it clicks is a section's "Add" control, after your approval, to add another education or work entry.
+- **Undo**: say "undo" while the page is still shown, and Claude puts back the values the page had before. Earlier pages cannot be undone.
+- **Never submitting**: when the run is done, Claude adds the application to your tracker as In progress (with the ranked job, if you ranked it in the same conversation) and tells you the form is ready for you to check and submit yourself. Only you mark it Submitted.
+- **Without the browser**: if Claude in Chrome is not available, or fails twice on the same step, or you ask, Claude prints a fill sheet from the questions you paste, marked "not verified", for you to type in.
+- **What is stored**: for each page, the site's host, field labels, what decided each field and the outcome. Never a value, an original value, an answer or the full address. Logs hold counts and timings only.
+- **Testing**: `npm run test:replay` also runs the scripted fill: applicants a, b and c on the fixture forms, through the real tools and the read-back script, checked against `fixtures/answer-key.json` (Chromium; CI runs it on every change).
 
 ### Teaching a fix (U4)
 

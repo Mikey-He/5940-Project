@@ -2988,3 +2988,11 @@ I reviewed the plan. The order matches U4 and U5, no stub is left after U3, and 
 **Context**: CONSTRUCTION - U3 Code Generation, checkpoint 4
 
 ---
+
+## U3 Code Generation - Checkpoint 5 and Clarification Question 1
+**Timestamp**: 2026-12-16T21:26:40Z
+**User Input**: (none; continues the plan approval)
+**AI Response**: "Steps 11 and 12 done and step 13's walkthrough script written: SKILL.md (the fill conversation, carrying read-back.js unchanged), its skill test, the README section, the unit-of-work tree. Design note before the commit: BR-ENT-4 covers a section with no Add control. Checked against requirements.md and stories.md: no change needed for the note. Writing the walkthrough's expected results found that the U6 answer key expects each applicant's saved answer in 'How did you hear about us?' (a custom dropdown, 6 decisions), which U3's design leaves blank under FR-2.3. Raised as Clarification Question 1 (recommendation A: Claude may propose a saved answer for an ask_claude field through the approval list; FR-2.3 would change, requirements 2.13). The walkthrough waits for the answer. Local checks passed (1,221 tests, 44 page, 27 replay). Committed and pushed for CI."
+**Context**: CONSTRUCTION - U3 Code Generation, checkpoint 5; question file aidlc-docs/construction/plans/u3-fill-planner-and-skills-code-generation-clarification-questions.md
+
+---
