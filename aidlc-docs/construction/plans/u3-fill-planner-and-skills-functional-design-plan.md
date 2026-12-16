@@ -84,12 +84,13 @@
 ## Plan
 
 - [x] Step 1 - Analyze unit context (done above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed
-- [ ] Step 3 - `domain-entities.md`: the fill page and its fields as Claude reports them, planned actions with their sources, the kept page state in memory (originals and expected values), read-backs, outcome codes, the review list and its groups and reasons, the run and page records, the approval list, the tool results; every U1 contract change, recorded in the U1 changes table of `aidlc-state.md`
-- [ ] Step 4 - `business-rules.md`: planning order (safety, rule, profile, Claude, flag), section and entry rules, option matching, approval rules, page movement, stop pages, read-back and comparison, rule failure, undo and close, ownership, the tracker call, the fill sheet, privacy rules for logs and errors, testable properties (PBT-02, PBT-03, including U1's property P8 for the run states)
-- [ ] Step 5 - `business-logic-model.md`: each tool step by step; the fill-application conversation from the address to the last page (own tab, permission notice, approval, batch, read-back, review list, page movement, stop pages, undo, tracker, teach offer); the fill sheet; how U2, U4 and U5 are called in one fill; how the U6 scenario fills forms 1 to 3 and what SC1, SC2, SC4 and SC5 read
-- [ ] Step 6 - `frontend-components.md`: not applicable (U3 has no page of its own; the approval list and the review list are shown in chat); recorded as N/A in the completion message
-- [ ] Step 7 - Requirements and stories impact check (working agreement 1), including any change to FR-2.6 and US-2.4 from Q1 and Q2; U6 change requests (outcome lists, form 2 wording); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 2 - Mikey He answers the questions below; answers checked for gaps and contradictions; clarification questions if needed (done 2026-12-16: Q1-Q16 A; the four items planned without a question accepted as proposed)
+- [x] Step 3 - `domain-entities.md`: the fill page and its fields as Claude reports them, planned actions with their sources, the kept page state in memory (originals and expected values), read-backs, outcome codes, the review list and its groups and reasons, the run and page records, the approval list, the tool results; every U1 contract change, recorded in the U1 changes table of `aidlc-state.md`
+- [x] Step 4 - `business-rules.md`: planning order (safety, rule, profile, Claude, flag), section and entry rules, option matching, approval rules, page movement, stop pages, read-back and comparison, rule failure, undo and close, ownership, the tracker call, the fill sheet, privacy rules for logs and errors, testable properties (PBT-02, PBT-03, including U1's property P8 for the run states)
+- [x] Step 5 - `business-logic-model.md`: each tool step by step; the fill-application conversation from the address to the last page (own tab, permission notice, approval, batch, read-back, review list, page movement, stop pages, undo, tracker, teach offer); the fill sheet; how U2, U4 and U5 are called in one fill; how the U6 scenario fills forms 1 to 3 and what SC1, SC2, SC4 and SC5 read
+- [x] Step 6 - `frontend-components.md`: not applicable (U3 has no page of its own; the approval list and the review list are shown in chat); recorded as N/A in the completion message
+- [x] Step 7 - Requirements and stories impact check (working agreement 1), including any change to FR-2.6 and US-2.4 from Q1 and Q2; U6 change requests (outcome lists, form 2 wording); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `domain-entities.md`, `business-rules.md` and `business-logic-model.md` written in `construction/u3-fill-planner-and-skills/functional-design/`; `frontend-components.md` N/A (no page). Impact check: requirements version 2.12 (FR-2.6) and US-2.4 (criteria 1 and 2 and its sentence) reworded, as Mikey He asked in Q1; `services.md` S2 step 7 and `components.md` C2 updated to match; every other U3 story and FR-2 requirement consistent as written. U1 contract changes and U6 change request 12 recorded in `aidlc-state.md` (U6's `business-logic-model.md` and `fixtures/README.md` done; `demo/score/outcomes.ts` in Code Generation). Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -116,7 +117,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the student already reviews every page, so one click costs little. Then Claude never touches a control whose effect it cannot be sure of: on real sites "Save and Continue" can send the page to the employer's server. It also matches the teach-a-fix skill, so both skills behave the same.
 
-[Answer]:
+[Answer]: A. Reason: on real sites "Save and Continue" can send the page to the employer, so Claude should never click it. I already check every page, so one click from me costs little, and it matches how teach-a-fix works. Please make the FR-2.6 and US-2.4 rewording. (Mikey He, 2026-12-16)
 
 ## Question 2
 Who adds a repeated section, such as a second education section for a student with two confirmed degrees (US-2.4, criterion 3; form 2's "Add", form 3's "Add another school")?
@@ -132,7 +133,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - adding a section stays inside the page, sends nothing and is undone with the page. US-2.4 expects the plugin to add it, and the fixture forms need it: form 2 has an "Add" button for work experience and for education, and form 3 has "Add another school".
 
-[Answer]:
+[Answer]: A. Reason: adding a section stays inside the page and sends nothing, and the fixture forms need it. Claude may click only a control in that section whose name starts with "Add". (Mikey He, 2026-12-16)
 
 ## Question 3
 How does a fill start, given that Claude acts only in a tab it opened, and what happens at a sign-in page, a CAPTCHA or "verify you are human"?
@@ -149,7 +150,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is what the U4 walkthrough taught. Pausing keeps the run, so the student does not lose the pages already filled; FR-2.7 asks for a pause, not an end.
 
-[Answer]:
+[Answer]: A. Reason: it is exactly what the U4 walkthrough taught us. Pausing at a sign-in or CAPTCHA keeps the pages already filled, and FR-2.7 asks for a pause. (Mikey He, 2026-12-16)
 
 ## Question 4
 What does the fill skill tell the student about permission prompts?
@@ -172,7 +173,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the walkthroughs showed that prompts disappear in auto mode, so the safety has to come from the skill's own questions in chat. Claude cannot reliably tell which mode is on, so B could not be enforced.
 
-[Answer]:
+[Answer]: A. Reason: in the U2, U4 and U5 walkthroughs auto mode hid every prompt, even a shell command. Safety has to come from questions in chat, and a permission prompt must never count as my approval. (Mikey He, 2026-12-16)
 
 ## Question 5
 What does the student approve before anything is typed on a page, when the page mixes profile values, saved rules (U4), Claude's decisions, written answers and uploads (U2), and immigration proposals?
@@ -192,7 +193,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - SC5 and US-4.2 need written answers approved before typing, and US-3.2 needs immigration fields shown before anything is typed. One list per page does both without a long series of questions. Values the student already confirmed in the profile need not be read out again.
 
-[Answer]:
+[Answer]: A. Reason: one list per page covers written answers and immigration before anything is typed, without a long series of questions. I do not need values I already confirmed read out again, but I want to be able to ask for them. (Mikey He, 2026-12-16)
 
 ## Question 6
 A saved rule (U4) may use `{{field.value}}`, "the value the plugin would have chosen for the field without the rule" (BR-USE-4). Where does that value come from when the field is not a profile field?
@@ -208,7 +209,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a fix is usually taught for a hard control whose label does not match the label table (for example a degree list worded differently), so the value is often Claude's decision. B would leave those fixes unused, and SC2 counts rule use.
 
-[Answer]:
+[Answer]: A. Reason: fixes are usually taught for controls whose label does not match, so the value is often Claude's decision. Without A those fixes would never be used, and SC2 counts rule use. (Mikey He, 2026-12-16)
 
 ## Question 7
 When a rule's read-back fails during a fill, the rule is turned off and the field flagged (U4, NFR-3.2). What happens to that field in the same fill?
@@ -224,7 +225,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - SC4 expects a read-back mismatch to end as a flagged field with the rule turned off, and a second attempt on a control that just failed is likely to fail again. The student sees the field in the review list either way.
 
-[Answer]:
+[Answer]: A. Reason: SC4 expects a failed read-back to end as a flagged field with the rule turned off, and trying the same control again right away will likely fail again. (Mikey He, 2026-12-16)
 
 ## Question 8
 How are values read back after the batch, given that Claude in Chrome's element tree does not show typed values?
@@ -243,7 +244,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the spike and the U6 manual check found that a read-only script is the only reliable way to read typed values. Reading from screenshots is error-prone for long or hidden fields, and SC4 needs a mismatch to be caught, not guessed. A `null` that is flagged keeps the fill honest.
 
-[Answer]:
+[Answer]: A. Reason: the spike showed a read-only script is the only reliable way to read typed values. A value that cannot be read must be flagged as not checked, never treated as correct. (Mikey He, 2026-12-16)
 
 ## Question 9
 What does the server compare a read-back with? Requirements say code compares read-back values with the plan, but no planned value is kept today, and a read-back carries no expected value.
@@ -262,7 +263,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the comparison stays in code for every field, as the requirements and U4's `valuesMatch` say. Nothing new is stored, and the values live exactly as long as the originals, which the design already protects.
 
-[Answer]:
+[Answer]: A. Reason: the comparison stays in code for every field, and the expected values live only as long as the originals and are never stored. (Mikey He, 2026-12-16)
 
 ## Question 10
 Which `run_fields.outcome` codes does U3 write, and how does U6's scorer read them? The provisional lists in `demo/score/outcomes.ts` use `flagged`, `unknown`, `readback_mismatch` and `failed`.
@@ -288,7 +289,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - "unknown" does not say what went wrong, whereas `not_checked` and `skipped` each match a reason the student sees in the review list (US-7.1). Every code that is not `ok` counts as flagged, so SC1's "no unflagged errors" stays strict.
 
-[Answer]:
+[Answer]: A. Reason: each code matches a reason I will see in the review list, and every code that is not ok counts as flagged, which keeps SC1 strict. Please handle it as U6 change request 12, design first. (Mikey He, 2026-12-16)
 
 ## Question 11
 A page with two education sections needs to know which profile entry each section gets (`education[0]` or `education[1]`); U1 left this to C10 (BR-LBL-7). How is the entry chosen?
@@ -305,7 +306,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the server decides from what the page shows, so the rule is property-testable in C10 and Claude has nothing to guess. The fixture forms number their sections ("Education 1", "Work Experience 1", "School 1") and renumber them when one is added, so A covers them.
 
-[Answer]:
+[Answer]: A. Reason: the server decides from what the page shows, so it can be tested and Claude has nothing to guess. (Mikey He, 2026-12-16)
 
 ## Question 12
 U2's `classify` lets Claude mark a field sensitive when no phrase list matches (`sensitive_unknown`, blank and flagged), but U1's `Field` has no key for it. Should `plan_fill` accept that mark?
@@ -321,7 +322,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - U2 already designed `sensitive_unknown` for this case. It can only make the fill more careful, never less, and the phrase-list fix still follows afterwards.
 
-[Answer]:
+[Answer]: A. Reason: the mark can only make the fill more careful, never less, and U2 already designed for it. (Mikey He, 2026-12-16)
 
 ## Question 13
 What happens when the student fills a page again (for example after "Back"), and on a last page that has nothing to fill (form 2's Review step)?
@@ -340,7 +341,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - students often go back to change one thing, and FR-2.8 asks for no duplicates rather than a refusal. Not calling `plan_fill` on an empty page keeps its input rule of at least one field.
 
-[Answer]:
+[Answer]: A. Reason: students often go back to change one thing, and FR-2.8 asks for no duplicates, not a refusal. (Mikey He, 2026-12-16)
 
 ## Question 14
 When and how does the fill log the application in the tracker (FR-2.10, US-11.1)?
@@ -358,7 +359,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - logging when the fill is finished matches "after a fill" in FR-2.10, and asking about an abandoned fill avoids tracking applications the student gave up on. The link key makes a later fill of the same form update one entry.
 
-[Answer]:
+[Answer]: A. Reason: logging when the fill is done matches FR-2.10, and asking about an abandoned fill keeps applications I gave up on out of my tracker. (Mikey He, 2026-12-16)
 
 ## Question 15
 When does the fill switch to the fill sheet (FR-2.9, US-9.4), and what does it need?
@@ -376,7 +377,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-9.4 expects the fill sheet when Chrome and the plugin cannot work together. Two failed attempts separate a broken connection from a single slow page, and the address keeps the tracker entry linked.
 
-[Answer]:
+[Answer]: A. Reason: US-9.4 expects the fill sheet when Chrome and the plugin cannot work together, and two failures in a row separate a broken connection from one slow page. (Mikey He, 2026-12-16)
 
 ## Question 16
 U4 asks U3 to offer teaching a fix from the review list (BR-TCH-1; "checked in U3"). How?
@@ -392,4 +393,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is where the student sees the failure, U4's design expects the offer, and the eligibility rules are U4's own (BR-ELG), so no new rule is needed.
 
-[Answer]:
+[Answer]: A. Reason: the review list is where I see the failure, and U4's eligibility rules already decide which fields qualify. (Mikey He, 2026-12-16)

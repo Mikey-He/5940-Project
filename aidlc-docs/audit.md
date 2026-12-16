@@ -2784,3 +2784,53 @@ Then create the U3 branch from main and start U3 Functional Design. Build on the
 **Context**: CONSTRUCTION - U3 Functional Design, Steps 1 and 2 (questions waiting for Mikey He)
 
 ---
+
+## U3 Functional Design - Answers
+**Timestamp**: 2026-12-16T19:52:51Z
+**User Input**: "My answers to the U3 Functional Design questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: on real sites "Save and Continue" can send the page to the employer, so Claude should never click it. I already check every page, so one click from me costs little, and it matches how teach-a-fix works. Please make the FR-2.6 and US-2.4 rewording.
+
+Q2: A. Reason: adding a section stays inside the page and sends nothing, and the fixture forms need it. Claude may click only a control in that section whose name starts with "Add".
+
+Q3: A. Reason: it is exactly what the U4 walkthrough taught us. Pausing at a sign-in or CAPTCHA keeps the pages already filled, and FR-2.7 asks for a pause.
+
+Q4: A. Reason: in the U2, U4 and U5 walkthroughs auto mode hid every prompt, even a shell command. Safety has to come from questions in chat, and a permission prompt must never count as my approval.
+
+Q5: A. Reason: one list per page covers written answers and immigration before anything is typed, without a long series of questions. I do not need values I already confirmed read out again, but I want to be able to ask for them.
+
+Q6: A. Reason: fixes are usually taught for controls whose label does not match, so the value is often Claude's decision. Without A those fixes would never be used, and SC2 counts rule use.
+
+Q7: A. Reason: SC4 expects a failed read-back to end as a flagged field with the rule turned off, and trying the same control again right away will likely fail again.
+
+Q8: A. Reason: the spike showed a read-only script is the only reliable way to read typed values. A value that cannot be read must be flagged as not checked, never treated as correct.
+
+Q9: A. Reason: the comparison stays in code for every field, and the expected values live only as long as the originals and are never stored.
+
+Q10: A. Reason: each code matches a reason I will see in the review list, and every code that is not ok counts as flagged, which keeps SC1 strict. Please handle it as U6 change request 12, design first.
+
+Q11: A. Reason: the server decides from what the page shows, so it can be tested and Claude has nothing to guess.
+
+Q12: A. Reason: the mark can only make the fill more careful, never less, and U2 already designed for it.
+
+Q13: A. Reason: students often go back to change one thing, and FR-2.8 asks for no duplicates, not a refusal.
+
+Q14: A. Reason: logging when the fill is done matches FR-2.10, and asking about an abandoned fill keeps applications I gave up on out of my tracker.
+
+Q15: A. Reason: US-9.4 expects the fill sheet when Chrome and the plugin cannot work together, and two failures in a row separate a broken connection from one slow page.
+
+Q16: A. Reason: the review list is where I see the failure, and U4's eligibility rules already decide which fields qualify.
+
+The four items you planned without a question are fine as proposed."
+**AI Response**: "Copying each answer word for word after its [Answer]: tag with (Mikey He, 2026-12-16); checking the answers for gaps and contradictions; then the U3 functional design documents, requirements version 2.12 (FR-2.6, US-2.4), U6 change request 12 design first, and the U1 contract changes."
+**Context**: CONSTRUCTION - U3 Functional Design, Step 2 (answers by Mikey He)
+
+---
+
+## U3 Functional Design - Documents and Approval Prompt
+**Timestamp**: 2026-12-16T19:58:53Z
+**User Input**: (none; continues the answers entry above)
+**AI Response**: "Answers checked: consistent, no clarification question needed. Three details follow from them and stay within the answers: a short second approval list for new fields after a section is added (Q2 with Q5), alreadyFilled decided by code from the originals (Q13), and approvedValues in phase filled (Q6, Q9). Written: construction/u3-fill-planner-and-skills/functional-design/domain-entities.md, business-rules.md, business-logic-model.md (frontend-components.md N/A). Decided in the design: section kind and entry number from the nearest heading (U1's normalizeHeading already drops a trailing number, so fingerprints are unchanged), the planning order, option matching with a US state table, ReadBack.failed so code tells could not fill from could not read, the review list, BR-PGE-3 (Claude reads the new page before closing the previous one; a page with nothing to fill closes the run), BR-PGE-6 (single-page forms). Requirements version 2.12: FR-2.6 and US-2.4 reworded (Q1 A); services.md S2 step 7 and components.md C2 updated. U1 contract changes and U6 change request 12 recorded in aidlc-state.md; U6 business-logic-model.md 4.10 and section 7 updated, fixtures/README.md form 2 wording fixed. Approval prompt to Mikey He: Functional Design Complete - U3 Fill Planner and Skills; Request Changes, or Continue to Next Stage (U3 NFR Requirements)."
+**Context**: CONSTRUCTION - U3 Functional Design, Steps 3 to 7; waiting for Mikey He's approval
+
+---

@@ -115,11 +115,11 @@ As a student, I want the plugin to upload my registered résumé or cover letter
 
 ### US-2.4 Continue a multipage form with my approval
 **Persona**: P1 Maya
-As a student, I want the plugin to move to the next page only after I approve the current one, so that I stay in control of every page.
+As a student, I want to move the form to its next page myself after checking the current one, and the plugin to fill each page I move to, so that I stay in control of every page. *(Reworded in requirements version 2.12.)*
 
 **Acceptance criteria**
-- Given page 1 of a two-page form is filled, When Maya reviews it and approves moving on, Then the plugin clicks the page's "Next" control and fills page 2 the same way.
-- Given she has not approved, Then the plugin does not click any navigation control.
+- Given page 1 of a two-page form is filled, When Maya has checked it and clicks the form's own "Next" in Claude's tab, Then the plugin fills page 2 the same way. *(Reworded in requirements version 2.12, U3 Functional Design Q1 A, Mikey He, 2026-12-16; it said the plugin clicks "Next".)*
+- Given any page, Then the plugin never clicks a navigation, save or submit control; it fills a page only after Maya has moved the form there. *(Reworded in version 2.12.)*
 - Given repeated "add another education" sections on page 2, When she has two confirmed degrees, Then the plugin adds a second section and fills both degrees.
 
 **Traceability**: FR-2.6, FR-9.1, SC1
