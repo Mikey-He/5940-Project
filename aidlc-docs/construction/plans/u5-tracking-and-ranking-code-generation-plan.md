@@ -22,9 +22,10 @@
 
 - [x] P1. Analyze the unit context. Design artifacts, story map, dependencies and interfaces read. The unit is ready: Functional Design, NFR Requirements and NFR Design approved by Mikey He 2026-12-16.
 - [x] P2. Create this plan with numbered steps, exact paths, story traceability and questions.
-- [ ] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
-- [ ] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
-- [ ] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
+- [x] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
+- [x] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
+- [x] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
+  - 2026-12-16: Q1 and Q2 answered A by Mikey He; no gap or contradiction. Q2's condition (only a test message the checker sent to themselves, never real job emails) goes into the Build and Test instructions and the code summary's open items. Plan and step sequence approved by Mikey He.
 
 ## Unit Context
 
@@ -94,7 +95,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it adds no code that writes the database outside the tools, and it rehearses the demo order: set up first, then track and rank.
 
-[Answer]:
+[Answer]: A. Reason: setting up through the skill adds no code that writes the database outside the tools, and it rehearses the demo order. The data folder must be empty before and after, as in U2 and U4. (Mikey He, 2026-12-16)
 
 ## Question 2
 When is the Gmail path (US-11.7, stretch goal) checked by hand? The functional design (Q19 A) says a teammate with the Gmail connector checks it, and the demo does not depend on it.
@@ -113,7 +114,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so it should not block U5. Build and Test is where the team checks the whole plugin together.
 
-[Answer]:
+[Answer]: A. Reason: Gmail is a stretch goal and must not block U5. Whoever checks it in Build and Test uses only a test message they sent to themselves, never real job emails. (Mikey He, 2026-12-16)
 
 ## Generation Steps (Part 2)
 
@@ -249,3 +250,7 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 - **Security Baseline:** SECURITY-03, 05, 09, 10, 11, 13 and 15 at every checkpoint, with the compliance summary in `code-summary.md`.
 - **Property-Based Testing:** PBT-02, 03, 07, 08 and 09, through properties P-U5-1 to P-U5-14 with fast-check and the shared generators.
+
+## Approval
+
+Approved by Mikey He 2026-12-16 with answers A, A (`audit.md`, "U5 Code Generation - Answers and Plan Approval by Mikey He"). His review: the order (U1 and U6 changes first, then the pure cores, stores, tools and skills) matches U2 and U4, and the fixture replay puts SC6 and SC7 in CI at every push; the defaults are fine.

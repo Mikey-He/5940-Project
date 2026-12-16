@@ -2572,3 +2572,17 @@ Q6: A. Reason: how Claude calls the tools for an uncertain message is an assumpt
 **Context**: CONSTRUCTION - U5 Code Generation Part 1, plan written, waiting for Mikey He's answers and approval
 
 ---
+
+## U5 Code Generation - Answers and Plan Approval by Mikey He
+**Timestamp**: 2026-12-16T17:03:13Z
+**User Input**: "My answers to the U5 Code Generation questions (Mikey He). Please copy each one after its [Answer]: tag, word for word.
+
+Q1: A. Reason: setting up through the skill adds no code that writes the database outside the tools, and it rehearses the demo order. The data folder must be empty before and after, as in U2 and U4.
+
+Q2: A. Reason: Gmail is a stretch goal and must not block U5. Whoever checks it in Build and Test uses only a test message they sent to themselves, never real job emails.
+
+I reviewed the plan. The order (U1 and U6 changes first, then the pure cores, stores, tools and skills) matches U2 and U4, and the fixture replay puts SC6 and SC7 in CI at every push. The defaults are fine. The plan and its step sequence are approved. Please start Part 2 at step 1."
+**AI Response**: "Answers Q1 and Q2 copied into the plan word for word with Mikey He's name. No gap or contradiction. Plan and step sequence approved by Mikey He; Part 1 complete. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U5 Code Generation Part 1 approved by Mikey He
+
+---
