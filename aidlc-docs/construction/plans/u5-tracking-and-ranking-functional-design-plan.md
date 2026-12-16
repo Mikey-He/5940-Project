@@ -77,7 +77,9 @@
 - [x] Step 4 - `business-rules.md`: tracker rules (identity, transitions, auto-apply versus pending, conflicts, duplicates, undo, No response, list and export) and ranking rules (hard constraints, unknowns, evidence, cap, weights, Ranked entry, comparison), privacy rules for logs and errors, testable properties (PBT-02, PBT-03)
 - [x] Step 5 - `business-logic-model.md`: each tool step by step; the track-applications conversation (classifying a pasted message, the pending review, undo, the table, export, Gmail on request); the rank-this-job conversation (save, extract, judge with quotes, score, explain, compare); how the U6 scenario steps 8 and 9 run and what SC6 and SC7 read
 - [x] Step 6 - `frontend-components.md`: not applicable (U5 has no page; the tracker table and the comparison are shown in chat); recorded as N/A in the completion message
-- [ ] Step 7 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 7 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `domain-entities.md`, `business-rules.md` and `business-logic-model.md` written in `construction/u5-tracking-and-ranking/functional-design/`; `frontend-components.md` N/A (no page). Impact check: requirements version 2.9 (FR-13.2, FR-13.3 must-haves; FR-12.1, FR-12.4 clarified) and US-12.3; U1 contract changes; U6 change request 10.
+  - 2026-12-16: approved by Mikey He. Clarification question 4 answered A (U6 change request 11: demo step 9 uses applicant `a`'s profile for `q1` and `b`'s for `q2`). FR-12.1 and FR-12.4 confirmed. At his request, made before the approval: US-12.2 reworded and FR-13.6 clarified to Q16 A (requirements version 2.10).
 
 ## Questions
 

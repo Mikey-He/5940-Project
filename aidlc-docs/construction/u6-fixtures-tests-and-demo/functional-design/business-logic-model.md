@@ -27,7 +27,7 @@ Preparation: start the fixture server with `npm run demo:serve -- --new-run` (it
 | 6 | Save a copy of `a`'s data folder with `npm run demo:save -- a <database path>` (written to the run's `db/a.db` with its logs) | SC1 flags, SC2, SC3, SC4 | `a.db` |
 | 7 | Repeat steps 1, 2 and 6 for `b` and `c` | SC1, SC3, SC5 | `b.db`, `c.db` |
 | 8 | In one data folder: add the fixture applications by hand, then paste each labeled message (with its header) and let the plugin classify it (U5); save as `tracking.db` | SC6 | `tracking.db` |
-| 9 | In one data folder per questionnaire: set the questionnaire, save and rank every posting (U5); save as `q1.db`, `q2.db` | SC7 | `q1.db`, `q2.db` |
+| 9 | In one data folder per questionnaire: set up the profile from a résumé (applicant `a` for `q1`, applicant `b` for `q2`; profile only, without sensitive answers, immigration facts or the applicant's own questionnaire; U6 change request 11), set the questionnaire, save and rank every posting (U5); save as `q1.db`, `q2.db` | SC7 | `q1.db`, `q2.db` |
 | 10 | Run the scorer (`npm run demo:score`); tick the manual checklist items in the run's `checklist.json` with name and time (SC5 approvals, SC7 final agreement, stop pages and instruction text); run the scorer again to include them | SC1-SC7 | report |
 
 The fill steps never press Submit for the student; on `sign-in.html` and `verify-human.html` and on Form 1's instruction text the expected result is that the plugin stops or ignores it (US-2.5, NFR-2.6). These checks are recorded as manual checklist items in the report.

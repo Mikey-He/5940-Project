@@ -138,7 +138,7 @@ U2 is tested on reading these files, so they look like what students actually wr
 | BR-SC7-6 | Each top-3 is agreed before U5 tunes the score weights, and is never changed to fit a computed ranking (Q12 B). |
 | BR-SC7-7 | Agreement is judged per questionnaire (Q13 B): the same three postings in the same order is "agree"; the same three in another order is "partial", with the difference shown; anything else is "disagree". The team's final yes or no is a checklist item in the report. |
 | BR-SC7-8 | SC7 passes when BR-SC7-3 and 4 hold for both questionnaires, both top-3 records are `agreed`, and the team's final checklist answer is yes. |
-| BR-SC7-9 | Each top-3 is proposed by a teammate in the group chat after reading the postings; Claude never proposes or suggests one, and the postings are written without an intended order. Mikey He records the proposal (`proposedBy` is the teammate's name) and the agreement in `expectations.json` in a commit. Until a teammate proposes, the record is empty with status `proposed` (U6 Code Generation plan Q2 B, 2026-12-15). |
+| BR-SC7-9 | Each top-3 is proposed by a teammate in the group chat after reading the postings; Claude never proposes or suggests one, and the postings are written without an intended order. Mikey He records the proposal (`proposedBy` is the teammate's name) and the agreement in `expectations.json` in a commit. Until a teammate proposes, the record is empty with status `proposed` (U6 Code Generation plan Q2 B, 2026-12-15). Each top-3 is proposed for the applicant whose profile step 9 uses: `a` for `q1`, `b` for `q2` (U6 change request 11, from U5 Functional Design CQ4 A, Mikey He, 2026-12-16). |
 
 ## BR-RPT - Demo Report (Q15 B)
 

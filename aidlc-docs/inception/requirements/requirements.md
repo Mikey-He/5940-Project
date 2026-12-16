@@ -15,6 +15,7 @@
 | 2.7 | 2026-12-16 | FR-1.4 clarified: every education entry is its own record, including one without a degree (an exchange semester, study abroad), because forms ask for every school attended; the earlier "each degree" wording let Claude drop b's exchange semester. FR-8.1 clarified: after deletion no deleted value stays readable in the plugin's files, the write-ahead log included; if another Claude Code session keeps that from finishing, the command says the deletion is incomplete; old disk blocks kept by the operating system or an SSD are outside the plugin's control | Mikey He's Windows walkthrough of U2 (2026-12-16): the WAL privacy bug and finding 1 |
 | 2.8 | 2026-12-16 | FR-5.3 reworded: a step value is a profile reference without an entry index, the field's own value for this run (`{{field.value}}`, which Claude puts in at fill time), or an option label sent with the proposal; no other literal. FR-5.2 adds that a step's target is one of three fixed parts of the control (`control`, `list`, `option`). The rule records how to operate a control, so one rule serves every entry and every applicant | U4 Functional Design Q1 A, Q2 A, Q3 A (Mikey He) |
 | 2.9 | 2026-12-16 | FR-13.2 and FR-13.3: must-haves are hard constraints. Claude reports for each questionnaire must-have whether the posting says yes, no or nothing, with a quote; code makes "no" a deal-breaker and "nothing" an unknown (the U6 expectations already count must-have violations). FR-12.1 clarified: the student's own statement in chat is the student's edit, saved after Claude names the application and status back, and FR-12.2 does not apply to it. FR-12.4 clarified: undo walks back status changes one at a time to the first entry; changes of company, role or link have no undo | U5 Functional Design Q14 A, Q4 A, Q10 A (Mikey He) |
+| 2.10 | 2026-12-16 | FR-13.6 clarified and US-12.2 reworded: every judgement needs at least one quote from the posting, except the nice-to-have judgement when the questionnaire lists no nice-to-haves (its weight is then shared out over skills and interest). FR-12.1 and FR-12.4 of version 2.9 confirmed by Mikey He | U5 Functional Design Q16 A and approval (Mikey He) |
 
 ## Intent Analysis Summary
 
@@ -140,7 +141,7 @@ Sharing fixes across students through a public rule folder, CI review and sync i
 - **FR-13.3** Code checks hard constraints (location, arrangement, minimum pay, must-haves). A violation is a deal-breaker that caps the score at 35; a fact the posting does not state is listed as unknown, not a violation. (CQ10)
 - **FR-13.4** Code combines the judgements with the questionnaire weights into a 0-100 score and returns what matches, what is missing, deal-breakers and unknowns. (CQ10, CQ11)
 - **FR-13.5** Ranking a job creates its tracker entry with status Ranked; several saved jobs can be compared side by side, highest first. (CQ12)
-- **FR-13.6** A judgement without evidence from the posting is rejected.
+- **FR-13.6** A judgement without evidence from the posting is rejected. The one exception is the nice-to-have judgement when the questionnaire lists no nice-to-haves, which needs no quote. (U5 Q16 A)
 
 ---
 

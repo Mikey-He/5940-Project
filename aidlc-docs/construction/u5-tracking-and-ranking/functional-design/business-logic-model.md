@@ -1,7 +1,7 @@
 # U5 Tracking and Ranking - Business Logic Model
 
 **Stage**: CONSTRUCTION - Functional Design
-**Sources**: U5 functional design plan Q1-Q19 and clarification questions CQ1-CQ3 (Mikey He, 2026-12-16, all A); `services.md` S9, S10, S11 (S10's decision order replaced by section 2 below); rules in `business-rules.md`; entities in `domain-entities.md` (DE).
+**Sources**: U5 functional design plan Q1-Q19 and clarification questions CQ1-CQ4 (Mikey He, 2026-12-16, all A); `services.md` S9, S10, S11 (S10's decision order replaced by section 2 below); rules in `business-rules.md`; entities in `domain-entities.md` (DE).
 
 ## 1. Where the Logic Lives
 
@@ -115,10 +115,10 @@ The fixture check of 2026-12-16 replayed this under these rules: every message g
 Because of U6 change request 10 (DE 15), approving or rejecting proposals before `demo:save` no longer changes the score.
 
 **Step 9: ranking** (`q1.db`, `q2.db`, SC7)
-1. In a fresh data folder per questionnaire: save the questionnaire, then for each of the 13 postings `save_job` and `score_job`, then `compare_jobs`.
+1. In a fresh data folder per questionnaire: set up the profile from a résumé (applicant `a` for `q1`, applicant `b` for `q2`, profile only; CQ4 A, U6 change request 11), save the questionnaire, then for each of the 13 postings `save_job` and `score_job`, then `compare_jobs`.
 2. Expected violations and unknowns: all 26 pairs match these rules (fixture check).
 3. Each deal-breaker contains the word item 8 of U6 `business-logic-model.md` 4.10 matches, so `demo/score/ranking.ts` stays as it is (Q17 A).
-4. The step needs a confirmed profile in each folder (BR-SKL-7). Which one is clarification question 4.
+4. The profile gives the skills judgement something to judge (BR-SKL-7). The teammates propose each top-3 for that applicant (U6 BR-SC7-9).
 
 **Top-3**: the team agrees each questionnaire's top-3 before U5 tunes any weight (U6 BR-SC7-6), and Claude never proposes one (BR-CMP-2).
 

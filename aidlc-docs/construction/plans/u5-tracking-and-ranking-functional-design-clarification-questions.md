@@ -69,4 +69,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a skills score needs someone's skills, the two applicants already match the two questionnaires, and the teammates can propose their top-3 knowing whose fit they judge.
 
-[Answer]:
+[Answer]: A. Reason: a skills score needs someone's skills, and the two applicants already fit the two questionnaires. Applicant b also needs sponsorship, which makes q2's must-have meaningful. I will ask the video group to propose each top-3 for that applicant. (Mikey He, 2026-12-16)

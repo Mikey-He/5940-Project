@@ -2450,3 +2450,25 @@ With these answered, please write the U5 Functional Design documents."
 **Context**: CONSTRUCTION - U5 Functional Design, documents written
 
 ---
+
+## U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He
+**Timestamp**: 2026-12-16T16:48:26Z
+**User Input**: "Clarification Question 4: A. Reason: a skills score needs someone's skills, and the two applicants already fit the two questionnaires. Applicant b also needs sponsorship, which makes q2's must-have meaningful. I will ask the video group to propose each top-3 for that applicant.
+
+I checked the two clarifications you added. FR-12.1 and FR-12.4 match my answers to Q4 and Q10, so keep them.
+
+One change: please reword US-12.2 so it matches Q16 A. Every judgement needs at least one quote, except the nice-to-have judgement when the questionnaire lists no nice-to-haves. Record it in the requirements and stories version history like the other changes.
+
+With that change, U5 Functional Design is approved. Approve & Continue to NFR Requirements."
+**AI Response**: "CQ4 answer copied word for word. Applying CQ4 A to U6 demo step 9 (U6 change request 11, wording only); rewording US-12.2 to Q16 A and recording it in the requirements and stories history; recording the U5 Functional Design approval by Mikey He; then starting U5 NFR Requirements."
+**Context**: CONSTRUCTION - U5 Functional Design, approval
+
+---
+
+## U5 Functional Design - Approval by Mikey He
+**Timestamp**: 2026-12-16T16:49:28Z
+**User Input**: (Mikey He's message logged in "U5 Functional Design - Clarification Question 4 Answer, US-12.2 Change, Approval by Mikey He": "With that change, U5 Functional Design is approved. Approve & Continue to NFR Requirements.")
+**AI Response**: "Before recording the approval, made the change Mikey He asked for: US-12.2's first two criteria reworded to Q16 A, FR-13.6 clarified to match, recorded as requirements version 2.10 and in the stories construction note. Applied CQ4 A as U6 change request 11 (demo step 9 uses applicant a's profile for q1 and b's for q2, profile only; BR-SC7-9 says each top-3 is proposed for that applicant). FR-12.1 and FR-12.4 (version 2.9) kept as Mikey He confirmed. U5 Functional Design approved by Mikey He; recorded in the plan, aidlc-state.md (stage progress, Eesha Kamran's pending review, U1 changes table) and here. Next: U5 NFR Requirements."
+**Context**: CONSTRUCTION - U5 Functional Design approved by Mikey He
+
+---

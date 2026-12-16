@@ -2,7 +2,7 @@
 
 **Stage**: CONSTRUCTION - Functional Design
 **Sources**:
-- U5 functional design plan Q1-Q19 and clarification questions CQ1-CQ3 (Mikey He, 2026-12-16, all A)
+- U5 functional design plan Q1-Q19 and clarification questions CQ1-CQ4 (Mikey He, 2026-12-16, all A)
 - `requirements.md` FR-10 to FR-13 (version 2.9), NFR-2.4 to NFR-2.6, NFR-2.10, NFR-5.1, NFR-5.3; `stories.md` US-11, US-12
 - U1 `business-rules.md` (BR-ID, BR-ERR, BR-VAL, logging); U6 `business-rules.md` BR-SC6, BR-SC7
 
@@ -106,7 +106,7 @@ Entities are in `domain-entities.md` (DE sections); flows are in `business-logic
 
 | ID | Rule |
 | --- | --- |
-| BR-EVD-1 | Each of `skills`, `interest` and `niceToHaves` needs at least one quote. The one exception: `niceToHaves` may have none when the questionnaire has no nice-to-haves. |
+| BR-EVD-1 | Each of `skills`, `interest` and `niceToHaves` needs at least one quote. The one exception: `niceToHaves` may have none when the questionnaire has no nice-to-haves (FR-13.6 and US-12.2 as reworded in version 2.10). |
 | BR-EVD-2 | Every judgement quote and every must-have quote must be found in the saved posting text (DE 10). |
 | BR-EVD-3 | A must-have answer `yes` or `no` needs a quote. An `unknown` answer with a quote is `INVALID_INPUT`. |
 | BR-EVD-4 | A non-null location must be found in the posting text, part by part, when the arrangement is not remote (CQ1 A). |

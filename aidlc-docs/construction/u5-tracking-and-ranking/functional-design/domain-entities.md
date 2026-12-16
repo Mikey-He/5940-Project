@@ -3,9 +3,9 @@
 **Stage**: CONSTRUCTION - Functional Design
 **Sources**:
 - U5 functional design plan Q1-Q19 (Mikey He, 2026-12-16, all A; Q1 also treats `http` and `https` as the same)
-- Clarification questions CQ1-CQ3 (Mikey He, 2026-12-16, all A)
+- Clarification questions CQ1-CQ4 (Mikey He, 2026-12-16, all A)
 - `requirements.md` FR-10 to FR-13 (FR-12.1, FR-12.4, FR-13.2 and FR-13.3 as reworded in version 2.9), NFR-2.5, NFR-2.6, NFR-2.10, NFR-5.3
-- `stories.md` US-11.1 to US-11.7, US-12.1 to US-12.4 (US-12.3 as reworded)
+- `stories.md` US-11.1 to US-11.7, US-12.1 to US-12.4 (US-12.2 and US-12.3 as reworded; FR-13.6 as clarified in version 2.10)
 - U1 `domain-entities.md` 3.3, 3.4, 3.5, 5, 5.2; U2 C21 (questionnaire); U6 fixtures and `business-logic-model.md` 4.10 items 7 and 8
 
 Rules are in `business-rules.md`; flows are in `business-logic-model.md`. Everything not named here is U1's and unchanged: IDs, timestamps, the error envelope, the tables and their columns.
