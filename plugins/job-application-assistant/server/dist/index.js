@@ -30395,6 +30395,20 @@ var SYNONYM_TABLE = [
   { key: "contact.last_name", labels: ["last name", "family name", "surname"] },
   { key: "contact.email", labels: ["email", "e mail", "email address"] },
   { key: "contact.phone", labels: ["phone", "mobile", "phone number"] },
+  // U2 Functional Design Q1 A and CQ1 A (Mikey He, 2026-12-16), U6 change request 4. Full name
+  // is derived from the first and last name, never stored (BR-PRO-12); a bare "address" stays out.
+  { key: "contact.full_name", labels: ["full name"] },
+  {
+    key: "contact.street",
+    labels: ["street", "street address", "address line 1"]
+  },
+  { key: "contact.city", labels: ["city"] },
+  { key: "contact.state", labels: ["state", "state province"] },
+  {
+    key: "contact.postal_code",
+    labels: ["zip", "zip code", "postal code", "zip postal code"]
+  },
+  { key: "contact.website", labels: ["website", "personal website"] },
   {
     key: "education.school",
     labels: ["school", "university", "institution", "school name"]
@@ -30859,6 +30873,24 @@ var RecordFillResultInputSchema = external_exports.strictObject({
     });
   }
 });
+var ConfirmProfileSectionInputSchema = external_exports.strictObject({
+  section: SectionSchema,
+  edits: external_exports.array(ProfileRecordEditSchema).min(1).max(100).optional(),
+  remove: external_exports.array(idSchema("record")).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, {
+    message: "a record is listed twice"
+  }).optional()
+}).superRefine((v, ctx) => {
+  const edited = new Set((v.edits ?? []).map((e) => e.id));
+  (v.remove ?? []).forEach((id, i) => {
+    if (edited.has(id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["remove", i],
+        message: "also listed in edits"
+      });
+    }
+  });
+});
 var TOOL_NAMES = [
   "register_document",
   "get_document",
@@ -30899,10 +30931,7 @@ var toolInputSchemas = {
   save_profile_records: external_exports.strictObject({
     records: external_exports.array(ProfileRecordInputSchema).min(1).max(100)
   }),
-  confirm_profile_section: external_exports.strictObject({
-    section: SectionSchema,
-    edits: external_exports.array(ProfileRecordEditSchema).min(1).max(100).optional()
-  }),
+  confirm_profile_section: ConfirmProfileSectionInputSchema,
   get_profile: empty,
   set_sensitive_answer: external_exports.strictObject({
     category: SensitiveCategorySchema,

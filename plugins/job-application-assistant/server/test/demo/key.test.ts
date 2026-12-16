@@ -162,8 +162,24 @@ describe("deriveKey (BR-KEY)", () => {
     expect(byId("form-3", "education[1].graduation_date")?.decidedBy).toBe(
       "profile",
     ); // "End date"
-    expect(byId("form-1", "contact.full_name")?.decidedBy).toBe("claude"); // BR-FORM-5
-    expect(byId("form-1", "contact.city")?.decidedBy).toBe("claude");
+    // Change request 4 (BR-FORM-5, U2 Functional Design Q1 A and CQ1 A): the new label entries.
+    const fullName = byId("form-1", "contact.full_name");
+    expect(fullName?.decidedBy).toBe("profile");
+    expect(fullName?.expected).toMatch(/^\S+ \S+$/);
+    for (const [formId, fieldId] of [
+      ["form-1", "contact.city"],
+      ["form-1", "contact.street"],
+      ["form-1", "contact.postal_code"],
+      ["form-1", "contact.website"],
+      ["form-2", "contact.street"], // "Address Line 1"
+      ["form-2", "contact.postal_code"], // "Postal Code"
+    ] as const) {
+      expect(byId(formId, fieldId)?.decidedBy, fieldId).toBe("profile");
+    }
+    // A State select listing written-out names stays Claude's (option matching is U3's).
+    expect(byId("form-1", "contact.state")?.decidedBy).toBe("claude");
+    expect(byId("form-2", "contact.state")?.decidedBy).toBe("claude");
+    expect(byId("form-1", "contact.country")?.decidedBy).toBe("claude");
   });
 
   it("refuses data that cannot support a field, naming the field only", () => {

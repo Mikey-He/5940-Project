@@ -1610,3 +1610,27 @@ Q8: Test the time limit with a short injected timeout and a stream that never en
 **Context**: CONSTRUCTION - U2 Code Generation Part 1; approval prompt logged before asking; Eesha Kamran reviews U2 NFR Design afterwards on GitHub (review row added)
 
 ---
+
+## U2 Code Generation - Plan Answers and Approval
+**Timestamp**: 2026-12-16T11:20:00Z
+**User Input**: "U2 Code Generation plan answers (Mikey He). I approve the plan with these answers:
+
+Q1: Use the recommendation. Public application pages that need no sign-in, question text only, nothing filled or submitted, only the host recorded, and public U.S. government self-identification forms if that falls short.
+
+Q2: Use the recommendation. I will label the wordings myself during the checkpoint 3 stop, without AI help, because the test checks Claude's phrase list against human judgment. The file records my name as the labeler of each entry.
+
+Q3: Use the recommendation. I'll use copies of the fixture résumés in an OneDrive-style folder with spaces in the path. If a temporary data folder isn't possible, check that the folder holds no real data first and finish the walkthrough with "delete all my data", so the folder is empty before and after.
+
+Q4: Use the recommendation. The completion message does not wait for Eesha's macOS walkthrough; it is listed as pending under her name and must be recorded before U2's pull request is merged."
+**AI Response**: "Recorded the U2 Code Generation plan as approved by Mikey He with answers A, A, A, A (Q2: Mikey He labels every wording himself during the checkpoint 3 stop, without AI help; each entry records his name as labeler). Answers copied verbatim into the plan; steps 14 and 16 updated for Q2. Note: the conversation was rewound by the user before this answer; an uncommitted audit entry and state change from the discarded attempt (with a different Q2 answer) were left in the working tree by the rewind and were discarded with git before this entry, so they were never committed. Starting Part 2 at step 1."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1 complete (approved by Mikey He); Part 2 starting
+
+---
+
+## U2 Code Generation - Checkpoint 1 (Steps 1-4)
+**Timestamp**: 2026-12-16T12:10:00Z
+**User Input**: "(none; checkpoint 1 runs without a stop under the plan approved by Mikey He)"
+**AI Response**: "Steps 1-4 done: `countWords` in `src/core/words.ts` and the scorer imports it; `confirm_profile_section` gets `remove`; six label table entries (change request 4) with `fixtures/answer-key.json` regenerated (28 decisions moved from `claude` to `profile`: city 10, street 6, postal code 6, website 3, full name 3; written-out State selects and Country stay `claude`); ESLint `node:fs` ban in `src` outside `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts`; U2 per-file coverage thresholds. `test/demo/key.test.ts` pinned the old Full name and City behavior and was updated. Local checks: typecheck, lint, format, dependency check, 640 tests passed (11 skipped) with coverage, 34 page tests passed; bundle rebuilt. U1 changes table and U6 change request 4 notes updated. Impact check: no change to `requirements.md` or `stories.md` (the changes implement the approved U2 Functional Design)."
+**Context**: CONSTRUCTION - U2 Code Generation Part 2, checkpoint 1; commit and push for CI
+
+---

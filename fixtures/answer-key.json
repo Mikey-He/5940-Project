@@ -8,8 +8,7 @@
       "kind": "value",
       "expected": "Talia Vreeland",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -39,8 +38,7 @@
       "kind": "value",
       "expected": "418 Cobbleford Lane",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -50,8 +48,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -83,8 +80,7 @@
       "kind": "value",
       "expected": "14892",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -165,8 +161,7 @@
       "kind": "value",
       "expected": "taliavreeland.example.com",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -330,8 +325,7 @@
       "kind": "value",
       "expected": "418 Cobbleford Lane",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -341,8 +335,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -363,8 +356,7 @@
       "kind": "value",
       "expected": "14892",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -656,8 +648,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -878,8 +869,7 @@
       "kind": "value",
       "expected": "Fernhollow",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "a",
@@ -1060,8 +1050,7 @@
       "kind": "value",
       "expected": "Rasmus Adeyemi-Lund",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1091,8 +1080,7 @@
       "kind": "value",
       "expected": "27 Thistlebrook Court",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1102,8 +1090,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1135,8 +1122,7 @@
       "kind": "value",
       "expected": "13207",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1217,8 +1203,7 @@
       "kind": "value",
       "expected": "rasmusadeyemi.example.org",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1382,8 +1367,7 @@
       "kind": "value",
       "expected": "27 Thistlebrook Court",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1393,8 +1377,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1415,8 +1398,7 @@
       "kind": "value",
       "expected": "13207",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1761,8 +1743,7 @@
       "kind": "value",
       "expected": "Quarry Bend",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "b",
@@ -1984,8 +1965,7 @@
       "kind": "value",
       "expected": "Imogen Fairweather-Diaz",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2015,8 +1995,7 @@
       "kind": "value",
       "expected": "903 Gullwing Road",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2026,8 +2005,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2059,8 +2037,7 @@
       "kind": "value",
       "expected": "12866",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2141,8 +2118,7 @@
       "kind": "value",
       "expected": "imogenfairweather.example.net",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.website; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2306,8 +2282,7 @@
       "kind": "value",
       "expected": "903 Gullwing Road",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.street; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2317,8 +2292,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2339,8 +2313,7 @@
       "kind": "value",
       "expected": "12866",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.postal_code; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",
@@ -2674,8 +2647,7 @@
       "kind": "value",
       "expected": "Saltmarsh Point",
       "compare": "text",
-      "decidedBy": "claude",
-      "note": "The label table does not map this label to contact.city; Claude matches it to the profile."
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",

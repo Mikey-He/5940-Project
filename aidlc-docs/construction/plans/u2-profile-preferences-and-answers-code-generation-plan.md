@@ -13,9 +13,9 @@
 
 - [x] P1. Analyze unit context: design artifacts, story map, dependencies and interfaces read; unit is ready (Functional Design, NFR Requirements and NFR Design approved by Mikey He 2026-12-16)
 - [x] P2. Create this plan with numbered steps, exact paths, story traceability and questions
-- [ ] P3. Mikey He answers the questions below; answers checked for gaps and contradictions
-- [ ] P4. Plan updated with the answers; Mikey He approves the whole plan and its step sequence
-- [ ] P5. Approval logged in `audit.md`; `aidlc-state.md` updated (Part 1 complete)
+- [x] P3. Mikey He answers the questions below; answers checked for gaps and contradictions
+- [x] P4. Plan updated with the answers; Mikey He approves the whole plan and its step sequence
+- [x] P5. Approval logged in `audit.md`; `aidlc-state.md` updated (Part 1 complete)
 
 ## Unit Context
 
@@ -74,7 +74,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it needs no extra input from you before checkpoint 3, keeps to the public-page rules already agreed (no sign-in, fill nothing, submit nothing), and the labeling, the part that needs human judgment, stays with a teammate (Question 2).
 
-[Answer]:
+[Answer]: Use the recommendation. Public application pages that need no sign-in, question text only, nothing filled or submitted, only the host recorded, and public U.S. government self-identification forms if that falls short.
 
 ## Question 2
 When is the wording list labeled? A teammate must label every wording (NFR Requirements Q8 D), and you asked to stop only for these questions, the Windows walkthrough and the completion message.
@@ -87,7 +87,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - no extra stop, and U2's completion message can say the strict test passes with human labels; B would leave U2 complete with its security test not yet enforced.
 
-[Answer]:
+[Answer]: Use the recommendation. I will label the wordings myself during the checkpoint 3 stop, without AI help, because the test checks Claude's phrase list against human judgment. The file records my name as the labeler of each entry.
 
 ## Question 3
 How is the Windows setup walkthrough (U2-TEST-5, checkpoint 3) run without touching anyone's real data?
@@ -100,7 +100,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a separate or emptied data folder keeps the walkthrough from mixing with any real profile, and copying the fixture résumés under an OneDrive-style folder tests the quoted path with spaces without needing a real OneDrive account.
 
-[Answer]:
+[Answer]: Use the recommendation. I'll use copies of the fixture résumés in an OneDrive-style folder with spaces in the path. If a temporary data folder isn't possible, check that the folder holds no real data first and finish the walkthrough with "delete all my data", so the folder is empty before and after.
 
 ## Question 4
 Eesha Kamran runs the macOS walkthrough (U2-TEST-5). Does U2's completion message wait for it?
@@ -113,16 +113,16 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it matches the review rule (Eesha reviews each stage afterwards on GitHub, and her review is required before a merge), and the merge, not the completion message, is what her result must gate.
 
-[Answer]:
+[Answer]: Use the recommendation. The completion message does not wait for Eesha's macOS walkthrough; it is listed as pending under her name and must be recorded before U2's pull request is merged.
 
 ## Generation Steps (Part 2)
 
 ### Checkpoint 1 - U1 changes and change request 4
 
-- [ ] Step 1 - `src/core/words.ts`: `countWords` (`/\S+/g`, functional design Q17 A); `demo/score/normalize.ts` imports it instead of its own `wordCount` (the scorer's behavior is unchanged); tests in `test/u2/words.test.ts`. Story: US-4.1, US-4.2 (SC5).
-- [ ] Step 2 - `src/core/schema.ts`: `confirm_profile_section` gets the optional `remove` (1-100 unique `rec_` IDs; an ID may not also be in `edits`); schema tests and the registry sample. U1 contract change. Story: US-1.2.
-- [ ] Step 3 - Label table and change request 4: `src/core/labels.ts` gets `contact.full_name`, `contact.street`, `contact.city`, `contact.state`, `contact.postal_code`, `contact.website` with the labels of U2 `domain-entities.md` section 10 (bare `address` excluded); `checkTables` and the label tests updated; `demo/key.ts` derives `decidedBy: profile` for these fields where the label matches (a written-out State select stays `claude`); `npm run demo:key` rewrites `fixtures/answer-key.json`; fixture checks (BR-CHK) rerun. Story: US-2.1 (support), US-10.2 (key).
-- [ ] Step 4 - `eslint.config.mjs`: `node:fs`, `node:fs/promises`, `fs`, `fs/promises` banned in `src` except `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts` (NFR design 5); `vitest.config.ts`: per-file thresholds for U2's files (80% lines; 90% branches for `core/sensitive.ts`, NFR design 9). U1 configuration change.
+- [x] Step 1 - `src/core/words.ts`: `countWords` (`/\S+/g`, functional design Q17 A); `demo/score/normalize.ts` imports it instead of its own `wordCount` (the scorer's behavior is unchanged); tests in `test/u2/words.test.ts`. Story: US-4.1, US-4.2 (SC5). Done: the scorer re-exports `countWords` as `wordCount`, and a test checks they are the same function.
+- [x] Step 2 - `src/core/schema.ts`: `confirm_profile_section` gets the optional `remove` (1-100 unique `rec_` IDs; an ID may not also be in `edits`); schema tests and the registry sample. U1 contract change. Story: US-1.2. Done: the U1 sample in the schema test now carries `remove`; new tests refuse an empty list, a repeated ID, another ID kind, an ID also in `edits`, and more than 100 IDs.
+- [x] Step 3 - Label table and change request 4: `src/core/labels.ts` gets `contact.full_name`, `contact.street`, `contact.city`, `contact.state`, `contact.postal_code`, `contact.website` with the labels of U2 `domain-entities.md` section 10 (bare `address` excluded); `checkTables` and the label tests updated; `demo/key.ts` derives `decidedBy: profile` for these fields where the label matches (a written-out State select stays `claude`); `npm run demo:key` rewrites `fixtures/answer-key.json`; fixture checks (BR-CHK) rerun. Story: US-2.1 (support), US-10.2 (key). Done: `checkTables()` finds no problem; `fixtures/answer-key.json` regenerated (275 decisions): 28 decisions moved from `claude` to `profile` (city 10, street 6, postal code 6, website 3, full name 3); the written-out State selects (forms 1 and 2) and Country stay `claude`. `test/demo/key.test.ts` pinned the old Full name and City behavior and was updated to the new expectations. Fixture checks and the 34 page tests pass.
+- [x] Step 4 - `eslint.config.mjs`: `node:fs`, `node:fs/promises`, `fs`, `fs/promises` banned in `src` except `files.ts`, `db.ts`, `log.ts`, `lifecycle.ts` (NFR design 5); `vitest.config.ts`: per-file thresholds for U2's files (80% lines; 90% branches for `core/sensitive.ts`, NFR design 9). U1 configuration change. Done: a probe file in `src` importing `node:fs` is refused and `files.ts` is allowed (probe deleted). Thresholds take effect as the U2 files are added.
   - Checkpoint 1: local checks; U1 changes table updated; commit and push; CI on all jobs.
 
 ### Checkpoint 2 - Pure cores, files and stores
@@ -140,13 +140,13 @@ Recommendation: A - it matches the review rule (Eesha reviews each stage afterwa
 - [ ] Step 11 - `src/tools/u2.ts` and registry entries replacing U1's stubs for the 11 U2 tools (descriptions per BR-TOOL-5, one sample input each, `sampleFile` and `budgetMs` for the two document tools); handler tests for every business rule (BR-PRO, BR-REG, BR-SEN, BR-ANS, BR-QST) and property P-U2-11 (no input value in any log line). Stories: all eleven.
 - [ ] Step 12 - Performance and concurrency: registry `sampleFile`/`budgetMs` support in `test/performance.test.ts` (generated 10 MB file, per-entry budget), `test/helpers/seed.ts` with 1,000 answers and 200 profile records, and the U2 part of `test/twoProcess.test.ts` (two sessions saving the same records, U2-CONC-1). U1 test changes.
 - [ ] Step 13 - `skills/set-up-profile/SKILL.md`: the conversation of `business-logic-model.md` section 2 (path cleanup for Windows and macOS, extraction rules, section review with missing address values, differing records, cover letter, questionnaire with percentages, sensitive answers with work authorization and sponsorship asked separately, delete confirmation with the typed word, data-not-instructions note); `claude plugin validate --strict`. Stories: US-1.1 to US-1.5, US-3.1, US-8.1, US-9.1.
-- [ ] Step 14 - `test/fixtures/sensitive-wordings.json`: at least 40 wordings collected as Question 1 decides, with `source` and `collectedBy`; labels as Question 2 decides; the unit test over the file. U2-TEST-4.
+- [ ] Step 14 - `test/fixtures/sensitive-wordings.json`: at least 40 wordings collected as Question 1 decides, with `source` and `collectedBy`; every `expected` and `labeledBy` left empty for Mikey He, who labels every entry himself without AI help during the checkpoint 3 stop (Question 2 A); until then the unit test checks only labeled entries. U2-TEST-4.
 - [ ] Step 15 - Local verification: all checks of default 1, 1,000 property runs, bundle rebuilt and committed, `claude plugin validate --strict`; the walkthrough script (Question 3) written into `code-summary.md`.
-  - Checkpoint 3: commit and push; CI on all jobs. **Stop for Mikey He**: the Windows walkthrough (U2-TEST-5, U6-TEST-4) and, if Question 2 is A, labeling the wording list.
+  - Checkpoint 3: commit and push; CI on all jobs. **Stop for Mikey He**: the Windows walkthrough (U2-TEST-5, U6-TEST-4) and labeling the wording list himself without AI help (Question 2 A).
 
 ### Checkpoint 4 - Findings, documentation, completion
 
-- [ ] Step 16 - Walkthrough findings fixed design first (design documents updated before code), and the strict wording test switched on with the labels (Question 2); any phrase-list miss fixed in the list, never by removing a wording.
+- [ ] Step 16 - Walkthrough findings fixed design first (design documents updated before code), and the strict wording test switched on with Mikey He's labels (Question 2 A: at least 40 labeled entries, each with `labeledBy` Mikey He; labels are never edited by Claude); any phrase-list miss fixed in the list, never by removing a wording.
 - [ ] Step 17 - Documentation: root `README.md` (U2 commands and what setup stores), `unit-of-work.md` file tree, `code-summary.md` (files, verification, CI timings, walkthrough results with the name of the person who ran each, U6-TEST-4 result, open items, U1 and U6 changes, extension compliance summary).
 - [ ] Step 18 - Final verification as in step 15, plus CI on all jobs.
   - Checkpoint 4: commit and push; completion message for Mikey He's approval.
@@ -173,4 +173,4 @@ Security Baseline: SECURITY-03, 05, 09, 10, 11, 13 and 15 at every checkpoint (t
 
 ## Approval
 
-Waiting for Mikey He's answers and approval of the whole plan.
+Approved by Mikey He 2026-12-16 with answers A, A, A, A (`audit.md`, 2026-12-16T11:20:00Z).

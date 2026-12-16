@@ -259,13 +259,13 @@ function deriveOne(
   const key = profileKeyOf(fieldId);
   const [section, name = ""] = key.split(".");
   if (key === "contact.full_name") {
-    return {
-      kind: "value",
-      expected: `${p.contact["first_name"] ?? ""} ${p.contact["last_name"] ?? ""}`,
-      compare: "text",
-      decidedBy: "claude",
-      note: "Full name: the label table has no entry (U2 decides, BR-FORM-5); Claude joins first and last name.",
-    };
+    // Change request 4 (BR-FORM-5): the label table maps "full name" to the derived key, which the
+    // profile builds as first name, a space, last name (BR-PRO-12).
+    return byProfile(
+      field,
+      fieldId,
+      `${p.contact["first_name"] ?? ""} ${p.contact["last_name"] ?? ""}`,
+    );
   }
   if (
     key === "contact.country" ||

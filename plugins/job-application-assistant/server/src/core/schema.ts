@@ -437,6 +437,34 @@ const RecordFillResultInputSchema = z
     }
   });
 
+// `remove` added by U2 Functional Design Q5 A (2026-12-16): records the student deletes in the same
+// review step, before the rest of the section is confirmed (BR-PRO-7, BR-PRO-8).
+const ConfirmProfileSectionInputSchema = z
+  .strictObject({
+    section: SectionSchema,
+    edits: z.array(ProfileRecordEditSchema).min(1).max(100).optional(),
+    remove: z
+      .array(idSchema("record"))
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "a record is listed twice",
+      })
+      .optional(),
+  })
+  .superRefine((v, ctx) => {
+    const edited = new Set((v.edits ?? []).map((e) => e.id));
+    (v.remove ?? []).forEach((id, i) => {
+      if (edited.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["remove", i],
+          message: "also listed in edits",
+        });
+      }
+    });
+  });
+
 /** The 29 tools in the order of component-methods.md (BR-TOOL-1). */
 export const TOOL_NAMES = [
   "register_document",
@@ -480,10 +508,7 @@ export const toolInputSchemas = {
   save_profile_records: z.strictObject({
     records: z.array(ProfileRecordInputSchema).min(1).max(100),
   }),
-  confirm_profile_section: z.strictObject({
-    section: SectionSchema,
-    edits: z.array(ProfileRecordEditSchema).min(1).max(100).optional(),
-  }),
+  confirm_profile_section: ConfirmProfileSectionInputSchema,
   get_profile: empty,
   set_sensitive_answer: z.strictObject({
     category: SensitiveCategorySchema,

@@ -71,7 +71,5 @@ export function sameValue(
   return s !== "" && s === normalizeValue(compare, expected);
 }
 
-/** Words are runs of non-space characters (BR-SC5-1). */
-export function wordCount(text: string): number {
-  return text.match(/\S+/g)?.length ?? 0;
-}
+/** Words are runs of non-space characters (BR-SC5-1): the plugin's own counter (U2 Q17 A). */
+export { countWords as wordCount } from "../../src/core/words.js";
