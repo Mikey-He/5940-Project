@@ -115,6 +115,8 @@ Recommendation: A - it matches the review rule (Eesha reviews each stage afterwa
 
 [Answer]: Use the recommendation. The completion message does not wait for Eesha's macOS walkthrough; it is listed as pending under her name and must be recorded before U2's pull request is merged.
 
+**Change (Changed by Mikey He on 2026-12-16 at U2's approval, under working agreement 4 as agreed with Eesha Kamran that morning)**: Eesha Kamran's macOS walkthrough runs after U2 is merged, on `main`, instead of before the merge. Anything she finds is fixed in a follow-up commit recorded under her name.
+
 ## Generation Steps (Part 2)
 
 ### Checkpoint 1 - U1 changes and change request 4

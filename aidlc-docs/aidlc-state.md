@@ -59,6 +59,7 @@
 | U2 Functional Design (approved by Mikey He 2026-12-16: plan Q1-Q20, clarifications CQ1-CQ3; the FR-3.3 and US-3.2 wording, requirements version 2.5; U6 change request 4 and three planned U1 contract changes; commits `a38310e`, `98be006`, `b2fcd17`) | Pending |
 | U2 NFR Requirements (approved by Mikey He 2026-12-16: plan Q1-Q11; `nfr-requirements.md` and `tech-stack-decisions.md`; commits `b3849af`, `2a82b85`) | Pending |
 | U2 NFR Design (approved by Mikey He 2026-12-16: plan Q1-Q8, all A; `nfr-design-patterns.md` and `logical-components.md`; commits `c97800a`, `be62515`, `85f31dd`) | Pending |
+| U2 Code Generation (approved by Mikey He 2026-12-16; his review: the Windows walkthrough, the fixes recorded in `code-summary.md` and CI run 49819873420. Plan answers A, A, A, A with the Question 4 change; checkpoints 1-4 and change request 1; commits `fc75c3f`, `df91268`, `070b04e`, `984a034`, `84d7d58`, `b70d1b3`, `ce27a0d`, `7868a25`, `779edbc`, merge `18eae66`, `b416ce1`, `9b74174`, `4774a86`, `53425c5`, `df69cd1`, `2f3b9a1`, `8165cdf`, and the approval record) | Pending: under working agreement 4 Eesha Kamran reviews U2 after it is merged to `main`, including her macOS walkthrough (plan Question 4 as changed 2026-12-16); anything she finds is fixed in a follow-up commit under her name |
 | Later stages | Added here as each stage is approved by Mikey He |
 
 ## U1 Material Changed on the U6 Branch (Mikey He, 2026-12-15)

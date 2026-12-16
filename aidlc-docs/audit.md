@@ -1943,3 +1943,15 @@ Then finish checkpoint 4 and give me the completion message."
 **Context**: CONSTRUCTION - U2 Code Generation complete, waiting for Mikey He's review
 
 ---
+
+## U2 Code Generation - Approval by Mikey He; Plan Question 4 Changed
+**Timestamp**: 2026-12-17T06:30:00Z
+**User Input**: "I reviewed the U2 completion message and approve U2 Code Generation. My review is the Windows walkthrough and the fixes recorded in the code summary, plus this checkpoint's CI result.
+
+Change to plan Question 4: under working agreement 4 (agreed with Eesha this morning), Eesha's macOS walkthrough runs after U2 is merged, on main, instead of before. Anything she finds is fixed in a follow-up commit recorded under her name. Record this in the plan, the review table and audit.md.
+
+Open the pull request from u2-profile-preferences-and-answers into main, wait for CI, and when it passes merge it with a merge commit. Then create branch u4-rule-learning from main and start U4 Functional Design. As with U2, build on the U1 and U2 baselines and ask only about what is new for U4."
+**AI Response**: "U2 Code Generation approved by Mikey He (his review: the Windows walkthrough, the fixes in code-summary.md, CI run 49819873420). Plan Question 4 change recorded in the plan (under the answer), in the review table of aidlc-state.md (new U2 Code Generation row, pending Eesha Kamran's review on main with her macOS walkthrough; fixes as follow-up commits under her name) and in code-summary.md (sections 1, 1.3 and 6). Next: the pull request, CI, a merge commit, branch u4-rule-learning, U4 Functional Design."
+**Context**: CONSTRUCTION - U2 Code Generation approved; plan Question 4 changed
+
+---

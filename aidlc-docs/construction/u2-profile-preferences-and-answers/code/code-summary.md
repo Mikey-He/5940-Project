@@ -7,7 +7,7 @@
 
 ## 1. Manual Walkthrough Script (U2-TEST-5, U6-TEST-4; plan Question 3 A)
 
-Run once per fixture applicant (`a`, `b`, `c`). Mikey He runs it on Windows; Eesha Kamran runs it on macOS (pending, recorded under her name before U2's pull request is merged, plan Question 4 A). Use only the synthetic fixture applicants: never a real person's résumé (U2-TEST-3).
+Run once per fixture applicant (`a`, `b`, `c`). Mikey He runs it on Windows; Eesha Kamran runs it on macOS (pending; changed 2026-12-16 by Mikey He under working agreement 4: she runs it after U2 is merged, on `main`, and anything she finds is fixed in a follow-up commit recorded under her name; plan Question 4). Use only the synthetic fixture applicants: never a real person's résumé (U2-TEST-3).
 
 ### 1.1 Before starting
 
@@ -51,7 +51,7 @@ After the last applicant, list the data folder again (step 1.1.3) and confirm it
 | a | Windows | Mikey He | 2026-12-16 | W1-W12 all passed: contact, education and experience extracted correctly (16 values); the major correction survived W8; wrong weights refused; the four immigration questions asked one at a time; skipped categories stayed unset; the summary showed no sensitive value; `notes.txt` refused; the moved file re-registered; "yes" cancelled the delete and `delete` deleted. Findings 3, 4 and the WAL bug below | None |
 | b | Windows | Mikey He | 2026-12-16 | W1, W3, W8 passed; W2 found one omission (below); W12 deleted (WAL bug below) | None wrong; one omission: the Kestrel Bay University exchange semester was not saved ("the profile keeps one record per degree", a rule not in the design); Claude said so and added it when asked, asking whether "Jan 2023" is the start or the end (start); W8 kept it without a duplicate |
 | c | Windows | Mikey He | 2026-12-16 | W1, W2, W3, W8, W12 passed, including the summary-first and experience-first layouts; finding 4 at the start of setup | None |
-| a, b, c | macOS | Eesha Kamran | pending (before U2's merge) | pending | pending |
+| a, b, c | macOS | Eesha Kamran | pending (after U2's merge, on `main`) | pending | pending |
 
 Windows scope (Mikey He, 2026-12-16): applicant `a` runs every step W1 to W12; applicants `b` and `c` run W1, W2, W3, W8 and W12 only, because W4 to W11 follow the same skill flow for every applicant, while extraction differs by résumé layout.
 
@@ -76,7 +76,7 @@ A wrong value or a skill step that fails is fixed design first in checkpoint 4 (
 | 6 Permission prompt | README "Setting up a profile (U2)": in default permission mode, reading a résumé outside the project folder asks for permission | `README.md` |
 | 7 Red "failed" on first setup | Question 3 A (Mikey He): `get_questionnaire` returns `{ questionnaire: null }` when none is saved; `QUESTIONNAIRE_MISSING` is kept only for `score_job` | BR-QST-4, `component-methods.md`, `services.md` S11, `SKILL.md` |
 
-Re-check: the changed skill steps (findings 1, 3, 4, 7) are covered by Eesha Kamran's macOS walkthrough, which runs the current skill before U2's pull request is merged.
+Re-check: the changed skill steps (findings 1, 3, 4, 7) are covered by Eesha Kamran's macOS walkthrough, which runs the current skill on `main` after U2's merge.
 
 ## 2. Labeling the Wording List (U2-TEST-4; plan Question 2 A)
 
@@ -142,7 +142,7 @@ Each was written into the design before the code (working agreement 2):
 | --- | --- |
 | U3 | Fill the GPA from `education.gpa` exactly as stored; leave it empty for an entry without one. Propose immigration options with U2's rule and wait for the student's approval |
 | U5 | `score_job` keeps `QUESTIONNAIRE_MISSING`; U5 reads `get_questionnaire`'s `{ questionnaire }` and treats `null` as "ask the questionnaire first" |
-| Team | Eesha Kamran's macOS walkthrough (a, b, c) before U2's merge; Build and Test reports `delete_my_data` timings per platform |
+| Team | Eesha Kamran's macOS walkthrough (a, b, c) on `main` after U2's merge, fixes as follow-up commits under her name; Build and Test reports `delete_my_data` timings per platform |
 
 ## 7. Changes to U1 and U6 Files
 
