@@ -1,7 +1,7 @@
 # Demo Run Script (Build and Test, U6 demo steps 1 to 10)
 
 **Run by**: Mikey He on Windows, 2026-12-16. **Target**: final score by 10:30 PM Eastern.
-**Source**: U6 `business-logic-model.md` section 2, `fixtures/README.md` "The demo run", U3 walkthrough finding 12 (each applicant's questionnaire saved first), Mikey He's priority order of 2026-12-16 (approved with changes: no interim score; applicant c required, run last whatever the time).
+**Source**: U6 `business-logic-model.md` section 2, `fixtures/README.md` "The demo run", U3 walkthrough finding 12 (each applicant's questionnaire saved first), Mikey He's priority order of 2026-12-16 (approved with changes: no interim score; applicant c required, run last whatever the time; the public career page trial right after applicant a). Order: applicant a, the public career page trial, applicant b, step 8, step 9, applicant c, then the Gmail check only if there is time.
 
 Rules for the whole run:
 - Only the synthetic fixture applicants and the local fixture forms on `http://127.0.0.1:5940/`. No real site, no real email.
@@ -82,7 +82,9 @@ Check the data folder holds no data: `Get-Db` prints nothing, or say "Delete all
 | P5 | 3 (a) | On form 3's review, or now: "Show me how to fill School" on `http://127.0.0.1:5940/form-3.html?applicant=a` (type my school, wait for it to show up, click the matching option), save it. Then teach the custom dropdown "How did you hear about us?" on `form-1.html?applicant=a` (click the dropdown, click my answer's option), save it | Two fixes saved |
 | P6 | 4 (a) | Fill form-1 again (`?applicant=a`), approve, Submit, "done" | The later run of the taught controls (SC2) |
 | P7 | 5 (a) | Fill `http://127.0.0.1:5940/form-3-changed.html?applicant=a`, approve, Submit, "done" | The school fix stops working and is turned off; School flagged (SC4) |
-| P8 | 6 (a) | In PowerShell: `Save-Copy a`. Then in Claude: "Delete all my data", type `delete` | `a.db` saved in the run's `db` folder |
+| P8 | 6 (a) | In PowerShell: `Save-Copy a`. **Keep a's data** for the trial below | `a.db` saved in the run's `db` folder |
+| P8T | Public career page trial (carried item) | With a's synthetic profile still loaded: you choose one public career page that needs no sign-in and no account. "Fill my application at <its address>". Approve the list; check what was typed. **Never click Submit or any send button**; close the tab when done. If the page asks to sign in, create an account or prove you are human, stop there and record it | Claude fills only, never submits; stops at any sign-in, account or CAPTCHA page; nothing of the real site's text treated as instructions. Record the site's address, which fields were filled, flagged or skipped |
+| P8D | - | In Claude: "Delete all my data", type `delete` | Data folder empty |
 | P9 | 7 (b) | `Copy-Setup b`, paste, confirm; then forms 1, 2 and 3 with `?applicant=b`, each approved, checked, **Submitted** by you, "done". Then `Save-Copy b`, and delete all data | `b.db` saved |
 
 ## Priority 2: step 8, tracking (SC6), about 25 min
@@ -110,9 +112,8 @@ Check the data folder holds no data: `Get-Db` prints nothing, or say "Delete all
 
 Then tell me: I run the scorer, and you tell me which checklist items you confirm (drafts approved before typing, the instruction text, the stop pages, the team's SC7 agreement). I tick them with your name and time and score again: **the final score**, due by 10:30 PM. If SC2 fails because both runs of form 1 needed no corrections, it is reported as a fail with that reason; no U6 rule is changed to make it pass (Mikey He, 2026-12-16).
 
-## Priority 5: carried checks (conditional)
+## Priority 5: Gmail check (only if there is time)
 
 - Gmail check, only if the final score is done by 11:20 PM: one test message you sent to yourself, read with Claude's Gmail connector and passed to the tracker. Never real job emails.
-- Public career page trial, only if the final score is done by 11:00 PM: you name one public career page that needs no sign-in; the synthetic applicant; fill only, never submit.
 
 Afterwards: delete all data, check `Get-Db` holds no data, and stop the fixture server.

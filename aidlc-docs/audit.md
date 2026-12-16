@@ -3234,3 +3234,11 @@ Also remove "screen recorded for the video group" from the script header, since 
 **Context**: CONSTRUCTION - Build and Test, plan approved (Mikey He)
 
 ---
+
+## Build and Test - Order Correction
+**Timestamp**: 2026-12-16T23:49:12Z
+**User Input**: "One correction to the order. Run the public career page trial right after applicant a (after P8), not after applicant b. Applicant a on the fixture forms is enough to show the final code works before we try a real site, and b tests the same things again, so the real site should not wait for it. New order: applicant a, the public career page trial, applicant b, step 8, step 9, applicant c, then the Gmail check only if there is time. I am starting P0 now."
+**AI Response**: "demo-run-script.md updated: P8 keeps applicant a's data after Save-Copy a; new P8T runs the public career page trial with a's synthetic profile (fill only, never submit; stop at sign-in, account or CAPTCHA pages; Mikey He chooses the page); P8D then deletes all data; applicant b follows. The Gmail check is the only conditional item left. Build and Test documents started in parallel."
+**Context**: CONSTRUCTION - Build and Test, run order (Mikey He)
+
+---
