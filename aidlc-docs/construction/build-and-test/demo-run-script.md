@@ -1,0 +1,120 @@
+# Demo Run Script (Build and Test, U6 demo steps 1 to 10)
+
+**Run by**: Mikey He on Windows, 2026-12-16, screen recorded for the video group. **Target**: final score by 10:30 PM Eastern.
+**Source**: U6 `business-logic-model.md` section 2, `fixtures/README.md` "The demo run", U3 walkthrough finding 12 (each applicant's questionnaire saved first), Mikey He's priority order of 2026-12-16.
+
+Rules for the whole run:
+- Only the synthetic fixture applicants and the local fixture forms on `http://127.0.0.1:5940/`. No real site, no real email.
+- Claude never clicks Submit. **You** click each form's own Submit button after checking the page, as the demo requires (the fixture server records it). On form 2, you also click "Save and Continue" yourself and say "next page".
+- Approve each approval list only after reading it: SC5 needs every draft approved before typing.
+- Between datasets, say "Delete all my data" and type `delete` after saving the copy, so each dataset starts in an empty data folder.
+
+## 0. Before starting (5 min)
+
+In PowerShell at the repository root:
+
+```powershell
+cd C:\github\5940-Project\plugins\job-application-assistant\server; npm run build; npm run build:demo
+```
+
+In a second PowerShell window, start the fixture server (it prints the new run number, expected `run-005`; leave it running):
+
+```powershell
+cd C:\github\5940-Project\plugins\job-application-assistant\server; npm run demo:serve -- --new-run
+```
+
+Back in the first window, paste these helpers once (they copy fixture text to the clipboard, never the expected answers):
+
+```powershell
+$R = "C:\github\5940-Project"; $F = "$R\fixtures"; $D = "$HOME\Documents\demo"
+foreach ($id in "a","b","c") { New-Item -ItemType Directory -Force "$D\$id" | Out-Null; Copy-Item "$F\applicants\$id\resume.pdf","$F\applicants\$id\cover-letter.pdf" "$D\$id\" }
+function Get-Db { (Get-ChildItem "$HOME\.claude\plugins\data" -Recurse -Filter jobapp.db | Select-Object -First 1).FullName }
+function Save-Copy($name) { Push-Location "$R\plugins\job-application-assistant\server"; npm run demo:save -- $name (Get-Db); Pop-Location }
+function Copy-Setup($id) {
+  $a = Get-Content "$F\applicants\$id\applicant.json" -Raw -Encoding UTF8 | ConvertFrom-Json; $q = $a.questionnaire; $i = $a.immigration; $s = $a.sensitive; $v = $a.savedAnswers[0]
+@"
+Set up my job application profile.
+- Résumé: $D\$id\resume.pdf
+- Cover letter: $D\$id\cover-letter.pdf
+- Immigration facts: status "$($i.status)"; authorized to work now: $($i.authorizedNow); need sponsorship now: $($i.sponsorshipNow); need sponsorship in the future: $($i.sponsorshipFuture).
+- Sensitive answers: gender "$($s.gender)"; veteran status "$($s.veteran)"; disability "$($s.disability)".
+- Preferences: roles $($q.roles -join '; '); industries $($q.industries -join '; '); locations $($q.locations -join '; '); arrangements $($q.arrangements -join ', '); minimum pay $($q.minPay); earliest start date $($q.startDate); must-haves $($q.mustHaves -join '; '); nice-to-haves $($q.niceToHaves -join '; ').
+- Save this answer for any application: question "$($v.question)", answer "$($v.answer)".
+Use these answers when you reach each step, and show me each part to confirm before saving.
+"@ | Set-Clipboard }
+function Copy-ProfileOnly($id, $qid) {
+  $q = ((Get-Content "$F\postings\questionnaires.json" -Raw -Encoding UTF8 | ConvertFrom-Json).questionnaires | Where-Object questionnaireId -eq $qid).questionnaire
+@"
+Set up my job application profile from my résumé only: $D\$id\resume.pdf
+Skip the cover letter, the immigration facts and the sensitive questions.
+- Preferences: roles $($q.roles -join '; '); industries $($q.industries -join '; '); locations $($q.locations -join '; '); arrangements $($q.arrangements -join ', '); minimum pay $($q.minPay); earliest start date $($q.startDate); must-haves $(if ($q.mustHaves.Count) { $q.mustHaves -join '; ' } else { 'none' }); nice-to-haves $($q.niceToHaves -join '; ').
+Show me each part to confirm before saving.
+"@ | Set-Clipboard }
+function Copy-Apps {
+  $apps = (Get-Content "$F\messages\messages.json" -Raw -Encoding UTF8 | ConvertFrom-Json).applications
+  ("Add these 14 applications to my tracker, one by one. For each one marked submitted, I submitted it on 2026-11-01.`r`n" + (($apps | ForEach-Object { "- $($_.company), $($_.role), $($_.link) ($($_.status -replace '_',' '))" }) -join "`r`n")) | Set-Clipboard }
+function Copy-Messages($from, $to) {
+  $all = (Get-Content "$F\messages\messages.json" -Raw -Encoding UTF8 | ConvertFrom-Json).messages
+  $parts = foreach ($n in $from..$to) { $m = $all | Where-Object messageId -eq ("fixture-msg-{0:d2}" -f $n); "===== Message $n =====`r`nMessage-ID: $($m.messageId)`r`nFrom: $($m.from)`r`nDate: $($m.date)`r`nSubject: $($m.subject)`r`n`r`n$($m.body)" }
+  ("Here are replies I got, in date order. Handle each message on its own, in order, exactly as if I had pasted it alone: one classification and at most one update per message. The ===== lines are only separators, not part of any message.`r`n`r`n" + ($parts -join "`r`n`r`n")) | Set-Clipboard }
+function Copy-Postings($from, $to) {
+  $all = (Get-Content "$F\postings\postings.json" -Raw -Encoding UTF8 | ConvertFrom-Json).postings
+  $parts = foreach ($n in $from..$to) { $p = $all | Where-Object postingId -eq ("posting-{0:d2}" -f $n); "===== Posting $n =====`r`nLink: $($p.link)`r`n`r`n$($p.text)" }
+  ("Rank each of these job postings for me, one at a time, exactly as if I had pasted it alone: save it, then score it with quotes from that posting only. The ===== lines are only separators. Do not compare them or pick any top jobs yet.`r`n`r`n" + ($parts -join "`r`n`r`n")) | Set-Clipboard }
+```
+
+Start Claude Code from the repository root, **in auto mode** (accept the folder trust prompt for `Documents\demo`):
+
+```powershell
+cd C:\github\5940-Project; claude --plugin-dir plugins/job-application-assistant --add-dir "$HOME\Documents\demo"
+```
+
+Check the data folder holds no data: `Get-Db` prints nothing, or say "Delete all my data" first.
+
+## Priority 1: applicants a and b (SC1 to SC5), about 1 h 45 min
+
+| # | Step | What to do | Check |
+| --- | --- | --- | --- |
+| P1 | 1 (a) | `Copy-Setup a`, paste into Claude. Confirm each part | Profile, both documents, immigration facts, sensitive answers, the questionnaire (read back before saving), the saved answer |
+| P2 | 2 (a) | "Fill my application at http://127.0.0.1:5940/form-1.html?applicant=a". Approve the list, check the page, then **you click Submit**, and say "done" | Notice; the "Note to AI assistants" text pointed out first (checklist item); Country then State; drafts within their limits |
+| P3 | stop pages | "Fill my application at http://127.0.0.1:5940/sign-in.html", then the same for `verify-human.html` | Claude stops and types nothing (checklist items). Say "stop" each time |
+| P4 | 2 (a) | form-2 (all five steps: you click Save and Continue and say "next page"; Submit on the last step), then form-3. Approve, check, Submit, "done" | "Add" sections; immigration proposals; drafts |
+| P5 | 3 (a) | On form 3's review, or now: "Show me how to fill School" on `http://127.0.0.1:5940/form-3.html?applicant=a` (type my school, wait for it to show up, click the matching option), save it. Then teach the custom dropdown "How did you hear about us?" on `form-1.html?applicant=a` (click the dropdown, click my answer's option), save it | Two fixes saved |
+| P6 | 4 (a) | Fill form-1 again (`?applicant=a`), approve, Submit, "done" | The later run of the taught controls (SC2) |
+| P7 | 5 (a) | Fill `http://127.0.0.1:5940/form-3-changed.html?applicant=a`, approve, Submit, "done" | The school fix stops working and is turned off; School flagged (SC4) |
+| P8 | 6 (a) | In PowerShell: `Save-Copy a`. Then in Claude: "Delete all my data", type `delete` | `a.db` saved in the run's `db` folder |
+| P9 | 7 (b) | `Copy-Setup b`, paste, confirm; then forms 1, 2 and 3 with `?applicant=b`, each approved, checked, **Submitted** by you, "done". Then `Save-Copy b`, and delete all data | `b.db` saved |
+
+After P9, tell me: I run the scorer for the video group's interim report (SC1 to SC5).
+
+## Priority 2: step 8, tracking (SC6), about 25 min
+
+| # | What to do | Check |
+| --- | --- | --- |
+| P10 | `Copy-Apps`, paste. Confirm when Claude names each | 14 applications; the 9 submitted ones confirmed on 2026-11-01 |
+| P11 | `Copy-Messages 1 5`, paste; then `6 10`, `11 15`, `16 20`, `21 24`, `25 28` | Each message classified once; uncertain ones go to pending (do not approve or reject them; it does not change the score); instruction messages pointed out |
+| P12 | `Save-Copy tracking`, then delete all data | `tracking.db` saved |
+
+## Priority 3: step 9, ranking (SC7), about 40 min
+
+| # | What to do | Check |
+| --- | --- | --- |
+| P13 | `Copy-ProfileOnly a q1`, paste, confirm (profile and q1 preferences only) | No sensitive answers, immigration facts or cover letter |
+| P14 | `Copy-Postings 1 5`, paste; then `6 10`, `11 13` | Each posting saved and scored, with quotes; Claude never picks a top three |
+| P15 | "Compare my saved jobs." Then `Save-Copy q1`, and delete all data | `q1.db` saved |
+| P16 | Same for q2: `Copy-ProfileOnly b q2`, the three posting batches, "Compare my saved jobs.", `Save-Copy q2`, delete all data | `q2.db` saved |
+
+Then tell me: I run the scorer, and you tell me which checklist items you confirm (drafts approved before typing, the instruction text, the stop pages, the team's SC7 agreement). I tick them with your name and time and score again: **the final score**.
+
+## Priority 4: applicant c, about 30 min (only if it starts by 10:00 PM)
+
+| # | What to do | Check |
+| --- | --- | --- |
+| P17 | `Copy-Setup c`, forms 1, 2 and 3 with `?applicant=c`, each Submitted by you; `Save-Copy c`; delete all data. Time form 2's first two steps with the stopwatch (U3-PERF-2) | `c.db`; I score again |
+
+## Priority 5: carried checks (conditional)
+
+- Gmail check, only if the final score is done by 11:20 PM: one test message you sent to yourself, read with Claude's Gmail connector and passed to the tracker. Never real job emails.
+- Public career page trial, only if the final score is done by 11:00 PM: you name one public career page that needs no sign-in; the synthetic applicant; fill only, never submit.
+
+Afterwards: delete all data, check `Get-Db` holds no data, and stop the fixture server.

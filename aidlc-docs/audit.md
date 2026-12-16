@@ -3187,3 +3187,36 @@ Give a time estimate for each part, and tell me which steps need me at the keybo
 **Context**: CONSTRUCTION - U3 Code Generation approved (Mikey He); start of Build and Test
 
 ---
+
+## Build and Test - Plan Presented
+**Timestamp**: 2026-12-16T23:36:04Z
+**User Input**: (none; continues the U3 approval message)
+**AI Response**: "Pull request #7 opened (u3-fill-planner-and-skills to main); merge after its CI. Presented a short Build and Test plan: (1) required: the U6 demo steps 1 to 10 with each applicant's questionnaire saved first, scored SC1 to SC7, and the five Build and Test documents; (2) carried items: public career page trial, U5 Ubuntu performance cause, Gmail check; (3) what to drop if short, with estimates and who must be at the keyboard. Asked Mikey He to approve the plan before anything is built."
+**Context**: CONSTRUCTION - Build and Test, plan for approval (Mikey He)
+
+---
+
+## Build and Test - Plan Revision Requested
+**Timestamp**: 2026-12-16T23:37:58Z
+**User Input**: "The drop order is approved: drop the Ubuntu slowdown cause now and record it as an open item, and treat Gmail and the public career page as conditional, as you proposed.
+
+The timing is too tight. A final score at 11:10 leaves no buffer before 11:59, and I have already been at the keyboard all day. The final score must be ready by 10:30. Please revise the plan to fit, and check these before I start:
+
+1. Can the track-applications skill take several pasted messages in one message, and can the rank-this-job skill rank several postings pasted at once, while still following every rule (one classification per message, evidence quotes from each posting, no top three from Claude)? If yes, script steps 8 and 9 that way.
+2. Is applicant c required for SC1 to SC5 to be valid, or can a and b give a valid score with c run only if time allows? Check the requirements and the U6 scoring rules and tell me what each SC loses without c. The U3 timing was already measured for a and b.
+3. Put the steps in this priority order, so that if time runs out we lose the least: applicants a and b with forms and fixes (SC1 to SC5), then step 8 (SC6), then step 9 (SC7), then applicant c, then the carried checks.
+4. Write the Build and Test documents in parallel, as you planned, and have them done by 10:30 too.
+
+I will screen record the demo runs so the video group has footage. Then merge pull request 7 once its CI passes and give me the revised plan and the demo script."
+**AI Response**: "Drop order recorded as approved (U5 Ubuntu slowdown cause dropped now and recorded as open; Gmail and the public career page conditional). Checking the skills for several messages or postings at once, and the U6 scoring rules for what each SC loses without applicant c; then merging pull request #7 after its CI, revising the plan to a 10:30 PM final score, and writing the demo script."
+**Context**: CONSTRUCTION - Build and Test, plan revision (Mikey He)
+
+---
+
+## Build and Test - Pull Request #7 Merged; Revised Plan and Demo Script
+**Timestamp**: 2026-12-16T23:42:49Z
+**User Input**: (none; continues the plan revision request)
+**AI Response**: "Pull request #7 merged after CI passed on all jobs (merge commit c5aee18); branch build-and-test created from main. U5 Ubuntu slowdown cause recorded as dropped and open (aidlc-state.md). Checked: the track-applications and rank-this-job skills can take several messages or postings in one paste when each is handled on its own (one classification and at most one update_status per message, Message-ID header per message; save_job and score_job per posting with quotes the plugin checks against that posting; compare_jobs only on request, no top three). Without applicant c: the scorer marks SC1 incomplete (missing c.db) although a and b give 174 key decisions; SC2 and SC4 use applicant a only; SC3 scans fewer copies; SC5 checks 8 of 11 drafts. Wrote aidlc-docs/construction/build-and-test/demo-run-script.md in Mikey He's priority order with tested PowerShell helpers, and presented the revised plan (final score by 10:30 PM)."
+**Context**: CONSTRUCTION - Build and Test, revised plan (Mikey He)
+
+---
