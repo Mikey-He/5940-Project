@@ -31,10 +31,12 @@ New for U2 without a question (they follow from the approved design):
 ## Plan
 
 - [x] Step 1 - Analyze the U2 functional design against U1's NFR baseline (done above, 2026-12-16)
-- [ ] Step 2 - Mikey He answers the questions below; answers checked for gaps; clarification questions if needed
-- [ ] Step 3 - `nfr-requirements.md`: the inherited U1 requirements by ID, and U2's own requirements (documents, profile, answers, sensitive guard, skill, tests), each with how it is checked and its source
-- [ ] Step 4 - `tech-stack-decisions.md`: what U2 uses (`node:crypto` for SHA-256, `node:fs` for file checks, no new package), and what it explicitly does not use (no PDF or DOCX library)
-- [ ] Step 5 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+- [x] Step 2 - Mikey He answers the questions below; answers checked for gaps; clarification questions if needed
+  - 2026-12-16: all 11 answered by Mikey He (Q8 D: Claude may collect the wordings, a teammate labels and checks each one, and the file records who labeled it; Q11: Mikey He does the Windows walkthrough and Eesha Kamran the macOS one). No contradictions and no vague answers, so no clarification questions. Two details settled in the documents from the answers: Q3's 10-second read limit is a failure ceiling, separate from Q1's 1-second budget measured on a local file; the wordings for Q8 come only from pages that need no sign-in, with nothing filled or submitted.
+- [x] Step 3 - `nfr-requirements.md`: the inherited U1 requirements by ID, and U2's own requirements (documents, profile, answers, sensitive guard, skill, tests), each with how it is checked and its source
+- [x] Step 4 - `tech-stack-decisions.md`: what U2 uses (`node:crypto` for SHA-256, `node:fs` for file checks, no new package), and what it explicitly does not use (no PDF or DOCX library)
+- [x] Step 5 - Requirements and stories impact check (working agreement 1); extension compliance summary; completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `nfr-requirements.md` (inherited U1 requirements by ID; U2-PERF-1 to 3, U2-SCALE-1 and 2, U2-CONC-1 and 2, U2-AVAIL-1, U2-SEC-1 to 5, U2-REL-1 and 2, U2-TEST-1 to 5, U2-USE-1 and 2; traceability; compliance summary) and `tech-stack-decisions.md` (no new package; Node built-ins only) written in `construction/u2-profile-preferences-and-answers/nfr-requirements/`. Impact check: no change to `requirements.md` or `stories.md`. Waiting for Mikey He's approval.
 
 ## Questions
 
@@ -53,7 +55,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: B - disk speed varies much more than database speed (a slow laptop disk, antivirus scanning on Windows, a file in a synced folder), and a file check before an upload that takes under a second is not noticeable; the database tools keep U1's budget.
 
-[Answer]:
+[Answer]: B. Disk speed varies far more than database speed, especially with antivirus scanning on Windows and synced folders, and a file check under a second before an upload isn't noticeable. The database tools keep 200 ms.
 
 ## Question 2
 How should the server read a file to hash it?
@@ -66,7 +68,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - memory stays constant whatever the file size, and a second session's call is not held up while a file is hashed; the size check happens before reading, so a file over 10 MB is never read at all.
 
-[Answer]:
+[Answer]: A. Memory stays small whatever the file size, and a second session isn't blocked while a file is hashed.
 
 ## Question 3
 Some students keep their résumé in a synced cloud folder (OneDrive, iCloud Drive, Dropbox). With "files on demand", a file can be online-only: opening it makes the operating system download it, which can be slow or fail offline. The server itself still makes no network request (U1-SEC-1). What should happen?
@@ -81,7 +83,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - many students' files are under OneDrive (your Q10 note), so refusing them would block setup, and a time limit with a clear message avoids a call that hangs.
 
-[Answer]:
+[Answer]: A. Many students keep their résumé in OneDrive, so refusing online-only files would block setup. A time limit with a clear message is better than a call that hangs.
 
 ## Question 4
 Which file paths must the server refuse for safety? The server reads only the first bytes, the size and the hash, never returns contents, and accepts any absolute path the student gives.
@@ -94,7 +96,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a device or pipe is the real risk (an endless read), while a home-folder restriction would refuse files on a second drive or a mounted share and adds nothing, because the server never returns contents.
 
-[Answer]:
+[Answer]: A. A device or pipe is the real risk because the read never ends. Limiting to the home folder would refuse files on a second drive and adds nothing, since the server never returns contents.
 
 ## Question 5
 What is the capacity U2 must handle? U1-PERF-3's heavy season has 200 saved answers and no profile records.
@@ -107,7 +109,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - `find_answers` reads and ranks every stored answer, so its cost grows with the number of answers; testing at five times the typical volume shows there is room, and it is still far below anything that needs an index or a search engine.
 
-[Answer]:
+[Answer]: A. find_answers reads every saved answer, so testing at five times the normal volume shows we have room to spare.
 
 ## Question 6
 Is there a time target for the set-up-profile conversation itself (registering, extraction by Claude, review, questionnaire, sensitive answers)? Most of the time is Claude reading the résumé and the student reviewing, not the server.
@@ -120,7 +122,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the time depends mostly on the model and on how long the student takes to review, which the plugin cannot control; recording it gives the team the number without a pass mark that tests Claude's speed.
 
-[Answer]:
+[Answer]: A. Setup time depends mostly on the model and on how long the student reviews, which the plugin can't control. Recording it at Build and Test gives us the number honestly.
 
 ## Question 7
 How accurate must extraction be, and how is it checked? (U6-TEST-4 already asks a teammate to check once by hand that Claude reads every value of each fixture résumé.)
@@ -133,7 +135,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fixture résumés were written to look like real student résumés (U6 change request 2), they have a known answer, and nothing personal has to be handled; the section review is the safety net for real résumés.
 
-[Answer]:
+[Answer]: A. The fixture résumés now look like real student résumés and have a known answer, so no real person's data has to be handled.
 
 ## Question 8
 How is the sensitive phrase list (C9) checked beyond the fixture forms? A missed phrase leaves a field to the normal fill plan; a wrong match fills a field from a sensitive answer.
@@ -146,7 +148,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fixture forms have only a handful of sensitive questions, while real forms word them in many ways; a labeled list with negative examples catches both misses and false matches.
 
-[Answer]:
+[Answer]: D, a variation of A: Claude may collect the 40 or more question wordings from public application pages, but a teammate labels each one with its expected category, "ambiguous" or "not sensitive", and checks it. The labeling is the human judgment the test depends on, so it must not come from Claude. The file records who labeled it. Everything else as in A.
 
 ## Question 9
 What test coverage should U2's modules have? (U1 used 70% line coverage for its modules; U6 used 80% per file for the scorer.)
@@ -161,7 +163,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the same per-file bar as U6, with a branch target only where a mistake is most costly.
 
-[Answer]:
+[Answer]: A. A wrong branch in the sensitive guard puts a wrong answer on a real application, so that code gets the stricter branch target.
 
 ## Question 10
 Should sensitive answers get stronger protection at rest than the rest of the profile? Today all personal data relies on the operating system's full-disk encryption and owner-only files (NFR-2.2, U1-SEC-6).
@@ -174,7 +176,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - B breaks U1-COMP-3 (no native modules) and U1-SEC-10 (runtime dependencies), and the threat it guards against already has the student's whole profile and résumé.
 
-[Answer]:
+[Answer]: A. A key stored on the same laptop doesn't stop anyone who can already read the student's files, and option B would break our no-native-modules and no-new-dependency rules.
 
 ## Question 11
 How is the set-up-profile skill (`SKILL.md`, instructions for Claude) checked? It cannot be unit-tested like the server.
@@ -187,4 +189,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - path handling is the part most likely to differ between Windows and macOS (your Q10 note), and the walkthrough also does U6-TEST-4's résumé check at the same time.
 
-[Answer]:
+[Answer]: A. I'll do the Windows walkthrough with a quoted OneDrive-style path, and Eesha will do the macOS walkthrough.

@@ -1508,3 +1508,41 @@ For U2's NFR stages, please build on U1's NFR baseline: U2 runs in the same serv
 **Context**: CONSTRUCTION - U2 NFR Requirements, step 1 done, step 2 waiting for answers
 
 ---
+
+## U2 NFR Requirements - Answers
+**Timestamp**: 2026-12-16T09:00:00Z
+**User Input**: "U2 NFR Requirements answers (Mikey He):
+
+Q1: B. Disk speed varies far more than database speed, especially with antivirus scanning on Windows and synced folders, and a file check under a second before an upload isn't noticeable. The database tools keep 200 ms.
+
+Q2: A. Memory stays small whatever the file size, and a second session isn't blocked while a file is hashed.
+
+Q3: A. Many students keep their résumé in OneDrive, so refusing online-only files would block setup. A time limit with a clear message is better than a call that hangs.
+
+Q4: A. A device or pipe is the real risk because the read never ends. Limiting to the home folder would refuse files on a second drive and adds nothing, since the server never returns contents.
+
+Q5: A. find_answers reads every saved answer, so testing at five times the normal volume shows we have room to spare.
+
+Q6: A. Setup time depends mostly on the model and on how long the student reviews, which the plugin can't control. Recording it at Build and Test gives us the number honestly.
+
+Q7: A. The fixture résumés now look like real student résumés and have a known answer, so no real person's data has to be handled.
+
+Q8: D, a variation of A: Claude may collect the 40 or more question wordings from public application pages, but a teammate labels each one with its expected category, "ambiguous" or "not sensitive", and checks it. The labeling is the human judgment the test depends on, so it must not come from Claude. The file records who labeled it. Everything else as in A.
+
+Q9: A. A wrong branch in the sensitive guard puts a wrong answer on a real application, so that code gets the stricter branch target.
+
+Q10: A. A key stored on the same laptop doesn't stop anyone who can already read the student's files, and option B would break our no-native-modules and no-new-dependency rules.
+
+Q11: A. I'll do the Windows walkthrough with a quoted OneDrive-style path, and Eesha will do the macOS walkthrough."
+**AI Response**: "Copied each answer verbatim into the plan's [Answer]: tags. Checked for gaps and contradictions: none that need a clarification question. Writing nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U2 NFR Requirements, step 2 (answers received from Mikey He)
+
+---
+
+## U2 NFR Requirements - Completion and Approval Prompt
+**Timestamp**: 2026-12-16T09:20:00Z
+**User Input**: (none new)
+**AI Response**: "Wrote `construction/u2-profile-preferences-and-answers/nfr-requirements/nfr-requirements.md`: U1 requirements inherited unchanged, listed by ID (U1-PERF-3 replaced by U2-SCALE-1 and U1-TEST-1 by U2-TEST-1 for U2; U1-COMP-4 not applicable); new: U2-PERF-1 (document tools under 1 s at p95 with a 10 MB file), U2-PERF-2 (find_answers within 200 ms at 1,000 answers), U2-PERF-3 (setup time recorded at Build and Test), U2-SCALE-1 and 2, U2-CONC-1 and 2, U2-AVAIL-1 (10-second read limit for online-only files), U2-SEC-1 to 5, U2-REL-1 and 2, U2-TEST-1 to 5 (80% lines per file, 90% branches for C9; properties; extraction accuracy as U6-TEST-4; 40+ wordings collected by Claude and labeled by a teammate, Q8 D; Windows walkthrough by Mikey He and macOS walkthrough by Eesha Kamran), U2-USE-1 and 2. `tech-stack-decisions.md`: no new package; node:crypto streaming SHA-256, node:fs checks, a read time limit, signature checks, no PDF parser. Checked that the ESLint network restriction covers src only, so a test may create a socket. Impact check: no change to requirements.md or stories.md. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: NFR Design)."
+**Context**: CONSTRUCTION - U2 NFR Requirements complete; approval prompt logged before asking; waiting for Mikey He's answer
+
+---
