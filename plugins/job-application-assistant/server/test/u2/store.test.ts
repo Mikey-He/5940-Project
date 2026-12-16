@@ -35,7 +35,6 @@ import {
   setSensitiveAnswer,
 } from "../../src/store/sensitive.js";
 import {
-  QUESTIONNAIRE_MISSING_MESSAGE,
   getQuestionnaire,
   saveQuestionnaire,
 } from "../../src/store/questionnaire.js";
@@ -547,13 +546,9 @@ describe("questionnaire store (BR-QST-1 to BR-QST-4)", () => {
     niceToHaves: [],
   };
 
-  it("is missing until saved, then round-trips with defaults (P-U2-8 through the database)", () =>
+  it("is null until saved, then round-trips with defaults (P-U2-8 through the database; BR-QST-4)", () =>
     using((db) => {
-      expect(getQuestionnaire(db)).toEqual({
-        ok: false,
-        code: "QUESTIONNAIRE_MISSING",
-        message: QUESTIONNAIRE_MISSING_MESSAGE,
-      });
+      expect(getQuestionnaire(db)).toBeNull();
       const saved = saveQuestionnaire(db, input, NOW);
       expect(saved).toEqual({
         ok: true,
@@ -563,7 +558,9 @@ describe("questionnaire store (BR-QST-1 to BR-QST-4)", () => {
           noResponseDays: 21,
         },
       });
-      expect(getQuestionnaire(db)).toEqual(saved);
+      expect(getQuestionnaire(db)).toEqual(
+        (saved as { ok: true; data: unknown }).data,
+      );
       const weights = { skills: 0.4, interest: 0.4, niceToHaves: 0.2 };
       saveQuestionnaire(db, { ...input, weights, noResponseDays: 14 }, LATER);
       const edited = saveQuestionnaire(db, { ...input, minPay: 95000 }, LATER);

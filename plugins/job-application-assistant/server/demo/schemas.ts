@@ -218,10 +218,7 @@ export const ResumeBlockSchema = z
       .array(
         z.strictObject({
           location: text(1, 100),
-          gpa: z
-            .string()
-            .regex(/^[0-4]\.\d{2}$/)
-            .optional(),
+          // The GPA is a profile value since U6 change request 6 (profile.education[i].gpa).
           coursework: ShortList(8),
         }),
       )

@@ -73,6 +73,11 @@ export const SYNONYM_TABLE: readonly SynonymRow[] = [
     key: "education.graduation_date",
     labels: ["graduation date", "expected graduation", "end date"],
   },
+  // U2 checkpoint 4 Question 2 A (Mikey He, 2026-12-16).
+  {
+    key: "education.gpa",
+    labels: ["gpa", "grade point average", "cumulative gpa"],
+  },
   {
     key: "experience.company",
     labels: ["company", "employer", "company name"],

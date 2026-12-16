@@ -16,6 +16,7 @@
     "education": [
       {
         "school": "Wrenbury College",
+        "gpa": "3.78/4.00",
         "degree": "Bachelor of Arts",
         "major": "Statistics",
         "start_date": "2023-08",
@@ -23,6 +24,7 @@
       },
       {
         "school": "Ashgrove Community College",
+        "gpa": "3.91/4.00",
         "degree": "Associate of Science",
         "major": "Applied Mathematics",
         "start_date": "2021-08",
@@ -96,7 +98,6 @@
     "education": [
       {
         "location": "Utica, NY",
-        "gpa": "3.78",
         "coursework": [
           "Regression Analysis",
           "Probability Theory",
@@ -106,7 +107,6 @@
       },
       {
         "location": "Binghamton, NY",
-        "gpa": "3.91",
         "coursework": [
           "Calculus III",
           "Linear Algebra",

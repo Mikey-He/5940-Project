@@ -77,7 +77,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | BR-QST-1 | `save_questionnaire` validates the whole input with U1's `QuestionnaireInputSchema`, then the weights: each 0-1 and the three add up to 1 within 0.001, otherwise `WEIGHTS_INVALID` with a plain message ("The three weights must add up to 100%."), and nothing is stored (FR-10.2, US-1.5). |
 | BR-QST-2 | Omitted `weights` or `noResponseDays` keep the stored values, or take the defaults (0.5, 0.3, 0.2; 21 days) when none is stored (Q19 A). Every other field is replaced by the input. |
 | BR-QST-3 | The skill converts the student's percentages to fractions (50% to 0.5) and always sends the whole questionnaire after reading it, changing only what the student changed. |
-| BR-QST-4 | `get_questionnaire` returns the stored questionnaire, or `QUESTIONNAIRE_MISSING` when there is none (ranking refuses to run without it, FR-10.3). |
+| BR-QST-4 | `get_questionnaire` returns `{ questionnaire }`: the stored questionnaire, or `null` when none is saved, which is a normal answer on first setup, not a failure. `QUESTIONNAIRE_MISSING` is kept only for U5's `score_job`, which refuses to rank without preferences (FR-10.3) (U2 checkpoint 4 Question 3 A, Mikey He, 2026-12-16; before, it returned the questionnaire itself or `QUESTIONNAIRE_MISSING`). |
 | BR-QST-5 | The next ranking uses the questionnaire as stored at that moment; there is no cached copy (US-1.5: an edited minimum pay is used by the next score). |
 
 ## 6. Deleting Data (US-8.1)

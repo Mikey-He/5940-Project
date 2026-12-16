@@ -309,8 +309,10 @@ describe("sensitive answers, questionnaire and saved answers", () => {
   });
 
   it("saves the questionnaire with defaults and refuses bad weights (BR-QST, US-1.5)", async () => {
-    expect(await call("get_questionnaire", {})).toMatchObject({
-      code: "QUESTIONNAIRE_MISSING",
+    // BR-QST-4 (checkpoint 4 Question 3 A): nothing saved yet is a normal answer, not a failure.
+    expect(await call("get_questionnaire", {})).toEqual({
+      ok: true,
+      data: { questionnaire: null },
     });
     const q = {
       roles: ["Data analyst"],
@@ -335,7 +337,9 @@ describe("sensitive answers, questionnaire and saved answers", () => {
     expect(
       await call("save_questionnaire", { ...q, minPay: 95000 }),
     ).toMatchObject({ ok: true, data: { minPay: 95000 } });
-    expect((await call("get_questionnaire", {})).data.minPay).toBe(95000);
+    expect(
+      (await call("get_questionnaire", {})).data.questionnaire.minPay,
+    ).toBe(95000);
   });
 
   it("saves, finds and checks answers (BR-ANS, US-4.1, US-4.3)", async () => {

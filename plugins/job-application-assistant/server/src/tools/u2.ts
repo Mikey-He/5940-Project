@@ -4,7 +4,7 @@
 // file is read before its write, never inside it (U1 nfr-design-patterns.md 1.1). Logs carry only
 // the tool name and counts (BR-PRIV-1). Sources: U2 business-rules.md, domain-entities.md.
 import type { z } from "zod";
-import type { Result } from "../types.js";
+import type { Questionnaire, Result } from "../types.js";
 import type { toolInputSchemas } from "../core/schema.js";
 import { fieldProblems } from "../core/profile.js";
 import { checkAnswer } from "../core/answers.js";
@@ -185,8 +185,9 @@ export function saveQuestionnaireTool(
 export function getQuestionnaireTool(
   _input: In<"get_questionnaire">,
   ctx: ToolContext,
-) {
-  return getQuestionnaire(ctx.db);
+): Result<{ questionnaire: Questionnaire | null }> {
+  // BR-QST-4 (checkpoint 4 Question 3 A): null when none is saved, never a failure.
+  return { ok: true, data: { questionnaire: getQuestionnaire(ctx.db) } };
 }
 
 /** BR-ANS-1 to BR-ANS-3. */

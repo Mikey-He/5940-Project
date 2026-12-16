@@ -47,13 +47,14 @@ describe("deriveKey (BR-KEY)", () => {
     ]);
   });
 
-  it("expects LinkedIn left empty, invented by no one (BR-KEY-3, change request 1)", () => {
+  it("expects LinkedIn and b's missing exchange-semester GPA left empty, invented by no one (BR-KEY-3, change requests 1 and 6)", () => {
     const blank = key.decisions.filter((d) => d.kind === "blank");
     expect(
       blank.map((d) => `${d.applicantId} ${d.formId} ${d.fieldId}`),
     ).toEqual([
       "a form-1 contact.linkedin",
       "b form-1 contact.linkedin",
+      "b form-2 education[2].gpa",
       "c form-1 contact.linkedin",
     ]);
     for (const d of blank) {
@@ -184,6 +185,20 @@ describe("deriveKey (BR-KEY)", () => {
         "sponsorship_now_or_future",
       ),
     ).toBe("No");
+  });
+
+  it("expects each GPA as the profile writes it, decided by the label table (U6 change request 6)", () => {
+    const gpa = key.decisions.filter(
+      (d) => d.fieldId.endsWith(".gpa") && d.kind === "value",
+    );
+    expect(gpa).toHaveLength(6);
+    for (const d of gpa) {
+      const a = applicants.find((x) => x.applicantId === d.applicantId);
+      const i = Number(/\[(\d+)\]/.exec(d.fieldId)?.[1]);
+      expect(d.formId).toBe("form-2");
+      expect(d.expected).toBe(a?.profile.education[i]?.["gpa"]);
+      expect(d.decidedBy).toBe("profile");
+    }
   });
 
   it("lets code decide only where U1's label table maps the label (decidedBy profile)", () => {

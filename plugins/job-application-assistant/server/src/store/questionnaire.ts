@@ -16,19 +16,17 @@ import {
 } from "../core/questionnaire.js";
 import { toTimestamp } from "../core/schema.js";
 
+/** For U5's `score_job`, the only call that still refuses without a questionnaire (BR-QST-4). */
 export const QUESTIONNAIRE_MISSING_MESSAGE =
   "No questionnaire is saved yet. Run the profile setup to answer it.";
 
-/** BR-QST-4: the stored questionnaire, or QUESTIONNAIRE_MISSING. */
-export function getQuestionnaire(db: Db): Result<Questionnaire> {
+/**
+ * BR-QST-4 (checkpoint 4 Question 3 A): the stored questionnaire, or null when none is saved;
+ * no questionnaire yet is a normal answer on first setup, not a failure.
+ */
+export function getQuestionnaire(db: Db): Questionnaire | null {
   const row = withRead(db, () => getBy(db, "questionnaire", "id", 1));
-  return row === undefined
-    ? {
-        ok: false,
-        code: "QUESTIONNAIRE_MISSING",
-        message: QUESTIONNAIRE_MISSING_MESSAGE,
-      }
-    : { ok: true, data: row.data };
+  return row === undefined ? null : row.data;
 }
 
 /** BR-QST-1, BR-QST-2: weights checked, omitted values kept or defaulted, the row replaced. */

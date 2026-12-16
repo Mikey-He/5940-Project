@@ -23,7 +23,7 @@ Field keys per section. Claude sends these keys; any other key is kept as given 
 | Section | Keys | Format |
 | --- | --- | --- |
 | `contact` | `first_name`, `last_name`, `email`, `phone`, `street`, `city`, `state`, `postal_code`, `website` | Text as on the résumé; `state` as written there (for example `NY`); `website` as written, with or without `https://` |
-| `education` | `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date` | Dates `YYYY-MM` (Q8 A) |
+| `education` | `school`, `degree`, `major`, `minor`, `start_date`, `graduation_date`, `gpa` | Dates `YYYY-MM` (Q8 A). `gpa` is optional and kept exactly as the résumé writes it, scale included (for example `3.86/4.00`): never converted, rounded or guessed (U2 checkpoint 4 Question 2 A, Mikey He, 2026-12-16) |
 | `experience` | `company`, `title`, `location`, `start_date`, `end_date` | Dates `YYYY-MM`; a job the student still holds has no `end_date` key (Q8 A) |
 
 `full_name` is never stored: it is derived (section 3). A contact record that contains it is refused (BR-PRO-4).
@@ -209,7 +209,7 @@ The stored `Questionnaire` (U1 3.4) always has `weights` and `noResponseDays`. O
 | `noResponseDays` given | As given (1-365) |
 | `noResponseDays` omitted | The stored value, or the default 21 when none is stored |
 
-Every other field is replaced by the input, so the skill always sends the whole questionnaire after reading it with `get_questionnaire`. `get_questionnaire` with none stored returns `QUESTIONNAIRE_MISSING`.
+Every other field is replaced by the input, so the skill always sends the whole questionnaire after reading it with `get_questionnaire`. `get_questionnaire` returns `{ questionnaire: null }` when none is stored, and `{ questionnaire }` otherwise (BR-QST-4; checkpoint 4 Question 3 A).
 
 ## 10. Contract Changes (U1, made in U2 Code Generation)
 

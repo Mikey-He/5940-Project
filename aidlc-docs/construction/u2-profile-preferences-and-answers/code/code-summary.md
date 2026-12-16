@@ -3,7 +3,7 @@
 **Unit**: U2 Profile, Preferences and Answers (owner Mikey He, reviewer Eesha Kamran)
 **Plan**: `aidlc-docs/construction/plans/u2-profile-preferences-and-answers-code-generation-plan.md`
 **Branch**: `u2-profile-preferences-and-answers` (built on U6's branch; merged after U1 and U6)
-**Status**: written at checkpoint 3 (step 15, 2026-12-16) with the walkthrough script and the wording list instructions. Sections on files, verification, decisions and extension compliance are added in step 17.
+**Status**: written at checkpoint 3 (step 15, 2026-12-16) with the walkthrough script and the wording list instructions; completed in checkpoint 4 (steps 16 to 18, 2026-12-16) with the walkthrough results, files, verification, decisions, open items and extension compliance.
 
 ## 1. Manual Walkthrough Script (U2-TEST-5, U6-TEST-4; plan Question 3 A)
 
@@ -63,6 +63,21 @@ Data folder (correction by Mikey He, 2026-12-16): `jobapp.db` already existed be
 
 A wrong value or a skill step that fails is fixed design first in checkpoint 4 (step 16) and checked again.
 
+**How each finding was closed in checkpoint 4** (design documents first, then code):
+
+| Finding | Closed by | Where |
+| --- | --- | --- |
+| WAL privacy bug | `delete_my_data` runs `PRAGMA wal_checkpoint(TRUNCATE)` after `VACUUM` and confirms `jobapp.db-wal` is 0 bytes; otherwise `DELETE_INCOMPLETE` (close other sessions, run again). `test/deleteFiles.test.ts` searches the raw bytes of `jobapp.db`, `-wal` and `-shm` with a connection still open: with the checkpoint switched off for one run it found all seven test values in `-wal`, the bug Mikey He saw; with the fix it finds none | U1 BR-DEL-2, BR-DEL-6, BR-DEL-7 (disk blocks an operating system or SSD keeps are outside the plugin's control), requirements 2.7 FR-8.1, US-8.1 |
+| 1 Every education entry | Extraction keeps every school attended, with or without a degree; the skill asks when a single date is unclear | BR-PRO-1, requirements 2.7 FR-1.4, US-1.2, `SKILL.md` |
+| 2 "Jan 2023" | Question 1 A (Mikey He): b's résumé shows "Started Jan 2023"; the answer key is unchanged (U6 change request 6, BR-DOC-5) | `demo/resumes.ts`, `fixtures/applicants/b/resume.pdf` |
+| 3 Files only through `get_document` | No own shell commands; sameness only by the plugin's hash check, never by size | BR-SKL-8, `SKILL.md` |
+| 4 Nothing reused after a deletion | The skill starts again from the documents and asks; `DELETE_INCOMPLETE` handled | BR-SKL-9, `SKILL.md` |
+| 5 GPA | Question 2 A (Mikey He): optional education key `gpa`, kept exactly as the résumé writes it (`3.86/4.00`); label table entry `education.gpa`; form 2 has a GPA field per education entry, so SC1 checks it (U6 change request 6; 6 values and 1 `blank`) | U2 `domain-entities.md` 2, U1 `domain-entities.md` 6.2, U6 BR-KEY-3, `SKILL.md` |
+| 6 Permission prompt | README "Setting up a profile (U2)": in default permission mode, reading a résumé outside the project folder asks for permission | `README.md` |
+| 7 Red "failed" on first setup | Question 3 A (Mikey He): `get_questionnaire` returns `{ questionnaire: null }` when none is saved; `QUESTIONNAIRE_MISSING` is kept only for `score_job` | BR-QST-4, `component-methods.md`, `services.md` S11, `SKILL.md` |
+
+Re-check: the changed skill steps (findings 1, 3, 4, 7) are covered by Eesha Kamran's macOS walkthrough, which runs the current skill before U2's pull request is merged.
+
 ## 2. Labeling the Wording List (U2-TEST-4; plan Question 2 A)
 
 `server/test/fixtures/sensitive-wordings.json` holds 54 wordings that Claude copied in step 14 (question text only, from public job application pages on `job-boards.greenhouse.io` that need no sign-in; nothing was filled or submitted). It includes eight nearby ordinary questions on purpose. Every `expected` and `labeledBy` was left empty until Mikey He labeled them (result below).
@@ -72,3 +87,84 @@ Mikey He labels every entry himself, without AI help: set `expected` to one of `
 **Result (2026-12-16):** Mikey He labeled all 54 wordings himself without AI help, and Claude copied the labels into the file exactly as given. On the first run 53 agreed with the phrase lists and 1 did not: entry 51, "What is your current country of residence?", labeled `immigration` and classified `not_sensitive`. The miss was fixed in the phrase list (`country of residence` added to the immigration list, U2 `domain-entities.md` 5.2), not by changing the label; the phrase makes no other wording or fixture question ambiguous or changes its result. All 54 now agree.
 
 Note for the label: all 54 wordings come from one applicant-tracking system's pages (several companies' public boards), so the list covers that system's wording well and other systems less.
+
+## 3. Files
+
+Server (`plugins/job-application-assistant/server/`):
+
+| File | What it holds |
+| --- | --- |
+| `src/core/words.ts` | `countWords`, shared with the U6 scorer |
+| `src/core/profile.ts` | Profile field checks, dedup keys, dates, the full name (BR-PRO) |
+| `src/core/questionnaire.ts` | Weights check and defaults (BR-QST) |
+| `src/core/answers.ts` | Answer scopes, search order, word limits, age marking (BR-ANS) |
+| `src/core/sensitive.ts` | Frozen phrase lists (demographic categories and immigration), `classify`, `matchingLists`, option match, the start-up table check (BR-SEN, BR-IMM) |
+| `src/files.ts` | The only `node:fs` user among the tool files: path, kind, size and SHA-256 checks for documents (BR-REG) |
+| `src/store/profile.ts`, `documents.ts`, `questionnaire.ts`, `answers.ts`, `sensitive.ts` | Database access per table, through U1's `db.ts` helpers |
+| `src/tools/u2.ts` | The 16 U2 tool handlers (including `set_immigration_facts` and `get_immigration_facts`) |
+| `src/db.ts` (U1) | Migration 2, keyed-row helpers, `Db.path`, `checkpointTruncate` |
+| `src/tools/registry.ts` (U1) | U2 entries, `delete_my_data` with the checkpoint and `DELETE_INCOMPLETE` |
+| `test/u2/*.test.ts` (10 files), `test/deleteFiles.test.ts`, `test/fixtures/sensitive-wordings.json` | Unit, property, store, tool, file and wording tests |
+| `dist/index.js` | Rebuilt bundle (CI checks it is unchanged) |
+
+Skill: `skills/set-up-profile/SKILL.md`. Fixtures (U6 change requests 4 to 6): `fixtures/applicants/*/applicant.json`, `fixtures/forms.json`, `fixtures/forms/form-2.html`, `fixtures/answer-key.json` (282 decisions), b's `resume.pdf`. Root `README.md`: "Setting up a profile (U2)".
+
+## 4. Verification (step 18, 2026-12-16)
+
+Local (Windows 11, Node 24): build, typecheck, lint, format check and dependency check pass; `test:coverage` 39 files, 837 passed and 13 skipped, coverage thresholds met; 1,000 property runs (seed 124915323) 820 passed and 13 skipped; 34 page tests; `claude plugin validate --strict` passes. `delete_my_data` p95 173 ms locally (budget 1,000 ms). CI on all 7 jobs: recorded below after the push.
+
+Earlier CI runs on this branch, all 7 jobs passed: 49803180449 (change request 1), 49810366424 (labels), 49817846797 (checkpoint 4, WAL fix).
+
+### CI timings
+
+`delete_my_data` p95 (budget 1,000 ms, enforced off Windows; the full Windows figures go to Build and Test):
+
+| Run | Ubuntu Node 22 / 26 | macOS Node 22 / 26 | Windows Node 22 / 26 |
+| --- | --- | --- | --- |
+| 49817846797 (WAL checkpoint added) | 101 ms / 367 ms | 162 ms / 73 ms | 3,789 ms / 954 ms |
+
+## 5. Decisions Made During Code Generation
+
+Each was written into the design before the code (working agreement 2):
+
+- Plan answers (Mikey He): the walkthrough script, the labeled wording list, the Windows and macOS split.
+- Change request 1 (immigration questions, Q1 to Q8 A): four immigration facts, the proposal rule, the new demographic categories, migration 2, U6 change request 5.
+- The wording-list miss "country of residence" fixed in the immigration phrase list (entry 51).
+- Checkpoint 4: the WAL privacy fix (U1 BR-DEL-6, BR-DEL-7); findings 1, 3, 4, 6; Questions 1 to 3 A (résumé date text, GPA, `get_questionnaire` null).
+- `test/twoProcess.test.ts` accepts `DELETE_INCOMPLETE` as a fail-closed result while another server writes (BR-DEL-6).
+
+## 6. Open Items for Other Units
+
+| Unit | Item |
+| --- | --- |
+| U3 | Fill the GPA from `education.gpa` exactly as stored; leave it empty for an entry without one. Propose immigration options with U2's rule and wait for the student's approval |
+| U5 | `score_job` keeps `QUESTIONNAIRE_MISSING`; U5 reads `get_questionnaire`'s `{ questionnaire }` and treats `null` as "ask the questionnaire first" |
+| Team | Eesha Kamran's macOS walkthrough (a, b, c) before U2's merge; Build and Test reports `delete_my_data` timings per platform |
+
+## 7. Changes to U1 and U6 Files
+
+Listed in `aidlc-state.md` (U1 changes table and the U6 change requests): the U2 contract changes made in steps 1 to 12, the `delete_my_data` budget, change request 1, the WAL privacy fix, the label table entry `education.gpa`, `get_questionnaire` returning `null`, and U6 change requests 4 to 6. Eesha Kamran reviews them as part of U2 on `main`.
+
+## 8. Extension Compliance Summary (U2 Code Generation)
+
+### Security Baseline
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| SECURITY-01 | Compliant (adapted) | Local store with owner-only files (NFR-2.2); `delete_my_data` now also empties the write-ahead log and fails closed with `DELETE_INCOMPLETE`; disk blocks kept by the operating system or an SSD are recorded as outside the plugin's control (BR-DEL-7) |
+| SECURITY-03 | Compliant | No log line holds a value (P-U2-11, including `set_immigration_facts`; the `DELETE_INCOMPLETE` log event has no values, `deleteFiles.test.ts`) |
+| SECURITY-05 | Compliant | Every tool input parsed through its schema; file type, size and kind checks (BR-REG) |
+| SECURITY-09 | Compliant | Fixed messages naming the kind, never a path or value |
+| SECURITY-10 | Compliant | No new dependency |
+| SECURITY-11 | Compliant | Sensitive guard with fixed lists and Mikey He's labeled wording list (54 entries, all agree); documents treated as data (BR-SKL); documents checked only through `get_document` (BR-SKL-8) |
+| SECURITY-13 | Compliant | Nothing downloaded at run time |
+| SECURITY-15 | Compliant | Fail closed: an incomplete deletion is never reported complete; a busy database returns a clear error |
+| SECURITY-02, 04, 06, 07, 08, 12, 14 | N/A | No network, intermediaries, web endpoints, cloud resources, authentication or deployed monitoring |
+
+### Property-Based Testing (Partial)
+
+| Rule | Status | Rationale |
+| --- | --- | --- |
+| PBT-02, PBT-03 | Compliant | P-U2-1 to P-U2-12 (round trips P-U2-8 and P-U2-12; invariants the rest) |
+| PBT-07, PBT-08, PBT-09 | Compliant | U1's seeded runner and schema-valid generators in `test/arbitraries.ts`; 1,000 runs pass locally |
+| PBT-01, 04, 05, 06, 10 | Advisory | Not blocking in Partial mode |

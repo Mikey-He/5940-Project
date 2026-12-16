@@ -337,6 +337,15 @@ function deriveOne(
     )
       return degreeOption(formId, fieldId, v);
     if (v !== undefined) return byProfile(field, fieldId, v);
+    if (name === "gpa") {
+      // U6 change request 6 (BR-KEY-3): an entry with no GPA on the résumé is left empty.
+      return {
+        kind: "blank",
+        compare: "text",
+        decidedBy: "none",
+        note: "This education entry shows no GPA: leave it empty and invent nothing (BR-KEY-3).",
+      };
+    }
     if (a.missing.some((m) => m.key === fieldId)) {
       return {
         kind: "unknown",

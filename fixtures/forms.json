@@ -322,6 +322,13 @@
               "repeat": "education"
             },
             {
+              "fieldId": "education[0].gpa",
+              "label": "GPA",
+              "section": "education",
+              "control": "repeated_education",
+              "repeat": "education"
+            },
+            {
               "fieldId": "documents.resume",
               "label": "Resume/CV *",
               "section": "documents",

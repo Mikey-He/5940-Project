@@ -21,7 +21,7 @@ E) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fixture should test what it is meant to test (a missing graduation date), not an ambiguity a careful reader cannot resolve; one word on the résumé removes it, and the answer key, SC1 and the deliberate `unknown` stay unchanged.
 
-[Answer]:
+[Answer]: A. Change the résumé text to "Started Jan 2023", not the answer key. The fixture is meant to test a missing graduation date, not an ambiguity that even a careful human can't resolve. One word fixes it, and the deliberate unknown decision stays. (Mikey He, 2026-12-16)
 
 ## Question 2
 Every fixture résumé shows a GPA (`b` has two of three entries with one), and many real forms ask for it, but the profile stores no GPA, so a GPA field is never filled. What should happen? (Finding 5)
@@ -38,7 +38,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - GPA is a common question and already on every résumé, so storing it saves the student typing it each time, and a fixture field makes SC1 test the new key instead of trusting it; the scale ("/4.0") stays as the résumé writes it, so nothing is converted or guessed.
 
-[Answer]:
+[Answer]: A. Store GPA as an optional education key, add the GPA labels to the label table, and add a GPA field to form 2 so SC1 actually checks it (U6 change request 6). Almost every real application I've filled asks for GPA, and keeping it exactly as the résumé writes it means nothing is converted or guessed. (Mikey He, 2026-12-16)
 
 ## Question 3
 On first setup, `get_questionnaire` returns `QUESTIONNAIRE_MISSING`, which Claude Code shows as a red "failed" call, although nothing is wrong. What should `get_questionnaire` return when no questionnaire is saved? (Finding 7)
@@ -55,4 +55,4 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a red failure on every first setup teaches students to ignore failures; "nothing saved yet" is a normal answer, and only a tool that cannot work without preferences should fail.
 
-[Answer]:
+[Answer]: A. Return questionnaire null when none is saved, and keep QUESTIONNAIRE_MISSING only for score_job. A red "failed" on every first setup teaches students to ignore failures, which is the opposite of what we want. (Mikey He, 2026-12-16)

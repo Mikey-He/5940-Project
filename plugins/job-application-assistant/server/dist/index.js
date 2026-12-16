@@ -30420,6 +30420,11 @@ var SYNONYM_TABLE = [
     key: "education.graduation_date",
     labels: ["graduation date", "expected graduation", "end date"]
   },
+  // U2 checkpoint 4 Question 2 A (Mikey He, 2026-12-16).
+  {
+    key: "education.gpa",
+    labels: ["gpa", "grade point average", "cumulative gpa"]
+  },
   {
     key: "experience.company",
     labels: ["company", "employer", "company name"]
@@ -32672,14 +32677,9 @@ function applyQuestionnaireDefaults(input2, stored) {
 }
 
 // src/store/questionnaire.ts
-var QUESTIONNAIRE_MISSING_MESSAGE = "No questionnaire is saved yet. Run the profile setup to answer it.";
 function getQuestionnaire(db) {
   const row = withRead(db, () => getBy(db, "questionnaire", "id", 1));
-  return row === void 0 ? {
-    ok: false,
-    code: "QUESTIONNAIRE_MISSING",
-    message: QUESTIONNAIRE_MISSING_MESSAGE
-  } : { ok: true, data: row.data };
+  return row === void 0 ? null : row.data;
 }
 function saveQuestionnaire(db, input2, now) {
   if (input2.weights !== void 0 && !weightsValid(input2.weights)) {
@@ -32802,7 +32802,7 @@ function saveQuestionnaireTool(input2, ctx) {
   return saveQuestionnaire(ctx.db, input2, ctx.now);
 }
 function getQuestionnaireTool(_input, ctx) {
-  return getQuestionnaire(ctx.db);
+  return { ok: true, data: { questionnaire: getQuestionnaire(ctx.db) } };
 }
 function findAnswersTool(input2, ctx) {
   const suggestions = findAnswers(ctx.db, input2, ctx.now);
@@ -32971,7 +32971,7 @@ var entries = [
   ),
   u2Tool(
     "get_questionnaire",
-    "Returns the student's saved job preferences, or QUESTIONNAIRE_MISSING when none are saved.",
+    "Returns the student's saved job preferences as { questionnaire }, which is null when none are saved yet.",
     {},
     getQuestionnaireTool
   ),

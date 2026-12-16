@@ -16,6 +16,7 @@
     "education": [
       {
         "school": "Calloway Institute of Technology",
+        "gpa": "3.86/4.00",
         "degree": "Master of Science",
         "major": "Autonomous Systems",
         "start_date": "2025-08",
@@ -23,6 +24,7 @@
       },
       {
         "school": "Nordhaven Polytechnic",
+        "gpa": "3.62/4.00",
         "degree": "Bachelor of Engineering",
         "major": "Mechatronics",
         "start_date": "2020-09",
@@ -104,7 +106,6 @@
     "education": [
       {
         "location": "Boston, MA",
-        "gpa": "3.86",
         "coursework": [
           "Robot Motion Planning",
           "State Estimation",
@@ -114,7 +115,6 @@
       },
       {
         "location": "Trondheim, Norway",
-        "gpa": "3.62",
         "coursework": [
           "Digital Signal Processing",
           "Electric Drives",

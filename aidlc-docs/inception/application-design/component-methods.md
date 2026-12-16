@@ -74,7 +74,7 @@ type FitResult = { score: number; dealBreakers: string[]; unknowns: string[] };
 | `set_immigration_facts` | `ImmigrationFacts` (status ≤200) | `{ saved: true }` | C9 |
 | `get_immigration_facts` | `{}` | `{ facts: ImmigrationFacts & { savedAt } \| null }` | C9 |
 | `save_questionnaire` | `Questionnaire` | `{ saved: true }` or `WEIGHTS_INVALID` | C21 |
-| `get_questionnaire` | `{}` | `Questionnaire` or `QUESTIONNAIRE_MISSING` | C21 |
+| `get_questionnaire` | `{}` | `{ questionnaire: Questionnaire \| null }` (`null` when none is saved; U2 checkpoint 4 Question 3 A) | C21 |
 | `plan_fill` | `{ runId?, pageUrl, fields (1..200), mode?: PlanMode }` | `{ runId, pageIndex, pageFingerprint, plan }` | C5, C10 |
 | `find_answers` | `{ question(≤500), company?, applicationId?, wordLimit? }` | `{ answers: { id, text, scope, old }[] }` | C8 |
 | `check_answer` | `{ text(≤5000), wordLimit? }` | `{ words, withinLimit }` | C8 |

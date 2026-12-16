@@ -87,7 +87,7 @@ The guard's `classify` and `answerFor` are used by U3's fill planner (C10) when 
 `find_answers`: read all answers; keep those in scope and within the word limit; compute `overlap` with `contentWords`; drop zero overlap; sort (scope, overlap, newer, id); take 5; mark `old`. `check_answer`: `countWords` and the limit. `save_answer`: check the application exists for an application scope; in one write transaction look for an equal answer (normalized question, scope, exact text) and refresh its date, or insert a new one.
 
 ### 3.7 `save_questionnaire`, `get_questionnaire` (C21)
-`save_questionnaire`: check the weights' sum; fill omitted weights and cutoff from the stored questionnaire or the defaults; store row 1 with `saved_at`. `get_questionnaire`: row 1 or `QUESTIONNAIRE_MISSING`.
+`save_questionnaire`: check the weights' sum; fill omitted weights and cutoff from the stored questionnaire or the defaults; store row 1 with `saved_at`. `get_questionnaire`: `{ questionnaire }`, row 1's data or `null` (BR-QST-4, checkpoint 4 Question 3 A).
 
 ## 4. Flows for Changed and Missing Files (US-9.1)
 

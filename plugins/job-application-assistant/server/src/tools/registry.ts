@@ -235,7 +235,7 @@ const entries: AnyToolEntry[] = [
   ),
   u2Tool(
     "get_questionnaire",
-    "Returns the student's saved job preferences, or QUESTIONNAIRE_MISSING when none are saved.",
+    "Returns the student's saved job preferences as { questionnaire }, which is null when none are saved yet.",
     {},
     u2.getQuestionnaireTool,
   ),

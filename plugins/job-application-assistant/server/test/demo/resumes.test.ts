@@ -237,7 +237,7 @@ describe("dates as people write them (BR-DOC-5)", () => {
       educationDates({ ...e, graduation_date: "2024-06" }, "2026-12"),
     ).toBe("Aug 2025 \u2013 Jun 2024");
     expect(educationDates({ start_date: "2023-01" }, "2026-12")).toBe(
-      "Jan 2023",
+      "Started Jan 2023",
     );
   });
 

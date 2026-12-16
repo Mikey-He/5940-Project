@@ -16,6 +16,7 @@
     "education": [
       {
         "school": "Brightwater State University",
+        "gpa": "3.94/4.00",
         "degree": "Master of Professional Studies",
         "major": "Health Informatics",
         "start_date": "2025-08",
@@ -23,6 +24,7 @@
       },
       {
         "school": "Ormond Valley College",
+        "gpa": "3.41/4.00",
         "degree": "Bachelor of Fine Arts",
         "major": "Theater Design",
         "start_date": "2012-09",
@@ -98,7 +100,6 @@
     "education": [
       {
         "location": "Albany, NY",
-        "gpa": "3.94",
         "coursework": [
           "Clinical Data Management",
           "Health Information Systems",
@@ -108,7 +109,6 @@
       },
       {
         "location": "Burlington, VT",
-        "gpa": "3.41",
         "coursework": [
           "Stage Management",
           "Lighting Design",

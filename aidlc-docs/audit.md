@@ -1911,3 +1911,27 @@ Then continue with checkpoint 4."
 **Context**: CONSTRUCTION - U2 Code Generation checkpoint 4 in progress
 
 ---
+
+## U2 Code Generation - Checkpoint 4 Answers
+**Timestamp**: 2026-12-17T04:30:00Z
+**User Input**: "Checkpoint 4 answers (Mikey He). Use the recommendation for all three:
+
+Q1: Change the résumé text to "Started Jan 2023", not the answer key. The fixture is meant to test a missing graduation date, not an ambiguity that even a careful human can't resolve. One word fixes it, and the deliberate unknown decision stays.
+
+Q2: Store GPA as an optional education key, add the GPA labels to the label table, and add a GPA field to form 2 so SC1 actually checks it (U6 change request 6). Almost every real application I've filled asks for GPA, and keeping it exactly as the résumé writes it means nothing is converted or guessed.
+
+Q3: Return questionnaire null when none is saved, and keep QUESTIONNAIRE_MISSING only for score_job. A red "failed" on every first setup teaches students to ignore failures, which is the opposite of what we want.
+
+Then finish checkpoint 4 and give me the completion message."
+**AI Response**: "Answers copied into the questions file. Making Q1 (U6 BR-DOC-5 and demo/resumes.ts, b's résumé regenerated), Q2 (U1 contract change: optional education key gpa and the label-table entry; U2 extraction; U6 change request 6: GPA field on form 2, answer key regenerated) and Q3 (get_questionnaire returns { questionnaire: null }; QUESTIONNAIRE_MISSING kept only for score_job) design first, then finishing checkpoint 4."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4, answers received
+
+---
+
+## U2 Code Generation - Checkpoint 4 Answers Done; Steps 16 and 17
+**Timestamp**: 2026-12-17T05:30:00Z
+**User Input**: (none new; acting on Mikey He's checkpoint 4 answers of 2026-12-17T04:30:00Z)
+**AI Response**: "Question 1 A: U6 BR-DOC-5 changed first; résumés show "Started Jan 2023" for an education entry without a graduation date; b's résumé regenerated; the answer key's expected values unchanged. Question 2 A: U2 domain-entities (optional education key gpa, kept exactly as written), U1 domain-entities 6.2 (label table entry education.gpa: gpa, grade point average, cumulative gpa), U6 domain-entities, BR-DOC-9, BR-KEY-3 and frontend-components (U6 change request 6) changed first; the GPA moved from the résumé block to the profile in applicant.json (written 3.86/4.00 as on the résumé); form 2 has an optional GPA field per education entry; answer key regenerated (275 to 282 decisions: 6 GPA values decided by the label table, 1 blank for b's exchange semester, no other decision changed); the skill writes gpa as the résumé shows it. Question 3 A: BR-QST-4, business-logic-model, domain-entities, component-methods.md and services.md S11 changed first; get_questionnaire returns { questionnaire: null } when none is saved; QUESTIONNAIRE_MISSING kept only for score_job; the skill reads null as 'ask every question'. Impact on requirements.md and stories.md: none: FR-1.4 already says each education entry without naming its fields, FR-10.3 (ranking refuses without a questionnaire) still holds through score_job, and the résumé date text is a fixture detail. Step 16 and step 17 marked done; code-summary.md sections 1.3 to 8 written. Local checks: build, typecheck, lint, format, dependency check, 837 tests passed and 13 skipped with coverage, 1,000 property runs (seed 124915323) 820 passed, 34 page tests, plugin validate --strict. Next: push, CI on all 7 jobs (step 18), then the completion message."
+**Context**: CONSTRUCTION - U2 Code Generation checkpoint 4, steps 16 and 17 done
+
+---

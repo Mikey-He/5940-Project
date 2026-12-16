@@ -7,7 +7,7 @@
 
 ## 1. What U6 Delivers
 
-- **Fixtures** at the repository root (`fixtures/`, described in `fixtures/README.md`): four fixture application pages and two stop pages, the form catalog, three synthetic applicants with generated résumé and cover-letter PDFs, the answer key (275 decisions), labeled messages, postings, questionnaires and expectations. The top-3 records stay empty until a teammate proposes one (BR-SC7-9).
+- **Fixtures** at the repository root (`fixtures/`, described in `fixtures/README.md`): four fixture application pages and two stop pages, the form catalog, three synthetic applicants with generated résumé and cover-letter PDFs, the answer key (282 decisions since U6 change request 6; 275 at the U6 merge), labeled messages, postings, questionnaires and expectations. The top-3 records stay empty until a teammate proposes one (BR-SC7-9).
 - **Fixture checks** that keep pages, catalog, key, PDFs and the synthetic-data rules consistent (BR-CHK-1 to BR-CHK-8), run by `npm test`.
 - **Fixture server** (`npm run demo:serve`): serves the pages on 127.0.0.1:5940 with security headers and records each submission into a numbered run folder.
 - **Copy helper** (`npm run demo:save`): a consistent, read-only copy of a plugin data folder while Claude Code may still run.

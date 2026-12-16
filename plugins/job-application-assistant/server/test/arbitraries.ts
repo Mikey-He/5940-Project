@@ -1084,12 +1084,7 @@ const shortListArb = (max: number) => listArb(textArb(1, 100), 1, max);
 const resumeEducationArb = fc
   .record({
     location: textArb(1, 100),
-    gpa: fc.option(
-      fc
-        .record({ i: boundedInt(0, 4), d: boundedInt(0, 99) })
-        .map(({ i, d }) => `${i}.${String(d).padStart(2, "0")}`),
-      { nil: undefined },
-    ),
+    // The GPA is a profile value since U6 change request 6.
     coursework: shortListArb(8),
   })
   .map(compact);

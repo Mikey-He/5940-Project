@@ -512,6 +512,26 @@
       "applicantId": "a",
       "formId": "form-2",
       "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.78/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "a",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.91/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "a",
+      "formId": "form-2",
+      "pageIndex": 1,
       "fieldId": "documents.resume",
       "kind": "file",
       "expected": "resume.pdf",
@@ -1607,6 +1627,36 @@
       "applicantId": "b",
       "formId": "form-2",
       "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.86/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.62/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[2].gpa",
+      "kind": "blank",
+      "compare": "text",
+      "decidedBy": "none",
+      "note": "This education entry shows no GPA: leave it empty and invent nothing (BR-KEY-3)."
+    },
+    {
+      "applicantId": "b",
+      "formId": "form-2",
+      "pageIndex": 1,
       "fieldId": "documents.resume",
       "kind": "file",
       "expected": "resume.pdf",
@@ -2506,6 +2556,26 @@
       "compare": "month",
       "decidedBy": "claude",
       "note": "The label table does not map this label to education.graduation_date; Claude matches it to the profile."
+    },
+    {
+      "applicantId": "c",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[0].gpa",
+      "kind": "value",
+      "expected": "3.94/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
+    },
+    {
+      "applicantId": "c",
+      "formId": "form-2",
+      "pageIndex": 1,
+      "fieldId": "education[1].gpa",
+      "kind": "value",
+      "expected": "3.41/4.00",
+      "compare": "text",
+      "decidedBy": "profile"
     },
     {
       "applicantId": "c",

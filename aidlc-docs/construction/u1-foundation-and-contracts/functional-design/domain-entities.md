@@ -294,6 +294,7 @@ A heading not in this table makes the section unclear; it is never matched partl
 | `education.major` | `major`, `field of study`, `discipline` | No |
 | `education.start_date` | `start date` | Shared label |
 | `education.graduation_date` | `graduation date`, `expected graduation`, `end date` | Shared label for `end date` only |
+| `education.gpa` | `gpa`, `grade point average`, `cumulative gpa` | No. Added by U2 (U2 checkpoint 4 Question 2 A, Mikey He, 2026-12-16) |
 | `experience.company` | `company`, `employer`, `company name` | No |
 | `experience.title` | `title`, `job title`, `position` | Yes for `title` (it can also mean a courtesy title such as Ms or Dr) |
 | `experience.start_date` | `start date` | Shared label |
