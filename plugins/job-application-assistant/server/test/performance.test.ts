@@ -5,14 +5,14 @@
 // with `sampleFile` is timed on a generated file of that size (U2-PERF-1: 10 MB in 1 second).
 // U5: the export has 1 second (U5-PERF-2) and writes a new file on every call.
 // U5-PERF-1: score_job is also timed with a 20,000-character posting and 30 quotes.
-// U5 nfr-design-patterns.md 8: the tools that change the season are timed on one seeded season,
-// each call on its own target, so the test does not keep the disk busy with a 10 MB reseed before
-// every call; only delete_my_data is reseeded before each call.
+// U5 nfr-design-patterns.md 8 (measurement rule for shared CI runners): where budgets are
+// enforced, a tool that misses its budget is measured once more on a freshly seeded season, and
+// the test fails only if the second measurement also misses.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { all, close, deleteAll, migrate, open, type Db } from "../src/db.js";
+import { close, deleteAll, migrate, open, type Db } from "../src/db.js";
 import { SAMPLE_IDS, toolRegistry } from "../src/tools/registry.js";
 import { LONG_POSTING_QUOTES, seedSeason } from "./helpers/seed.js";
 import { startServer, stopServer, type Server } from "./helpers/spawnServer.js";
@@ -53,37 +53,6 @@ const percentile = (values: number[], p: number): number => {
   const sorted = [...values].sort((x, y) => x - y);
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? NaN;
 };
-
-/** Tools timed on one season, each call on its own target (U5 nfr-design-patterns.md 8). */
-const OWN_TARGET_TOOLS = new Set([
-  "update_status",
-  "resolve_pending_update",
-  "undo_last_change",
-]);
-
-/** The arguments of call i: the sample, or the sample on the season's i-th target. */
-function argsFor(
-  name: string,
-  sample: Record<string, unknown>,
-  db: Db,
-  i: number,
-): Record<string, unknown> {
-  if (name === "resolve_pending_update") {
-    const proposals = all(db, "pending_updates").filter(
-      (p) => p.resolved_at === null,
-    );
-    return { ...sample, proposalId: proposals[0]?.id };
-  }
-  const apps = all(db, "applications");
-  const applicationId = apps[i]?.id;
-  if (name === "update_status")
-    return {
-      ...sample,
-      applicationId,
-      source: { kind: "message", messageId: `<perf-${i}@mail.example>` },
-    };
-  return { ...sample, applicationId };
-}
 
 /** A database path in its own folder; the server creates the folder and file owner-only. */
 function dbPathFor(name: string): string {
@@ -175,7 +144,8 @@ describe("performance (U1-TEST-6)", () => {
           db = open(path);
           const warmUps = tool.reseed ? 1 : 3;
           const measured = tool.reseed ? 20 : 40;
-          const durations: number[] = [];
+          let durations: number[] = [];
+          let p95 = 0;
           const base = tool.sample as Record<string, unknown>;
           const hasPath = "path" in base;
           const file =
@@ -191,49 +161,51 @@ describe("performance (U1-TEST-6)", () => {
             file !== undefined && hasPath
               ? { ...base, path: file.path }
               : tool.sample;
-          for (let i = 0; i < warmUps + measured; i += 1) {
-            const ownTarget = OWN_TARGET_TOOLS.has(tool.name);
-            if ((tool.reseed && !ownTarget) || i === 0) {
-              deleteAll(db);
-              seedSeason(db);
-              if (file !== undefined && !hasPath) {
-                const registered = await server.callTool(
-                  "register_document",
-                  file,
-                );
-                expect(registered.ok, JSON.stringify(registered)).toBe(true);
+          // A fresh season for each measurement: i === 0 deletes and seeds it again.
+          for (let attempt = 1; attempt <= 2; attempt += 1) {
+            durations = [];
+            for (let i = 0; i < warmUps + measured; i += 1) {
+              if (tool.reseed || i === 0) {
+                deleteAll(db);
+                seedSeason(db);
+                if (file !== undefined && !hasPath) {
+                  const registered = await server.callTool(
+                    "register_document",
+                    file,
+                  );
+                  expect(registered.ok, JSON.stringify(registered)).toBe(true);
+                }
               }
-            }
-            const before = server.logLines().length;
-            // U5: the export never replaces a file, so each call writes a new one, outside the
-            // data folder (U5-PERF-2).
-            const args =
-              tool.name === "export_tracker_csv"
-                ? { ...base, path: exportPath(i) }
-                : ownTarget && db !== undefined
-                  ? argsFor(tool.name, base, db, i)
+              const before = server.logLines().length;
+              // U5: the export never replaces a file, so each call writes a new one, outside the
+              // data folder (U5-PERF-2).
+              const args =
+                tool.name === "export_tracker_csv"
+                  ? { ...base, path: exportPath(attempt * 1000 + i) }
                   : sample;
-            const result = await server.callTool(tool.name, args);
-            expect(result.ok, JSON.stringify(result)).toBe(true);
-            // The log line comes on standard error, which can be read after the answer on
-            // standard output: wait up to 2 seconds for it.
-            const find = () =>
-              server
-                .logLines()
-                .slice(before)
-                .find((l) => l.event === "tool_call" && l.tool === tool.name);
-            let line = find();
-            for (let w = 0; line === undefined && w < 200; w += 1) {
-              await new Promise((r) => setTimeout(r, 10));
-              line = find();
+              const result = await server.callTool(tool.name, args);
+              expect(result.ok, JSON.stringify(result)).toBe(true);
+              // The log line comes on standard error, which can be read after the answer on
+              // standard output: wait up to 2 seconds for it.
+              const find = () =>
+                server
+                  .logLines()
+                  .slice(before)
+                  .find((l) => l.event === "tool_call" && l.tool === tool.name);
+              let line = find();
+              for (let w = 0; line === undefined && w < 200; w += 1) {
+                await new Promise((r) => setTimeout(r, 10));
+                line = find();
+              }
+              expect(line).toBeDefined();
+              if (i >= warmUps) durations.push(line?.durationMs as number);
             }
-            expect(line).toBeDefined();
-            if (i >= warmUps) durations.push(line?.durationMs as number);
+            p95 = percentile(durations, 0.95);
+            report(
+              `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms, budget ${budget} ms${ENFORCE ? ", enforced" : ""}${attempt === 2 ? ", second measurement" : ""})`,
+            );
+            if (!ENFORCE || p95 < budget) break;
           }
-          const p95 = percentile(durations, 0.95);
-          report(
-            `${tool.name}: p95 ${p95} ms over ${measured} calls (max ${Math.max(...durations)} ms, budget ${budget} ms${ENFORCE ? ", enforced" : ""})`,
-          );
           if (ENFORCE) expect(p95, tool.name).toBeLessThan(budget);
         } finally {
           if (db !== undefined) close(db);

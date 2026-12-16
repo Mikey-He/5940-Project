@@ -158,7 +158,7 @@ Server (`plugins/job-application-assistant/server/`):
 | `src/db.ts`, `src/types.ts`, `src/core/schema.ts`, `src/tools/registry.ts` (U1) | The tracker and jobs statements; U5's contract changes and the two new error codes; the real U5 entries and samples |
 | `src/store/questionnaire.ts` (U2) | `storedQuestionnaire`, the same read inside the caller's transaction |
 | `test/u5/*` (14 files and 2 example CSV files) | Cores, properties P-U5-1 to P-U5-14, tools, export, result bounds, failures part-way, the fixture replay (SC6, SC7) and the skill text |
-| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | U5-SCALE-1's data, every U5 tool timed, `score_job` with 30 quotes, the season-changing tools timed on their own targets (`nfr-design-patterns.md` 8), three two-process cases |
+| `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | U5-SCALE-1's data, every U5 tool timed, `score_job` with 30 quotes, the measurement rule for shared CI runners (`nfr-design-patterns.md` 8), three two-process cases |
 | `demo/score/tracking.ts`, `demo/score/ranking.ts` (U6) | Change request 10; a comment citing Q17 A |
 | `vitest.config.ts`, `dist/index.js` | U5's coverage thresholds; the rebuilt bundle |
 
@@ -192,17 +192,17 @@ On Ubuntu, the three U5 tools that are timed on a freshly reseeded season swung 
 
 Every tool that is not reseeded stayed steady, and Windows and macOS stayed under 50 ms. `resolve_pending_update` writes a single change and is 1 ms in other runs, so the tool code is not the cause.
 
-Truncating the write-ahead log after each reseed (`c3fad91`) did not help: run 49879125871 failed with `resolve_pending_update` at 225 ms.
+Two measurement changes did not remove it:
+- truncating the write-ahead log after each reseed (`c3fad91`; run 49879125871, `resolve_pending_update` 225 ms);
+- timing on one season with a target per call (`c342f0f`; run 49883197302, `undo_last_change` 236 ms with no reseed before its calls).
 
-The diagnostic run 49881278800 (`62dcc3e`) found the cause:
+The diagnostic run 49881278800 (`62dcc3e`) found two things:
 - the server's first read after a reseed stayed at 1 to 4 ms;
-- the two slow `update_status` calls (144 and 111 ms on Node 26) came while a 4 KB fsync in the same folder rose from 1 ms to 44 ms.
+- the slow calls came together with a 4 KB fsync in the same folder rising from 1 to 44 ms.
 
-Each commit's fsync (`synchronous = FULL`, unchanged) was waiting on a disk that the test kept busy with a 10 MB reseed before every call.
+So each commit's fsync (`synchronous = FULL`, unchanged) waits on the shared runner's disk.
 
-The fix is in the measurement (`nfr-design-patterns.md` 8): these three tools are timed on one seeded season, each call on its own application or proposal. The truncation and the diagnostic were removed. Budgets are unchanged.
-
-Locally `update_status`, `resolve_pending_update` and `undo_last_change` now measure 25, 4 and 4 ms. The final CI run is in the audit entry. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
+Following Mikey He's timebox, the two changes and the diagnostic were reverted. In their place is the measurement rule for shared CI runners (`nfr-design-patterns.md` 8): where budgets are enforced, a tool that misses its budget is measured once more on a freshly seeded season, and the test fails only if the second measurement also misses. Both measurements are reported, and the budgets and the product are unchanged. The rule was checked locally with a temporary 1 ms budget: two measurements, then a failure. The final CI run is in the audit entry. Every other U5 tool's p95 stays under 30 ms on every job. `score_job` with 30 quotes is at most 11 ms, and the export at most 28 ms against its 1 s budget.
 
 ## 4. Decisions Made During Code Generation
 
@@ -215,7 +215,7 @@ Each was written into the design before the code (working agreement 2):
 - NFR Design 7: count lines use the event `tool_counts` (U1's name rule refuses digits).
 - U6 change request 10 and the `ranking.ts` comment (Q17 A).
 - Walkthrough findings (section 1.4): BR-SKL-8 (the plugin decides the export path), BR-SKL-9 (the date applied after an approved submission), BR-SKL-6 and BR-SKL-7 (skills fit also reads the registered résumé, optionally, with the claim rule), U2 BR-PRO-1 (the degree line) and BR-QST-6 (the questionnaire read-back), requirements 2.11.
-- NFR Design 8 (step 19): the tools that change the season are timed on one seeded season, each call on its own target, so the test's own 10 MB reseeds no longer keep the shared runner's disk busy while a commit waits on fsync. The product is unchanged (`synchronous = FULL`, 200 ms).
+- NFR Design 8 (step 19, Mikey He's timebox): the measurement rule for shared CI runners. Where budgets are enforced, a tool that misses its budget is measured once more on a freshly seeded season, and fails only if both measurements miss. The product is unchanged (`synchronous = FULL`, 200 ms).
 
 ## 5. Open Items for Other Units
 
@@ -224,6 +224,7 @@ Each was written into the design before the code (working agreement 2):
 | U3 | The fill skill calls `log_application` with the `jobId` when the student fills a ranked job's form, so the entry moves from Ranked to In progress (BR-SCR-5); it never calls `confirm_submission` itself (US-11.2). U3's form 3 fill now gets b's third degree, `Exchange Semester`, from the profile |
 | Build and Test | The Gmail hand check (plan Question 2 A): a teammate with Claude's Gmail connector uses only one test message they sent to themselves, never real job emails, and confirms the read is read-only, `update_status` gets the Gmail message ID, and nothing else is read or stored; recorded with their name. U5's completion does not wait for it. Report the U5 performance timings per platform |
 | U6 (demo) | Steps 8 and 9 run in Build and Test; the SC7 top-3 lists are agreed by the team for applicants `a` (q1) and `b` (q2), now judged with the résumé read |
+| Build and Test | Look again at the cause of the slow commits on the Ubuntu runners (section 3: fsync waits in about half the jobs, the same tools at 1 ms otherwise), and whether the measurement rule for shared CI runners (`nfr-design-patterns.md` 8) is still needed |
 | Team | Eesha Kamran's macOS walkthrough (section 1, macOS column, including R6) and her review of U5, and of the U2 and U4 changes made on this branch, on `main` after the merge; fixes as follow-up commits under her name |
 
 ## 6. Changes to U1, U2, U4 and U6 Files
