@@ -9,7 +9,7 @@ import { referenceFor, valueKind, type ReferenceSection } from "./rules.js";
 // ---------- Which fields may have a rule (BR-ELG) ----------
 
 export const NOT_ELIGIBLE_MESSAGE =
-  "A saved fix can't be used for an upload, a written answer, or a question you answer yourself each time.";
+  "A saved fix can't be taught for an upload, a written answer, or a sensitive or immigration question.";
 
 /**
  * BR-ELG-1, BR-ELG-2: no rule for an upload, an open question (textarea or word limit), or a label

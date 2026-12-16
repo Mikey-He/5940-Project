@@ -31,7 +31,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 | --- | --- |
 | BR-ELG-1 | `propose_rule` refuses a field of type `file` or `textarea`, and a field with a `wordLimit` (uploads and open questions have their own actions). |
 | BR-ELG-2 | `propose_rule` refuses a field whose label U2's classifier (C9) finds sensitive, immigration-related or ambiguous: only a "not sensitive" label may have a rule. These answers stay the student's decision every time. |
-| BR-ELG-3 | A refused field gets `RULE_SCHEMA_INVALID` with a plain message naming the kind ("A saved fix can't be used for an upload, a written answer, or a question you answer yourself each time."), never the label. |
+| BR-ELG-3 | A refused field gets `RULE_SCHEMA_INVALID` with a plain message naming the kind ("A saved fix can't be taught for an upload, a written answer, or a sensitive or immigration question."), never the label. The skill says the same and does not describe how the plugin fills such a field: under U2 change request 1, Claude proposes an immigration answer from the saved facts and fills it after the student approves, so "always left blank" is wrong (changed after Mikey He's walkthrough, finding 2, 2026-12-16). |
 
 ## 4. Sanitizer (C12, Q5 A)
 
@@ -76,7 +76,7 @@ Entities and formats are in `domain-entities.md`; flows are in `business-logic-m
 
 | ID | Rule |
 | --- | --- |
-| BR-TCH-1 | Teaching is offered for a flagged or failed field in the review list, and whenever the student asks. One field at a time. |
+| BR-TCH-1 | Teaching is offered for a flagged or failed field in the review list, and whenever the student asks. One field at a time. Claude in Chrome can act only in tabs Claude opened, so Claude opens the page's address in its own tab; when the student means a page they opened themselves, Claude asks for its address (Mikey He's walkthrough, finding 1, 2026-12-16). |
 | BR-TCH-2 | Before starting, the skill checks the field is eligible (BR-ELG) and says so plainly if it is not. |
 | BR-TCH-3 | The student guides and Claude acts: Claude performs each step the student describes with the browser tools, and records only steps it performed itself. It never records a step the student did by hand, because it cannot see the student's clicks. |
 | BR-TCH-4 | Claude writes values as references or `{{field.value}}`, never as the student's personal text, and option labels only as the page shows them. |

@@ -254,12 +254,16 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 ### Checkpoint 5 - Findings, documentation, completion
 
-- [ ] Step 16 - Fix the walkthrough findings design first.
-- [ ] Step 17 - Documentation:
+- [x] Step 16 - Fix the walkthrough findings design first.
+
+  Done 2026-12-16: findings 1 to 4 fixed (BR-TCH-1, BR-ELG-3 and `business-logic-model.md` 2 first; then `NOT_ELIGIBLE_MESSAGE`, the skill and the script); 5 and 6 recorded as observations; finding 1 carried into U3 (`unit-of-work.md`) and the README. Code summary 1.4.
+- [x] Step 17 - Documentation:
   - root `README.md` (U4: teaching a fix, listing fixes, what a fix stores);
   - the `unit-of-work.md` file tree;
   - `code-summary.md`: files, verification, CI timings, walkthrough results with the name of whoever ran each, open items, U1 and U6 changes, and the extension compliance summary.
-- [ ] Step 18 - Final verification as in step 15, plus CI on all jobs.
+- [x] Step 18 - Final verification as in step 15, plus CI on all jobs.
+
+  Done 2026-12-16: all local checks pass (code summary 3); CI on all jobs for the checkpoint 5 commit is reported in the completion message.
   - Checkpoint 5: commit and push; completion message for Mikey He's approval. Eesha Kamran's macOS walkthrough runs on `main` after the merge (working agreement 4).
 
 ## Story Traceability

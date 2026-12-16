@@ -18,4 +18,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is the smallest change that makes the form behave as BR-FORM-10 already describes (options are chosen with Enter only). It keeps the label and type, so the fingerprint still matches, and it matches how many real comboboxes clear unchosen text.
 
-[Answer]:
+[Answer]: A. Confirm change request 9 as made. (Mikey He, 2026-12-16)

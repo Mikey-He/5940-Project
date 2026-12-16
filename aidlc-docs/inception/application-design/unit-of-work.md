@@ -61,6 +61,7 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
   - When a search field's results are empty right after typing, wait and read again before deciding (form 1's school shows its results about 500 ms after typing stops).
   - Open custom dropdowns by clicking and choose the option by its name, not by its position on a screenshot.
   - Read typed values back through the page (a script or a screenshot): Claude in Chrome's element tree does not show the values typed into text fields.
+- From U4's Windows teach-a-fix walkthrough (Mikey He, 2026-12-16, finding 1): Claude in Chrome acts only in tabs Claude opened, not in a tab the student opened. The fill skill must open the application's address in its own tab and ask the student for the address when they say "this page"; the README's fill instructions say to give the address.
 
 ## U4 - Rule Learning
 
@@ -122,8 +123,8 @@ plugins/job-application-assistant/
     src/core/fingerprint.ts           U1
     src/core/labels.ts                U1
     src/core/runOwner.ts              U1
-    src/core/refs.ts                  U4
-    src/core/sanitize.ts              U4
+    src/core/rules.ts                 U4 (as built: references, step shapes, resolution, read-back value)
+    src/core/ruleSafety.ts            U4 (eligibility, sanitizer, option labels, personal-data scan)
     src/db.ts                         U1
     src/log.ts                        U1
     src/core/words.ts                 U2 (countWords, shared with the U6 scorer)
@@ -140,7 +141,8 @@ plugins/job-application-assistant/
     src/tools/u2.ts                   U2 (the 13 U2 handlers)
     src/plan.ts                       U3
     src/run.ts                        U3
-    src/rules.ts                      U4
+    src/store/rules.ts                U4 (C11: replace, read-back results, list)
+    src/tools/u4.ts                   U4 (propose_rule, list_rules)
     src/tracker.ts                    U5
     src/csv.ts                        U5
     src/score.ts                      U5
@@ -151,17 +153,20 @@ plugins/job-application-assistant/
     scripts/check-deps.mjs            U1
     playwright.config.ts              U6 (fixture-page tests, Chromium only)
     test/pages/                       U6 (Playwright specs and the worker fixture)
+    test/replay/                      U4 (C17: field reader, step executor, replay of fixtures/rules.json;
+                                        Playwright project "replay")
+    test/u4/                          U4 (unit, property and tool tests)
     test/demo/                        U6 (fixture checks, scorer, server, copy helper and PDF tests)
     demo/                             U6 (not bundled): schemas.ts, fixtures.ts, checks.ts, key.ts, pdf.ts,
                                         resumes.ts, writeKey.ts, runs.ts, serve.ts, save.ts, score.ts,
                                         score/ (SC1-SC7), checklist.ts, report.ts, cli.ts, paths.ts
     dist/index.js                     U1 build, committed
-tests/replay/                         U4
 fixtures/forms/                       U6
 fixtures/applicants/                  U6
 fixtures/messages/                    U6
 fixtures/postings/                    U6
 fixtures/answer-key.json              U6
+fixtures/rules.json                   U6 (change request 7; the two example rules U4 replays)
 fixtures/forms.json                   U6 (form catalog)
 fixtures/README.md                    U6 (what each fixture is for, synthetic-data rules, recording a top-3)
 demo-results/                         U6 (written during a demo run; ignored by git)

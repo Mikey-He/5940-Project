@@ -32992,7 +32992,7 @@ function checkSteps(steps) {
 }
 
 // src/core/ruleSafety.ts
-var NOT_ELIGIBLE_MESSAGE = "A saved fix can't be used for an upload, a written answer, or a question you answer yourself each time.";
+var NOT_ELIGIBLE_MESSAGE = "A saved fix can't be taught for an upload, a written answer, or a sensitive or immigration question.";
 function checkEligible(field) {
   const refused = field.type === "file" || field.type === "textarea" || field.wordLimit !== void 0 || classify(field.label) !== null;
   return refused ? { ok: false, code: "RULE_SCHEMA_INVALID", message: NOT_ELIGIBLE_MESSAGE } : { ok: true, data: void 0 };

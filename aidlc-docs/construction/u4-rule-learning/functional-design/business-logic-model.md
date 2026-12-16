@@ -14,7 +14,7 @@
 
 ## 2. The Teach-a-Fix Conversation (C3)
 
-1. **Start.** From the review list, a flagged or failed field ("School or University: the plugin could not choose your school"), or the student asks to teach a fix. Claude checks the field is eligible (BR-ELG); if not, it says why and stops.
+1. **Start.** From the review list, a flagged or failed field ("School or University: the plugin could not choose your school"), or the student asks to teach a fix. Claude opens the page's address in its own tab, asking the student for it when needed (BR-TCH-1), and checks the field is eligible (BR-ELG); if not, it says why and stops.
 2. **Demonstrate.** The student says what to do, one step at a time. Claude does each step with the browser tools and keeps a record of it:
    - "Type my school" becomes `type` on `control` with `{{profile.education.school}}`.
    - "Wait for the list" becomes `wait_for` on `list`.
