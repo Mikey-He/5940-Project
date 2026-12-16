@@ -2834,3 +2834,19 @@ The four items you planned without a question are fine as proposed."
 **Context**: CONSTRUCTION - U3 Functional Design, Steps 3 to 7; waiting for Mikey He's approval
 
 ---
+
+## U3 Functional Design - Approval
+**Timestamp**: 2026-12-16T20:04:05Z
+**User Input**: "I reviewed the U3 functional design. The requirements change is limited to FR-2.6 and US-2.4 as agreed, ReadBack.failed was decided in the design instead of being left for code, and the extra points (the single-page end, the second short list after "Add", the US state table) are sensible. U3 Functional Design is approved. Approve & Continue to NFR Requirements."
+**AI Response**: "U3 Functional Design approved by Mikey He. Recording the approval in aidlc-state.md (stage progress and Eesha Kamran's pending review), then starting U3 NFR Requirements."
+**Context**: CONSTRUCTION - U3 Functional Design approved (Mikey He); next: U3 NFR Requirements
+
+---
+
+## U3 NFR Requirements - Start
+**Timestamp**: 2026-12-16T20:06:19Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Read the U1, U2, U4 and U5 NFR baselines and U4's teach-a-fix skill. Found a defect in the approved U3 functional design: domain-entities.md 1 has Claude send the nearest heading (for example 'School 1') as section, but teach-a-fix reads section as the h2 heading and the fingerprint uses normalizeHeading(section), so the fix taught on form 3's school field would never match (SC2, SC4). Raised as Question 1 of the NFR plan; the design is corrected only after the answer. Wrote construction/plans/u3-fill-planner-and-skills-nfr-requirements-plan.md with the inherited requirements (not asked again) and Questions 1-9: section and entry heading, budgets and result size, how NFR-1.1 is measured, kept memory, the read-back script, a scripted fill test in CI, coverage, the walkthrough with both permission modes, approval-list length. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U3 NFR Requirements, Step 1 done; questions for Mikey He
+
+---
