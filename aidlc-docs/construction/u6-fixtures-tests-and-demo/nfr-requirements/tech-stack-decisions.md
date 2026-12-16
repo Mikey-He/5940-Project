@@ -44,7 +44,7 @@ No runtime dependency is added. `RUNTIME_ALLOWLIST` stays `@modelcontextprotocol
 | `ci.yml` - `checks` | `check:deps` also fails if any file under `server/demo/` is an input of the plugin bundle (U6-SEC-4) |
 | `nightly.yml` | No change: its property runs include U6's properties automatically |
 
-Getting Chromium must stay inside U6-PERF-2 (2 minutes per job including the download). Whether a cache Action is needed is measured in Code Generation: if the plain download meets the budget, no cache Action is added; if one is added, it is pinned by full commit SHA like the others and recorded here first. Whether `--with-deps` works on the `ubuntu-26.04` image is also confirmed in Code Generation.
+Getting Chromium must stay inside U6-PERF-2 (2 minutes per job including the download). Whether a cache Action is needed is measured in Code Generation: if the plain download meets the budget, no cache Action is added; if one is added, it is pinned by full commit SHA like the others and recorded here first. Whether `--with-deps` works on the `ubuntu-26.04` image is also confirmed in Code Generation. **Measured in Code Generation step 17 (CI run 49722598181, 2026-12-16)**: the plain download and the page tests take 30-44 seconds per job, so no cache Action is added; `--with-deps` works on `ubuntu-26.04`.
 
 ## 5. Decisions Not Taken
 

@@ -20,6 +20,7 @@
     "demo:save": "npm run build:demo && node .build/demo/save.js",
     "demo:score": "npm run build:demo && node .build/demo/score.js",
     "demo:resumes": "npm run build:demo && node .build/demo/resumes.js",
+    "demo:key": "npm run build:demo && node .build/demo/writeKey.js",
     "test:pages": "playwright test"
   },
   "dependencies": {

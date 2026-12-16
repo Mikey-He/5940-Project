@@ -1352,3 +1352,11 @@ Then rerun the page tests, push, and continue to step 15 without stopping until 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, steps 15-16 complete; no approval requested here (checkpoint 4 comes after step 19)
 
 ---
+
+## U6 Code Generation - Steps 17-19 and Checkpoint 4 Completion Prompt
+**Timestamp**: 2026-12-16T05:30:00Z
+**User Input**: (none new; continuing Mikey He's instruction "continue to step 15 without stopping until the completion message")
+**AI Response**: "Step 17: the `test` job now runs the fixture checks and scorer tests on their own, timed against U6-PERF-1 (15 s), and the Chromium download with the page tests, timed against U6-PERF-2 (120 s); both fail only where PERF_ENFORCE is 1; traces upload per job on failure. CI run 49722598181 passed on all 7 jobs: U6-PERF-1 2-5 s, U6-PERF-2 30-44 s, `--with-deps` works on ubuntu-26.04, so no cache Action (recorded in tech-stack-decisions.md); U1-PERF-1 on the enforced job p95 146 ms with the performance test running alone. Step 18: README (fixtures and demo-results rows, U6 commands), fixtures/README.md, the unit-of-work.md file tree, code/code-summary.md with the extension compliance summary. fixtures/README.md needed a command to rewrite the answer key, so `npm run demo:key` (demo/writeKey.ts, tested) was added to the design (patterns section 6) first; it reproduces the committed key byte for byte. Step 19: type check, lint, format, 634 tests with coverage (95.5% lines), 1000 property runs in 51 s, 34 page tests, bundle unchanged, check:deps, npm audit (0 vulnerabilities), claude plugin validate --strict, no CRLF. Impact check: requirements.md and stories.md unchanged. Completion message presented to Mikey He with the two standard options (Request Changes, or Continue to Next Stage: U2)."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2 complete at checkpoint 4; approval prompt logged before asking; waiting for Mikey He's answer. Eesha Kamran's review of U6 is still required before any merge to main.
+
+---

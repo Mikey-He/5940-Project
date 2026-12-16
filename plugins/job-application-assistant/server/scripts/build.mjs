@@ -21,6 +21,7 @@ const DEMO_ENTRIES = [
   "demo/serve.ts",
   "demo/save.ts",
   "demo/score.ts",
+  "demo/writeKey.ts",
 ];
 
 function writeMeta(name, metafile) {

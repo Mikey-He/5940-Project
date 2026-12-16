@@ -141,7 +141,12 @@ plugins/job-application-assistant/
     test/helpers/                     U1 (spawnServer.ts, seed.ts)
     scripts/build.mjs                 U1
     scripts/check-deps.mjs            U1
-    demo/                             U6 (scorer, fixture server, résumé generator, fixture schemas; not bundled)
+    playwright.config.ts              U6 (fixture-page tests, Chromium only)
+    test/pages/                       U6 (Playwright specs and the worker fixture)
+    test/demo/                        U6 (fixture checks, scorer, server, copy helper and PDF tests)
+    demo/                             U6 (not bundled): schemas.ts, fixtures.ts, checks.ts, key.ts, pdf.ts,
+                                        resumes.ts, writeKey.ts, runs.ts, serve.ts, save.ts, score.ts,
+                                        score/ (SC1-SC7), checklist.ts, report.ts, cli.ts, paths.ts
     dist/index.js                     U1 build, committed
 tests/replay/                         U4
 fixtures/forms/                       U6
@@ -150,8 +155,9 @@ fixtures/messages/                    U6
 fixtures/postings/                    U6
 fixtures/answer-key.json              U6
 fixtures/forms.json                   U6 (form catalog)
+fixtures/README.md                    U6 (what each fixture is for, synthetic-data rules, recording a top-3)
 demo-results/                         U6 (written during a demo run; ignored by git)
-.github/workflows/ci.yml              U1 (skeleton), U4 (replay job)
+.github/workflows/ci.yml              U1 (skeleton), U6 (page tests, timed budgets), U4 (replay job)
 .github/workflows/nightly.yml         U1
 .gitattributes                        U1
 spikes/chrome-mcp/                    U1 (Chrome plus MCP spike, kept as the record of BR-SPIKE-1; not part of the plugin)

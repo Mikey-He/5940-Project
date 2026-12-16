@@ -55,8 +55,9 @@ We meet online every two to three days and set the next meeting at the end of ea
 | `tech-env.md` | How the plugin is built and how it is tested. It also holds the security rules. Example code and prohibited libraries are there too |
 | `CLAUDE.md`, `AGENTS.md`, `.aidlc-rule-details/` | AI-DLC v1.0.1 rule files for Claude Code (and Codex) |
 | `aidlc-docs/` | Everything AI-DLC generates, including `inception/` and the two record files |
-
 | `plugins/job-application-assistant/` | The plugin: manifest, MCP server entry, skills and the server package (`server/`) |
+| `fixtures/` | Synthetic demo inputs: fixture application pages, three applicants, the answer key, messages and postings (see `fixtures/README.md`) |
+| `demo-results/` | Written during a demo run: submissions, database copies, checklists and reports (ignored by git) |
 | `spikes/chrome-mcp/` | The Chrome plus MCP spike plugin and its test script |
 | `.github/workflows/` | CI on every pull request and a nightly property-test run |
 
@@ -80,3 +81,20 @@ npm run check:deps      # pins, runtime allowlist, prohibited packages, workflow
 - Property tests print their seed. Replay a failure with `PBT_SEED=<seed> npm test`; `PBT_RUNS=1000` runs the nightly depth.
 - To try the plugin in Claude Code, start it from the repository root with `claude --plugin-dir plugins/job-application-assistant`. The server keeps its data in the plugin's data folder (`JOBAPP_DB` in `.mcp.json`). In U1 only `delete_my_data` works; the other tools answer that they are not built yet.
 - Check the plugin manifest with `npx claude plugin validate --strict ..` from `server/`.
+
+### Fixture pages and the demo scorer (U6)
+
+```bash
+npx playwright install chromium     # once; add --with-deps on Linux
+npm run test:pages                  # Playwright tests of the fixture pages in Chromium (no build needed)
+npm run demo:serve -- --new-run     # fixture pages on http://127.0.0.1:5940/, submissions recorded in demo-results/run-NNN/
+npm run demo:save -- a <path to jobapp.db>   # copy a plugin data folder into the run (a, b, c, tracking, q1, q2)
+npm run demo:score                  # reports per run and a summary across runs
+npm run demo:resumes                # rewrite the applicants' résumé and cover-letter PDFs
+npm run demo:key                    # rewrite fixtures/answer-key.json after changing an applicant or the catalog
+```
+
+- `npm test` also runs the fixture checks and the scorer's tests; the page tests are kept apart because they need a browser.
+- The demo programs live in `server/demo/` and are never part of `dist/index.js`.
+- A failed page test keeps a Playwright trace in `server/test-results/`; open it with `npx playwright show-trace <file>`. CI uploads the traces as an artifact.
+- The steps of a demo run, the synthetic-data rules and how the team records a top-3 are in `fixtures/README.md`.

@@ -162,11 +162,12 @@ So, as with React: typing is kept; `el.value = "x"` (with or without an `input` 
 
 | Command | Runs |
 | --- | --- |
-| `npm run build:demo` | esbuild entries `demo/serve.ts`, `demo/save.ts`, `demo/score.ts`, `demo/resumes.ts` to `.build/demo/` |
+| `npm run build:demo` | esbuild entries `demo/serve.ts`, `demo/save.ts`, `demo/score.ts`, `demo/resumes.ts`, `demo/writeKey.ts` to `.build/demo/` |
 | `npm run demo:serve -- [--new-run] [--port N]` | Builds, then starts the fixture server |
 | `npm run demo:save -- <name> <database path>` | Builds, then copies a data folder into the latest run (section 1.2) |
 | `npm run demo:score` | Builds, then scores every run and writes the reports and the summary |
 | `npm run demo:resumes` | Builds, then writes the résumé and cover-letter PDFs into `fixtures/applicants/` |
+| `npm run demo:key` | Builds, then writes `fixtures/answer-key.json` from the applicants and the catalog (added in Code Generation step 18, 2026-12-16, so `fixtures/README.md` can name a command; it replaced a one-off script) |
 | `npm run test:pages` | Playwright tests (the worker fixture imports `demo/serve.ts` directly; no build needed) |
 
 `demo:save` is a fourth entry point added by Q2 A; `tech-stack-decisions.md` is updated to list it.
