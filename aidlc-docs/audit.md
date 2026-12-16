@@ -2926,3 +2926,19 @@ Q5: A. Reason: the form may reopen at a different step, so a fresh run is safer 
 **Context**: CONSTRUCTION - U3 NFR Design, Steps 3 to 6; waiting for Mikey He's approval
 
 ---
+
+## U3 NFR Design - Approval
+**Timestamp**: 2026-12-16T20:17:08Z
+**User Input**: "I reviewed the U3 NFR design. The notTyped gap was closed in the functional design first, the outcomes stay as I approved them, and the read-back script has the three tests guarding it. U3 NFR Design is approved. Approve & Continue to Code Generation."
+**AI Response**: "U3 NFR Design approved by Mikey He. Recording the approval in aidlc-state.md, then writing the U3 Code Generation plan (Part 1)."
+**Context**: CONSTRUCTION - U3 NFR Design approved (Mikey He); next: U3 Code Generation, Part 1 planning
+
+---
+
+## U3 Code Generation - Part 1 Plan and Questions
+**Timestamp**: 2026-12-16T20:18:49Z
+**User Input**: (none; continues the approval entry above)
+**AI Response**: "Wrote construction/plans/u3-fill-planner-and-skills-code-generation-plan.md: unit context (stories, dependencies, interfaces, entities), code locations, seven defaults (local checks; U1 and U6 changes first; no stubs left, so the stub tests change; the fill skill's description no longer says 'the page open in Chrome'; 200 ms budgets; one commit per checkpoint; pull request after approval), Questions 1-2 (walkthrough setup; what happens if Claude in Chrome cannot do something the design relies on), and 15 steps in 6 checkpoints: 1 U1 contract changes and U6 change request 12; 2 pure cores (usStates, plan, review); 3 run store and tools; 4 read-back script, scripted fill test, performance and two-process; 5 skill, README, Windows walkthrough; 6 code summary and final verification. Approval prompt to Mikey He: answer Questions 1-2 and approve the plan and its step sequence."
+**Context**: CONSTRUCTION - U3 Code Generation, Part 1 (P1, P2 done); waiting for Mikey He's answers and plan approval
+
+---
