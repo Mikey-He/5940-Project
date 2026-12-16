@@ -3,10 +3,28 @@
 // the first chunk, the SHA-256 of every byte, and the byte count against stat (sections 2, 2.1, 3
 // and 8). Sources: U2 business-rules.md BR-REG-1 to BR-REG-8; NFR U2-SCALE-2, U2-CONC-2,
 // U2-AVAIL-1, U2-SEC-1, U2-SEC-2, U2-USE-1. Messages name the document kind, never the path.
+// U5 adds the one file the plugin writes for the student: the tracker export (`writeNewFile`, U5
+// nfr-design-patterns.md 3; BR-CSV-3, BR-CSV-4, BR-CSV-7, BR-CSV-8).
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { open as fsOpen, stat as fsStat } from "node:fs/promises";
-import { basename, extname } from "node:path";
+import {
+  open as fsOpen,
+  lstat as fsLstat,
+  realpath as fsRealpath,
+  stat as fsStat,
+  unlink as fsUnlink,
+} from "node:fs/promises";
+import {
+  basename,
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
+import { errorMeta, log } from "./log.js";
 import type { DocumentKind, Result } from "./types.js";
 
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
@@ -279,4 +297,198 @@ export async function verifyDocument(
     return fail("FILE_CHANGED", documentMessages.changed(kind));
   }
   return read;
+}
+
+// ---------- The tracker export (U5 nfr-design-patterns.md 3) ----------
+
+export const WRITE_TIMEOUT_MS = 10_000;
+/** How long a failed export waits for its file to close before removing it. */
+const CLOSE_WAIT_MS = 1000;
+
+/** The plain messages of BR-CSV-3, BR-CSV-4 and BR-CSV-8; none names the path (BR-CSV-6). */
+export const exportMessages = {
+  folderMissing:
+    "The folder for the export could not be found. Choose a folder that exists, then export again.",
+  notAllowed:
+    "The export cannot be saved there: the folder is inside a git working folder, the plugin's folder or the plugin's data folder. Choose another folder, such as your Documents folder.",
+  exists:
+    "A file with that name is already there, and the export never replaces a file. Choose another name, then export again.",
+  slow: 'The folder could not be written within 10 seconds. If it is a cloud folder such as OneDrive, iCloud Drive or Dropbox, choose a folder on this computer (or "Always keep on this device"), then export again.',
+  failed:
+    "The folder could not be written. Choose another folder, then export again.",
+};
+
+/** What the writer needs from a newly created file; tests inject their own. */
+export type CreatedFile = {
+  /** Writes every byte, from the start of the file. */
+  write(bytes: Uint8Array): Promise<void>;
+  close(): Promise<void>;
+};
+/** Creates the file only if it does not exist (exclusive), with the given mode. */
+export type FileCreator = (path: string, mode: number) => Promise<CreatedFile>;
+
+const defaultCreate: FileCreator = async (path, mode) => {
+  const handle = await fsOpen(path, "wx", mode);
+  return {
+    write: async (bytes) => {
+      let offset = 0;
+      while (offset < bytes.length) {
+        const { bytesWritten } = await handle.write(
+          bytes,
+          offset,
+          bytes.length - offset,
+          offset,
+        );
+        offset += bytesWritten;
+      }
+    },
+    close: () => handle.close(),
+  };
+};
+
+export type WriteOptions = {
+  /** The deadline for the checks and the write (BR-CSV-8: 10 seconds). */
+  timeoutMs?: number;
+  /** BR-CSV-7: owner-only; ignored on Windows. */
+  mode?: number;
+  /** Folders the file must not be inside (the plugin folder and the data folder). */
+  forbidden?: readonly string[];
+  /** BR-CSV-3: refuse a folder with a `.git` entry in itself or any parent. */
+  refuseInsideGit?: boolean;
+  create?: FileCreator;
+  /** Removes a partial file; replaced only by tests. */
+  remove?: (path: string) => Promise<void>;
+  platform?: NodeJS.Platform;
+};
+
+/** True when `folder` is `parent` or inside it; both are real paths. */
+export function isInsideFolder(
+  folder: string,
+  parent: string,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  const caseless = platform === "win32" || platform === "darwin";
+  const a = caseless ? folder.toLowerCase() : folder;
+  const b = caseless ? parent.toLowerCase() : parent;
+  const rel = relative(b, a);
+  return (
+    rel === "" ||
+    (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
+  );
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await fsLstat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function insideGit(folder: string): Promise<boolean> {
+  for (let d = folder; ; d = dirname(d)) {
+    if (await exists(join(d, ".git"))) return true;
+    if (dirname(d) === d) return false;
+  }
+}
+
+const refuse = (
+  code: "FILE_MISSING" | "FILE_EXISTS" | "PATH_NOT_ALLOWED",
+  message: string,
+) => ({ ok: false, code, message }) as const;
+
+/**
+ * Section 3: writes `bytes` to a new file at `path` under one deadline. The folder must exist
+ * (FILE_MISSING) and must not be inside a forbidden or git folder after its links are resolved
+ * (PATH_NOT_ALLOWED); the file must not exist (FILE_EXISTS, exclusive create). On any failure
+ * after the file is created, including the deadline, the file is closed and removed.
+ */
+export async function writeNewFile(
+  path: string,
+  bytes: Uint8Array,
+  options: WriteOptions = {},
+): Promise<Result<{ bytes: number }>> {
+  const platform = options.platform ?? process.platform;
+  if (platform === "win32" && isWindowsDevicePath(path))
+    return refuse("PATH_NOT_ALLOWED", exportMessages.notAllowed);
+  const deadline = startDeadline(options.timeoutMs ?? WRITE_TIMEOUT_MS);
+  const create = options.create ?? defaultCreate;
+  const remove = options.remove ?? fsUnlink;
+  let file: CreatedFile | undefined;
+  let created = false;
+  let target = path;
+  try {
+    let folder: string;
+    try {
+      folder = await deadline.race(fsRealpath(dirname(path)));
+    } catch (err) {
+      if (err instanceof DeadlinePassed) throw err;
+      return refuse("FILE_MISSING", exportMessages.folderMissing);
+    }
+    for (const f of options.forbidden ?? []) {
+      const real = await deadline.race(fsRealpath(f).catch(() => resolve(f)));
+      if (isInsideFolder(folder, real, platform))
+        return refuse("PATH_NOT_ALLOWED", exportMessages.notAllowed);
+    }
+    if (
+      options.refuseInsideGit === true &&
+      (await deadline.race(insideGit(folder)))
+    )
+      return refuse("PATH_NOT_ALLOWED", exportMessages.notAllowed);
+    target = join(folder, basename(path));
+    const opening = create(target, options.mode ?? 0o600);
+    try {
+      file = await deadline.race(opening);
+    } catch (err) {
+      opening
+        .then(async (late) => {
+          await late.close();
+          await remove(target);
+        })
+        .catch(() => undefined);
+      if (err instanceof DeadlinePassed) throw err;
+      return (err as { code?: unknown }).code === "EEXIST"
+        ? refuse("FILE_EXISTS", exportMessages.exists)
+        : refuse("FILE_MISSING", exportMessages.failed);
+    }
+    created = true;
+    await deadline.race(file.write(bytes));
+    await deadline.race(file.close());
+    file = undefined;
+    created = false;
+    return { ok: true, data: { bytes: bytes.length } };
+  } catch (err) {
+    return err instanceof DeadlinePassed
+      ? refuse("FILE_MISSING", exportMessages.slow)
+      : refuse("FILE_MISSING", exportMessages.failed);
+  } finally {
+    deadline.stop();
+    if (created) await discard(file, target, remove);
+  }
+}
+
+/** Closes (waiting at most CLOSE_WAIT_MS) and removes a partial file; logs only the error class. */
+async function discard(
+  file: CreatedFile | undefined,
+  path: string,
+  remove: (path: string) => Promise<void>,
+): Promise<void> {
+  if (file !== undefined) {
+    const wait = startDeadline(CLOSE_WAIT_MS);
+    try {
+      await wait.race(file.close());
+    } catch {
+      // A close that fails or does not finish still lets the removal be tried.
+    } finally {
+      wait.stop();
+    }
+  }
+  try {
+    await remove(path);
+  } catch (err) {
+    log("warn", "export_cleanup_failed", {
+      errorName: errorMeta(err).errorName,
+    });
+  }
 }

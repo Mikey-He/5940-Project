@@ -4,6 +4,10 @@
 // transaction. U2 (U2-SCALE-1, nfr-design-patterns.md 7): 1,000 answers with real question wordings,
 // 200 profile records (a quarter confirmed) and a questionnaire, so U2's tools are timed on the
 // data a full season would hold.
+// U5 (step 11): the first application, the first job and one pending proposal carry the
+// registry's sample IDs, so every U5 tool's sample input succeeds on the season. The sample
+// application's changes after its first entry can be undone, and the sample job's posting holds
+// the sample's quotes.
 import fc from "fast-check";
 import { insert, withWrite, type Db } from "../../src/db.js";
 import {
@@ -15,6 +19,7 @@ import {
 import { rowArbs } from "../arbitraries.js";
 import { dedupeKey } from "../../src/core/profile.js";
 import { countWords } from "../../src/core/words.js";
+import { SAMPLE_IDS } from "../../src/tools/registry.js";
 
 /** Open-question wordings of the kind students save answers for (U2-PERF-2). */
 const QUESTIONS = [
@@ -38,6 +43,12 @@ const COMPANIES = [
   "Contoso LLC",
   "Fabrikam Inc.",
 ];
+
+/** The sample job's posting: it holds every quote of score_job's sample input. */
+const SAMPLE_POSTING =
+  "Acme is hiring a data analyst for its Healthcare data team. You will write SQL every day, " +
+  "with mentoring from senior analysts. We sponsor visas. This role is remote.";
+const SAMPLE_MESSAGE_ID = "seed-message@mail.example";
 
 /** The U1-PERF-3 volumes: one heavy job-search season. */
 export const SEASON = {
@@ -106,9 +117,10 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     for (let i = 0; i < SEASON.jobs; i += 1) {
       const job = {
         ...t.jobs,
-        id: newId("job"),
+        id: i === 0 ? SAMPLE_IDS.job : newId("job"),
         link: null,
         link_key: null,
+        ...(i === 0 ? { posting_text: SAMPLE_POSTING } : {}),
         saved_at: ts,
       };
       insert(db, "jobs", job);
@@ -124,7 +136,7 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
     for (let i = 0; i < SEASON.applications; i += 1) {
       const app = {
         ...t.applications,
-        id: newId("application"),
+        id: i === 0 ? SAMPLE_IDS.application : newId("application"),
         link: null,
         link_key: null,
         job_id: null,
@@ -139,12 +151,35 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
           ...t.status_changes,
           id: newId("change"),
           application_id: app.id,
+          ...(i === 0
+            ? {
+                from_status: k === 0 ? null : app.status,
+                to_status: app.status,
+              }
+            : {}),
           message_id: null,
           changed_at: ts,
+          undone_at: null,
         });
         counts.status_changes += 1;
       }
     }
+    insert(db, "processed_messages", {
+      message_id: SAMPLE_MESSAGE_ID,
+      processed_at: ts,
+      outcome: "pending",
+    });
+    insert(db, "pending_updates", {
+      id: SAMPLE_IDS.proposal,
+      application_id: SAMPLE_IDS.application,
+      new_status: "interview_invited",
+      evidence: "We would like to invite you to an interview.",
+      source: { kind: "message", messageId: SAMPLE_MESSAGE_ID },
+      confidence: "low",
+      created_at: ts,
+      decision: null,
+      resolved_at: null,
+    });
     for (let i = 0; i < SEASON.answers; i += 1) {
       const text = ANSWER_TEXTS[i % ANSWER_TEXTS.length] ?? "Yes.";
       const company = COMPANIES[i % COMPANIES.length] ?? "Acme";
@@ -200,7 +235,7 @@ export function seedSeason(db: Db, now = new Date()): SeasonCounts {
         locations: ["New York"],
         arrangements: ["hybrid"],
         minPay: 80000,
-        mustHaves: [],
+        mustHaves: ["Visa sponsorship"],
         niceToHaves: ["Mentoring"],
         weights: { skills: 0.5, interest: 0.3, niceToHaves: 0.2 },
         noResponseDays: 21,

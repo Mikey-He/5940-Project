@@ -125,7 +125,7 @@ Each key then applies its own rule from the functional design (DE 2, DE 4, DE 10
   | `score_job` | `deal_breakers`, `unknowns` |
   | `compare_jobs` | `returned` |
 
-  No count carries text.
+  No count carries text. Every line has the event `tool_counts` and the tool's name, because U1's name rule allows only lowercase letters and `_` (U5 Code Generation step 11).
 
 ## 8. Tests and CI
 
@@ -164,6 +164,9 @@ Each key then applies its own rule from the functional design (DE 2, DE 4, DE 10
 | File | Change | Reason |
 | --- | --- | --- |
 | `src/files.ts` (U2) | Adds `writeNewFile` and the export path check | Q2 A: the one module that touches the student's files |
+| `src/store/questionnaire.ts` (U2) | Adds `storedQuestionnaire`, the same read inside the caller's transaction | The tracker list and `score_job` read the questionnaire with their other rows (U5 Code Generation step 11) |
+| `src/db.ts` (U1) | The tracker and jobs statements of sections 2, 4 and 5, beside U4's rule statements | Statements stay in the one module that builds SQL (U5 Code Generation step 9) |
+| `test/helpers/seed.ts`, `test/registry.test.ts` (U1) | The season's sample application, proposal and job carry the registry's sample IDs; U5's tools listed as built | The performance test runs every built tool's sample (U5 Code Generation step 11) |
 | `src/types.ts`, `src/core/schema.ts`, `src/tools/registry.ts` (U1) | The contract changes of U5 DE 14 and the NFR Requirements Q2 change; the two new error codes | U1 changes table in `aidlc-state.md` |
 | `test/twoProcess.test.ts`, `test/performance.test.ts`, `test/arbitraries.ts` (U1) | The U5 cases, data and generators | U5-TEST-2, U5-TEST-4, U5-PERF-1 |
 | `demo/score/tracking.ts` and its test (U6) | Change request 10 | U6 change request 10 |

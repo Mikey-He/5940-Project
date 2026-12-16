@@ -123,7 +123,7 @@ Entities are in `domain-entities.md` (DE sections); flows are in `business-logic
 | BR-SCR-2 | The score follows DE 11 with the questionnaire's weights (U2 C21 guarantees they add up to 1). |
 | BR-SCR-3 | The ranking row and the Ranked entry (DE 13) are written in one transaction. A failure saves neither. |
 | BR-SCR-4 | Ranking never changes an existing application's status, so it never moves an application backwards (S11). |
-| BR-SCR-5 | `log_application` with a `jobId` uses the job's application when it has one; when that application is Ranked, it moves to In progress (US-12.4). Without one, it finds or creates the application (BR-IDN-2) and links it to the job. An unknown `jobId` is `NOT_FOUND`. |
+| BR-SCR-5 | `log_application` with a `jobId` uses the job's application when it has one; when that application is Ranked, it moves to In progress (US-12.4). Without one, it finds or creates the application (BR-IDN-2) and links it to the job. An unknown `jobId` is `NOT_FOUND`. A found application that is already linked to another job keeps that job and is not linked. A link whose key belongs to a different application than the one being updated is `INVALID_INPUT`, naming `link`, and nothing changes (U5 Code Generation step 9, 2026-12-16: either case would otherwise break a unique index). |
 | BR-CMP-1 | `compare_jobs` returns the rows and order of DE 13. A repeated `jobId` in the input is `INVALID_INPUT`, and an unknown one is `NOT_FOUND`. |
 | BR-CMP-2 | The order comes from code. Claude does not reorder it, and never proposes the team's top-3 (U6 BR-SC7-9). |
 

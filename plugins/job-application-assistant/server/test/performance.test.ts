@@ -3,6 +3,7 @@
 // server start. Budgets fail the test only with PERF_ENFORCE=1 (Ubuntu, Node 26.15.0 in CI).
 // U2 (nfr-design-patterns.md 7): an entry's `budgetMs` replaces the 200 ms budget, and an entry
 // with `sampleFile` is timed on a generated file of that size (U2-PERF-1: 10 MB in 1 second).
+// U5: the export has 1 second (U5-PERF-2) and writes a new file on every call.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -102,6 +103,13 @@ describe("performance (U1-TEST-6)", () => {
     TIMEOUT_MS,
   );
 
+  /** A new export file in a folder with a space, outside every data folder. */
+  function exportPath(i: number): string {
+    const folder = join(dir, "exports here");
+    mkdirSync(folder, { recursive: true });
+    return join(folder, `tracker ${Date.now()} ${i}.csv`);
+  }
+
   /** `%PDF-` and deterministic filler, exactly `size` bytes, in a folder with a space. */
   function sampleFile(name: string, size: number): string {
     const folder = join(dir, `sample ${name}`);
@@ -122,7 +130,7 @@ describe("performance (U1-TEST-6)", () => {
   for (const tool of timed) {
     const budget = tool.budgetMs ?? budgetOf(tool.name);
     it(
-      `${tool.name}: p95 under ${budget} ms on the season data (${tool.budgetMs === undefined ? "U1-PERF-1" : "U2-PERF-1"})`,
+      `${tool.name}: p95 under ${budget} ms on the season data (${tool.budgetMs === undefined ? "U1-PERF-1" : "its own budget"})`,
       async () => {
         const path = dbPathFor(`tool-${tool.name}`);
         const server: Server = startServer(path);
@@ -161,7 +169,13 @@ describe("performance (U1-TEST-6)", () => {
               }
             }
             const before = server.logLines().length;
-            const result = await server.callTool(tool.name, sample);
+            // U5: the export never replaces a file, so each call writes a new one, outside the
+            // data folder (U5-PERF-2).
+            const args =
+              tool.name === "export_tracker_csv"
+                ? { ...base, path: exportPath(i) }
+                : sample;
+            const result = await server.callTool(tool.name, args);
             expect(result.ok, JSON.stringify(result)).toBe(true);
             // The log line comes on standard error, which can be read after the answer on
             // standard output: wait up to 2 seconds for it.

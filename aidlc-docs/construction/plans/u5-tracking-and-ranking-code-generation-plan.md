@@ -170,8 +170,9 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
 
 ### Checkpoint 3 - Stores, export file access, tools
 
-- [ ] Step 9 - `src/store/tracker.ts` and `src/store/jobs.ts`: the statements of `nfr-design-patterns.md` 2, 4 and 5 (every write inside the caller's `withWrite`; the grouped change-stats query; the lookups without stored keys). Store tests. U5-CONC-1, U5-REL-1.
-- [ ] Step 10 - `src/files.ts`: `writeNewFile` and the export path check (`nfr-design-patterns.md` 3), with `timeoutMs` and the opener as parameters. Tests in `test/u5/export.test.ts`:
+- [x] Step 9 - `src/store/tracker.ts` and `src/store/jobs.ts`: the statements of `nfr-design-patterns.md` 2, 4 and 5 (every write inside the caller's `withWrite`; the grouped change-stats query; the lookups without stored keys). Store tests. U5-CONC-1, U5-REL-1.
+  - Done 2026-12-16: the statements are in `db.ts` beside U4's (it is the one module that builds SQL); the stores hold the writes. Two cases would have broken a unique index, so the functional design was changed first (BR-SCR-5, DE 13): an entry already linked to another job keeps that job, and a link that belongs to another application is `INVALID_INPUT` naming `link`. The stores are tested through the tools (step 11).
+- [x] Step 10 - `src/files.ts`: `writeNewFile` and the export path check (`nfr-design-patterns.md` 3), with `timeoutMs` and the opener as parameters. Tests in `test/u5/export.test.ts`:
   - a stalled write and a write that fails after opening, both leaving no file;
   - an existing file;
   - a folder inside a temporary git repository, the plugin folder and the data folder;
@@ -179,7 +180,8 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - the `0600` mode on macOS and Ubuntu.
 
   U5-REL-2, U5-SEC-1, U5-SEC-2, U5-COMP-2. Story: US-11.6.
-- [ ] Step 11 - `src/tools/u5.ts` and the registry entries replacing the 11 stubs. Handler tests for every BR of the functional design, through the tools:
+  - Done 2026-12-16: `writeNewFile(path, bytes, { timeoutMs, mode, forbidden, refuseInsideGit, create, remove, platform })` and `isInsideFolder`. A Windows device name (`nul.csv`) is `PATH_NOT_ALLOWED`. Links are resolved before folders are compared, and a `.git` file (worktree) counts like a `.git` folder. The plugin folder is `CLAUDE_PLUGIN_ROOT`, or the folder holding `server/dist/index.js` from the running script's path (the bundle is CommonJS, so `import.meta.url` is not available). Tests: `test/u5/export.test.ts`; `files.ts` branch coverage 92%.
+- [x] Step 11 - `src/tools/u5.ts` and the registry entries replacing the 11 stubs. Handler tests for every BR of the functional design, through the tools:
   - outcomes and error codes;
   - result bounds and `total` (BR-NR-4), and the result-size test (U5-SCALE-2);
   - the log counts of `nfr-design-patterns.md` 7, and property P-U5-13 (no text in the log);
@@ -189,7 +191,9 @@ Recommendation: A - it is a stretch goal that needs a teammate's own mailbox, so
   - a test that a pasted message's text is in neither the database nor the log (U5-SEC-4).
 
   Stories: US-11.1 to US-11.6, US-12.1 to US-12.4.
+  - Done 2026-12-16: tests in `test/u5/trackerTools.test.ts`, `rankingTools.test.ts` and `toolChecks.test.ts` (shared `harness.ts`). Count lines use the event `tool_counts` (U1's name rule refuses digits; NFR Design section 7 updated). U5-CONC-2: under the write lock a unique index cannot fire, so the collision is forced by a second connection committing the row first; each tool then gives the designed outcome (`DUPLICATE_IGNORED`, the existing application, no second Ranked entry). True races are step 13's two-process cases. U5-REL-1 uses TEMP triggers that fail inside each writing tool. Pulled forward from step 13 so CI stays green: the performance test runs every built tool's sample, so the season seed now has the registry's sample application, proposal and job, and each export call writes a new file; every U5 tool is far under budget (`update_status` p95 18 ms, export 16 ms). U2's `store/questionnaire.ts` gains `storedQuestionnaire` (NFR Design section 10).
   - Checkpoint 3: local checks; bundle rebuilt; commit and push; CI on all jobs.
+  - Local checks 2026-12-16: build, `build:demo`, typecheck, lint, format check, `npm audit` (0 vulnerabilities), `check:deps`, 1,072 tests passed and 14 skipped with coverage (U5 tests also at 1,000 property runs), 37 page tests, 15 replay tests. Checkpoint 2 CI run 49859020916 passed on all jobs.
 
 ### Checkpoint 4 - Fixture tests, performance and concurrency
 

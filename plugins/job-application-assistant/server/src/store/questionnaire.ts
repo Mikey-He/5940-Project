@@ -25,8 +25,12 @@ export const QUESTIONNAIRE_MISSING_MESSAGE =
  * no questionnaire yet is a normal answer on first setup, not a failure.
  */
 export function getQuestionnaire(db: Db): Questionnaire | null {
-  const row = withRead(db, () => getBy(db, "questionnaire", "id", 1));
-  return row === undefined ? null : row.data;
+  return withRead(db, () => storedQuestionnaire(db));
+}
+
+/** The same, inside the caller's withRead or withWrite (U5 reads it with the tracker or a job). */
+export function storedQuestionnaire(db: Db): Questionnaire | null {
+  return getBy(db, "questionnaire", "id", 1)?.data ?? null;
 }
 
 /** BR-QST-1, BR-QST-2: weights checked, omitted values kept or defaulted, the row replaced. */

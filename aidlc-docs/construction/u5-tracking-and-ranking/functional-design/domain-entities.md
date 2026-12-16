@@ -231,6 +231,7 @@ Rules for both lists:
 **Ranked entry**: on a job's first ranking, the job gets a tracker entry when it has none:
 - **An existing application**: an application with no job that is the same entry by section 2 (same link key, or same company and role without a link) is linked to the job (`job_id`). Its status is kept.
 - **A new application**: otherwise, a new application with the job's company, role and link, status Ranked.
+- **No entry**: when the same entry exists but is already linked to another job, it is left as it is and no entry is made, because a second application with the same link key or identity would duplicate it (U5 Code Generation step 9, 2026-12-16).
 
 **`compare_jobs { jobIds }`** returns `{ jobs: ComparisonRow[] }`. Each row has these fields:
 

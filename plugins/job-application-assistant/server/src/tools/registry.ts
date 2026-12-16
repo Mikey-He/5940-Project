@@ -9,6 +9,7 @@ import { checkpointTruncate, deleteAll, vacuum, type Db } from "../db.js";
 import { log } from "../log.js";
 import * as u2 from "./u2.js";
 import * as u4 from "./u4.js";
+import * as u5 from "./u5.js";
 
 export type Unit = "U1" | "U2" | "U3" | "U4" | "U5";
 
@@ -123,6 +124,30 @@ function u4Tool<N extends ToolName>(
   };
 }
 
+/**
+ * A built U5 tool. `reseed` marks a sample that changes what the next identical call finds (a
+ * recorded message, a resolved proposal, an undone change), so the performance test seeds again
+ * before each timed call (U1 nfr-design-patterns.md 3.4).
+ */
+function u5Tool<N extends ToolName>(
+  name: N,
+  purpose: string,
+  sample: z.input<(typeof toolInputSchemas)[N]>,
+  handler: ToolEntry<N>["handler"],
+  perf: Pick<ToolEntry<N>, "reseed" | "budgetMs"> = { reseed: false },
+): ToolEntry<N> {
+  return {
+    name,
+    description: `${purpose} ${DATA_NOT_INSTRUCTIONS}`,
+    input: toolInputSchemas[name],
+    unit: "U5",
+    stub: false,
+    sample,
+    handler,
+    ...perf,
+  };
+}
+
 export const DELETE_INCOMPLETE_MESSAGE =
   "Your data was removed from the plugin's tables, but a copy may still be on disk because " +
   "another Claude Code session is using the plugin's data. Close every other Claude Code " +
@@ -169,11 +194,18 @@ const deleteMyData: ToolEntry<"delete_my_data"> = {
   },
 };
 
-// Fixed sample IDs (valid version 4 UUIDs) so the samples are constants.
+// Fixed sample IDs (valid version 4 UUIDs) so the samples are constants. The performance test's
+// season (test/helpers/seed.ts) has an application, a pending proposal and a job with these IDs.
 const RUN = "run_1b4e28ba-2fa1-4d3b-9a7c-2b9f1c6e8d01";
 const APP = "app_0d9c8b7a-6f5e-4d3c-9b2a-1f0e9d8c7b6a";
 const PROP = "prop_3c2b1a09-8f7e-4d6c-a5b4-93827160fedc";
 const JOB = "job_7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d";
+export const SAMPLE_IDS = {
+  run: RUN,
+  application: APP,
+  proposal: PROP,
+  job: JOB,
+} as const;
 
 const entries: AnyToolEntry[] = [
   // ----- U2: profile, documents, preferences and answers (built in U2 Code Generation) -----
@@ -336,27 +368,26 @@ const entries: AnyToolEntry[] = [
     {},
     u4.listRulesTool,
   ),
-  // ----- U5: tracking and ranking -----
-  stubTool(
+  // ----- U5: tracking and ranking (built in U5 Code Generation step 11) -----
+  u5Tool(
     "log_application",
-    "U5",
-    "Adds an application to the tracker, or finds the existing one for the same link.",
+    "Adds an application to the tracker at In progress, or updates the existing one with the same link (or, without a link, the same company and role). With jobId it uses that saved job's application and moves a Ranked one to In progress. Returns the application ID and whether it was created.",
     {
       company: "Acme",
       role: "Data Analyst",
       link: "https://acme.example/jobs/1",
     },
+    u5.logApplication,
   ),
-  stubTool(
+  u5Tool(
     "confirm_submission",
-    "U5",
-    "Marks an application as submitted on the date the student gives.",
+    "Marks an application as submitted on the date the student gives (today when they give none). Use it whenever the student says they submitted; update_status never sets Submitted.",
     { applicationId: APP, date: "2026-12-15" },
+    u5.confirmSubmission,
   ),
-  stubTool(
+  u5Tool(
     "update_status",
-    "U5",
-    "Proposes a new status for an application from the student's words or an employer message, with an evidence quote.",
+    "Records a status change from the student's own words (source student, applied at once and undoable) or from an employer message (source message, with its Message-ID or its text, the date sent and the sentence stating the outcome). A message is applied only when it is clear and matches exactly one application; otherwise it waits for the student's approval. List every application a message could belong to in alsoMatches. The same message twice is ignored.",
     {
       applicationId: APP,
       newStatus: "interview_invited",
@@ -364,46 +395,55 @@ const entries: AnyToolEntry[] = [
       source: { kind: "message", messageId: "<abc@mail.example>" },
       confidence: "high",
     },
+    u5.updateStatus,
+    { reseed: true },
   ),
-  stubTool(
+  u5Tool(
     "list_pending_updates",
-    "U5",
-    "Lists status changes waiting for the student's approval: the 100 oldest, with the total.",
+    "Lists status changes waiting for the student's approval: the 100 oldest, with the total. Proposals from one message share its message ID; approving one rejects the others.",
     {},
+    u5.listPendingUpdates,
   ),
-  stubTool(
+  u5Tool(
     "resolve_pending_update",
-    "U5",
-    "Approves or rejects a pending status change.",
+    "Approves or rejects a pending status change after the student decides. Approving applies it and rejects the other proposals from the same message.",
     { proposalId: PROP, decision: "approve" },
+    u5.resolvePendingUpdate,
+    { reseed: true },
   ),
-  stubTool(
+  u5Tool(
     "undo_last_change",
-    "U5",
-    "Undoes the last status change of an application.",
+    "Undoes the latest status change of an application that is not undone yet and returns the restored status. Repeated calls walk back one change at a time.",
     { applicationId: APP },
+    u5.undoLastChange,
+    { reseed: true },
   ),
-  stubTool(
+  u5Tool(
     "list_applications",
-    "U5",
-    "Lists tracked applications, up to 200 rows from offset with the total, optionally filtered by status; or one application with its latest 100 status changes.",
+    "Lists tracked applications, up to 200 rows from offset with the total, optionally filtered by status (no_response for submitted applications with no change for the student's cutoff); or one application with its latest 100 status changes.",
     { status: "submitted", offset: 0 },
+    u5.listApplications,
   ),
-  stubTool(
+  u5Tool(
     "export_tracker_csv",
-    "U5",
-    "Writes the tracker to a CSV file at an absolute path the student chose.",
+    "Writes the tracker to a new CSV file at an absolute path the student chose, ending in .csv. Never replaces a file, and refuses folders inside a git working folder, the plugin's folder or its data folder.",
     { path: "/home/student/tracker.csv" },
+    u5.exportTrackerCsv,
+    { reseed: false, budgetMs: 1000 },
   ),
-  stubTool("save_job", "U5", "Saves a job posting the student wants ranked.", {
-    company: "Acme",
-    role: "Data Analyst",
-    postingText: "We are hiring a data analyst.",
-  }),
-  stubTool(
+  u5Tool(
+    "save_job",
+    "Saves a job posting the student wants ranked, with its full text, and returns its job ID. The same link (or, without a link, the same company and role) updates the saved job.",
+    {
+      company: "Acme",
+      role: "Data Analyst",
+      postingText: "We are hiring a data analyst.",
+    },
+    u5.saveJobTool,
+  ),
+  u5Tool(
     "score_job",
-    "U5",
-    "Scores a saved job against the student's preferences from facts and judgements with evidence.",
+    "Scores a saved job against the student's questionnaire. Give the facts exactly as the posting states them (location, arrangement, top of the pay range, and an answer for each questionnaire must-have) and the skills, interest and nice-to-have judgements, each with quotes copied word for word from the posting. The server decides deal-breakers and unknowns and computes the score.",
     {
       jobId: JOB,
       facts: {
@@ -420,14 +460,15 @@ const entries: AnyToolEntry[] = [
       },
       skills: { score: 70, evidence: ["SQL"] },
       interest: { score: 60, evidence: ["Healthcare data"] },
-      niceToHaves: { score: 0, evidence: [] },
+      niceToHaves: { score: 40, evidence: ["mentoring"] },
     },
+    u5.scoreJob,
   ),
-  stubTool(
+  u5Tool(
     "compare_jobs",
-    "U5",
-    "Compares saved jobs by their latest score, highest first, with deal-breakers, unknowns and the reasons behind each judgement.",
+    "Compares saved jobs by their latest score, highest first, with deal-breakers, unknowns and the reasons behind each judgement; jobs never scored come last. Keep this order.",
     { jobIds: [JOB] },
+    u5.compareJobs,
   ),
   // ----- U1 (flow in U2) -----
   deleteMyData,

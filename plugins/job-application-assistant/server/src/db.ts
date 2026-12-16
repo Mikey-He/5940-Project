@@ -695,6 +695,111 @@ export function closeRuns(
   return { runs, pages };
 }
 
+// ---------- Tracker and jobs (U5 nfr-design-patterns.md 2, 4, 5) ----------
+// Called inside the caller's withWrite or withRead (1.1). Every lookup uses an index of migration 1.
+
+const cols = (table: TableName) => columnsOf(table).map(quote).join(", ");
+const APPS_WITH_STATUS = `SELECT ${cols("applications")} FROM "applications" WHERE "status" IN ('in_progress', 'submitted', 'interview_invited', 'interview_scheduled') ORDER BY rowid`;
+const APPS_WITHOUT_LINK = `SELECT ${cols("applications")} FROM "applications" WHERE "link_key" IS NULL ORDER BY rowid`;
+const JOBS_WITHOUT_LINK = `SELECT ${cols("jobs")} FROM "jobs" WHERE "link_key" IS NULL ORDER BY rowid`;
+const CHANGES_OF = `SELECT ${cols("status_changes")} FROM "status_changes" WHERE "application_id" = ? ORDER BY "changed_at", rowid`;
+const LATEST_CHANGES_OF = `SELECT ${cols("status_changes")} FROM "status_changes" WHERE "application_id" = ? ORDER BY "changed_at" DESC, rowid DESC LIMIT ?`;
+const CHANGE_STATS = `SELECT "application_id" AS id, MAX("changed_at") AS last, COUNT(*) AS n FROM "status_changes" WHERE "undone_at" IS NULL GROUP BY "application_id"`;
+const OPEN_PENDING = `SELECT ${cols("pending_updates")} FROM "pending_updates" WHERE "decision" IS NULL ORDER BY "created_at", rowid LIMIT ?`;
+const OPEN_PENDING_COUNT = `SELECT COUNT(*) AS n FROM "pending_updates" WHERE "decision" IS NULL`;
+const OPEN_PENDING_OF_MESSAGE = `SELECT ${cols("pending_updates")} FROM "pending_updates" WHERE "decision" IS NULL AND json_extract("source", '$.messageId') = ? ORDER BY rowid`;
+const RANKINGS_OF = `SELECT ${cols("rankings")} FROM "rankings" WHERE "job_id" = ? ORDER BY rowid`;
+const RANKING_COUNT_OF = `SELECT COUNT(*) AS n FROM "rankings" WHERE "job_id" = ?`;
+
+function rowsOf<T extends TableName>(
+  db: Db,
+  table: T,
+  sql: string,
+  ...params: SqlValue[]
+): Row<T>[] {
+  const rows = statement(db, sql).all(...params) as Record<string, unknown>[];
+  return rows.map((r) => decode(table, r));
+}
+
+/** Applications with an open status (U5 DE 3: In progress to Interview scheduled). */
+export function openApplications(db: Db): Row<"applications">[] {
+  return rowsOf(db, "applications", APPS_WITH_STATUS);
+}
+
+/** Applications without a link, for the identity match (U5 BR-IDN-2). */
+export function applicationsWithoutLink(db: Db): Row<"applications">[] {
+  return rowsOf(db, "applications", APPS_WITHOUT_LINK);
+}
+
+/** Jobs without a link, for the identity match (U5 BR-IDN-3). */
+export function jobsWithoutLink(db: Db): Row<"jobs">[] {
+  return rowsOf(db, "jobs", JOBS_WITHOUT_LINK);
+}
+
+/** Every status change of one application, oldest first (U5 DE 6). */
+export function changesOf(
+  db: Db,
+  applicationId: string,
+): Row<"status_changes">[] {
+  return rowsOf(db, "status_changes", CHANGES_OF, applicationId);
+}
+
+/** One application's latest `limit` status changes, oldest first (U5 DE 7 timeline). */
+export function latestChangesOf(
+  db: Db,
+  applicationId: string,
+  limit: number,
+): Row<"status_changes">[] {
+  return rowsOf(
+    db,
+    "status_changes",
+    LATEST_CHANGES_OF,
+    applicationId,
+    limit,
+  ).reverse();
+}
+
+/** Per application: the last change not undone and the number not undone (U5 DE 7, one query). */
+export function changeStats(
+  db: Db,
+): Map<string, { lastChangeAt: string; changeCount: number }> {
+  const rows = statement(db, CHANGE_STATS).all() as {
+    id: string;
+    last: string;
+    n: number;
+  }[];
+  return new Map(
+    rows.map((r) => [r.id, { lastChangeAt: r.last, changeCount: r.n }]),
+  );
+}
+
+/** The oldest `limit` open proposals and the number of open proposals (U5 DE 5). */
+export function openPending(
+  db: Db,
+  limit: number,
+): { rows: Row<"pending_updates">[]; total: number } {
+  const total = (statement(db, OPEN_PENDING_COUNT).get() as { n: number }).n;
+  return { rows: rowsOf(db, "pending_updates", OPEN_PENDING, limit), total };
+}
+
+/** The open proposals of one message: its candidate group (U5 DE 5). */
+export function openPendingOfMessage(
+  db: Db,
+  messageId: string,
+): Row<"pending_updates">[] {
+  return rowsOf(db, "pending_updates", OPEN_PENDING_OF_MESSAGE, messageId);
+}
+
+/** Every ranking of one job, in the order written (U5 DE 13). */
+export function rankingsOf(db: Db, jobId: string): Row<"rankings">[] {
+  return rowsOf(db, "rankings", RANKINGS_OF, jobId);
+}
+
+/** How many rankings one job has (U5 DE 13: the Ranked entry is made on the first). */
+export function rankingCount(db: Db, jobId: string): number {
+  return (statement(db, RANKING_COUNT_OF).get(jobId) as { n: number }).n;
+}
+
 // ---------- Delete all my data (BR-DEL) ----------
 
 /** Child tables first (business-logic-model.md section 7). */
