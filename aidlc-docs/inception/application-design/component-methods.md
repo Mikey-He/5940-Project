@@ -231,9 +231,13 @@ replayAll(rules: Rule[], forms: string[], applicants: Profile[]): Promise<Replay
 ```
 
 ## C18 - Demo Scorer
+**Updated 2026-12-15 (U6 Functional Design, plan Q6 B and Q14 B)**: the plugin stores no filled values (U1), so filled values come from the fixture pages' own submissions and flags from copies of the plugin's data folders. The scorer lives in `server/demo/`; its types are U6's own. Details: `construction/u6-fixtures-tests-and-demo/functional-design/`.
 ```ts
-scoreFilling(runLogs: RunLog[], readBacks: ReadBack[][], answerKey: AnswerKey): { correct: number; total: number; unflaggedWrong: number };
-compareCorrections(firstRun: RunLog[], laterRun: RunLog[], controls: string[]): { first: number; later: number };
-scoreTracking(results: { messageId: string; applied: boolean; status?: Status }[], labels: MessageLabel[]): { accuracy: number; uncertainApplied: number };
-scoreRanking(rankings: FitResult[], expected: PostingExpectations): { violationsFlagged: boolean; evidenceOnAll: boolean; top3: string[][] };
+scoreFilling(submissions: CapturedSubmission[], runs: ScoredRun[], key: AnswerKey, checklist: Checklist): { total: number; correct: number; unflagged: number; duplicates: string[] };
+compareCorrections(firstRun: ScoredRun, laterRun: ScoredRun, controls: HardControl[]): { control: HardControl; first: number; later: number }[];
+scanForProfileValues(copies: DataFolderCopy[], applicants: Applicant[]): { location: string; applicantId: string; fieldId: string }[];
+scoreChangedControl(run: ScoredRun, rules: RuleRow[]): { mismatch: boolean; flagged: boolean; ruleDisabled: boolean };
+scoreTracking(outcomes: { messageId: string; mode: "applied" | "review" | "none"; status: Status | null }[], labels: LabeledMessage[]): { accuracy: number; clear: number; uncertainApplied: string[] };
+scoreRanking(rankings: RankingRow[], expectations: PostingExpectation[], top3: Top3Record): { violationsFlagged: boolean; evidenceOnAll: boolean; computedTop3: string[]; agreement: "agree" | "partial" | "disagree" };
+writeReport(results: CriterionResult[]): { markdown: string; json: string };
 ```

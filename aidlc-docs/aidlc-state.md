@@ -4,7 +4,7 @@
 - **Project Name**: Job Application Assistant (INFO 5940, Fall 2026)
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T23:39:26Z
-- **Current Stage**: CONSTRUCTION - U1 Foundation and Contracts - Code Generation, Part 2 at checkpoint 4 (checkpoint 3 review from Eesha Kamran pending; generation did not pause at checkpoint 3)
+- **Current Stage**: CONSTRUCTION - U6 Fixtures, Tests and Demo - Code Generation (Part 1 plan waiting for Mikey He's approval); U1 Code Generation at checkpoint 4, waiting for Eesha Kamran's review of checkpoints 3 and 4
 - **Methodology**: AI-DLC v1.0.1
 - **Rule Details Directory**: `.aidlc-rule-details/`
 - **Workflow Scope**: Final project - CONSTRUCTION (resumed 2026-12-14). Inception was completed for the mid-semester milestone.
@@ -45,8 +45,22 @@
 | Item | Status |
 | --- | --- |
 | U1 Code Generation checkpoint 3 (steps 10-13, commit `d25ea0e`) | Pending |
-| U1 Code Generation checkpoint 4 (steps 14-19, commit `011eb3b` and the CI trigger change) | Pending |
+| U1 Code Generation checkpoint 4 (steps 14-19, commit `011eb3b`, the CI trigger change `0b64f8d` and the log fix `071099b` from the first CI run) | Pending |
+| U6 Functional Design (approved by Mikey He 2026-12-15; `construction/u6-fixtures-tests-and-demo/functional-design/`, uncommitted) | Pending |
+| U6 NFR Requirements (approved by Mikey He 2026-12-15; `construction/u6-fixtures-tests-and-demo/nfr-requirements/`, uncommitted). Includes changes to U1 material made on the U6 branch (list below) | Pending |
+| U6 NFR Design (approved by Mikey He 2026-12-15; `construction/u6-fixtures-tests-and-demo/nfr-design/`). The three U6 design stages are pushed together on `u6-fixtures-tests-and-demo` for her review | Pending |
 | Later stages | Added here as each stage is approved by Mikey He |
+
+## U1 Material Changed on the U6 Branch (Mikey He, 2026-12-15)
+U6 changes some U1 files on branch `u6-fixtures-tests-and-demo`. U1's pull request must be merged to `main` before U6's, so U6's pull request shows only U6 work plus these U1 changes, and Eesha Kamran reviews these U1 changes as part of U6.
+
+| Change | Where | Stage |
+| --- | --- | --- |
+| `@playwright/test` arrives with U6, not U4 | `construction/u1-foundation-and-contracts/nfr-requirements/tech-stack-decisions.md` | U6 NFR Requirements |
+| `demo/**/*.ts` joins the ESLint rule that keeps `node:sqlite` in `src/db.ts` | `server/eslint.config.mjs` (planned) | U6 NFR Requirements; done in U6 Code Generation |
+| New `openReadOnly(path)` and `SchemaTooOldError` | `server/src/db.ts` (planned) | U6 NFR Requirements and NFR Design; done in U6 Code Generation |
+| `check:deps` fails if a `demo/` file is a bundle input | `server/scripts/check-deps.mjs` (planned) | U6 NFR Requirements; done in U6 Code Generation |
+| Fixture files and the scorer's place | `inception/application-design/unit-of-work.md`, `component-methods.md` C18 | U6 Functional Design |
 
 ## Execution Plan Summary
 - **Total Stages to Execute**: 11
@@ -65,11 +79,11 @@
 
 ### CONSTRUCTION PHASE (final project)
 - Units (version 2): U1 Foundation and Contracts, U2 Profile, Preferences and Answers, U3 Fill Planner and Skills, U4 Rule Learning, U5 Tracking and Ranking, U6 Fixtures, Tests and Demo. Build order (sequential, CQ2 A, 2026-12-15): U1, U6, U2, U4, U5, U3, then Build and Test. Owner of every unit: Mikey He; reviewer: Eesha Kamran
-- [ ] Functional Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15; U1 change request (run ownership for two sessions) APPROVED 2026-12-15
-- [ ] NFR Requirements - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-requirements/`)
-- [ ] NFR Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-design/`; approved with its change list to approved documents and twelve extra choices)
+- [ ] Functional Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15; U1 change request (run ownership for two sessions) APPROVED 2026-12-15; U6 COMPLETED 2026-12-15 (approved by Mikey He)
+- [ ] NFR Requirements - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-requirements/`); U6 COMPLETED 2026-12-15 (approved by Mikey He)
+- [ ] NFR Design - EXECUTE (per unit) - U1 COMPLETED 2026-12-15 (`construction/u1-foundation-and-contracts/nfr-design/`; approved with its change list to approved documents and twelve extra choices); U6 COMPLETED 2026-12-15 (approved by Mikey He)
 - [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE (per unit) - U1 Part 1 Planning COMPLETED 2026-12-15 (plan approved); U1 Part 2 Generation IN PROGRESS on branch `u1-foundation-and-contracts` (`construction/plans/u1-foundation-and-contracts-code-generation-plan.md`)
+- [ ] Code Generation - EXECUTE (per unit) - U1 Part 1 Planning COMPLETED 2026-12-15 (plan approved); U1 Part 2 Generation at checkpoint 4 on branch `u1-foundation-and-contracts` (steps 1-18 done, step 19 local verification done; pull request and completion message wait for Eesha Kamran's review) (`construction/plans/u1-foundation-and-contracts-code-generation-plan.md`); U6 Part 1 Planning IN PROGRESS
 - [ ] Build and Test - EXECUTE
 
 ### OPERATIONS PHASE
@@ -77,9 +91,9 @@
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Unit**: U1 Foundation and Contracts (owner Mikey He, reviewer Eesha Kamran)
-- **Current Stage**: U1 Code Generation, Part 2 Generation, checkpoint 4 (steps 1-18 complete; step 19 local verification done, pull request and completion message not yet; checkpoints 1 and 2 approved by Eesha Kamran; checkpoint 3 review pending)
+- **Current Unit**: U6 Fixtures, Tests and Demo (owner Mikey He, reviewer Eesha Kamran), on branch `u6-fixtures-tests-and-demo`; U1 Foundation and Contracts waits for Eesha Kamran's review (below)
+- **Current Stage**: U6 Code Generation Part 1: plan written (`construction/plans/u6-fixtures-tests-and-demo-code-generation-plan.md`), waiting for Mikey He's approval. U6 Functional Design, NFR Requirements and NFR Design approved by Mikey He 2026-12-15 and pushed for Eesha Kamran's review.
 - **Completed for U1**: Functional Design (approved 2026-12-15 after one change request; run-ownership change request approved 2026-12-15); NFR Requirements (approved 2026-12-15); NFR Design (approved 2026-12-15)
-- **Next Step**: U1 waits for Eesha Kamran's checkpoint 3 review (steps 10-13) and checkpoint 4 review (steps 14-19); if she asks for changes, they are handled as a change request; then the pull request to `main` and the completion message. Meanwhile U6 starts on branch `u6-fixtures-tests-and-demo` (created from `u1-foundation-and-contracts`), in the order U6, U2, U4, U5, U3, then Build and Test
+- **Next Step**: U1 waits for Eesha Kamran's checkpoint 3 review (steps 10-13) and checkpoint 4 review (steps 14-19); if she asks for changes, they are handled as a change request; then the pull request to `main` and the completion message. Meanwhile U6 starts on branch `u6-fixtures-tests-and-demo` (created from `u1-foundation-and-contracts`), in the order U6, U2, U4, U5, U3, then Build and Test Merge order: U1's pull request is merged before U6's (U1 material changed on the U6 branch, above).
 - **Roles (plan Q1 A, CQ1 A; review rule changed 2026-12-15, working agreement 4)**: Mikey He builds, answers the questions, approves each stage gate and opens every pull request; Eesha Kamran reviews each finished stage afterwards and must review before any merge to `main`; Tifany Martinez leads the presentation and demo video with Chen Chen and Liaba Gondal
-- **Status**: U1 Code Generation at checkpoint 4; local checks passed. Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours
+- **Status**: U1 Code Generation at checkpoint 4; local checks passed. Spike complete: works with limits on Windows and macOS; fallback not triggered (browser mode stays U3's default, `fill_sheet` the fallback). Open items for later units: a "Full name" label entry (U2 profile fields, U6 fixture labels); U3 must type real keystrokes on React-style inputs (U6 BR-FORM-4; `unit-of-work.md` U3); spike notes for U2, U3 and U6 in `spike-result.md`. Accepted limitation: a crashed session whose PID is reused keeps its run open up to 24 hours

@@ -40,6 +40,10 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C6 Profile Service, C7 Document Registry, C8 Answer Service, C9 Sensitive Answer Guard, C21 Questionnaire Service.
 - Tools: `register_document`, `get_document`, `save_profile_records`, `confirm_profile_section`, `get_profile`, `set_sensitive_answer`, `save_questionnaire`, `get_questionnaire`, `find_answers`, `check_answer`, `save_answer`, `delete_my_data`.
 
+**Open items carried into U2** (decide in U2)
+- From U6 NFR Requirements (Mikey He, 2026-12-15, U6-TEST-4): a teammate confirms once by hand that Claude reads every value of each generated fixture résumé correctly, and records it in U2's Code Generation summary. A CI check already proves every value is in each PDF's text.
+- From U1 Code Generation (checkpoint 2) and U6 Functional Design Q4 B: whether "Full name" gets a label table entry (fixture form 1 asks for it).
+
 ## U3 - Fill Planner and Skills
 
 **Purpose**: Turn an open application page into a verified, reviewable fill that lands in the tracker.
@@ -48,6 +52,10 @@ The product is one deployable Claude Code plugin with one bundled MCP server, pl
 - C10 Fill Planner (matching through U1's `core/labels.ts`), C5 Run Manager, C2 Fill-Application Skill (including fill-sheet fallback mode and the `log_application` call after a fill).
 - Tools: `plan_fill`, `record_fill_result`, `undo_page`, `close_run`.
 - End-to-end integration of U2, U4 and U5 into the fill flow.
+
+**Open items carried into U3** (decide in U3 Functional Design)
+- From U6 Functional Design (Mikey He, 2026-12-15): U3 must enter values with real keystrokes on inputs that behave like React controlled inputs, not set the value directly. The U6 fixture form 2 makes every text input on page 1 behave this way (BR-FORM-4), and such inputs put their own value back when it is set any other way. In the U1 spike Claude set the Title value with the browser form-fill tool instead of typing (`construction/u1-foundation-and-contracts/spike-result.md`). Without real keystrokes every applicant's form 2 page 1 fields are wrong and SC1 likely fails. U3 also has to read the value back after the field loses focus, so a reset is caught (BR-RUN read-back).
+- From U6 Functional Design: the mapping from `run_fields.outcome` codes to "flagged", "failed" and "read-back mismatch" the demo scorer uses (U6 `business-logic-model.md` section 7).
 
 ## U4 - Rule Learning
 
@@ -125,6 +133,7 @@ plugins/job-application-assistant/
     test/helpers/                     U1 (spawnServer.ts, seed.ts)
     scripts/build.mjs                 U1
     scripts/check-deps.mjs            U1
+    demo/                             U6 (scorer, fixture server, résumé generator, fixture schemas; not bundled)
     dist/index.js                     U1 build, committed
 tests/replay/                         U4
 fixtures/forms/                       U6
@@ -132,12 +141,15 @@ fixtures/applicants/                  U6
 fixtures/messages/                    U6
 fixtures/postings/                    U6
 fixtures/answer-key.json              U6
-tools/score-demo.ts                   U6
+fixtures/forms.json                   U6 (form catalog)
+demo-results/                         U6 (written during a demo run; ignored by git)
 .github/workflows/ci.yml              U1 (skeleton), U4 (replay job)
 .github/workflows/nightly.yml         U1
 .gitattributes                        U1
 spikes/chrome-mcp/                    U1 (Chrome plus MCP spike, kept as the record of BR-SPIKE-1; not part of the plugin)
 ```
+
+U6 Functional Design (2026-12-15, plan Q1 B): the demo scorer moved from `tools/score-demo.ts` into the server package (`server/demo/`) so it shares U1's types, checks and CI; the fixtures stay at the repository root, outside the plugin.
 
 No `bin/` folder and no name starting with `claude-`. Application code never goes in `aidlc-docs/`.
 
@@ -155,6 +167,8 @@ The whole team agreed on this split in Construction. Mikey He builds every unit 
 | U6 | Mikey He | Eesha Kamran |
 
 Units are built one at a time in dependency order (U1, U6, U2, U4, U5, U3, then Build and Test); see `unit-of-work-dependency.md`.
+
+Review timing changed 2026-12-15 (Mikey He; `aidlc-state.md` working agreement 4): Mikey He, as owner, answers the questions and approves each stage gate; Eesha Kamran reviews each finished stage afterwards, in order, on GitHub, and changes she asks for are handled as change requests. Her review is still required before any pull request is merged to `main`.
 
 ## Definition of Done (Q7)
 

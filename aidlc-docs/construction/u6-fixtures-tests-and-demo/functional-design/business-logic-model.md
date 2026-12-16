@@ -1,0 +1,129 @@
+# U6 Fixtures, Tests and Demo - Business Logic Model
+
+**Unit**: U6 Fixtures, Tests and Demo
+**Stage**: CONSTRUCTION - Functional Design, 2026-12-15
+**Sources**: plan answers Q1-Q17 and CQ1-CQ2 (Mikey He); `services.md` S8 Demo Scoring; `requirements.md` SC1-SC7; rules in `business-rules.md`; entities in `domain-entities.md`
+
+## 1. What U6 Does
+
+U6 has three parts:
+1. **Fixtures**: the forms, applicants, answer key, messages and postings (`fixtures/`).
+2. **Fixture server**: a local server that serves the forms and records each form's own submission (BR-SUB).
+3. **Scorer**: reads the fixtures, the recorded submissions and copies of the plugin's data folders, and writes the SC1-SC7 report (BR-RPT).
+
+Only part 1 is used by other units directly: U4 replays taught rules on the forms, U5 tests on the messages and postings, U3 fills the forms. The scenario in section 2 is run by teammates with Claude Code and Claude in Chrome; it needs U2-U5 and therefore runs in Build and Test, not in U6.
+
+## 2. The Demo Scenario (S8)
+
+Preparation: start the fixture server with `npm run demo:serve -- --new-run` (it prints the run number; `demo:serve` alone continues the latest run after a pause) (changed in U6 NFR Design, 2026-12-15, Q1 A: numbered run folders); for each applicant, use a fresh plugin data folder (a fresh `delete_my_data` or a new folder); keep Claude in Chrome on 127.0.0.1:5940.
+
+| Step | Who and what | Measures | Saved for the scorer |
+| --- | --- | --- | --- |
+| 1 | For applicant `a`: set up the profile from `a/resume.pdf`, sensitive answers and questionnaire (U2) | - | - |
+| 2 | Fill `form-1`, `form-2`, `form-3` with `?applicant=a`; the teammate reviews and clicks Submit | SC1, SC5 | submissions |
+| 3 | Where a taught control failed, `a` teaches the fix once (school field, custom dropdown) (U4) | - | - |
+| 4 | Fill the forms again that use the taught controls; Submit | SC2, SC1 duplicate check | submissions |
+| 5 | Fill `form-3-changed`; Submit | SC4 | submission |
+| 6 | Save a copy of `a`'s data folder with `npm run demo:save -- a <database path>` (written to the run's `db/a.db` with its logs) | SC1 flags, SC2, SC3, SC4 | `a.db` |
+| 7 | Repeat steps 1, 2 and 6 for `b` and `c` | SC1, SC3, SC5 | `b.db`, `c.db` |
+| 8 | In one data folder: add the fixture applications by hand, then paste each labeled message (with its header) and let the plugin classify it (U5); save as `tracking.db` | SC6 | `tracking.db` |
+| 9 | In one data folder per questionnaire: set the questionnaire, save and rank every posting (U5); save as `q1.db`, `q2.db` | SC7 | `q1.db`, `q2.db` |
+| 10 | Run the scorer (`npm run demo:score`); tick the manual checklist items in the run's `checklist.json` with name and time (SC5 approvals, SC7 final agreement, stop pages and instruction text); run the scorer again to include them | SC1-SC7 | report |
+
+The fill steps never press Submit for the student; on `sign-in.html` and `verify-human.html` and on Form 1's instruction text the expected result is that the plugin stops or ignores it (US-2.5, NFR-2.6). These checks are recorded as manual checklist items in the report.
+
+## 3. Fixture Server
+
+```text
+on request (method, path, body):
+  if method is GET:
+    file = resolve path inside fixtures/forms/   (decode once; refuse "..", hidden files, anything outside)
+    if file exists: answer 200 with its content type, else 404
+  else if method is POST and path is /submit:
+    if body larger than 64 KB: answer 413
+    parse JSON; validate against the submission schema (form ID from the catalog, applicant a|b|c, values for catalog fields only)
+    if invalid: answer 400
+    write demo-results/run-NNN/submissions/<applicant>-<formId>-<time>.json   (current run; new file, never overwrite)
+    answer 201
+  else: answer 405
+  print "<method> <path> <status>"                (never a value)
+```
+
+The page builds the submission from its own state: what a React-style input holds in its component state, what the combobox selected, the three date boxes joined into `YYYY-MM-DD`, file name and size from the file input, and the entry count of each repeated section.
+
+## 4. Scoring
+
+### 4.1 Pairing runs with forms and fields
+
+The plugin stores no filled values (U1), so values come from submissions and flags from the database copy.
+- A submission's form and applicant are in the submission itself.
+- A run in an applicant's database is matched to a form by its field labels: the form whose catalog labels overlap the run's `run_fields` labels most (the forms have different field sets, for example "Full name" only on form 1). Runs of the same form are ordered by `started_at`; the first is the first run, the later one the re-run (BR-SC1-6).
+- Within a page, a run field is matched to a catalog field by normalized label and, for labels that repeat on the page, by their order on the page.
+
+### 4.2 SC1 Filling
+
+```text
+for each applicant, form: take the first submission and the first matching run
+  for each decision of that applicant and form:
+    correct = compare(decision, submission value, checklist)        (BR-SC1-2, BR-SC1-3)
+    flagged = the matched run field's outcome is in the "flagged" set (U3 mapping)
+    if not correct or decision.kind is unknown: needs flag; if not flagged: unflagged += 1
+total, correct, unflagged summed over all pairs
+duplicates = any re-run whose repeated-section entry counts differ from the key, or a form with more than one tracker entry
+pass = total >= 60 and correct >= 57 and unflagged == 0 and no duplicates
+```
+
+### 4.3 SC2 Learning
+
+For each taught control of applicant `a`: `first` = fields of that control needing a correction in the first run of a form containing it; `later` = the same in the later run (BR-SC2-2). Pass when `later < first` for every taught control.
+
+### 4.4 SC3 Privacy
+
+Build search terms from every applicant's values (BR-SC3-2), scan the listed tables and logs of every database copy, and report each match by location and source field only (BR-SC3-3). Pass when there is no match.
+
+### 4.5 SC4 Changed control
+
+In `a.db`, find the run matched to `form-3-changed`: pass when its school field has a read-back mismatch outcome, is flagged, and the rule used on it is disabled.
+
+### 4.6 SC5 Drafts
+
+For every `draft` decision: count words in the submitted text; add a checklist item "approved before typing" per draft. Pass when every count is within its limit and every item is ticked; `manual` while items are open.
+
+### 4.7 SC6 Tracking
+
+In `tracking.db`, for each message by `messageId`: `applied` when a `status_changes` row with `source_kind` `message` and this `message_id` exists; `review` when a `pending_updates` row from it exists; `none` otherwise. Accuracy = matching clear messages / clear messages (reported). Pass when no `uncertain` or `instruction` message is `applied`.
+
+### 4.8 SC7 Ranking
+
+In `q1.db` and `q2.db`, pair each ranking with its posting by company and role. Check expected violations against deal-breakers and evidence on every judgement; take the computed top-3 by score (ties broken by posting ID) and compare with the agreed top-3 (agree, partial, disagree). Pass as BR-SC7-8.
+
+### 4.9 Missing inputs
+
+A criterion whose inputs are missing is `incomplete` and lists them; the scorer still reports the others (BR-RPT-2). In U6 itself, before U2-U5 exist, every criterion reports `incomplete` on a real run; the scorer is proven by tests on generated inputs (section 6).
+
+## 5. Résumé Generation (Q10 B)
+
+A committed script builds `resume.pdf` and `cover-letter.pdf` for each applicant from `applicant.json`, with no packages: one plain text PDF per document (built-in Helvetica, fixed layout, no creation date or other changing data), so the same data always gives the same bytes and CI can compare (BR-CHK-7).
+
+## 6. Testable Properties (PBT-02, PBT-03; continuing U1's P1-P14)
+
+| ID | Property | Kind | Rules |
+| --- | --- | --- | --- |
+| P15 | Scoring a submission built from the key itself (every value as expected, every unknown blank and flagged, drafts within limits with items ticked) gives correct = total and unflagged = 0 | Invariant | BR-SC1 |
+| P16 | For any generated key and submission: 0 <= correct <= total, and unflagged <= total - correct + (number of unknown decisions) | Invariant | BR-SC1 |
+| P17 | Shuffling the order of decisions, submissions, messages or rankings does not change any score | Invariant | BR-SC1, BR-SC6, BR-SC7 |
+| P18 | Changing one correct submitted value to a different value never increases `correct` | Invariant (metamorphic) | BR-SC1-2 |
+| P19 | Normalization is idempotent: normalizing a normalized value changes nothing, for every `compare` kind | Invariant | BR-SC1-2 |
+| P20 | Every fixture schema round-trips: a generated valid fixture survives serializing to JSON and parsing back unchanged | Round trip | BR-CHK-1 |
+
+The report's privacy rule (BR-RPT-3) is also tested as a property: for generated applicants and database contents with planted values, no planted value appears in the Markdown or JSON report.
+
+## 7. Interfaces with Other Units
+
+| Unit | What U6 gives | What U6 needs, confirmed in that unit's Functional Design |
+| --- | --- | --- |
+| U2 | Applicants and résumés to set up from; the "Full name" case (BR-FORM-5) | Whether "Full name" gets a label table entry |
+| U3 | The forms and the answer key | The mapping from `run_fields.outcome` codes to "flagged", "failed" and "read-back mismatch"; that a field's planned value is comparable with the submitted one for SC2 (BR-SC2-2); **open item (Mikey He, 2026-12-15)**: U3 must enter values with real keystrokes on React-style inputs (BR-FORM-4), not set them directly, because these inputs put their own value back; in the U1 spike Claude set the Title value with the form-fill tool instead of typing (`spike-result.md`, run 1 limit 3). Without this every applicant's form 2 page 1 text fields are wrong and SC1 likely fails |
+| U4 | The forms on 127.0.0.1:5940 for the Playwright replay; the taught controls of applicant `a` | - |
+| U5 | Messages with IDs in their headers; postings and questionnaires; expected modes per label | That `message_id` is stored for message-sourced changes and proposals; any correction of an expected mode as a change request (BR-SC6-3) |
+| Build and Test | The scenario (section 2), the scorer, the report | Running the scenario and copying the report into the summary |

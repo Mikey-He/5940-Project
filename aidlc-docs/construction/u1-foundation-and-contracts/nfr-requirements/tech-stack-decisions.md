@@ -40,7 +40,7 @@
 | `typescript-eslint` | 8.76.0 | TypeScript lint rules | Supports ESLint 10 and TypeScript below 6.1 |
 | `prettier` | 3.10.3 | Format check (U1-MAINT-3) | |
 | `@anthropic-ai/claude-code` | 2.1.347 | `claude plugin validate --strict` in CI (U1-MAINT-5) | Ships per-platform binaries as optional dependencies; the lock file records all of them |
-| `@playwright/test` | 1.66.0 (planned) | Rule replay tests | Added by U4, not U1; the version is checked again in U4's NFR Requirements |
+| `@playwright/test` | 1.66.0 (planned) | Rule replay tests | Added by U6 (changed 2026-12-15, U6 NFR Requirements Q3 A, Mikey He: the fixture-page tests need it first; U4 reuses it), not U1; version 1.66.0 confirmed in U6's `tech-stack-decisions.md`. Originally: added by U4, not U1; the version is checked again in U4's NFR Requirements |
 
 No other package is added without updating this document. Any new runtime dependency needs Eesha Kamran's review as a contract change (U1-SEC-10).
 

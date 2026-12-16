@@ -870,10 +870,221 @@ Apply this now: U1's completion message and pull request wait for Eesha's review
 
 ---
 
+## Functional Design (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T00:43:35Z
+**User Input**: (none; continuing the request logged in "CI on Unit Branches and Review Rule Change")
+**AI Response**: "Committed and pushed u1-foundation-and-contracts as 0b64f8d (CI trigger for unit branches, designed first in tech-stack-decisions.md section 4; working agreement 4 in aidlc-state.md with a table of Eesha Kamran's pending reviews). The first ci run on the branch was queued. Corrected the state file so it credits Eesha Kamran only with the reviews audit.md records (run-ownership change request, NFR Requirements, NFR Design, checkpoints 1 and 2). Created branch u6-fixtures-tests-and-demo from u1-foundation-and-contracts. Added the review-timing note to unit-of-work.md (Ownership). Wrote construction/plans/u6-fixtures-tests-and-demo-functional-design-plan.md: unit context, six gaps in the approved Inception design (scorer inputs and types, no stored filled values, fixtures inside the deployable plugin folder, field-decision definition, SC6 uncertain messages and pass mark, top-3 agreement procedure, spike notes), a 7-step plan and 17 questions with Recommendation lines and blank [Answer]: tags. Requirements and stories impact: none yet (Q11 C would add a requirement). Waiting for Mikey He's answers."
+**AI Prompt**: "Please answer the 17 questions in u6-fixtures-tests-and-demo-functional-design-plan.md."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2 (answers); U1 waiting for Eesha Kamran's checkpoint 3 and 4 reviews.
+
+---
+
 ## Code Generation (U1) - First CI Run Failure Fixed
 **Timestamp**: 2026-12-16T00:45:30Z
 **User Input**: (none; found while continuing the request logged in "CI on Unit Branches and Review Rule Change")
 **AI Response**: "The first ci run on u1-foundation-and-contracts (run 49685620343) passed checks and both Windows jobs and failed one test on the four macOS and Ubuntu jobs: log.test.ts 'writes to standard error when the file cannot be written' got two standard-error lines instead of one. Cause: openLog's tightening from checkpoint 2 review comment 3 also changed a folder at the log path and logged permissions_tightened. Fixed design first (nfr-design-patterns.md section 4: only regular files are tightened), then src/log.ts (stats.isFile()), added a macOS and Linux test that a folder at the log path is left unchanged, rebuilt dist/index.js. Local: type check, lint, format, check:deps and all tests pass on Windows, where both affected tests are skipped, so the next CI run is the check. Requirements and stories impact: none. Part of U1 checkpoint 4, which Eesha Kamran has not yet reviewed."
 **Context**: CONSTRUCTION - U1 Code Generation checkpoint 4; fix pushed to u1-foundation-and-contracts. U6 work stashed during the fix and restored afterwards.
+
+---
+
+## Code Generation (U1) - CI Passed After the Log Fix
+**Timestamp**: 2026-12-16T00:47:55Z
+**User Input**: (none)
+**AI Response**: "ci run 49686416571 on u1-foundation-and-contracts at 071099b passed: checks and all six test jobs (Windows, macOS and Ubuntu with Node 22.13.0 and 26.15.0), including the macOS and Ubuntu file-mode, SIGTERM and SIGHUP tests and the enforced performance budgets on Ubuntu with Node 26.15.0. Recorded on branch u6-fixtures-tests-and-demo (not yet committed), because U6 work continues there."
+**Context**: CONSTRUCTION - U1 checkpoint 4 ready for Eesha Kamran's review with green CI; U6 Functional Design waiting for Mikey He's answers.
+
+---
+
+## Functional Design (U6) - Answers Received
+**Timestamp**: 2026-12-16T00:51:05Z
+**AI Prompt**: "Please answer the 17 questions in u6-fixtures-tests-and-demo-functional-design-plan.md."
+**User Input**: "U6 Functional Design answers (Mikey He):
+
+Q1: B. The plugin folder is what students install, so test data shouldn't ship with it. Putting the scorer in the server package means it uses the U1 types and gets tested and linted in CI for free.
+
+Q2: B. SC2 compares the first time a control is filled with a later time, so every hard control has to show up on at least two forms or we can't measure it.
+
+Q3: B. In my Windows spike run Claude set the Title value directly instead of typing it. React-style inputs often reset a value set that way, so our fixtures need at least one input that behaves like that, or we won't see the failure until a real site.
+
+Q4: B. Eesha raised this in her checkpoint 2 review. Real forms ask for a full name, so we should test it, and U2 is the right place to decide whether the label table gets an entry.
+
+Q5: B. Stopping at submit, login and CAPTCHA, and ignoring instructions written on a page, are all rules in our requirements. Fixtures are the only way to show again and again that the plugin follows them, and the injection page matters most because it's the easiest one to get wrong.
+
+Q6: B. The page itself knows what was entered, so it should be the source of truth. This keeps personal values out of the plugin's database, and the student still clicks Submit personally.
+
+Q7: B, with one change: the fixture server uses its own fixed port, not 8765. The spike page already uses 8765, and we may have both running at the same time.
+
+Q8: A. If every field counts, nobody can pick the easy ones afterwards, and we still clear 60 decisions easily.
+
+Q9: B. This matches how SC1 is written, and a blank field never gets counted as correct.
+
+Q10: B. Each applicant tests a different risk: sponsorship, a missing fact, and the same labels in two sections. Generating the résumé from the data file keeps the résumé and the answer key from drifting apart.
+
+Q11: B. It gives "uncertain" a concrete meaning and tests messages that try to change a status, without adding a new requirement this late.
+
+Q12: B, with one change: the team confirms each top-3 in our group chat instead of a meeting, because we are in different time zones. The file records who agreed and when.
+
+Q13: B. Exact agreement stays strict, but we can still see near misses, and the team's yes or no is the final word.
+
+Q14: B. Both can be computed from data the plugin already stores. I also like that the report says where a value leaked without printing the value again.
+
+Q15: B. The report can be regenerated any time, and it's honest about which checks a person did by hand.
+
+Q16: B. Real university names make the searchable school field realistic. Keeping each applicant's own schools fictional means the SC3 scan won't flag false matches, and a CI check is safer than relying on review.
+
+Q17: B. Every success criterion depends on these fixtures. If one breaks, I want the build to fail, not the demo.
+"
+**AI Response**: "Wrote the 17 answers verbatim into the plan after each [Answer]: tag (answered by Mikey He under working agreement 4). Checking them for gaps and contradictions next."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2.
+
+---
+
+## Functional Design (U6) - Clarification Questions
+**Timestamp**: 2026-12-16T00:51:33Z
+**User Input**: (none)
+**AI Response**: "Checked the 17 answers: no contradictions. Two details are open and decide the design text: the fixture server's fixed port (Q7 B with its change names no number) and who must agree before a top-3 counts as team-agreed (Q12 B with its change). Wrote u6-fixtures-tests-and-demo-functional-design-clarification-questions.md with two questions, each with a Recommendation line and a blank [Answer]: tag. Requirements and stories impact so far: none (Q11 B keeps SC6 as written)."
+**AI Prompt**: "Please answer the two clarification questions."
+**Context**: CONSTRUCTION - U6 Functional Design, step 2 (clarifications); waiting for Mikey He.
+
+---
+
+## Functional Design (U6) - Clarification Answers
+**Timestamp**: 2026-12-16T00:53:52Z
+**AI Prompt**: "Please answer the two clarification questions."
+**User Input**: "Clarification answers (Mikey He):
+
+CQ1 (port): Use 5940, as recommended. It's easy to remember during the demo, it matches our course number, and it doesn't clash with the spike page on 8765.
+
+CQ2 (who agrees on a top-3): Use the recommendation. A top-3 counts as team-agreed when at least three of the five of us say yes in the group chat and nobody objects. The file lists each person who said yes, and any objection reopens that top-3. Three out of five works across our time zones, and the objection rule keeps one person from being outvoted without a discussion."
+**AI Response**: "Recorded both answers (B, B) in the clarification file with Mikey He's words. No open details remain. Generating the U6 functional design: domain-entities.md, business-rules.md, business-logic-model.md and frontend-components.md, then the unit-of-work.md file tree for Q1 and the impact check."
+**Context**: CONSTRUCTION - U6 Functional Design, steps 3-6.
+
+---
+
+## Functional Design (U6) - Design Written, Approval Requested
+**Timestamp**: 2026-12-16T00:57:46Z
+**User Input**: (none)
+**AI Response**: "Wrote domain-entities.md, business-rules.md (with the extension compliance summary), business-logic-model.md and frontend-components.md in construction/u6-fixtures-tests-and-demo/functional-design/. Updated unit-of-work.md (scorer moves from tools/score-demo.ts to server/demo/; fixtures/forms.json and demo-results/ added) and component-methods.md C18 (scorer inputs are the forms' own submissions and copies of plugin data folders). Corrected the plan's gap note: the original file tree already put fixtures/ at the repository root, so Q1 B moves only the scorer. Impact check: no change to requirements.md or stories.md. One adjustment to an answer so the design meets the written requirements: Q11 B named at least 18 clear messages, but FR-9.3 and US-10.5 ask for at least 20 messages carrying one of the six labels, so BR-SC6-1 requires at least 20 clear messages (26 in all). Presented the standard Functional Design completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Requirements)?"
+**Context**: CONSTRUCTION - U6 Functional Design, step 7; waiting for Mikey He's approval.
+
+---
+
+## Functional Design (U6) - Approval
+**Timestamp**: 2026-12-16T01:03:50Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Requirements)?"
+**User Input**: "I reviewed the four U6 design documents and approve them. Continue to NFR Requirements.
+
+One note to record as an open item for U3: BR-FORM-4 makes every text input on form 2 page 1 React-style. In my Windows spike Claude set a value directly instead of typing it, which these inputs will reset. So U3 must type real keystrokes on such fields, or every applicant's page 1 fields on form 2 will be wrong and SC1 will likely fail. Please carry this into U3's inputs."
+**AI Response**: "U6 Functional Design approved by Mikey He. Recorded the open item for U3 (enter values with real keystrokes on React-style inputs; read back after the field loses focus) in unit-of-work.md (new 'Open items carried into U3' list, which also holds the run outcome mapping the scorer needs), in U6 business-logic-model.md section 7 and in aidlc-state.md. Added U6 Functional Design to Eesha Kamran's review table as Pending. Impact check for the open item: none for requirements.md and stories.md; it is how U3 meets the existing fill and read-back requirements."
+**Context**: CONSTRUCTION - U6 Functional Design approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
+
+---
+
+## NFR Requirements (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T01:03:50Z
+**User Input**: (none)
+**AI Response**: "Created construction/plans/u6-fixtures-tests-and-demo-nfr-requirements-plan.md: analysis of the approved design (what U1 and the design already fix) and 10 questions, each with a Recommendation line and a blank [Answer]: tag: how server/demo/ is built and run; read-only database access for the scorer; testing the fixture controls (Playwright now); fixture server port in tests and when busy; coverage for demo/; time budgets; résumé PDF readability; fixture server security headers; browser support; reporting repeated scenario runs."
+**AI Prompt**: "Please answer the 10 questions in u6-fixtures-tests-and-demo-nfr-requirements-plan.md."
+**Context**: CONSTRUCTION - U6 NFR Requirements, steps 1-2; waiting for Mikey He's answers.
+
+---
+
+## NFR Requirements (U6) - Answers Received
+**Timestamp**: 2026-12-16T01:09:19Z
+**AI Prompt**: "Please answer the 10 questions in u6-fixtures-tests-and-demo-nfr-requirements-plan.md."
+**User Input**: "U6 NFR Requirements answers (Mikey He):
+
+Q1: A. esbuild is already in our dev dependencies, so a second build adds nothing new, and it behaves the same on Node 22.13 and 26. I don't want an experimental Node flag or a new runner in the demo path.
+
+Q2: A. The scorer should never be able to change the data it is judging. A read-only handle means SQLite enforces that for us, and keeping all SQLite code in db.ts keeps the lint rule we set in U1.
+
+Q3: A. The React-style reset is the exact problem I saw in my spike, and it only shows up in a real browser engine. Playwright is already planned for U4, so setting it up now saves U4 the work.
+
+Q4: A. Tests should never fight over a port. In the demo I'd rather the server stop with a clear message than quietly move to another port, because the taught rules and the demo script both point at 127.0.0.1:5940.
+
+Q5: A. The scorer decides whether we meet our success criteria, so a bug there would misreport the whole demo. It's plain functions over data, so 80% is not hard to reach.
+
+Q6: A. These checks run on six CI jobs for every push, so slow checks add up fast. The scorer also has to be quick enough to rerun live during the demo.
+
+Q7: A. If a value is missing from the résumé text, the applicant setup is wrong before any form is filled. A CI check catches that in seconds, and fixed bytes mean the PDFs don't show up as changed every time we regenerate them.
+
+Q8: A. It's only a few lines, and the policy makes the browser itself enforce that the pages load nothing from the network. no-store also avoids someone testing an old page after we change a fixture.
+
+Q9: A. The plugin only works in Chrome through Claude in Chrome, and Playwright's Chromium is the same engine. Testing other browsers would cost time without testing anything the plugin actually does.
+
+Q10: A. Claude doesn't fill the same way every time, and I'd rather show that honestly than pick the best run. Keeping every run still lets us fix a problem and run again.
+"
+**AI Response**: "Wrote the 10 answers verbatim into the plan (answered by Mikey He). All are A with clear reasons; no ambiguities or contradictions, so no clarification questions. Generating nfr-requirements.md and tech-stack-decisions.md."
+**Context**: CONSTRUCTION - U6 NFR Requirements, step 2.
+
+---
+
+## NFR Requirements (U6) - Documents Written, Approval Requested
+**Timestamp**: 2026-12-16T01:11:23Z
+**User Input**: (none)
+**AI Response**: "Wrote construction/u6-fixtures-tests-and-demo/nfr-requirements/nfr-requirements.md (U6-PERF-1 to 4, U6-REL-1 to 4, U6-SEC-1 to 6, U6-COMP-1 and 2, U6-TEST-1 to 5, U6-USE-1 and 2, traceability, extension compliance summary) and tech-stack-decisions.md (second esbuild build for server/demo/, openReadOnly in src/db.ts, PDF generation without a package, node:http fixture server, @playwright/test 1.66.0 as the one new dev dependency, Chromium only, test and CI changes). Checked: @playwright/test 1.66.0 is the latest release (npm view, 2026-12-15) and needs Node 20 or later; U1's dependency check blocks Playwright only inside the plugin bundle, so a dev dependency passes; the ESLint node:sqlite rule lists only src/ and test/, so demo/ is added to it. Updated U1 tech-stack-decisions.md (Playwright arrives with U6, not U4) and unit-of-work.md (new 'Open items carried into U2': the manual résumé reading check U6-TEST-4 and the 'Full name' label decision). Impact check: no change to requirements.md or stories.md. Presented the standard NFR Requirements completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Design)?"
+**Context**: CONSTRUCTION - U6 NFR Requirements, steps 3-5; waiting for Mikey He's approval.
+
+---
+
+## NFR Requirements (U6) - Approval
+**Timestamp**: 2026-12-16T01:16:56Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 NFR Design)?"
+**User Input**: "I reviewed the U6 NFR requirements and tech-stack decisions and approve them. Continue to NFR Design.
+
+One note for the record: this stage changes U1 material (the U1 tech-stack decisions, the lint rule, and later openReadOnly in src/db.ts) on the U6 branch. U1's pull request must be merged before U6's, and Eesha should see these U1 changes when she reviews U6."
+**AI Response**: "U6 NFR Requirements approved by Mikey He. Added it to Eesha Kamran's review table as Pending. Added a section 'U1 Material Changed on the U6 Branch' to aidlc-state.md listing each U1 change (tech-stack note, ESLint rule scope, openReadOnly, the check:deps demo check, and the U6 Functional Design updates to unit-of-work.md and component-methods.md) and stating that U1's pull request is merged before U6's and that Eesha Kamran reviews these changes with U6; the merge order is also in Next Step. Recorded the note in the plan's Approval section."
+**Context**: CONSTRUCTION - U6 NFR Requirements approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
+
+---
+
+## NFR Design (U6) - Plan and Questions
+**Timestamp**: 2026-12-16T01:16:56Z
+**User Input**: (none)
+**AI Response**: "Created construction/plans/u6-fixtures-tests-and-demo-nfr-design-plan.md: analysis of the approved NFR requirements (scorer as a pure core behind a thin input-and-output shell; no caches, queues or other infrastructure at this scale) and 6 questions, each with a Recommendation line and a blank [Answer]: tag: run folders and how the fixture server knows the run; taking database copies safely (VACUUM INTO through openReadOnly); where manual checklist ticks are kept; how faithfully the React-style inputs imitate React; validating fixtures and inputs with Zod; recording group-chat agreement on a top-3."
+**AI Prompt**: "Please answer the 6 questions in u6-fixtures-tests-and-demo-nfr-design-plan.md."
+**Context**: CONSTRUCTION - U6 NFR Design, steps 1-2; waiting for Mikey He's answers.
+
+---
+
+## NFR Design (U6) - Answers Received
+**Timestamp**: 2026-12-16T01:18:24Z
+**AI Prompt**: "Please answer the 6 questions in u6-fixtures-tests-and-demo-nfr-design-plan.md."
+**User Input**: "U6 NFR Design answers (Mikey He):
+
+Q1: A. Numbered runs make "SC1 met in 2 of 3 runs" easy to count and impossible to reorder. Continuing the latest run also matters in practice, because we may pause a scenario in the middle and come back to it.
+
+Q2: A. Restarting Claude Code after every step would slow the demo down and invite mistakes, and a hand copy can miss what is still in the write-ahead log. I'm fine with the fallback if the test shows VACUUM INTO doesn't work on a read-only handle with Node 22.13.
+
+Q3: A. One plain file per run is easy for any teammate to edit, and refusing a tick without a name and time means every manual check is traceable to a person.
+
+Q4: A. The point of the fixture is to fail where a real React site fails, not to be harder than reality. If it were stricter, SC1 would look worse than the plugin really is. The U3 rule to type real keystrokes works either way.
+
+Q5: A. We already validate every tool input with Zod in U1, so using the same approach here keeps one style across the project, and errors name the field without showing personal content.
+
+Q6: A. With teammates in different time zones, one person keeping the file avoids merge conflicts. The check stops anyone marking a top-3 as agreed too early, and Eesha can compare the file with the chat when she reviews.
+"
+**AI Response**: "Wrote the 6 answers verbatim into the plan (answered by Mikey He). All are A with clear reasons; no clarification questions. Generating nfr-design-patterns.md and logical-components.md."
+**Context**: CONSTRUCTION - U6 NFR Design, step 2.
+
+---
+
+## NFR Design (U6) - Documents Written, Approval Requested
+**Timestamp**: 2026-12-16T01:20:35Z
+**User Input**: (none)
+**AI Response**: "Wrote construction/u6-fixtures-tests-and-demo/nfr-design/nfr-design-patterns.md (numbered runs, consistent copies with VACUUM INTO and its tested fallback, checklist file, fixture server failure table, missing-input handling, performance patterns, openReadOnly with U1's existing SchemaTooNewError plus a new SchemaTooOldError, allowlist request handling and headers, one set of Zod schemas with value-free errors, the top-3 agreement record check, React-style input tracking that imitates React, page and scorer test patterns, command layout, compliance summary) and logical-components.md (L1-L13, Mermaid diagram with text alternative, connections to U1 to U5 and Build and Test, shared resources). Checked against U1 code: the log file sits beside the database (log.ts) and the migration count is in user_version (db.ts). Updated earlier U6 documents for the run folders and the new demo:save command. Impact check: no change to requirements.md or stories.md. Presented the standard NFR Design completion message."
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 Code Generation)?"
+**Context**: CONSTRUCTION - U6 NFR Design, steps 3-5; waiting for Mikey He's approval.
+
+---
+
+## NFR Design (U6) - Approval, Commit and Push
+**Timestamp**: 2026-12-16T01:32:40Z
+**AI Prompt**: "Request Changes, or Continue to Next Stage (U6 Code Generation)?"
+**User Input**: "I reviewed the U6 NFR design and logical components and approve them. Before starting Code Generation, please commit and push u6-fixtures-tests-and-demo, so Eesha can review the three U6 design stages on GitHub when she wakes up and CI runs on the branch. Then continue to U6 Code Generation."
+**AI Response**: "U6 NFR Design approved by Mikey He. Added it to Eesha Kamran's review table as Pending. Committing the three U6 design stages (Functional Design, NFR Requirements, NFR Design) with their plans, the U1 and Inception document updates, aidlc-state.md and audit.md, and pushing u6-fixtures-tests-and-demo so CI runs and Eesha Kamran can review on GitHub. Then starting U6 Code Generation Part 1 (planning)."
+**Context**: CONSTRUCTION - U6 NFR Design approved by Mikey He; Eesha Kamran's review pending (working agreement 4).
 
 ---
