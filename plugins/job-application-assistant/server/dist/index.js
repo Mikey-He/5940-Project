@@ -30699,6 +30699,7 @@ var StepTypeSchema = external_exports.enum([
   "wait_for",
   "read_back"
 ]);
+var StepTargetSchema = external_exports.enum(["control", "list", "option"]);
 var PlannedActionKindSchema = external_exports.enum([
   "fill",
   "rule",
@@ -30800,17 +30801,19 @@ var FieldSchema = external_exports.strictObject({
 });
 var RuleStepSchema = external_exports.strictObject({
   type: StepTypeSchema,
-  target: text(1, 300),
+  target: StepTargetSchema,
   value: text(0, 300).optional()
 });
 var ResolvedStepSchema = external_exports.strictObject({
   type: StepTypeSchema,
-  target: text(1, 300),
+  target: StepTargetSchema,
   value: text(0, 1e3).optional()
 });
 var RuleSchema = external_exports.strictObject({
   id: idSchema("rule"),
   controlFingerprint: ControlFingerprintSchema,
+  label: text(0, 300),
+  fieldType: FieldTypeSchema,
   steps: external_exports.array(RuleStepSchema).min(1).max(20),
   enabled: external_exports.boolean()
 });
@@ -31162,6 +31165,8 @@ var rowSchemas = {
   rules: external_exports.strictObject({
     id: idSchema("rule"),
     control_fingerprint: ControlFingerprintSchema,
+    label: text(0, 300),
+    field_type: FieldTypeSchema,
     steps: external_exports.array(RuleStepSchema).min(1).max(20),
     enabled: bit,
     failures: external_exports.number().int().min(0).max(1e6),
@@ -31553,12 +31558,24 @@ CREATE TABLE immigration_facts (
 ) STRICT;
 DELETE FROM sensitive_answers WHERE category IN ('sponsorship', 'work_authorization');
 `;
+var MIGRATION_3 = `
+ALTER TABLE rules ADD COLUMN label TEXT NOT NULL DEFAULT '';
+ALTER TABLE rules ADD COLUMN field_type TEXT NOT NULL DEFAULT 'text';
+UPDATE rules SET enabled = 0, disabled_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+  WHERE enabled = 1 AND rowid NOT IN (
+    SELECT MAX(rowid) FROM rules WHERE enabled = 1 GROUP BY control_fingerprint
+  );
+CREATE UNIQUE INDEX idx_rules_one_enabled ON rules (control_fingerprint) WHERE enabled = 1;
+`;
 var MIGRATIONS = [
   (db) => {
     db.raw.exec(MIGRATION_1);
   },
   (db) => {
     db.raw.exec(MIGRATION_2);
+  },
+  (db) => {
+    db.raw.exec(MIGRATION_3);
   }
 ];
 function userVersion(db) {
@@ -31676,6 +31693,9 @@ function isUniqueViolation(err) {
   const code = err.errcode;
   return code === 2067 || code === 1555;
 }
+var RULE_COLUMNS = columnsOf("rules").map(quote).join(", ");
+var ENABLED_RULE = `SELECT ${RULE_COLUMNS} FROM "rules" WHERE "control_fingerprint" = ? AND "enabled" = 1`;
+var NEWEST_RULES = `SELECT ${RULE_COLUMNS} FROM "rules" ORDER BY "created_at" DESC, rowid DESC LIMIT ?`;
 var OPEN_RUNS = `SELECT ${columnsOf("runs").map(quote).join(", ")} FROM "runs" WHERE "closed_at" IS NULL ORDER BY rowid`;
 var OPEN_RUNS_OF = `SELECT ${columnsOf("runs").map(quote).join(", ")} FROM "runs" WHERE "closed_at" IS NULL AND "owner_instance" = ? ORDER BY rowid`;
 var CLOSE_PAGES = `UPDATE "run_pages" SET "state" = 'closed', "closed_at" = ?, "close_reason" = ? WHERE "run_id" = ? AND "state" <> 'closed'`;
@@ -33037,7 +33057,14 @@ var entries = [
     "Saves a fix the student taught for a hard form control, after checking it holds no personal data.",
     {
       field: { ref: "f2", label: "Country", type: "combobox" },
-      steps: [{ type: "type", target: "input", value: "{{contact.country}}" }]
+      steps: [
+        {
+          type: "type",
+          target: "control",
+          value: "{{profile.contact.country}}"
+        },
+        { type: "read_back", target: "control" }
+      ]
     }
   ),
   stubTool(

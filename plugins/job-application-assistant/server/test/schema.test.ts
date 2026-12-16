@@ -119,7 +119,10 @@ const SAMPLES: Record<ToolName, Record<string, unknown>> = {
   close_run: { runId: id("run"), reason: "done" },
   propose_rule: {
     field: { ref: "f2", label: "Country", type: "combobox" },
-    steps: [{ type: "type", target: "input", value: "{{contact.country}}" }],
+    steps: [
+      { type: "type", target: "control", value: "{{profile.contact.country}}" },
+      { type: "read_back", target: "control" },
+    ],
   },
   list_rules: {},
   log_application: {
@@ -159,6 +162,23 @@ describe("tool input schemas", () => {
     expect(Object.keys(toolInputSchemas).sort()).toEqual(
       [...TOOL_NAMES].sort(),
     );
+  });
+
+  it("propose_rule takes only the three fixed targets (U4 contract change)", () => {
+    for (const target of ["control", "list", "option"])
+      expect(
+        toolInputSchemas.propose_rule.safeParse({
+          ...SAMPLES.propose_rule,
+          steps: [{ type: "click", target }],
+        }).success,
+      ).toBe(true);
+    for (const target of ["input", "#school", "Control", ""])
+      expect(
+        toolInputSchemas.propose_rule.safeParse({
+          ...SAMPLES.propose_rule,
+          steps: [{ type: "click", target }],
+        }).success,
+      ).toBe(false);
   });
 
   it.each(TOOL_NAMES)("%s accepts its sample input", (tool) => {
@@ -496,7 +516,11 @@ describe("P4: values just over a bound are rejected without echoing the value", 
       tool: "propose_rule",
       build: (m) => ({
         ...SAMPLES.propose_rule,
-        steps: Array.from({ length: 21 }, () => ({ type: "type", target: m })),
+        steps: Array.from({ length: 21 }, () => ({
+          type: "type",
+          target: "control",
+          value: m,
+        })),
       }),
     },
     {
@@ -504,7 +528,7 @@ describe("P4: values just over a bound are rejected without echoing the value", 
       tool: "propose_rule",
       build: (m) => ({
         ...SAMPLES.propose_rule,
-        steps: [{ type: "type", target: "x", value: sized(m, 301) }],
+        steps: [{ type: "type", target: "control", value: sized(m, 301) }],
       }),
     },
     {
@@ -634,7 +658,9 @@ describe("stored rows", () => {
     const rule = {
       id: id("rule"),
       control_fingerprint: "cf_0123456789abcdef",
-      steps: [{ type: "click", target: "button" }],
+      label: "Degree *",
+      field_type: "combobox",
+      steps: [{ type: "click", target: "control" }],
       enabled: 1,
       failures: 0,
       created_at: "2026-12-15T20:09:00Z",

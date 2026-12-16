@@ -22,9 +22,9 @@
 
 - [x] P1. Analyze the unit context. Design artifacts, story map, dependencies and interfaces read. The unit is ready: Functional Design, NFR Requirements and NFR Design approved by Mikey He 2026-12-16.
 - [x] P2. Create this plan with numbered steps, exact paths, story traceability and questions.
-- [ ] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
-- [ ] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
-- [ ] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
+- [x] P3. Mikey He answers the questions below. Check the answers for gaps and contradictions.
+- [x] P4. Update the plan with the answers. Mikey He approves the whole plan and its step sequence.
+- [x] P5. Log the approval in `audit.md` and update `aidlc-state.md` (Part 1 complete).
 
 ## Unit Context
 
@@ -89,7 +89,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fingerprint only works if Claude and the replay read a control the same way. Reading the real page in CI is the only way to catch a page change that would also change Claude's reading. B would test the catalog, not the page.
 
-[Answer]:
+[Answer]: A. Use the recommendation. Write the field-reading rules down once; the replay uses them in code, the skill gives them to Claude in words, and my walkthrough compares the field Claude read with the file. If Claude and the replay read a control differently, the fingerprints won't match and the replay proves nothing. (Mikey He, 2026-12-16)
 
 ## Question 2
 How is the replay's time counted in CI? U6-PERF-2 budgets "Chromium download and page tests" at under 2 minutes on the enforcing job, and the replay adds about 3 applicants × 6 forms of page work.
@@ -104,7 +104,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - U6's budget stays honest, and the replay gets a budget of its own, so a slow rule or a stuck wait shows up as a slow step. The 90 seconds is a first figure; checkpoint 3's CI times are reported, and you can change it then.
 
-[Answer]:
+[Answer]: A. Use the recommendation: a separate timed replay step with a 90-second budget, enforced only on Ubuntu with Node 26. Adjust it at checkpoint 3 if the real times show it's wrong, and tell me. (Mikey He, 2026-12-16)
 
 ## Question 3
 How is the teach-a-fix walkthrough (U4-TEST-5) set up on Windows?
@@ -128,13 +128,13 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it adds no code that writes the database outside the tools. It also rehearses the demo order: set up first, then teach. Setting up applicant `a` alone takes a few minutes.
 
-[Answer]:
+[Answer]: A. Use the recommendation: check the data folder first, set up applicant a with the set-up-profile skill, serve the pages with npm run demo:serve, use Claude in Chrome without submitting anything, and finish with "delete all my data". At the end I will also search the data folder for applicant a's values, as I did for U2. (Mikey He, 2026-12-16)
 
 ## Generation Steps (Part 2)
 
 ### Checkpoint 1 - U1 contract changes, migration 3, U6 change request 8
 
-- [ ] Step 1 - `src/types.ts` and `src/core/schema.ts`:
+- [x] Step 1 - `src/types.ts` and `src/core/schema.ts`:
   - `StepTarget` is `control`, `list` or `option`.
   - `RuleStep.value` is text 0-300; its kinds are checked by C12.
   - The rule row gains `label` and `field_type`.
@@ -142,15 +142,18 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
   - Schema tests updated.
 
   U1 contract change. Story: US-5.1.
-- [ ] Step 2 - `src/db.ts`: migration 3 (`nfr-design-patterns.md` 2.1), schema version 3, and the row schema for `rules`. Migration tests:
+  - Done 2026-12-16: `StepTarget` and `StepTargetSchema`; `RuleStep` and `ResolvedStep` take only the three targets; `Rule` and the `rules` row gain `label` and `fieldType`/`field_type`; `RuleView`. The result shapes are built by U4's handlers (step 8). Schema tests: the sample uses `{{profile.contact.country}}` and a read-back; a new test refuses any other target; the bound cases use `control`.
+- [x] Step 2 - `src/db.ts`: migration 3 (`nfr-design-patterns.md` 2.1), schema version 3, and the row schema for `rules`. Migration tests:
   - fresh database and upgrade from 2;
   - the duplicate-enabled clean-up;
   - the partial index refusing a second enabled rule;
   - a disabled duplicate allowed.
 
   U4-CONC-1, U1-REL-2.
-- [ ] Step 3 - `src/tools/registry.ts`: the `propose_rule` sample uses a valid reference and targets. The stubs stay until step 8.
-- [ ] Step 4 - U6 change request 8:
+  - Done 2026-12-16: migration 3 as in `nfr-design-patterns.md` 2.1 (the clean-up keeps the newest enabled rule by rowid; `disabled_at` from SQLite's clock in the timestamp format). Rule helpers in `db.ts` (`enabledRule`, `disableRule`, `failRule`, `newestRules`), recorded in `nfr-design-patterns.md` 9 first. Tests: upgrade from version 2 with duplicates; the index refuses a second enabled rule and allows disabled ones; the helpers; the index list; version 3 everywhere (`lifecycle.test.ts` logs migration 3). The shared dataset generator keeps one enabled rule per control.
+- [x] Step 3 - `src/tools/registry.ts`: the `propose_rule` sample uses a valid reference and targets. The stubs stay until step 8.
+  - Done 2026-12-16: the sample has a `type` step with `{{profile.contact.country}}` and a `read_back` step.
+- [x] Step 4 - U6 change request 8:
   - `fixtures/forms/controls.js`: the end-of-body list without `aria-controls` when the control asks for it.
   - `fixtures/forms/form-2.html`: the degree dropdown.
   - `fixtures/forms.json`: behavior `list_at_body_end_unlinked`.
@@ -159,6 +162,7 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
   - No answer-key value changes.
 
   US-10.3.
+  - Done 2026-12-16: `controls.js` (`list_at_body_end_unlinked`: the same list at the end of the body, never named by the button), form 2's degree, `forms.json`, `BehaviorSchema`; `behaviors.spec.ts` accepts either behavior on form 2, checks the degree is the only unlinked dropdown, and opens it in entries 1 and 2 (listbox last in body, no `aria-controls` or `aria-owns`, one listbox, an option chosen). The fixture checks pass and `demo:key` writes an unchanged answer key (282 decisions).
   - Checkpoint 1: local checks; U1 and U6 changes tables updated; commit and push; CI on all jobs.
 
 ### Checkpoint 2 - Cores, store and tools
@@ -250,3 +254,7 @@ Recommendation: A - it adds no code that writes the database outside the tools. 
 
 - **Security Baseline:** SECURITY-03, 05, 09, 10, 11, 13 and 15 at every checkpoint, with the compliance summary in `code-summary.md`.
 - **Property-Based Testing:** PBT-02, 03, 07, 08 and 09, through properties P-U4-1 to P-U4-8 with fast-check and the shared generators.
+
+## Approval
+
+Approved by Mikey He 2026-12-16 with answers A, A, A (`audit.md`, 2026-12-17T14:30:00Z). He asked for checkpoints 1 to 3 without stopping, and a stop at checkpoint 4 for his walkthrough. At its end he also searches the data folder for applicant `a`'s values, as for U2 (added to the script).

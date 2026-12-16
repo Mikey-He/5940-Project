@@ -2115,3 +2115,27 @@ Q5: Look again 250 ms after the first new list appears, so a second list that is
 **Context**: CONSTRUCTION - U4 Code Generation Part 1, waiting for answers and approval
 
 ---
+
+## U4 Code Generation - Plan Answers and Approval by Mikey He
+**Timestamp**: 2026-12-17T14:30:00Z
+**User Input**: "U4 Code Generation plan answers (Mikey He). I approve the plan with these answers:
+
+Q1: Use the recommendation. Write the field-reading rules down once; the replay uses them in code, the skill gives them to Claude in words, and my walkthrough compares the field Claude read with the file. If Claude and the replay read a control differently, the fingerprints won't match and the replay proves nothing.
+
+Q2: Use the recommendation: a separate timed replay step with a 90-second budget, enforced only on Ubuntu with Node 26. Adjust it at checkpoint 3 if the real times show it's wrong, and tell me.
+
+Q3: Use the recommendation: check the data folder first, set up applicant a with the set-up-profile skill, serve the pages with npm run demo:serve, use Claude in Chrome without submitting anything, and finish with \"delete all my data\". At the end I will also search the data folder for applicant a's values, as I did for U2.
+
+Then run checkpoints 1 to 3 without stopping, and stop at checkpoint 4 for my walkthrough."
+**AI Response**: "Answers copied into the plan with Mikey He's name; plan approved by Mikey He (Part 1 complete). Starting Part 2: checkpoints 1 to 3 without a stop, then the stop at checkpoint 4 for his walkthrough; the data-folder search for applicant a's values is added to the walkthrough script."
+**Context**: CONSTRUCTION - U4 Code Generation Part 1 approved; Part 2 started
+
+---
+
+## U4 Code Generation - Checkpoint 1
+**Timestamp**: 2026-12-17T15:30:00Z
+**User Input**: (none new; Mikey He's instruction of 2026-12-17T14:30:00Z: checkpoints 1 to 3 without stopping)
+**AI Response**: "Steps 1 to 4 done. U1 contract changes: three fixed step targets, rule label and field type, RuleView; migration 3 with the partial unique index and the duplicate clean-up; rule helpers in db.ts (enabledRule, disableRule, failRule, newestRules; recorded in U4 nfr-design-patterns.md 9 first); registry sample. U6 change request 8: form 2's degree dropdown opens its end-of-body list with no aria-controls or aria-owns; page tests; answer key regenerates unchanged. Design text aligned first: U4 nfr-design-patterns.md 3 now takes scan terms from every profile record, confirmed or not, as BR-SCN-1 says. Local checks: build (bundle rebuilt), build:demo, typecheck, lint, format, npm audit, check:deps pass; 842 tests passed and 13 skipped with coverage; 36 page tests pass. Commit and push for CI."
+**Context**: CONSTRUCTION - U4 Code Generation, checkpoint 1
+
+---

@@ -80,7 +80,7 @@ noteReadBack(ruleId, success):
 
 ```text
 terms(profile, answers):
-  values = every confirmed profile value (flattened, U2 C6) + every saved answer's text      (at most about 1,200)
+  values = every value of every profile record, confirmed or not (BR-SCN-1) + every saved answer's text   (at most about 1,200)
   for each value: the terms SC3 searches (U6 BR-SC3): the whole value, normalized;
                   dropped if shorter than 4 characters; phone numbers as digits; month dates excluded
   return the de-duplicated list
@@ -237,7 +237,7 @@ Vitest thresholds work per file, so these four live in their own file, `core/rul
 
 | File | Change | Recorded in |
 | --- | --- | --- |
-| `src/db.ts` (U1) | Migration 3 (2.1) | U1 changes table in `aidlc-state.md` |
+| `src/db.ts` (U1) | Migration 3 (2.1), and four rule helpers with constant SQL, as for runs: `enabledRule`, `disableRule` (the conditional disable of 2.2), `failRule` (2.3) and `newestRules` (`list_rules`). Decided in Code Generation step 2, 2026-12-16: `db.ts` keeps every SQL statement, and the keyed-row helpers cannot express `AND enabled = 1` | U1 changes table in `aidlc-state.md` |
 | `src/types.ts`, `src/core/schema.ts` (U1) | `RuleStep` target and value kinds; the `propose_rule` and `list_rules` input and result types | U1 changes table |
 | `src/tools/registry.ts` (U1) | `propose_rule` and `list_rules` entries replace the stubs, with `budgetMs` 200 | U1 changes table |
 | `test/helpers/seed.ts`, `test/performance.test.ts`, `test/twoProcess.test.ts`, `test/arbitraries.ts` (U1, U2) | 7.3 to 7.5 | This document |

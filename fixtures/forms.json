@@ -298,7 +298,7 @@
               "section": "education",
               "control": "custom_dropdown",
               "repeat": "education",
-              "behavior": "list_at_body_end"
+              "behavior": "list_at_body_end_unlinked"
             },
             {
               "fieldId": "education[0].major",

@@ -301,7 +301,14 @@ const entries: AnyToolEntry[] = [
     "Saves a fix the student taught for a hard form control, after checking it holds no personal data.",
     {
       field: { ref: "f2", label: "Country", type: "combobox" },
-      steps: [{ type: "type", target: "input", value: "{{contact.country}}" }],
+      steps: [
+        {
+          type: "type",
+          target: "control",
+          value: "{{profile.contact.country}}",
+        },
+        { type: "read_back", target: "control" },
+      ],
     },
   ),
   stubTool(

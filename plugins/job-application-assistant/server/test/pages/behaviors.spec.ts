@@ -68,7 +68,7 @@ test.describe("list at the end of the body (form 2)", () => {
     for (let i = 0; i < count; i++)
       await expect(dropdowns.nth(i)).toHaveAttribute(
         "data-behavior",
-        "list_at_body_end",
+        /^list_at_body_end(_unlinked)?$/,
       );
     await page.evaluate(() => {
       document
@@ -86,6 +86,45 @@ test.describe("list at the end of the body (form 2)", () => {
   });
 });
 
+test.describe("a list at the end of the body with no link (change request 8, U4 BR-RSH-6)", () => {
+  test("form 2's degree is the only unlinked dropdown, in the catalog and on the page", () => {
+    const unlinked = formOf("form-2").pages.flatMap((p) =>
+      p.fields
+        .filter((f) => f.behavior === "list_at_body_end_unlinked")
+        .map((f) => f.fieldId),
+    );
+    expect(unlinked).toEqual(["education[0].degree"]);
+  });
+
+  test("opens a listbox as the last child of body that the button never names, in every entry", async ({
+    page,
+  }) => {
+    await page.goto("/form-2.html?applicant=a");
+    await page.evaluate(() => {
+      document
+        .querySelectorAll(".page")
+        .forEach((step) => step.removeAttribute("hidden"));
+    });
+    await page.locator('.add-entry[data-repeat="education"]').click();
+    for (const fieldId of ["education[0].degree", "education[1].degree"]) {
+      const box = fieldBox(page, fieldId);
+      const button = box.locator(".dropdown-button");
+      await button.click();
+      const list = page.locator("body > :last-child");
+      await expect(list, fieldId).toHaveAttribute("role", "listbox");
+      await expect(button, fieldId).toHaveAttribute("aria-expanded", "true");
+      await expect(button, fieldId).not.toHaveAttribute("aria-controls");
+      await expect(button, fieldId).not.toHaveAttribute("aria-owns");
+      await expect(page.getByRole("listbox"), fieldId).toHaveCount(1);
+      const option = list.getByRole("option").nth(2);
+      const label = ((await option.textContent()) ?? "").trim();
+      await option.click();
+      await expect(box.locator(".dropdown-value"), fieldId).toHaveText(label);
+      await expect(page.getByRole("listbox"), fieldId).toHaveCount(0);
+    }
+  });
+});
+
 test.describe("names on the lists at the end of the body (checkpoint 3 manual check)", () => {
   // Why the earlier tests missed the missing names: the accessibility test reads each field's
   // button before any choice and never opens a list, so the options, which exist only while a
@@ -93,7 +132,11 @@ test.describe("names on the lists at the end of the body (checkpoint 3 manual ch
   // an option's name from its text and the button's from aria-labelledby. Claude in Chrome's
   // element tree reads aria-label instead, so this test checks the aria-label itself as well.
   const fields = formOf("form-2").pages.flatMap((p) =>
-    p.fields.filter((f) => f.behavior === "list_at_body_end"),
+    p.fields.filter(
+      (f) =>
+        f.behavior === "list_at_body_end" ||
+        f.behavior === "list_at_body_end_unlinked",
+    ),
   );
 
   test("every option is named by its text, and the button names the chosen value", async ({
