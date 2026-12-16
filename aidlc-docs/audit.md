@@ -3171,3 +3171,19 @@ Please record them as approximate."
 **Context**: CONSTRUCTION - U3 Code Generation, approval prompt
 
 ---
+
+## U3 Code Generation - Approval
+**Timestamp**: 2026-12-16T23:34:50Z
+**User Input**: "I reviewed the U3 completion. The re-run results, the Website known limit and the SC7 records are in, and CI passed on the last code commit. U3 Code Generation is approved. Approve & Continue.
+
+Once CI for c58f387 passes, open a pull request from u3-fill-planner-and-skills to main, wait for its CI, then merge it. As before, I merge and self-review, and Eesha reviews after the merge. Add her U3 stage reviews and her macOS U3 walkthrough to her pending list in aidlc-state.md.
+
+Then start Build and Test. Our deadline is 11:59 PM Eastern tonight, and the video group needs the demo results by about 9 PM. Before you build anything, give me a short plan that splits the work into:
+1. Required for the submission: the full U6 demo run (steps 1 to 9) with SC1 to SC7 scored, saving each applicant's questionnaire first (U3 finding 12), and the Build and Test documents AI-DLC requires.
+2. Carried items: the public career page trial (fill only, never submit), the U5 Ubuntu performance cause, the Gmail check.
+3. What can be dropped if time runs short, with your recommendation.
+Give a time estimate for each part, and tell me which steps need me at the keyboard."
+**AI Response**: "U3 Code Generation approved by Mikey He. aidlc-state.md updated: U3 complete, all per-unit stages checked, Build and Test in progress, Eesha Kamran's pending U3 Code Generation review and macOS U3 walkthrough added (her U3 Functional Design, NFR Requirements and NFR Design reviews were already listed). Next: wait for CI on c58f387 and this commit, open the pull request to main, wait for its CI, merge with gh pr merge --merge, then present a short Build and Test plan with estimates before building anything."
+**Context**: CONSTRUCTION - U3 Code Generation approved (Mikey He); start of Build and Test
+
+---
