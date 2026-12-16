@@ -102,7 +102,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the same posting is often shared with tracking parameters or a trailing slash, which A ignores; C would merge different jobs whose ID is a query parameter.
 
-[Answer]:
+[Answer]: A, with one addition. Also treat http and https as the same, so a link shared with either scheme gives one key. Reason: the same posting gets shared with tracking parameters or a trailing slash, and I do not want that to create a duplicate. Keeping the other query parameters matters because Greenhouse and similar sites put the job ID there. (Mikey He, 2026-12-16)
 
 ## Question 2
 What counts as the same application or job when there is no link (a hand-added application, or a posting pasted as text)?
@@ -117,7 +117,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-11.1 says "no duplicate", and a student who adds the same application twice by hand means one application; keeping linked and unlinked entries apart avoids merging two different postings with the same title.
 
-[Answer]:
+[Answer]: A. Reason: if I add the same application twice by hand I mean one application. Keeping linked and unlinked entries apart is safer than guessing that two postings with the same title are the same job. (Mikey He, 2026-12-16)
 
 ## Question 3
 Which automatic status moves are allowed (from a message, not from the student)?
@@ -137,7 +137,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - students often hear nothing until the invite, so skipping must be allowed; a change after an offer or a rejection is rare and important enough for the student to decide.
 
-[Answer]:
+[Answer]: A. Reason: in real life I usually hear nothing until the interview invite, so skipping statuses has to work. A change after an offer or a rejection is rare and important, so I want to decide it myself. (Mikey He, 2026-12-16)
 
 ## Question 4
 The student tells Claude in chat, for example "Acme invited me to interview" or "I got rejected by Globex". Is that a proposal or the student's own edit?
@@ -154,7 +154,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the student is the authority on their own applications, so their statement is an edit; only messages from employers need the confidence and match checks.
 
-[Answer]:
+[Answer]: A. Reason: I am the authority on my own applications. When I say something happened, that is an edit, not a guess to be checked. Claude repeating the application and the new status back to me before saving is enough of a safety check. (Mikey He, 2026-12-16)
 
 ## Question 5
 FR-12.2 applies a message automatically only when it "matches exactly one application". `update_status` names a single `applicationId`, so code cannot see the other candidates. U6's message 20 names two companies and is expected as a pending proposal. How does code know?
@@ -174,7 +174,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - "exactly one" becomes a rule code enforces rather than Claude's judgement, and the student sees every candidate in the review instead of only the one Claude picked.
 
-[Answer]:
+[Answer]: A. Reason: "matches exactly one application" should be a rule code enforces, not Claude's judgement. If a message could belong to more than one application, I want to see every candidate in the review. (Mikey He, 2026-12-16)
 
 ## Question 6
 When may Claude call a classification "high confidence"? This guidance goes into the track-applications skill.
@@ -192,7 +192,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - SC6 passes only if no uncertain or instruction message is applied (BR-SC6-5), so the rule should send every doubtful case to review; the U6 fixture's four uncertain messages are exactly these cases.
 
-[Answer]:
+[Answer]: A. Reason: SC6 fails if any uncertain or instruction message gets applied, so every doubtful case should go to review. A wrong automatic update is worse than one extra item to approve. (Mikey He, 2026-12-16)
 
 ## Question 7
 FR-12.2 sends a message to review when it "conflicts with an earlier student edit". What is a conflict?
@@ -207,7 +207,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - when the student has set a status by hand, they are following that application closely, so a message should not override them silently; it is simple to check and needs no message date.
 
-[Answer]:
+[Answer]: A. Reason: if I set a status by hand I am following that application closely, so a message should not silently override me. It is also simple to check. (Mikey He, 2026-12-16)
 
 ## Question 8
 A confirmation message ("we received your application") points to Submitted, but only the student may set Submitted (FR-11.4). U6 expects such a message as a pending proposal with status Submitted. How does it work, and which date does Submitted get?
@@ -222,7 +222,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - the fixture expects a pending Submitted proposal, approval is the student's own confirmation, and the email's date is the true submission date when the student approves late.
 
-[Answer]:
+[Answer]: A. Reason: only I can mark Submitted, and approving the proposal is my confirmation. The email's date is the real submission date even if I approve it a few days later. (Mikey He, 2026-12-16)
 
 ## Question 9
 Duplicate messages are recognized by `StatusSource.messageId`. What is the ID of a pasted message that has no Message-ID header (most pasted portal messages)?
@@ -241,7 +241,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - FR-12.3 needs pasted messages to be recognized too, and a hash stores nothing readable.
 
-[Answer]:
+[Answer]: A. Reason: most portal messages I paste have no Message-ID header, and pasting the same one twice must not change anything. A hash keeps the duplicate check without storing anything readable. (Mikey He, 2026-12-16)
 
 ## Question 10
 What can "undo" undo (FR-12.4, US-11.4)?
@@ -262,7 +262,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - repeated undo lets the student walk back several wrong updates, and deleting applications is a different action that should not hide behind "undo".
 
-[Answer]:
+[Answer]: A. Reason: if several wrong updates happen I want to walk them back one by one. Deleting an application is a different action and should not hide behind undo. (Mikey He, 2026-12-16)
 
 ## Question 11
 When does an application show as No response, and how is the tracker table ordered?
@@ -284,7 +284,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-11.5 says "submitted for 21 days with no later update"; counting from the last change handles a late date applied, and newest first puts the applications that need attention at the top.
 
-[Answer]:
+[Answer]: A. Reason: it follows US-11.5, and counting from the last change handles a date applied that I enter late. Newest first puts what needs my attention at the top. (Mikey He, 2026-12-16)
 
 ## Question 12
 What does `export_tracker_csv` write, and where may it write?
@@ -308,7 +308,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - refusing to overwrite protects the student's own files, the formula guard stops a hostile company name from running in a spreadsheet, and evidence quotes are message text the student did not ask to export.
 
-[Answer]:
+[Answer]: A. Reason: never overwrite my files, never let a company name run as a spreadsheet formula, and never export message text I did not ask for. (Mikey He, 2026-12-16)
 
 ## Question 13
 How is a posting's location compared with the questionnaire's locations (FR-13.3)?
@@ -327,7 +327,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is predictable and matches how U6 derived the expected violations; B would treat Portland, OR and Portland, ME as the same place.
 
-[Answer]:
+[Answer]: A. Reason: it is predictable and keeps the hard constraint in code as US-12.3 requires. I accept that "NYC" will not match "New York, NY". Please record this as a known limit in the README, and tell students to list each spelling of a location in their questionnaire. (Mikey He, 2026-12-16)
 
 ## Question 14
 The questionnaire has must-haves (FR-10.1), and U6's expectations count `must_have:<item>` violations, for example questionnaire `q2`'s "Visa sponsorship". FR-13.3 lists only location, arrangement and minimum pay, and `PostingFacts` has no must-have field. How are must-haves checked?
@@ -343,7 +343,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - a must-have is by its meaning a hard constraint, SC7 requires every expected violation to be flagged, and Claude's part stays to report what the posting says, with a quote, while code decides.
 
-[Answer]:
+[Answer]: A. Reason: a must-have is a hard constraint by definition, and the U6 expectations already count must-have violations. Please make the FR-13.3 and US-12.3 rewording and the PostingFacts change, and record them as usual. (Mikey He, 2026-12-16)
 
 ## Question 15
 FR-13.6 rejects "a judgement without evidence from the posting". What does code check?
@@ -356,7 +356,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - "evidence from the posting" can only be proven by finding it there; this stops Claude from paraphrasing or inventing a quote.
 
-[Answer]:
+[Answer]: A. Reason: evidence from the posting can only be proven by finding it in the posting. This stops Claude from paraphrasing or inventing a quote. (Mikey He, 2026-12-16)
 
 ## Question 16
 How is the 0-100 score computed?
@@ -375,7 +375,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - an unknown is not a fault of the posting (FR-13.3), and a student without nice-to-haves should not lose a fifth of every score.
 
-[Answer]:
+[Answer]: A. Reason: an unknown is not the posting's fault, and a student with no nice-to-haves should not lose a fifth of every score. (Mikey He, 2026-12-16)
 
 ## Question 17
 How are deal-breakers and unknowns worded? U6's scorer counts a violation as flagged when a deal-breaker mentions it (U6 `business-logic-model.md` 4.10 item 8; open item for U5).
@@ -394,7 +394,7 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it is the wording US-12.3 shows ("arrangement: onsite", "location: Austin, TX"), the student reads it directly, and U6's scorer needs no change.
 
-[Answer]:
+[Answer]: A. Reason: it matches the wording US-12.3 already shows, I can read it directly, and the U6 scorer needs no change. (Mikey He, 2026-12-16)
 
 ## Question 18
 What happens when a job is ranked again, how does ranking reach the tracker, and what does `compare_jobs` return?
@@ -415,7 +415,7 @@ D) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - US-12.4 asks for "top reasons" in the comparison, and keeping every ranking lets the team see how a weight change moved a score while the scorer uses the latest.
 
-[Answer]:
+[Answer]: A. Reason: US-12.4 asks for the top reasons in the comparison, and keeping every ranking lets us see how a weight change moved a score. (Mikey He, 2026-12-16)
 
 ## Question 19
 Is the Gmail stretch goal (FR-12.5, US-11.7) designed and built in U5?
@@ -431,4 +431,4 @@ C) Other (please describe after [Answer]: tag below)
 
 Recommendation: A - it needs no new code, because the connector does the reading and `update_status` does the rest, so writing it into the skill costs little and keeps the stretch goal possible.
 
-[Answer]:
+[Answer]: A. Reason: it needs no new server code, so writing it into the skill keeps the stretch goal possible at little cost. The demo must not depend on it. (Mikey He, 2026-12-16)

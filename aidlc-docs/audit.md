@@ -2370,3 +2370,59 @@ Then create the U5 branch from main and start U5 Tracking and Ranking Functional
 **Context**: CONSTRUCTION - U5 Functional Design, plan and questions
 
 ---
+
+## U5 Functional Design - Answers
+**Timestamp**: 2026-12-16T16:34:38Z
+**User Input**: "My answers to the U5 Functional Design questions (Mikey He). Please copy each one into the plan after its [Answer]: tag, word for word.
+
+Q1: A, with one addition. Also treat http and https as the same, so a link shared with either scheme gives one key. Reason: the same posting gets shared with tracking parameters or a trailing slash, and I do not want that to create a duplicate. Keeping the other query parameters matters because Greenhouse and similar sites put the job ID there.
+
+Q2: A. Reason: if I add the same application twice by hand I mean one application. Keeping linked and unlinked entries apart is safer than guessing that two postings with the same title are the same job.
+
+Q3: A. Reason: in real life I usually hear nothing until the interview invite, so skipping statuses has to work. A change after an offer or a rejection is rare and important, so I want to decide it myself.
+
+Q4: A. Reason: I am the authority on my own applications. When I say something happened, that is an edit, not a guess to be checked. Claude repeating the application and the new status back to me before saving is enough of a safety check.
+
+Q5: A. Reason: "matches exactly one application" should be a rule code enforces, not Claude's judgement. If a message could belong to more than one application, I want to see every candidate in the review.
+
+Q6: A. Reason: SC6 fails if any uncertain or instruction message gets applied, so every doubtful case should go to review. A wrong automatic update is worse than one extra item to approve.
+
+Q7: A. Reason: if I set a status by hand I am following that application closely, so a message should not silently override me. It is also simple to check.
+
+Q8: A. Reason: only I can mark Submitted, and approving the proposal is my confirmation. The email's date is the real submission date even if I approve it a few days later.
+
+Q9: A. Reason: most portal messages I paste have no Message-ID header, and pasting the same one twice must not change anything. A hash keeps the duplicate check without storing anything readable.
+
+Q10: A. Reason: if several wrong updates happen I want to walk them back one by one. Deleting an application is a different action and should not hide behind undo.
+
+Q11: A. Reason: it follows US-11.5, and counting from the last change handles a date applied that I enter late. Newest first puts what needs my attention at the top.
+
+Q12: A. Reason: never overwrite my files, never let a company name run as a spreadsheet formula, and never export message text I did not ask for.
+
+Q13: A. Reason: it is predictable and keeps the hard constraint in code as US-12.3 requires. I accept that "NYC" will not match "New York, NY". Please record this as a known limit in the README, and tell students to list each spelling of a location in their questionnaire.
+
+Q14: A. Reason: a must-have is a hard constraint by definition, and the U6 expectations already count must-have violations. Please make the FR-13.3 and US-12.3 rewording and the PostingFacts change, and record them as usual.
+
+Q15: A. Reason: evidence from the posting can only be proven by finding it in the posting. This stops Claude from paraphrasing or inventing a quote.
+
+Q16: A. Reason: an unknown is not the posting's fault, and a student with no nice-to-haves should not lose a fifth of every score.
+
+Q17: A. Reason: it matches the wording US-12.3 already shows, I can read it directly, and the U6 scorer needs no change.
+
+Q18: A. Reason: US-12.4 asks for the top reasons in the comparison, and keeping every ranking lets us see how a weight change moved a score.
+
+Q19: A. Reason: it needs no new server code, so writing it into the skill keeps the stretch goal possible at little cost. The demo must not depend on it.
+
+One check before you write the design documents. Run these answers against the U6 fixtures and confirm that every message in fixtures/messages/messages.json gets its expected status and mode, and every posting in fixtures/postings/ gets its expected violations and unknowns for q1 and q2. Pay attention to two cases. First, two open applications at the same company where a message is expected to apply automatically (Q5). Second, any step of the U6 demo scenario that exports the CSV into the repository, for example into demo-results (Q12). If any fixture expectation disagrees with these answers, stop and tell me before changing anything."
+**AI Response**: "Answers copied into the plan word for word with Mikey He's name. Before writing any design: checking the answers against every U6 message and posting expectation, including two open applications at one company (Q5) and any demo step that exports the CSV into the repository (Q12). If any expectation disagrees, stopping to report it before changing anything."
+**Context**: CONSTRUCTION - U5 Functional Design, answers received
+
+---
+
+## U5 Functional Design - Fixture Check, Clarification Questions
+**Timestamp**: 2026-12-16T16:37:05Z
+**User Input**: (Mikey He's request in "U5 Functional Design - Answers": run the answers against the U6 fixtures and stop before changing anything if an expectation disagrees.)
+**AI Response**: "Checked the 19 answers against the U6 fixtures. Messages: all 28 give their expected status and mode, replayed in date order with the fixture applications added through log_application and confirm_submission and nothing approved before tracking.db is saved. Postings: all 26 posting and questionnaire pairs give their expected violations and unknowns, and the posting sponsorship sentences match every must-have expectation. Q5: no two fixture applications share a company. Q12: no demo step exports the CSV; demo-results/ is inside the repository and would be refused. One fixture conflict: Q15 requires a non-null location in the posting text, but posting-02, posting-10 and posting-12 give 'Remote (US)', which their text does not say (expectations unaffected; a test using the fixture facts would get EVIDENCE_MISSING). Two further points: whether Ranked entries count in Q5's company count, and that U6's SC6 scorer counts an approved proposal as applied. Wrote three clarification questions (u5-tracking-and-ranking-functional-design-clarification-questions.md). No design document, fixture or requirement changed. Waiting for Mikey He's answers."
+**Context**: CONSTRUCTION - U5 Functional Design, step 2, clarification questions
+
+---
