@@ -2057,3 +2057,19 @@ Q6: A scripted walkthrough before the completion message: I teach the school com
 **Context**: CONSTRUCTION - U4 NFR Requirements complete, waiting for approval
 
 ---
+
+## U4 NFR Requirements - Approval by Mikey He
+**Timestamp**: 2026-12-17T11:30:00Z
+**User Input**: "I reviewed the U4 NFR requirements and approve them. Continue to NFR Design, reusing the U1 and U2 patterns where they apply and asking only about what is new for U4."
+**AI Response**: "U4 NFR Requirements approved by Mikey He; marked complete in the plan and aidlc-state.md. Starting U4 NFR Design."
+**Context**: CONSTRUCTION - U4 NFR Requirements approved
+
+---
+
+## U4 NFR Design - Plan and Questions
+**Timestamp**: 2026-12-17T12:00:00Z
+**User Input**: (Mikey He's message of 2026-12-17T11:30:00Z)
+**AI Response**: "NFR Design rule details loaded; U1 and U2 NFR design patterns read. The plan lists the reused patterns (write transaction under the lock with the partial unique index as a backstop that fails closed, migrations under the lock, fail-closed wrapper, statement cache, logging counts, in-memory search over one withRead, per-file coverage, generators and the two-process harness, U6's Playwright settings). 5 questions on what is new for U4: (1) how the 20-second rule limit applies when Claude runs the steps, since each browser action also takes model time (option A would reword U4-PERF-2 and BR-RSH-4: wall-clock limits for the executor, page-waiting time only for Claude); (2) the scan's term list per call or cached; (3) injecting a failure for the all-or-nothing test; (4) testing the time limits without real waits; (5) when the list fallback decides exactly one new list appeared. Stop for Mikey He's answers."
+**Context**: CONSTRUCTION - U4 NFR Design plan, waiting for answers
+
+---

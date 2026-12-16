@@ -35,8 +35,8 @@
   - 2026-12-16: all 6 answered A by Mikey He. No vague answer or contradiction. Q6's "before the completion message" means U4 Code Generation's completion message, the first point at which the skill and tools exist (as with U2's walkthrough).
 - [x] Step 3 - `nfr-requirements.md`: inherited requirements by reference; U4 performance, scale, concurrency, reliability, security, test and usability requirements with how each is verified; traceability; extension compliance
 - [x] Step 4 - `tech-stack-decisions.md`: no new package; where the rule code, the executor and the replay live; any change to U1-COMP-4 and to CI
-- [ ] Step 5 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
-  - 2026-12-16: `nfr-requirements.md` and `tech-stack-decisions.md` written. Design changes made first: BR-RSH-4 (20-second rule limit), BR-LIFE-1 and BR-LIFE-3 and `domain-entities.md` section 6 (the unique index, read after the write lock, conditional disable), BR-RPL-6 (all six jobs); U1-COMP-4 changed in U1 `nfr-requirements.md`, with a row in the U1 changes table. Impact check: no change to `requirements.md` or `stories.md` (NFR-5.4 and US-10.3 ask for the replay in CI without naming the systems; NFR-1.1 is unchanged). Waiting for Mikey He's approval.
+- [x] Step 5 - Requirements and stories impact check (working agreement 1); completion message; Mikey He's approval recorded in `audit.md` with his name
+  - 2026-12-16: `nfr-requirements.md` and `tech-stack-decisions.md` written. Design changes made first: BR-RSH-4 (20-second rule limit), BR-LIFE-1 and BR-LIFE-3 and `domain-entities.md` section 6 (the unique index, read after the write lock, conditional disable), BR-RPL-6 (all six jobs); U1-COMP-4 changed in U1 `nfr-requirements.md`, with a row in the U1 changes table. Impact check: no change to `requirements.md` or `stories.md` (NFR-5.4 and US-10.3 ask for the replay in CI without naming the systems; NFR-1.1 is unchanged). Approved by Mikey He 2026-12-16.
 
 ## Questions
 
