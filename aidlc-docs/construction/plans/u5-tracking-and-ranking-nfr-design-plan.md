@@ -57,7 +57,8 @@
   - test components (fixture tests, CSV parser and example files, generators)
   - shared resources
 - [x] Step 6 - Impact check on requirements and stories (working agreement 1); completion message; record Mikey He's approval in `audit.md` with his name
-  - 2026-12-16: Q5 A applied to the functional design first: the shared normalization (NFKC, `toLowerCase()`, Unicode white space) in `domain-entities.md` section 2, the message ID (section 4) and `evidenceKey` (section 10), and properties P-U5-5 and P-U5-11 in `business-rules.md`. `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md` (neither states how text is compared). Waiting for Mikey He's approval.
+  - 2026-12-16: Q5 A applied to the functional design first: the shared normalization (NFKC, `toLowerCase()`, Unicode white space) in `domain-entities.md` section 2, the message ID (section 4) and `evidenceKey` (section 10), and properties P-U5-5 and P-U5-11 in `business-rules.md`. `nfr-design-patterns.md` and `logical-components.md` written. Impact check: no change to `requirements.md` or `stories.md` (neither states how text is compared).
+  - 2026-12-16: approved by Mikey He (his review: the Q5 change made in the functional design first, the export never holds the database, `score_job` re-checks the job under the lock).
 
 ## Questions
 
