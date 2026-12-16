@@ -1218,3 +1218,11 @@ Update the design documents and the answer key derivation first, run the impact 
 **Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
 
 ---
+
+## Code Generation (U6) - Second CI Fix After Checkpoint 2
+**Timestamp**: 2026-12-16T02:54:02Z
+**User Input**: "(none)"
+**AI Response**: "CI run 49705061997 (9599a57): Windows jobs now pass; the Ubuntu and macOS jobs failed one test, isEntry with a Windows path, because path.basename on Linux and macOS does not split backslashes. Fix in demo/cli.ts: split the script path on both separators, so isEntry behaves the same on every system. Run 49704943235 (744a7b3) was cancelled by the newer push. No design document changes; requirements.md and stories.md not affected."
+**Context**: CONSTRUCTION - U6 Code Generation Part 2, after checkpoint 2.
+
+---
