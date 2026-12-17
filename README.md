@@ -12,6 +12,9 @@ INFO 5940 · Fall 2026 · A Claude plugin that helps students apply, track and r
 | Chen Chen | cc3254 |
 | Mikey He | ch2373 |
 
+Video (Presentation + Demo)
+https://canva.link/iq9iwh0hxwiutg8
+
 - We follow AI-DLC v1.0.1 as our development methodology.
 - Our AI coding agent is Claude Code. The AI-DLC v1.0.1 rules are committed as `CLAUDE.md` and `.aidlc-rule-details/`. `AGENTS.md` holds the same core rules so a teammate on OpenAI Codex can also follow the workflow.
 - The LLM inside the product is Claude Sonnet 5.5, used through each student's own Claude plan. The plugin runs inside Claude Code, so Claude is both the model and the agent.
