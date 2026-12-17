@@ -3242,3 +3242,17 @@ Also remove "screen recorded for the video group" from the script header, since 
 **Context**: CONSTRUCTION - Build and Test, run order (Mikey He)
 
 ---
+
+## Build and Test - Demo Stopped at P2: Preferences Gap
+**Timestamp**: 2026-12-17T00:22:37Z
+**User Input**: "Stop. P2 found a gap that will fail SC1. On form 1 the plugin left Available from, Preferred work arrangement, the hybrid question and Desired annual salary blank, and Claude said "I don't fill form answers from your job preferences". The answer key expects those four from the questionnaire, and the same happens on forms 2 and 3 for all three applicants, so finding 12 alone did not fix it.
+
+1. Tell me first how the scorer counts these blanks in SC1, and how many decisions across a, b and c depend on the questionnaire.
+2. Then fix it the same way as Clarification Question 1 (saved answers): for a field that clearly asks for something the saved questionnaire holds (start date, arrangement, willingness to work in a listed arrangement, minimum pay, preferred location), Claude may propose that value in the approval list, marked "from your preferences", and types it only after approval. The value must match a field option exactly when the field has options, otherwise it stays blank and flagged. Design first, then the skill and its test. No server change if you can avoid it.
+3. Timebox it to 15 minutes. If it cannot be done safely in that time, tell me and we run the demo as it is and report the gap honestly.
+
+I have not approved form 1. I will restart Claude Code after your change, since skills load at start."
+**AI Response**: "SC1 counting: every key decision of a scored first submission counts (BR-SC1-1); a blank field against a key value is incorrect (BR-SC1-4) and must be flagged; SC1 passes with at least 57 correct of at least 60 and no unflagged decision (BR-SC1-5). 19 decisions depend on the questionnaire (a 7, b 6, c 6: start date on forms 1 and 2, arrangement, hybrid question and salary on form 1, location on form 3 and form-3-changed). Fixed design first within the timebox, no server change: requirements 2.15 (FR-2.3), US-2.2 criterion, BR-APR-13 and BR-APR-1 (values from the saved preferences, marked 'from your preferences', approved before typing, exact option or blank and flagged), then the fill skill (get_questionnaire once per fill; decidedBy claude), skill.test assertions (5 tests pass), README approval-list line. Format, lint and plugin validate passed. Mikey He restarts Claude Code and re-runs P2."
+**Context**: CONSTRUCTION - Build and Test, demo fix (Mikey He)
+
+---
