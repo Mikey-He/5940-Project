@@ -152,5 +152,19 @@ describe("the fill-application skill", () => {
     expect(SKILL).toContain(
       "`answer` for a written answer or a saved answer you proposed",
     );
+    // FR-2.3 version 2.15, BR-APR-13: values from the saved preferences, approved first.
+    expect(SKILL).toContain("Call `get_questionnaire` once per fill");
+    expect(SKILL).toContain('marked "from your preferences"');
+    expect(SKILL).toContain("not inside an education or work entry");
+    expect(SKILL).toContain(
+      'Never answer "No" because it is missing: leave it blank and flagged',
+    );
+    expect(SKILL).toContain("`minPay` as digits only");
+    expect(SKILL).toContain(
+      "use only an option that is exactly the value (ignoring capital letters and extra spaces); otherwise leave the field blank and flagged",
+    );
+    expect(SKILL).toContain(
+      "`decidedBy` `claude` for your decision or a value from the preferences",
+    );
   });
 });

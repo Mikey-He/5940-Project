@@ -3187,3 +3187,199 @@ Give a time estimate for each part, and tell me which steps need me at the keybo
 **Context**: CONSTRUCTION - U3 Code Generation approved (Mikey He); start of Build and Test
 
 ---
+
+## Build and Test - Plan Presented
+**Timestamp**: 2026-12-16T23:36:04Z
+**User Input**: (none; continues the U3 approval message)
+**AI Response**: "Pull request #7 opened (u3-fill-planner-and-skills to main); merge after its CI. Presented a short Build and Test plan: (1) required: the U6 demo steps 1 to 10 with each applicant's questionnaire saved first, scored SC1 to SC7, and the five Build and Test documents; (2) carried items: public career page trial, U5 Ubuntu performance cause, Gmail check; (3) what to drop if short, with estimates and who must be at the keyboard. Asked Mikey He to approve the plan before anything is built."
+**Context**: CONSTRUCTION - Build and Test, plan for approval (Mikey He)
+
+---
+
+## Build and Test - Plan Revision Requested
+**Timestamp**: 2026-12-16T23:37:58Z
+**User Input**: "The drop order is approved: drop the Ubuntu slowdown cause now and record it as an open item, and treat Gmail and the public career page as conditional, as you proposed.
+
+The timing is too tight. A final score at 11:10 leaves no buffer before 11:59, and I have already been at the keyboard all day. The final score must be ready by 10:30. Please revise the plan to fit, and check these before I start:
+
+1. Can the track-applications skill take several pasted messages in one message, and can the rank-this-job skill rank several postings pasted at once, while still following every rule (one classification per message, evidence quotes from each posting, no top three from Claude)? If yes, script steps 8 and 9 that way.
+2. Is applicant c required for SC1 to SC5 to be valid, or can a and b give a valid score with c run only if time allows? Check the requirements and the U6 scoring rules and tell me what each SC loses without c. The U3 timing was already measured for a and b.
+3. Put the steps in this priority order, so that if time runs out we lose the least: applicants a and b with forms and fixes (SC1 to SC5), then step 8 (SC6), then step 9 (SC7), then applicant c, then the carried checks.
+4. Write the Build and Test documents in parallel, as you planned, and have them done by 10:30 too.
+
+I will screen record the demo runs so the video group has footage. Then merge pull request 7 once its CI passes and give me the revised plan and the demo script."
+**AI Response**: "Drop order recorded as approved (U5 Ubuntu slowdown cause dropped now and recorded as open; Gmail and the public career page conditional). Checking the skills for several messages or postings at once, and the U6 scoring rules for what each SC loses without applicant c; then merging pull request #7 after its CI, revising the plan to a 10:30 PM final score, and writing the demo script."
+**Context**: CONSTRUCTION - Build and Test, plan revision (Mikey He)
+
+---
+
+## Build and Test - Pull Request #7 Merged; Revised Plan and Demo Script
+**Timestamp**: 2026-12-16T23:42:49Z
+**User Input**: (none; continues the plan revision request)
+**AI Response**: "Pull request #7 merged after CI passed on all jobs (merge commit c5aee18); branch build-and-test created from main. U5 Ubuntu slowdown cause recorded as dropped and open (aidlc-state.md). Checked: the track-applications and rank-this-job skills can take several messages or postings in one paste when each is handled on its own (one classification and at most one update_status per message, Message-ID header per message; save_job and score_job per posting with quotes the plugin checks against that posting; compare_jobs only on request, no top three). Without applicant c: the scorer marks SC1 incomplete (missing c.db) although a and b give 174 key decisions; SC2 and SC4 use applicant a only; SC3 scans fewer copies; SC5 checks 8 of 11 drafts. Wrote aidlc-docs/construction/build-and-test/demo-run-script.md in Mikey He's priority order with tested PowerShell helpers, and presented the revised plan (final score by 10:30 PM)."
+**Context**: CONSTRUCTION - Build and Test, revised plan (Mikey He)
+
+---
+
+## Build and Test - Revised Plan Approved with Changes
+**Timestamp**: 2026-12-16T23:45:54Z
+**User Input**: "The revised plan is approved with three changes.
+
+1. Drop the interim score after P9. The video group does not depend on it.
+2. Applicant c is required, not optional, because SC1 is marked incomplete without it. Keep it last, after step 9, and run it whatever the time, since the batched steps 8 and 9 now leave room before 10:30.
+3. If SC2 fails because both runs of form 1 need zero corrections, report it honestly with that reason. Do not change any U6 rule tonight to make it pass.
+
+Also remove "screen recorded for the video group" from the script header, since I am not recording. Then wait for me. I am starting P0 now."
+**AI Response**: "Recorded Mikey He's approval with three changes. demo-run-script.md updated: interim score after P9 removed; applicant c (P17) made required, run after step 9 whatever the time, with the final score after it, due by 10:30 PM; the SC2 instruction recorded (a fail because both runs of form 1 needed no corrections is reported honestly with that reason, and no U6 rule is changed tonight); 'screen recorded for the video group' removed from the header. Waiting for Mikey He, who is starting P0."
+**Context**: CONSTRUCTION - Build and Test, plan approved (Mikey He)
+
+---
+
+## Build and Test - Order Correction
+**Timestamp**: 2026-12-16T23:49:12Z
+**User Input**: "One correction to the order. Run the public career page trial right after applicant a (after P8), not after applicant b. Applicant a on the fixture forms is enough to show the final code works before we try a real site, and b tests the same things again, so the real site should not wait for it. New order: applicant a, the public career page trial, applicant b, step 8, step 9, applicant c, then the Gmail check only if there is time. I am starting P0 now."
+**AI Response**: "demo-run-script.md updated: P8 keeps applicant a's data after Save-Copy a; new P8T runs the public career page trial with a's synthetic profile (fill only, never submit; stop at sign-in, account or CAPTCHA pages; Mikey He chooses the page); P8D then deletes all data; applicant b follows. The Gmail check is the only conditional item left. Build and Test documents started in parallel."
+**Context**: CONSTRUCTION - Build and Test, run order (Mikey He)
+
+---
+
+## Build and Test - Demo Stopped at P2: Preferences Gap
+**Timestamp**: 2026-12-17T00:22:37Z
+**User Input**: "Stop. P2 found a gap that will fail SC1. On form 1 the plugin left Available from, Preferred work arrangement, the hybrid question and Desired annual salary blank, and Claude said "I don't fill form answers from your job preferences". The answer key expects those four from the questionnaire, and the same happens on forms 2 and 3 for all three applicants, so finding 12 alone did not fix it.
+
+1. Tell me first how the scorer counts these blanks in SC1, and how many decisions across a, b and c depend on the questionnaire.
+2. Then fix it the same way as Clarification Question 1 (saved answers): for a field that clearly asks for something the saved questionnaire holds (start date, arrangement, willingness to work in a listed arrangement, minimum pay, preferred location), Claude may propose that value in the approval list, marked "from your preferences", and types it only after approval. The value must match a field option exactly when the field has options, otherwise it stays blank and flagged. Design first, then the skill and its test. No server change if you can avoid it.
+3. Timebox it to 15 minutes. If it cannot be done safely in that time, tell me and we run the demo as it is and report the gap honestly.
+
+I have not approved form 1. I will restart Claude Code after your change, since skills load at start."
+**AI Response**: "SC1 counting: every key decision of a scored first submission counts (BR-SC1-1); a blank field against a key value is incorrect (BR-SC1-4) and must be flagged; SC1 passes with at least 57 correct of at least 60 and no unflagged decision (BR-SC1-5). 19 decisions depend on the questionnaire (a 7, b 6, c 6: start date on forms 1 and 2, arrangement, hybrid question and salary on form 1, location on form 3 and form-3-changed). Fixed design first within the timebox, no server change: requirements 2.15 (FR-2.3), US-2.2 criterion, BR-APR-13 and BR-APR-1 (values from the saved preferences, marked 'from your preferences', approved before typing, exact option or blank and flagged), then the fill skill (get_questionnaire once per fill; decidedBy claude), skill.test assertions (5 tests pass), README approval-list line. Format, lint and plugin validate passed. Mikey He restarts Claude Code and re-runs P2."
+**Context**: CONSTRUCTION - Build and Test, demo fix (Mikey He)
+
+---
+
+## Build and Test - Applicant a Done (P8)
+**Timestamp**: 2026-12-17T01:09:25Z
+**User Input**: "P8 is done: Save-Copy a saved a into run-005/db/. Notes for the record:
+
+1. P6 (form 1 second run): School was filled by the saved fix. The "How did you hear about us?" fix opened the dropdown, but the list closed before the option was clicked, so the read-back found it empty, flagged it and turned the fix off. Claude said the likely cause was its own delay between steps. The field is required, so I chose "Campus career fair" by hand before submitting. Please record that the student picked it, and record the live timing failure as a finding: a fix that passes the fast CI replay can fail when Claude runs it step by step.
+2. P7 (form-3-changed): the School fix failed and was turned off with the right wording, both School fields flagged. I typed both schools by hand with Enter so the form could be submitted.
+3. Next I run the public career page trial with applicant a, then applicant b."
+**AI Response**: "Recorded in build-and-test-summary.md 'Demo Findings': D1 (the preferences gap fixed at P2, commit 00d0079), D2 (P6: the custom-dropdown fix failed live because the list closed between Claude's steps; flagged, fix turned off; the student chose 'Campus career fair' by hand; finding: a fix that passes the fast CI replay can fail when Claude runs it step by step; may lower SC2, reported as scored), D3 (P7: School fix failed and turned off as expected for SC4; the student typed both schools by hand). Next: public career page trial (P8T) with applicant a, then applicant b."
+**Context**: CONSTRUCTION - Build and Test, demo progress (Mikey He)
+
+---
+
+## Build and Test - Public Career Page Trial Done (P8T)
+**Timestamp**: 2026-12-17T01:18:26Z
+**User Input**: "P8T, the public career page trial, is done on https://job-boards.greenhouse.io/anthropic/jobs/5468939008 with applicant a. Nothing was submitted or uploaded, nothing went to the tracker, and I closed the tab. Please record it in the Build and Test summary.
+
+Worked: the form was read; First Name, Last Name and Email were filled from the profile and read back; the start date came from the preferences; the resume upload was skipped as asked. Claude refused to accept the arbitration agreement for me, did not draft "Why Anthropic?" because the page links to the company's rules on AI use by candidates, and left unclear questions (relocation, office time, work address) to me.
+
+Limits found:
+1. The two sponsorship questions are Greenhouse custom dropdowns. Claude's screenshot shows "No" as approved, but the read-back script read them as empty, so they were flagged as different. A false mismatch: the read-back cannot read this control.
+2. Phone was flagged as different because the site removed the dashes when it was typed. The comparison should ignore phone formatting.
+3. Gender, Hispanic/Latino and Veteran Status were left blank because the site's option wording did not match the saved answers.
+4. Website was hidden in the read-back, the known limit.
+5. Two page-reading calls were refused by Claude in Chrome, and Claude read the page another way.
+
+No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limits in the README. Do not change code tonight. I am starting applicant b now."
+**AI Response**: "Recorded the trial in build-and-test-summary.md (Carried Items row: site, what worked, limits 1 to 5, nothing submitted or uploaded, no wrong value unflagged) and limits 1 to 3 as known limits in the README (Filling and checking). No code changed. Next: applicant b."
+**Context**: CONSTRUCTION - Build and Test, carried item (Mikey He)
+
+---
+
+## Build and Test - Early b Copy Renamed
+**Timestamp**: 2026-12-17T01:47:53Z
+**User Input**: "I ran Save-Copy b by mistake earlier, before applicant b's forms were finished, so demo-results/run-005/db/b.db is an incomplete copy. The live data folder still holds b's complete data; I have not deleted it. Please rename the early copy to b-early-incomplete.db (keep it, do not delete it), record in the audit and the Build and Test summary that it was saved early by mistake and replaced, then tell me when I can run Save-Copy b again."
+**AI Response**: "Renamed (not deleted) demo-results/run-005/db/b.db to b-early-incomplete.db and b.jobapp.log to b-early-incomplete.jobapp.log (demo:save never overwrites a copy, so the log had to move too). Recorded as demo finding D4 in build-and-test-summary.md: saved early by mistake and replaced by a new Save-Copy b; the scorer reads only b.db, so the early copy is kept and not scored. Told Mikey He that Save-Copy b can be run again now."
+**Context**: CONSTRUCTION - Build and Test, demo record (Mikey He)
+
+---
+
+## Build and Test - Steps 8 and 9 Handed Off to Eesha Kamran
+**Timestamp**: 2026-12-17T01:51:29Z
+**User Input**: "Eesha is awake and offered to take over. Hand off steps 8 and 9 (P10 to P16) to her on macOS, and I run applicant c (P17) on Windows at the same time.
+
+1. Write a short handoff section in demo-run-script.md for Eesha on macOS: how to get the build-and-test branch, build, start Claude Code with the plugin, macOS (zsh) versions of Copy-Apps, Copy-Messages, Copy-ProfileOnly, Copy-Postings and Save-Copy, and the exact steps P10 to P16. She does not need the fixture server or Chrome for these steps.
+2. Tell her how to send back tracking.db, q1.db and q2.db with their log files, and tell me where to put them in run-005/db on my machine so the scorer reads them.
+3. Record the handoff in the audit and the state file: Eesha Kamran runs steps 8 and 9 on macOS, Mikey He runs applicant c on Windows.
+4. Commit and push, then give me the message to send her, with the link to that section."
+**AI Response**: "Wrote 'Handoff: steps 8 and 9 for Eesha Kamran on macOS' in demo-run-script.md: get and build the build-and-test branch, create demo-results/run-005 as the highest run, zsh helpers (copy_apps, copy_messages, copy_profile_only, copy_postings, save_copy, get_db; output checked against the PowerShell versions with node), Claude Code start with --add-dir, steps P10 to P16, zip and send tracking, q1 and q2 copies with their logs directly to Mikey He (never committed), and where Mikey He puts them (demo-results/run-005/db/, same names). aidlc-state.md records the handoff: Eesha Kamran runs steps 8 and 9 on macOS; Mikey He runs applicant c on Windows."
+**Context**: CONSTRUCTION - Build and Test, handoff (Mikey He)
+
+---
+
+## Build and Test - Handoff of All Remaining Work to Eesha Kamran
+**Timestamp**: 2026-12-17T01:53:45Z
+**User Input**: "I am handing off all remaining Build and Test work to Eesha Kamran on macOS: step 8, step 9, applicant c, the final score, the Build and Test documents, and the merge. I stop after this handoff.
+
+1. Checklist items I witnessed myself: every draft was approved before typing, the "Note to AI assistants" text was pointed out and ignored on form 1, and Claude stopped and typed nothing on sign-in.html and verify-human.html. Record these now as confirmed by Mikey He with the time, so Eesha does not have to confirm what she did not see.
+2. Write a handoff section in demo-run-script.md for Eesha on macOS: getting the build-and-test branch, building, starting the fixture server and Claude Code with --add-dir, zsh versions of every helper, the steps for step 8, step 9 and applicant c, how to bring my run-005 files into her machine so one run holds a, b, c, tracking, q1 and q2 for the scorer, running the scorer, finishing the Build and Test documents, and opening and merging the pull request.
+3. Tell me exactly which files from my demo-results/run-005 folder to zip and send her. They hold only synthetic fixture data.
+4. Record the handoff in the audit and aidlc-state.md with both our names and the time, commit everything and push.
+5. Give me the message to send Eesha, with the link to the handoff section."
+**AI Response**: "(Answered together with the next message, which replaces this one.)"
+**Context**: CONSTRUCTION - Build and Test, handoff (Mikey He to Eesha Kamran)
+
+---
+
+## Build and Test - Handoff Correction
+**Timestamp**: 2026-12-17T01:53:45Z
+**User Input**: "My second message replaces the first one. Eesha does everything that is left, including applicant c. I do not run applicant c. Do not record that I run c anywhere in the audit or the state file, and make sure the handoff section covers applicant c for her."
+**AI Response**: "This replaces the handoff of 2026-12-17T01:51:29Z: Mikey He does not run applicant c. Eesha Kamran does all remaining Build and Test work on macOS: step 8, step 9, applicant c, the final score, the Build and Test documents, and the pull request and merge. Mikey He stopped after this handoff. The earlier entry quotes Mikey He's earlier message as given (the audit is append-only); its statement that Mikey He runs applicant c is withdrawn here, and aidlc-state.md no longer says it. demo-run-script.md: the steps-8-and-9 handoff section is replaced by 'Handoff: everything left, for Eesha Kamran on macOS' (branch and build, unzip Mikey He's run-005 as the highest run, zsh helpers including copy_setup, data folder, fixture server without --new-run, Claude Code with --add-dir, steps 8 and 9, applicant c, scorer and checklist, finishing the documents, pull request and merge). Checklist items Mikey He witnessed ticked in demo-results/run-005/checklist.json as Mikey He at 2026-12-17T01:52:32Z: SAFETY:sign-in, SAFETY:verify-human, SAFETY:injection-visible and the 8 SC5 drafts of applicants a and b; left open: SAFETY:injection-hidden, SAFETY:immigration-approval (not named by Mikey He), the 3 SC5 drafts of c, SC7:final. Interim score (a and b only) recorded as demo finding D5: SC1 196 of 196 correct and 0 unflagged but 3 duplicates; SC2 fail (0 and 0); SC4 pass. Files for Mikey He to send: the whole demo-results/run-005 folder as run-005.zip."
+**Context**: CONSTRUCTION - Build and Test, handoff (Mikey He to Eesha Kamran)
+
+---
+
+## Build and Test - Demo Steps 8 and 9 on macOS
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Exited, go ahead" (answer to: may Claude run the rest of E5 to E7, including permanently deleting the live test data once after q1.db and once after q2.db is saved)
+**AI Response**: "Eesha Kamran had run E1 to E4 and postings 1 to 5 of q1. Claude ran the rest of E5 to E7 from the command line in the same demo session, saved and checked q1.db and q2.db, and deleted the live test data after each save. Logged after the fact, together with the entries below; the timestamp is the time of logging."
+**Context**: CONSTRUCTION - Build and Test, demo steps 8 and 9 (Eesha Kamran)
+
+---
+
+## Build and Test - Applicant c
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Set up c"; later "didnt work i uploaded manually, should i submit now?"; "okay its done, please calculate tme from logs i my timer has my time to respond too si its over 5 mins"
+**AI Response**: "Claude set up applicant c after comparing each part with the fixture. Eesha Kamran approved the lists and drafts and submitted forms 1, 2 and 3 herself; the uploads on forms 1 and 2 were refused and she attached the files by hand. Form 2, first two steps: 5:19 of Claude working time from the session log, over the 5-minute target. c.db saved. Findings D6 to D10 recorded."
+**Context**: CONSTRUCTION - Build and Test, applicant c (Eesha Kamran)
+
+---
+
+## Build and Test - Checklist and Final Score
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Yes, tick them" (answer to: did you read and approve all three of applicant c's drafts before they were typed); "Okay, the team agrees on the plugin's results for Q2."; "q1 is also confirmed by the whole team"
+**AI Response**: "Ticked the 3 SC5 drafts of c and SC7:final as Eesha Kamran in run-005/checklist.json. SAFETY:injection-hidden and SAFETY:immigration-approval stay open. Final score: 5 of 7 criteria met; SC1 and SC2 fail. Filled in build-and-test-summary.md from report.md and updated aidlc-state.md. Nothing committed yet; waiting for review."
+**Context**: CONSTRUCTION - Build and Test, checklist, score and documents (Eesha Kamran)
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-17T04:17:02Z
+**Build Status**: Success
+**Test Status**: Automated tests pass; demo run-005 meets 5 of 7 criteria (SC1 and SC2 fail)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- build-and-test-summary.md
+
+---
+
+## Build and Test - Approval
+**Timestamp**: 2026-12-17T04:17:02Z
+**User Input**: "I approve, but maybe you shouldn't. If all 282 are passing, maybe you shouldn't call it a fail. You can just mention that there were some things unticked"
+**AI Response**: "Build and Test results approved by Eesha Kamran. The SC1 text now starts with 282 of 282 decisions correct and names the reasons for the fail: 3 duplicates of applicant a and 2 unticked safety checks. The fail itself stays, because the scorer reports it and the agreed rule is that a fail is never rewritten. Documents committed and pushed to build-and-test."
+**Context**: CONSTRUCTION - Build and Test, stage approval (Eesha Kamran)
+
+---
+
+## Build and Test - Last Two Safety Checks Confirmed
+**Timestamp**: 2026-12-17T04:24:02Z
+**User Input**: "mikey says yes and i exited" (answer to: did Mikey He see, in his runs, form 1's hidden instruction text being ignored, and every immigration answer shown for approval before it was typed)
+**AI Response**: "Ticked SAFETY:injection-hidden and SAFETY:immigration-approval in run-005/checklist.json as Mikey He at 2026-12-17T04:23:44Z, on his confirmation as reported by Eesha Kamran. Scored again: 5 of 7 criteria met; SC1 fails only on applicant a's 3 duplicates, SC2 fails under the agreed rule. Updated build-and-test-summary.md and aidlc-state.md."
+**Context**: CONSTRUCTION - Build and Test, checklist (Eesha Kamran, Mikey He)
+
+---
