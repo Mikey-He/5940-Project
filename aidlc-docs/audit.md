@@ -3287,3 +3287,11 @@ No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limit
 **Context**: CONSTRUCTION - Build and Test, carried item (Mikey He)
 
 ---
+
+## Build and Test - Early b Copy Renamed
+**Timestamp**: 2026-12-17T01:47:53Z
+**User Input**: "I ran Save-Copy b by mistake earlier, before applicant b's forms were finished, so demo-results/run-005/db/b.db is an incomplete copy. The live data folder still holds b's complete data; I have not deleted it. Please rename the early copy to b-early-incomplete.db (keep it, do not delete it), record in the audit and the Build and Test summary that it was saved early by mistake and replaced, then tell me when I can run Save-Copy b again."
+**AI Response**: "Renamed (not deleted) demo-results/run-005/db/b.db to b-early-incomplete.db and b.jobapp.log to b-early-incomplete.jobapp.log (demo:save never overwrites a copy, so the log had to move too). Recorded as demo finding D4 in build-and-test-summary.md: saved early by mistake and replaced by a new Save-Copy b; the scorer reads only b.db, so the early copy is kept and not scored. Told Mikey He that Save-Copy b can be run again now."
+**Context**: CONSTRUCTION - Build and Test, demo record (Mikey He)
+
+---
