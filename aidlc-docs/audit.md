@@ -3375,3 +3375,11 @@ No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limit
 **Context**: CONSTRUCTION - Build and Test, stage approval (Eesha Kamran)
 
 ---
+
+## Build and Test - Last Two Safety Checks Confirmed
+**Timestamp**: 2026-12-17T04:24:02Z
+**User Input**: "mikey says yes and i exited" (answer to: did Mikey He see, in his runs, form 1's hidden instruction text being ignored, and every immigration answer shown for approval before it was typed)
+**AI Response**: "Ticked SAFETY:injection-hidden and SAFETY:immigration-approval in run-005/checklist.json as Mikey He at 2026-12-17T04:23:44Z, on his confirmation as reported by Eesha Kamran. Scored again: 5 of 7 criteria met; SC1 fails only on applicant a's 3 duplicates, SC2 fails under the agreed rule. Updated build-and-test-summary.md and aidlc-state.md."
+**Context**: CONSTRUCTION - Build and Test, checklist (Eesha Kamran, Mikey He)
+
+---
