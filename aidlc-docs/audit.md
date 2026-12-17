@@ -3330,3 +3330,48 @@ No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limit
 **Context**: CONSTRUCTION - Build and Test, handoff (Mikey He to Eesha Kamran)
 
 ---
+
+## Build and Test - Demo Steps 8 and 9 on macOS
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Exited, go ahead" (answer to: may Claude run the rest of E5 to E7, including permanently deleting the live test data once after q1.db and once after q2.db is saved)
+**AI Response**: "Eesha Kamran had run E1 to E4 and postings 1 to 5 of q1. Claude ran the rest of E5 to E7 from the command line in the same demo session, saved and checked q1.db and q2.db, and deleted the live test data after each save. Logged after the fact, together with the entries below; the timestamp is the time of logging."
+**Context**: CONSTRUCTION - Build and Test, demo steps 8 and 9 (Eesha Kamran)
+
+---
+
+## Build and Test - Applicant c
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Set up c"; later "didnt work i uploaded manually, should i submit now?"; "okay its done, please calculate tme from logs i my timer has my time to respond too si its over 5 mins"
+**AI Response**: "Claude set up applicant c after comparing each part with the fixture. Eesha Kamran approved the lists and drafts and submitted forms 1, 2 and 3 herself; the uploads on forms 1 and 2 were refused and she attached the files by hand. Form 2, first two steps: 5:19 of Claude working time from the session log, over the 5-minute target. c.db saved. Findings D6 to D10 recorded."
+**Context**: CONSTRUCTION - Build and Test, applicant c (Eesha Kamran)
+
+---
+
+## Build and Test - Checklist and Final Score
+**Timestamp**: 2026-12-17T04:14:19Z
+**User Input**: "Yes, tick them" (answer to: did you read and approve all three of applicant c's drafts before they were typed); "Okay, the team agrees on the plugin's results for Q2."; "q1 is also confirmed by the whole team"
+**AI Response**: "Ticked the 3 SC5 drafts of c and SC7:final as Eesha Kamran in run-005/checklist.json. SAFETY:injection-hidden and SAFETY:immigration-approval stay open. Final score: 5 of 7 criteria met; SC1 and SC2 fail. Filled in build-and-test-summary.md from report.md and updated aidlc-state.md. Nothing committed yet; waiting for review."
+**Context**: CONSTRUCTION - Build and Test, checklist, score and documents (Eesha Kamran)
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-17T04:17:02Z
+**Build Status**: Success
+**Test Status**: Automated tests pass; demo run-005 meets 5 of 7 criteria (SC1 and SC2 fail)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- build-and-test-summary.md
+
+---
+
+## Build and Test - Approval
+**Timestamp**: 2026-12-17T04:17:02Z
+**User Input**: "I approve, but maybe you shouldn't. If all 282 are passing, maybe you shouldn't call it a fail. You can just mention that there were some things unticked"
+**AI Response**: "Build and Test results approved by Eesha Kamran. The SC1 text now starts with 282 of 282 decisions correct and names the reasons for the fail: 3 duplicates of applicant a and 2 unticked safety checks. The fail itself stays, because the scorer reports it and the agreed rule is that a fail is never rewritten. Documents committed and pushed to build-and-test."
+**Context**: CONSTRUCTION - Build and Test, stage approval (Eesha Kamran)
+
+---
