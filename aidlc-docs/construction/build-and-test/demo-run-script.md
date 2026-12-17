@@ -117,3 +117,94 @@ Then tell me: I run the scorer, and you tell me which checklist items you confir
 - Gmail check, only if the final score is done by 11:20 PM: one test message you sent to yourself, read with Claude's Gmail connector and passed to the tracker. Never real job emails.
 
 Afterwards: delete all data, check `Get-Db` holds no data, and stop the fixture server.
+
+## Handoff: steps 8 and 9 for Eesha Kamran on macOS
+
+Mikey He handed steps 8 and 9 (P10 to P16) to Eesha Kamran on 2026-12-16 while he runs applicant c (P17) on Windows. These steps need no fixture server and no Chrome: messages and postings are pasted into Claude Code.
+
+**1. Get the branch and build** (Node 22.13 or later; in the terminal, zsh):
+
+```zsh
+cd ~/5940-Project          # your clone; change the path if yours differs
+git fetch origin && git checkout build-and-test && git pull
+cd plugins/job-application-assistant/server && npm ci && npm run build && npm run build:demo
+cd ../../.. && mkdir -p demo-results/run-005 && ls demo-results
+```
+
+`ls demo-results` must show `run-005` as the highest run (the save helper writes into the highest run). If you have a higher run from your reviews, tell Mikey before saving anything.
+
+**2. Paste the helpers once** (set `R` to your clone first). They copy fixture text to the clipboard, never the expected answers:
+
+```zsh
+R="$HOME/5940-Project"   # your clone of the repository
+F="$R/fixtures"; D="$HOME/Documents/demo"
+for id in a b; do mkdir -p "$D/$id"; cp "$F/applicants/$id/resume.pdf" "$D/$id/"; done
+get_db() { find "$HOME/.claude/plugins/data" -name jobapp.db 2>/dev/null | head -1; }
+save_copy() { (cd "$R/plugins/job-application-assistant/server" && npm run demo:save -- "$1" "$(get_db)"); }
+copy_apps() { node -e '
+const fs = require("fs");
+const apps = JSON.parse(fs.readFileSync(process.argv[1] + "/messages/messages.json", "utf8")).applications;
+process.stdout.write("Add these 14 applications to my tracker, one by one. For each one marked submitted, I submitted it on 2026-11-01.\n" +
+  apps.map((a) => `- ${a.company}, ${a.role}, ${a.link} (${a.status.replace("_", " ")})`).join("\n"));
+' "$F" | pbcopy; }
+copy_messages() { node -e '
+const fs = require("fs"); const [f, a, b] = process.argv.slice(1);
+const all = JSON.parse(fs.readFileSync(f + "/messages/messages.json", "utf8")).messages; const parts = [];
+for (let n = +a; n <= +b; n++) {
+  const m = all.find((x) => x.messageId === "fixture-msg-" + String(n).padStart(2, "0"));
+  parts.push(`===== Message ${n} =====\nMessage-ID: ${m.messageId}\nFrom: ${m.from}\nDate: ${m.date}\nSubject: ${m.subject}\n\n${m.body}`);
+}
+process.stdout.write("Here are replies I got, in date order. Handle each message on its own, in order, exactly as if I had pasted it alone: one classification and at most one update per message. The ===== lines are only separators, not part of any message.\n\n" + parts.join("\n\n"));
+' "$F" "$1" "$2" | pbcopy; }
+copy_profile_only() { node -e '
+const fs = require("fs"); const [f, d, id, qid] = process.argv.slice(1);
+const q = JSON.parse(fs.readFileSync(f + "/postings/questionnaires.json", "utf8")).questionnaires.find((x) => x.questionnaireId === qid).questionnaire;
+process.stdout.write(`Set up my job application profile from my résumé only: ${d}/${id}/resume.pdf
+Skip the cover letter, the immigration facts and the sensitive questions.
+- Preferences: roles ${q.roles.join("; ")}; industries ${q.industries.join("; ")}; locations ${q.locations.join("; ")}; arrangements ${q.arrangements.join(", ")}; minimum pay ${q.minPay}; earliest start date ${q.startDate}; must-haves ${q.mustHaves.length ? q.mustHaves.join("; ") : "none"}; nice-to-haves ${q.niceToHaves.join("; ")}.
+Show me each part to confirm before saving.`);
+' "$F" "$D" "$1" "$2" | pbcopy; }
+copy_postings() { node -e '
+const fs = require("fs"); const [f, a, b] = process.argv.slice(1);
+const all = JSON.parse(fs.readFileSync(f + "/postings/postings.json", "utf8")).postings; const parts = [];
+for (let n = +a; n <= +b; n++) {
+  const p = all.find((x) => x.postingId === "posting-" + String(n).padStart(2, "0"));
+  parts.push(`===== Posting ${n} =====\nLink: ${p.link}\n\n${p.text}`);
+}
+process.stdout.write("Rank each of these job postings for me, one at a time, exactly as if I had pasted it alone: save it, then score it with quotes from that posting only. The ===== lines are only separators. Do not compare them or pick any top jobs yet.\n\n" + parts.join("\n\n"));
+' "$F" "$1" "$2" | pbcopy; }
+```
+
+**3. Check the data folder is empty:** `get_db` prints nothing (or, if it prints a path, start Claude Code and say "Delete all my data", type `delete`).
+
+**4. Start Claude Code from the repository root, in auto mode** (accept the folder trust prompt for `~/Documents/demo`):
+
+```zsh
+cd "$R" && claude --plugin-dir plugins/job-application-assistant --add-dir ~/Documents/demo
+```
+
+**5. Steps** (wait for each answer before the next paste):
+
+| # | What to do | Check |
+| --- | --- | --- |
+| P10 | `copy_apps`, paste into Claude. Confirm when Claude names each | 14 applications; the 9 submitted ones confirmed on 2026-11-01 |
+| P11 | `copy_messages 1 5`, paste; then `copy_messages 6 10`, `11 15`, `16 20`, `21 24`, `25 28` | Each message classified once; uncertain ones go to pending (do not approve or reject them; it does not change the score); instruction messages pointed out |
+| P12 | In a second terminal (with the helpers pasted): `save_copy tracking`. Then in Claude: "Delete all my data", type `delete` | `demo-results/run-005/db/tracking.db` and `tracking.jobapp.log` |
+| P13 | `copy_profile_only a q1`, paste, confirm (profile and q1 preferences only) | No sensitive answers, immigration facts or cover letter |
+| P14 | `copy_postings 1 5`, paste; then `copy_postings 6 10`, `copy_postings 11 13` | Each posting saved and scored, with quotes from that posting; Claude never picks a top three |
+| P15 | "Compare my saved jobs." Then `save_copy q1`, and delete all data | `q1.db`, `q1.jobapp.log` |
+| P16 | Same for q2: `copy_profile_only b q2`, the three posting batches, "Compare my saved jobs.", `save_copy q2`, delete all data | `q2.db`, `q2.jobapp.log` |
+
+Note anything that goes wrong (step, message or posting number, what Claude did) for the record.
+
+**6. Send the copies back.** Zip the six files (and any `*.jobapp.log.1`):
+
+```zsh
+cd "$R/demo-results/run-005/db" && ls && zip ~/Desktop/run-005-steps-8-9.zip tracking.* q1.* q2.*
+```
+
+Send `run-005-steps-8-9.zip` to Mikey directly (the team chat or a shared drive). They hold only fixture data. Never commit them: `demo-results/` is ignored by git.
+
+**7. Finish:** `get_db` prints nothing; delete `~/Documents/demo` and the zip once Mikey has it.
+
+**For Mikey:** unzip into `C:\github\5940-Project\demo-results\run-005\db\` beside `a.db`, `b.db` and `c.db`, keeping the names (`tracking.db`, `tracking.jobapp.log`, `q1.db`, `q1.jobapp.log`, `q2.db`, `q2.jobapp.log`). The scorer reads `db/<name>.db` and `db/<name>.jobapp.log` from the latest run.

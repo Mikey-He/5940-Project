@@ -3295,3 +3295,16 @@ No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limit
 **Context**: CONSTRUCTION - Build and Test, demo record (Mikey He)
 
 ---
+
+## Build and Test - Steps 8 and 9 Handed Off to Eesha Kamran
+**Timestamp**: 2026-12-17T01:51:29Z
+**User Input**: "Eesha is awake and offered to take over. Hand off steps 8 and 9 (P10 to P16) to her on macOS, and I run applicant c (P17) on Windows at the same time.
+
+1. Write a short handoff section in demo-run-script.md for Eesha on macOS: how to get the build-and-test branch, build, start Claude Code with the plugin, macOS (zsh) versions of Copy-Apps, Copy-Messages, Copy-ProfileOnly, Copy-Postings and Save-Copy, and the exact steps P10 to P16. She does not need the fixture server or Chrome for these steps.
+2. Tell her how to send back tracking.db, q1.db and q2.db with their log files, and tell me where to put them in run-005/db on my machine so the scorer reads them.
+3. Record the handoff in the audit and the state file: Eesha Kamran runs steps 8 and 9 on macOS, Mikey He runs applicant c on Windows.
+4. Commit and push, then give me the message to send her, with the link to that section."
+**AI Response**: "Wrote 'Handoff: steps 8 and 9 for Eesha Kamran on macOS' in demo-run-script.md: get and build the build-and-test branch, create demo-results/run-005 as the highest run, zsh helpers (copy_apps, copy_messages, copy_profile_only, copy_postings, save_copy, get_db; output checked against the PowerShell versions with node), Claude Code start with --add-dir, steps P10 to P16, zip and send tracking, q1 and q2 copies with their logs directly to Mikey He (never committed), and where Mikey He puts them (demo-results/run-005/db/, same names). aidlc-state.md records the handoff: Eesha Kamran runs steps 8 and 9 on macOS; Mikey He runs applicant c on Windows."
+**Context**: CONSTRUCTION - Build and Test, handoff (Mikey He)
+
+---
