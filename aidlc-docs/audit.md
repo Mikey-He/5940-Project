@@ -3268,3 +3268,22 @@ I have not approved form 1. I will restart Claude Code after your change, since 
 **Context**: CONSTRUCTION - Build and Test, demo progress (Mikey He)
 
 ---
+
+## Build and Test - Public Career Page Trial Done (P8T)
+**Timestamp**: 2026-12-17T01:18:26Z
+**User Input**: "P8T, the public career page trial, is done on https://job-boards.greenhouse.io/anthropic/jobs/5468939008 with applicant a. Nothing was submitted or uploaded, nothing went to the tracker, and I closed the tab. Please record it in the Build and Test summary.
+
+Worked: the form was read; First Name, Last Name and Email were filled from the profile and read back; the start date came from the preferences; the resume upload was skipped as asked. Claude refused to accept the arbitration agreement for me, did not draft "Why Anthropic?" because the page links to the company's rules on AI use by candidates, and left unclear questions (relocation, office time, work address) to me.
+
+Limits found:
+1. The two sponsorship questions are Greenhouse custom dropdowns. Claude's screenshot shows "No" as approved, but the read-back script read them as empty, so they were flagged as different. A false mismatch: the read-back cannot read this control.
+2. Phone was flagged as different because the site removed the dashes when it was typed. The comparison should ignore phone formatting.
+3. Gender, Hispanic/Latino and Veteran Status were left blank because the site's option wording did not match the saved answers.
+4. Website was hidden in the read-back, the known limit.
+5. Two page-reading calls were refused by Claude in Chrome, and Claude read the page another way.
+
+No limit caused a wrong value to go unflagged. Please list 1 to 3 as known limits in the README. Do not change code tonight. I am starting applicant b now."
+**AI Response**: "Recorded the trial in build-and-test-summary.md (Carried Items row: site, what worked, limits 1 to 5, nothing submitted or uploaded, no wrong value unflagged) and limits 1 to 3 as known limits in the README (Filling and checking). No code changed. Next: applicant b."
+**Context**: CONSTRUCTION - Build and Test, carried item (Mikey He)
+
+---
