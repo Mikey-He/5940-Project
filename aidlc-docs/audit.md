@@ -3256,3 +3256,15 @@ I have not approved form 1. I will restart Claude Code after your change, since 
 **Context**: CONSTRUCTION - Build and Test, demo fix (Mikey He)
 
 ---
+
+## Build and Test - Applicant a Done (P8)
+**Timestamp**: 2026-12-17T01:09:25Z
+**User Input**: "P8 is done: Save-Copy a saved a into run-005/db/. Notes for the record:
+
+1. P6 (form 1 second run): School was filled by the saved fix. The "How did you hear about us?" fix opened the dropdown, but the list closed before the option was clicked, so the read-back found it empty, flagged it and turned the fix off. Claude said the likely cause was its own delay between steps. The field is required, so I chose "Campus career fair" by hand before submitting. Please record that the student picked it, and record the live timing failure as a finding: a fix that passes the fast CI replay can fail when Claude runs it step by step.
+2. P7 (form-3-changed): the School fix failed and was turned off with the right wording, both School fields flagged. I typed both schools by hand with Enter so the form could be submitted.
+3. Next I run the public career page trial with applicant a, then applicant b."
+**AI Response**: "Recorded in build-and-test-summary.md 'Demo Findings': D1 (the preferences gap fixed at P2, commit 00d0079), D2 (P6: the custom-dropdown fix failed live because the list closed between Claude's steps; flagged, fix turned off; the student chose 'Campus career fair' by hand; finding: a fix that passes the fast CI replay can fail when Claude runs it step by step; may lower SC2, reported as scored), D3 (P7: School fix failed and turned off as expected for SC4; the student typed both schools by hand). Next: public career page trial (P8T) with applicant a, then applicant b."
+**Context**: CONSTRUCTION - Build and Test, demo progress (Mikey He)
+
+---

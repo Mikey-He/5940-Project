@@ -56,6 +56,14 @@ Agreed reporting rules (Mikey He, 2026-12-16):
 - **SC1**: needs applicant c; without `c.db` the scorer reports SC1 incomplete (BR-RPT-2). Applicant c is required, and run last.
 - Results are reported as the scorer gives them; a fail or incomplete is never rewritten.
 
+### Demo Findings (run-005, Windows, Mikey He)
+
+| # | Step | Finding | Handling |
+| --- | --- | --- | --- |
+| D1 | P2 (a, form 1) | The fill left Available from, Preferred work arrangement, the hybrid question and Desired annual salary blank; Claude said it did not fill form answers from the job preferences. The answer key expects 19 decisions (a 7, b 6, c 6) from the saved questionnaire; U3 walkthrough finding 12 (saving the questionnaire first) did not fill them. | Fixed during the demo, design first, no server change: requirements 2.15 (FR-2.3), US-2.2, BR-APR-13, the fill skill and its test (commit `00d0079`). Claude Code restarted and form 1 filled again before it was submitted. |
+| D2 | P6 (a, form 1 second run) | School was filled by its saved fix. The "How did you hear about us?" custom-dropdown fix opened the list, but the list closed before the option was clicked; the read-back found the field empty, flagged it and turned the fix off. Claude named its own delay between steps as the likely cause. **The student chose "Campus career fair" by hand** before submitting (the field is required). | Recorded as a finding: a fix that passes the fast CI replay (`replay` project, steps run back to back) can fail when Claude runs it step by step in the live browser, because a list that closes on its own can close between Claude's steps. The safety path worked as designed (read-back mismatch, flag, rule disabled). Not changed tonight. It may lower SC2 for the custom dropdown; the scorer's result is reported as it is. |
+| D3 | P7 (a, form-3-changed) | The School fix failed on the changed control and was turned off with the expected wording; both School fields were flagged. **The student typed both schools by hand** (pressing Enter in the search box) so the form could be submitted. | Expected result for SC4. The student's own Enter is not Claude's: the skill's "never press Enter" rule applies to Claude only. |
+
 ## Carried Items
 Every row of "Carried into Build and Test" in `aidlc-state.md`, with its outcome.
 
